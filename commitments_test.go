@@ -39518,6 +39518,22 @@ func TestSettersInventoryPlanRow(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetSupersededBy", func(t *testing.T) {
+		obj := &InventoryPlanRow{}
+		var fernTestValueSupersededBy *string
+		obj.SetSupersededBy(fernTestValueSupersededBy)
+		assert.Equal(t, fernTestValueSupersededBy, obj.SupersededBy)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetSupersededAt", func(t *testing.T) {
+		obj := &InventoryPlanRow{}
+		var fernTestValueSupersededAt *string
+		obj.SetSupersededAt(fernTestValueSupersededAt)
+		assert.Equal(t, fernTestValueSupersededAt, obj.SupersededAt)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetPlanType", func(t *testing.T) {
 		obj := &InventoryPlanRow{}
 		var fernTestValuePlanType string
@@ -40118,6 +40134,72 @@ func TestGettersInventoryPlanRow(t *testing.T) {
 			}
 		}()
 		_ = obj.GetOnDemand() // Should return zero value
+	})
+
+	t.Run("GetSupersededBy", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &InventoryPlanRow{}
+		var expected *string
+		obj.SupersededBy = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetSupersededBy(), "getter should return the property value")
+	})
+
+	t.Run("GetSupersededBy_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &InventoryPlanRow{}
+		obj.SupersededBy = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetSupersededBy(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetSupersededBy_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *InventoryPlanRow
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetSupersededBy() // Should return zero value
+	})
+
+	t.Run("GetSupersededAt", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &InventoryPlanRow{}
+		var expected *string
+		obj.SupersededAt = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetSupersededAt(), "getter should return the property value")
+	})
+
+	t.Run("GetSupersededAt_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &InventoryPlanRow{}
+		obj.SupersededAt = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetSupersededAt(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetSupersededAt_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *InventoryPlanRow
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetSupersededAt() // Should return zero value
 	})
 
 	t.Run("GetPlanType", func(t *testing.T) {
@@ -40989,6 +41071,68 @@ func TestSettersMarkExplicitInventoryPlanRow(t *testing.T) {
 		// It verifies that setting a field via setter allows successful JSON round-trip
 	})
 
+	t.Run("SetSupersededBy_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &InventoryPlanRow{}
+		var fernTestValueSupersededBy *string
+
+		// Act
+		obj.SetSupersededBy(fernTestValueSupersededBy)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetSupersededAt_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &InventoryPlanRow{}
+		var fernTestValueSupersededAt *string
+
+		// Act
+		obj.SetSupersededAt(fernTestValueSupersededAt)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
 	t.Run("SetPlanType_MarksExplicit", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
@@ -41420,6 +41564,22 @@ func TestSettersInventoryReservationRow(t *testing.T) {
 		var fernTestValueOnDemand *CommitmentOnDemand
 		obj.SetOnDemand(fernTestValueOnDemand)
 		assert.Equal(t, fernTestValueOnDemand, obj.OnDemand)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetSupersededBy", func(t *testing.T) {
+		obj := &InventoryReservationRow{}
+		var fernTestValueSupersededBy *string
+		obj.SetSupersededBy(fernTestValueSupersededBy)
+		assert.Equal(t, fernTestValueSupersededBy, obj.SupersededBy)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetSupersededAt", func(t *testing.T) {
+		obj := &InventoryReservationRow{}
+		var fernTestValueSupersededAt *string
+		obj.SetSupersededAt(fernTestValueSupersededAt)
+		assert.Equal(t, fernTestValueSupersededAt, obj.SupersededAt)
 		assert.NotNil(t, obj.explicitFields)
 	})
 
@@ -42071,6 +42231,72 @@ func TestGettersInventoryReservationRow(t *testing.T) {
 			}
 		}()
 		_ = obj.GetOnDemand() // Should return zero value
+	})
+
+	t.Run("GetSupersededBy", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &InventoryReservationRow{}
+		var expected *string
+		obj.SupersededBy = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetSupersededBy(), "getter should return the property value")
+	})
+
+	t.Run("GetSupersededBy_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &InventoryReservationRow{}
+		obj.SupersededBy = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetSupersededBy(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetSupersededBy_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *InventoryReservationRow
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetSupersededBy() // Should return zero value
+	})
+
+	t.Run("GetSupersededAt", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &InventoryReservationRow{}
+		var expected *string
+		obj.SupersededAt = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetSupersededAt(), "getter should return the property value")
+	})
+
+	t.Run("GetSupersededAt_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &InventoryReservationRow{}
+		obj.SupersededAt = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetSupersededAt(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetSupersededAt_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *InventoryReservationRow
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetSupersededAt() // Should return zero value
 	})
 
 	t.Run("GetService", func(t *testing.T) {
@@ -43087,6 +43313,68 @@ func TestSettersMarkExplicitInventoryReservationRow(t *testing.T) {
 
 		// Act
 		obj.SetOnDemand(fernTestValueOnDemand)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetSupersededBy_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &InventoryReservationRow{}
+		var fernTestValueSupersededBy *string
+
+		// Act
+		obj.SetSupersededBy(fernTestValueSupersededBy)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetSupersededAt_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &InventoryReservationRow{}
+		var fernTestValueSupersededAt *string
+
+		// Act
+		obj.SetSupersededAt(fernTestValueSupersededAt)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)

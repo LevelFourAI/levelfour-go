@@ -6244,11 +6244,12 @@ var (
 	recommendationItemFieldCurrentSpending   = big.NewInt(1 << 6)
 	recommendationItemFieldSavingsPercentage = big.NewInt(1 << 7)
 	recommendationItemFieldStatus            = big.NewInt(1 << 8)
-	recommendationItemFieldDisplayStatus     = big.NewInt(1 << 9)
-	recommendationItemFieldActions           = big.NewInt(1 << 10)
-	recommendationItemFieldRiskAssessment    = big.NewInt(1 << 11)
-	recommendationItemFieldPriceBasis        = big.NewInt(1 << 12)
-	recommendationItemFieldPriceBasisNote    = big.NewInt(1 << 13)
+	recommendationItemFieldRetiredAt         = big.NewInt(1 << 9)
+	recommendationItemFieldDisplayStatus     = big.NewInt(1 << 10)
+	recommendationItemFieldActions           = big.NewInt(1 << 11)
+	recommendationItemFieldRiskAssessment    = big.NewInt(1 << 12)
+	recommendationItemFieldPriceBasis        = big.NewInt(1 << 13)
+	recommendationItemFieldPriceBasisNote    = big.NewInt(1 << 14)
 )
 
 type RecommendationItem struct {
@@ -6263,6 +6264,8 @@ type RecommendationItem struct {
 	SavingsPercentage float64 `json:"savings_percentage" url:"savings_percentage"`
 	// Display status. 'unavailable' means the recommendation is outside the tenant's evaluation allowlist, so its implementation detail is withheld
 	Status *string `json:"status,omitempty" url:"status,omitempty"`
+	// When a scan stopped finding this savings and retired it, ISO 8601. Retired savings read status unavailable, as a savings outside the plan does; this tells them apart. Null when no scan retired it, including one retired before the date was recorded
+	RetiredAt *string `json:"retired_at,omitempty" url:"retired_at,omitempty"`
 	// Status the person reads, served once so the dashboard, the CLI and MCP all print the same word. Derived from status, saving_acceptance and execution_request_status; a request waiting on an approver outranks everything else. Prefer this over status for display
 	DisplayStatus *RecommendationItemDisplayStatus `json:"display_status,omitempty" url:"display_status,omitempty"`
 	Actions       *RecommendationActions           `json:"actions,omitempty" url:"actions,omitempty"`
@@ -6341,6 +6344,13 @@ func (r *RecommendationItem) GetStatus() *string {
 		return nil
 	}
 	return r.Status
+}
+
+func (r *RecommendationItem) GetRetiredAt() *string {
+	if r == nil {
+		return nil
+	}
+	return r.RetiredAt
 }
 
 func (r *RecommendationItem) GetDisplayStatus() *RecommendationItemDisplayStatus {
@@ -6453,6 +6463,13 @@ func (r *RecommendationItem) SetSavingsPercentage(savingsPercentage float64) {
 func (r *RecommendationItem) SetStatus(status *string) {
 	r.Status = status
 	r.require(recommendationItemFieldStatus)
+}
+
+// SetRetiredAt sets the RetiredAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RecommendationItem) SetRetiredAt(retiredAt *string) {
+	r.RetiredAt = retiredAt
+	r.require(recommendationItemFieldRetiredAt)
 }
 
 // SetDisplayStatus sets the DisplayStatus field and marks it as non-optional;
