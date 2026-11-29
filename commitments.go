@@ -16471,15 +16471,17 @@ var (
 	inventoryPlanRowFieldSavedMonthly       = big.NewInt(1 << 16)
 	inventoryPlanRowFieldUnusedMonthly      = big.NewInt(1 << 17)
 	inventoryPlanRowFieldOnDemand           = big.NewInt(1 << 18)
-	inventoryPlanRowFieldPlanType           = big.NewInt(1 << 19)
-	inventoryPlanRowFieldCommitmentHourly   = big.NewInt(1 << 20)
-	inventoryPlanRowFieldRegion             = big.NewInt(1 << 21)
-	inventoryPlanRowFieldInstanceFamily     = big.NewInt(1 << 22)
-	inventoryPlanRowFieldProductTypes       = big.NewInt(1 << 23)
-	inventoryPlanRowFieldUpfront            = big.NewInt(1 << 24)
-	inventoryPlanRowFieldRecurringHourly    = big.NewInt(1 << 25)
-	inventoryPlanRowFieldRecurringMonthly   = big.NewInt(1 << 26)
-	inventoryPlanRowFieldReturnableUntil    = big.NewInt(1 << 27)
+	inventoryPlanRowFieldSupersededBy       = big.NewInt(1 << 19)
+	inventoryPlanRowFieldSupersededAt       = big.NewInt(1 << 20)
+	inventoryPlanRowFieldPlanType           = big.NewInt(1 << 21)
+	inventoryPlanRowFieldCommitmentHourly   = big.NewInt(1 << 22)
+	inventoryPlanRowFieldRegion             = big.NewInt(1 << 23)
+	inventoryPlanRowFieldInstanceFamily     = big.NewInt(1 << 24)
+	inventoryPlanRowFieldProductTypes       = big.NewInt(1 << 25)
+	inventoryPlanRowFieldUpfront            = big.NewInt(1 << 26)
+	inventoryPlanRowFieldRecurringHourly    = big.NewInt(1 << 27)
+	inventoryPlanRowFieldRecurringMonthly   = big.NewInt(1 << 28)
+	inventoryPlanRowFieldReturnableUntil    = big.NewInt(1 << 29)
 )
 
 type InventoryPlanRow struct {
@@ -16502,15 +16504,19 @@ type InventoryPlanRow struct {
 	SavedMonthly       *float64              `json:"saved_monthly,omitempty" url:"saved_monthly,omitempty"`
 	UnusedMonthly      *float64              `json:"unused_monthly,omitempty" url:"unused_monthly,omitempty"`
 	OnDemand           *CommitmentOnDemand   `json:"on_demand,omitempty" url:"on_demand,omitempty"`
-	PlanType           string                `json:"plan_type" url:"plan_type"`
-	CommitmentHourly   float64               `json:"commitment_hourly" url:"commitment_hourly"`
-	Region             *string               `json:"region,omitempty" url:"region,omitempty"`
-	InstanceFamily     *string               `json:"instance_family,omitempty" url:"instance_family,omitempty"`
-	ProductTypes       []string              `json:"product_types" url:"product_types"`
-	Upfront            *float64              `json:"upfront,omitempty" url:"upfront,omitempty"`
-	RecurringHourly    *float64              `json:"recurring_hourly,omitempty" url:"recurring_hourly,omitempty"`
-	RecurringMonthly   *float64              `json:"recurring_monthly,omitempty" url:"recurring_monthly,omitempty"`
-	ReturnableUntil    *string               `json:"returnable_until,omitempty" url:"returnable_until,omitempty"`
+	// The commitment that already renewed this one, as the renewal plan names it, or null
+	SupersededBy *string `json:"superseded_by,omitempty" url:"superseded_by,omitempty"`
+	// When superseded_by started, ISO 8601, or null
+	SupersededAt     *string  `json:"superseded_at,omitempty" url:"superseded_at,omitempty"`
+	PlanType         string   `json:"plan_type" url:"plan_type"`
+	CommitmentHourly float64  `json:"commitment_hourly" url:"commitment_hourly"`
+	Region           *string  `json:"region,omitempty" url:"region,omitempty"`
+	InstanceFamily   *string  `json:"instance_family,omitempty" url:"instance_family,omitempty"`
+	ProductTypes     []string `json:"product_types" url:"product_types"`
+	Upfront          *float64 `json:"upfront,omitempty" url:"upfront,omitempty"`
+	RecurringHourly  *float64 `json:"recurring_hourly,omitempty" url:"recurring_hourly,omitempty"`
+	RecurringMonthly *float64 `json:"recurring_monthly,omitempty" url:"recurring_monthly,omitempty"`
+	ReturnableUntil  *string  `json:"returnable_until,omitempty" url:"returnable_until,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -16650,6 +16656,20 @@ func (i *InventoryPlanRow) GetOnDemand() *CommitmentOnDemand {
 		return nil
 	}
 	return i.OnDemand
+}
+
+func (i *InventoryPlanRow) GetSupersededBy() *string {
+	if i == nil {
+		return nil
+	}
+	return i.SupersededBy
+}
+
+func (i *InventoryPlanRow) GetSupersededAt() *string {
+	if i == nil {
+		return nil
+	}
+	return i.SupersededAt
 }
 
 func (i *InventoryPlanRow) GetPlanType() string {
@@ -16862,6 +16882,20 @@ func (i *InventoryPlanRow) SetOnDemand(onDemand *CommitmentOnDemand) {
 	i.require(inventoryPlanRowFieldOnDemand)
 }
 
+// SetSupersededBy sets the SupersededBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *InventoryPlanRow) SetSupersededBy(supersededBy *string) {
+	i.SupersededBy = supersededBy
+	i.require(inventoryPlanRowFieldSupersededBy)
+}
+
+// SetSupersededAt sets the SupersededAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *InventoryPlanRow) SetSupersededAt(supersededAt *string) {
+	i.SupersededAt = supersededAt
+	i.require(inventoryPlanRowFieldSupersededAt)
+}
+
 // SetPlanType sets the PlanType field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (i *InventoryPlanRow) SetPlanType(planType string) {
@@ -17018,21 +17052,23 @@ var (
 	inventoryReservationRowFieldSavedMonthly       = big.NewInt(1 << 16)
 	inventoryReservationRowFieldUnusedMonthly      = big.NewInt(1 << 17)
 	inventoryReservationRowFieldOnDemand           = big.NewInt(1 << 18)
-	inventoryReservationRowFieldService            = big.NewInt(1 << 19)
-	inventoryReservationRowFieldServiceLabel       = big.NewInt(1 << 20)
-	inventoryReservationRowFieldResource           = big.NewInt(1 << 21)
-	inventoryReservationRowFieldQty                = big.NewInt(1 << 22)
-	inventoryReservationRowFieldRegion             = big.NewInt(1 << 23)
-	inventoryReservationRowFieldFixedPrice         = big.NewInt(1 << 24)
-	inventoryReservationRowFieldRecurringHourly    = big.NewInt(1 << 25)
-	inventoryReservationRowFieldUsageHourly        = big.NewInt(1 << 26)
-	inventoryReservationRowFieldOfferingClass      = big.NewInt(1 << 27)
-	inventoryReservationRowFieldScope              = big.NewInt(1 << 28)
-	inventoryReservationRowFieldAvailabilityZone   = big.NewInt(1 << 29)
-	inventoryReservationRowFieldTenancy            = big.NewInt(1 << 30)
-	inventoryReservationRowFieldMultiAz            = big.NewInt(1 << 31)
-	inventoryReservationRowFieldNodeOffering       = big.NewInt(1 << 32)
-	inventoryReservationRowFieldReservationName    = big.NewInt(1 << 33)
+	inventoryReservationRowFieldSupersededBy       = big.NewInt(1 << 19)
+	inventoryReservationRowFieldSupersededAt       = big.NewInt(1 << 20)
+	inventoryReservationRowFieldService            = big.NewInt(1 << 21)
+	inventoryReservationRowFieldServiceLabel       = big.NewInt(1 << 22)
+	inventoryReservationRowFieldResource           = big.NewInt(1 << 23)
+	inventoryReservationRowFieldQty                = big.NewInt(1 << 24)
+	inventoryReservationRowFieldRegion             = big.NewInt(1 << 25)
+	inventoryReservationRowFieldFixedPrice         = big.NewInt(1 << 26)
+	inventoryReservationRowFieldRecurringHourly    = big.NewInt(1 << 27)
+	inventoryReservationRowFieldUsageHourly        = big.NewInt(1 << 28)
+	inventoryReservationRowFieldOfferingClass      = big.NewInt(1 << 29)
+	inventoryReservationRowFieldScope              = big.NewInt(1 << 30)
+	inventoryReservationRowFieldAvailabilityZone   = big.NewInt(1 << 31)
+	inventoryReservationRowFieldTenancy            = big.NewInt(1 << 32)
+	inventoryReservationRowFieldMultiAz            = big.NewInt(1 << 33)
+	inventoryReservationRowFieldNodeOffering       = big.NewInt(1 << 34)
+	inventoryReservationRowFieldReservationName    = big.NewInt(1 << 35)
 )
 
 type InventoryReservationRow struct {
@@ -17055,21 +17091,25 @@ type InventoryReservationRow struct {
 	SavedMonthly       *float64                     `json:"saved_monthly,omitempty" url:"saved_monthly,omitempty"`
 	UnusedMonthly      *float64                     `json:"unused_monthly,omitempty" url:"unused_monthly,omitempty"`
 	OnDemand           *CommitmentOnDemand          `json:"on_demand,omitempty" url:"on_demand,omitempty"`
-	Service            string                       `json:"service" url:"service"`
-	ServiceLabel       string                       `json:"service_label" url:"service_label"`
-	Resource           string                       `json:"resource" url:"resource"`
-	Qty                int                          `json:"qty" url:"qty"`
-	Region             string                       `json:"region" url:"region"`
-	FixedPrice         *float64                     `json:"fixed_price,omitempty" url:"fixed_price,omitempty"`
-	RecurringHourly    *float64                     `json:"recurring_hourly,omitempty" url:"recurring_hourly,omitempty"`
-	UsageHourly        *float64                     `json:"usage_hourly,omitempty" url:"usage_hourly,omitempty"`
-	OfferingClass      *string                      `json:"offering_class,omitempty" url:"offering_class,omitempty"`
-	Scope              *string                      `json:"scope,omitempty" url:"scope,omitempty"`
-	AvailabilityZone   *string                      `json:"availability_zone,omitempty" url:"availability_zone,omitempty"`
-	Tenancy            *string                      `json:"tenancy,omitempty" url:"tenancy,omitempty"`
-	MultiAz            *bool                        `json:"multi_az,omitempty" url:"multi_az,omitempty"`
-	NodeOffering       *string                      `json:"node_offering,omitempty" url:"node_offering,omitempty"`
-	ReservationName    *string                      `json:"reservation_name,omitempty" url:"reservation_name,omitempty"`
+	// The commitment that already renewed this one, as the renewal plan names it, or null
+	SupersededBy *string `json:"superseded_by,omitempty" url:"superseded_by,omitempty"`
+	// When superseded_by started, ISO 8601, or null
+	SupersededAt     *string  `json:"superseded_at,omitempty" url:"superseded_at,omitempty"`
+	Service          string   `json:"service" url:"service"`
+	ServiceLabel     string   `json:"service_label" url:"service_label"`
+	Resource         string   `json:"resource" url:"resource"`
+	Qty              int      `json:"qty" url:"qty"`
+	Region           string   `json:"region" url:"region"`
+	FixedPrice       *float64 `json:"fixed_price,omitempty" url:"fixed_price,omitempty"`
+	RecurringHourly  *float64 `json:"recurring_hourly,omitempty" url:"recurring_hourly,omitempty"`
+	UsageHourly      *float64 `json:"usage_hourly,omitempty" url:"usage_hourly,omitempty"`
+	OfferingClass    *string  `json:"offering_class,omitempty" url:"offering_class,omitempty"`
+	Scope            *string  `json:"scope,omitempty" url:"scope,omitempty"`
+	AvailabilityZone *string  `json:"availability_zone,omitempty" url:"availability_zone,omitempty"`
+	Tenancy          *string  `json:"tenancy,omitempty" url:"tenancy,omitempty"`
+	MultiAz          *bool    `json:"multi_az,omitempty" url:"multi_az,omitempty"`
+	NodeOffering     *string  `json:"node_offering,omitempty" url:"node_offering,omitempty"`
+	ReservationName  *string  `json:"reservation_name,omitempty" url:"reservation_name,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -17209,6 +17249,20 @@ func (i *InventoryReservationRow) GetOnDemand() *CommitmentOnDemand {
 		return nil
 	}
 	return i.OnDemand
+}
+
+func (i *InventoryReservationRow) GetSupersededBy() *string {
+	if i == nil {
+		return nil
+	}
+	return i.SupersededBy
+}
+
+func (i *InventoryReservationRow) GetSupersededAt() *string {
+	if i == nil {
+		return nil
+	}
+	return i.SupersededAt
 }
 
 func (i *InventoryReservationRow) GetService() string {
@@ -17461,6 +17515,20 @@ func (i *InventoryReservationRow) SetUnusedMonthly(unusedMonthly *float64) {
 func (i *InventoryReservationRow) SetOnDemand(onDemand *CommitmentOnDemand) {
 	i.OnDemand = onDemand
 	i.require(inventoryReservationRowFieldOnDemand)
+}
+
+// SetSupersededBy sets the SupersededBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *InventoryReservationRow) SetSupersededBy(supersededBy *string) {
+	i.SupersededBy = supersededBy
+	i.require(inventoryReservationRowFieldSupersededBy)
+}
+
+// SetSupersededAt sets the SupersededAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *InventoryReservationRow) SetSupersededAt(supersededAt *string) {
+	i.SupersededAt = supersededAt
+	i.require(inventoryReservationRowFieldSupersededAt)
 }
 
 // SetService sets the Service field and marks it as non-optional;

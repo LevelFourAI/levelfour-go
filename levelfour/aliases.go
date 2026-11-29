@@ -333,6 +333,7 @@ type (
 	ChildrenSavings                                                                    = rootpkg.ChildrenSavings
 	ClaimBillRate                                                                      = rootpkg.ClaimBillRate
 	ClaimDay                                                                           = rootpkg.ClaimDay
+	ClaimOwner                                                                         = rootpkg.ClaimOwner
 	ClaudeTeamAdoption                                                                 = rootpkg.ClaudeTeamAdoption
 	ClaudeTeamAdoptionDay                                                              = rootpkg.ClaudeTeamAdoptionDay
 	ClaudeTeamArea                                                                     = rootpkg.ClaudeTeamArea
@@ -942,7 +943,9 @@ type (
 	FleetLever                                                                         = rootpkg.FleetLever
 	FleetLevers                                                                        = rootpkg.FleetLevers
 	FleetNamespace                                                                     = rootpkg.FleetNamespace
+	FleetNamespaceAutomationBlockedBy                                                  = rootpkg.FleetNamespaceAutomationBlockedBy
 	FleetNamespaceAutomationStatus                                                     = rootpkg.FleetNamespaceAutomationStatus
+	FleetNamespaceAutomationStep                                                       = rootpkg.FleetNamespaceAutomationStep
 	FleetNamespaceCostUnknownReason                                                    = rootpkg.FleetNamespaceCostUnknownReason
 	FleetNamespaceKind                                                                 = rootpkg.FleetNamespaceKind
 	FleetNamespaceListData                                                             = rootpkg.FleetNamespaceListData
@@ -1432,7 +1435,9 @@ type (
 	NamespaceConstraintsResponse                                                       = rootpkg.NamespaceConstraintsResponse
 	NamespaceFacets                                                                    = rootpkg.NamespaceFacets
 	NamespaceItem                                                                      = rootpkg.NamespaceItem
+	NamespaceItemAutomationBlockedBy                                                   = rootpkg.NamespaceItemAutomationBlockedBy
 	NamespaceItemAutomationStatus                                                      = rootpkg.NamespaceItemAutomationStatus
+	NamespaceItemAutomationStep                                                        = rootpkg.NamespaceItemAutomationStep
 	NamespaceItemCostUnknownReason                                                     = rootpkg.NamespaceItemCostUnknownReason
 	NamespaceItemKind                                                                  = rootpkg.NamespaceItemKind
 	NamespaceItemRecommendations                                                       = rootpkg.NamespaceItemRecommendations
@@ -2490,7 +2495,9 @@ var (
 	NewFileParam                                                                             = rootpkg.NewFileParam
 	NewFixChangeResourceFromString                                                           = rootpkg.NewFixChangeResourceFromString
 	NewFixSizedByKindFromString                                                              = rootpkg.NewFixSizedByKindFromString
+	NewFleetNamespaceAutomationBlockedByFromString                                           = rootpkg.NewFleetNamespaceAutomationBlockedByFromString
 	NewFleetNamespaceAutomationStatusFromString                                              = rootpkg.NewFleetNamespaceAutomationStatusFromString
+	NewFleetNamespaceAutomationStepFromString                                                = rootpkg.NewFleetNamespaceAutomationStepFromString
 	NewFleetNamespaceCostUnknownReasonFromString                                             = rootpkg.NewFleetNamespaceCostUnknownReasonFromString
 	NewFleetNamespaceKindFromString                                                          = rootpkg.NewFleetNamespaceKindFromString
 	NewFleetNamespaceRecommendationsFromString                                               = rootpkg.NewFleetNamespaceRecommendationsFromString
@@ -2701,7 +2708,9 @@ var (
 	NewNamespaceAutomationRecommendationsFromString                                          = rootpkg.NewNamespaceAutomationRecommendationsFromString
 	NewNamespaceAutomationScopeSourceFromString                                              = rootpkg.NewNamespaceAutomationScopeSourceFromString
 	NewNamespaceAutomationTakeoverFromString                                                 = rootpkg.NewNamespaceAutomationTakeoverFromString
+	NewNamespaceItemAutomationBlockedByFromString                                            = rootpkg.NewNamespaceItemAutomationBlockedByFromString
 	NewNamespaceItemAutomationStatusFromString                                               = rootpkg.NewNamespaceItemAutomationStatusFromString
+	NewNamespaceItemAutomationStepFromString                                                 = rootpkg.NewNamespaceItemAutomationStepFromString
 	NewNamespaceItemCostUnknownReasonFromString                                              = rootpkg.NewNamespaceItemCostUnknownReasonFromString
 	NewNamespaceItemKindFromString                                                           = rootpkg.NewNamespaceItemKindFromString
 	NewNamespaceItemRecommendationsFromString                                                = rootpkg.NewNamespaceItemRecommendationsFromString

@@ -5520,26 +5520,29 @@ func (d *DailySpendingDataPoint) String() string {
 }
 
 var (
-	forecastDataFieldForecastValue       = big.NewInt(1 << 0)
-	forecastDataFieldForecastLow         = big.NewInt(1 << 1)
-	forecastDataFieldForecastHigh        = big.NewInt(1 << 2)
-	forecastDataFieldConfidencePct       = big.NewInt(1 << 3)
-	forecastDataFieldSparkline           = big.NewInt(1 << 4)
-	forecastDataFieldFutureStartIndex    = big.NewInt(1 << 5)
-	forecastDataFieldDeltaPctVsLastMonth = big.NewInt(1 << 6)
-	forecastDataFieldBookedToDate        = big.NewInt(1 << 7)
-	forecastDataFieldDailyRate           = big.NewInt(1 << 8)
-	forecastDataFieldDaysRemaining       = big.NewInt(1 << 9)
-	forecastDataFieldActualsThrough      = big.NewInt(1 << 10)
-	forecastDataFieldDaysSinceLastActual = big.NewInt(1 << 11)
-	forecastDataFieldDailyRateSampleDays = big.NewInt(1 << 12)
-	forecastDataFieldDailyRateThinDays   = big.NewInt(1 << 13)
-	forecastDataFieldDailyRateWindowDays = big.NewInt(1 << 14)
-	forecastDataFieldCredits             = big.NewInt(1 << 15)
-	forecastDataFieldShowCostAs          = big.NewInt(1 << 16)
+	forecastDataFieldHasCostData         = big.NewInt(1 << 0)
+	forecastDataFieldForecastValue       = big.NewInt(1 << 1)
+	forecastDataFieldForecastLow         = big.NewInt(1 << 2)
+	forecastDataFieldForecastHigh        = big.NewInt(1 << 3)
+	forecastDataFieldConfidencePct       = big.NewInt(1 << 4)
+	forecastDataFieldSparkline           = big.NewInt(1 << 5)
+	forecastDataFieldFutureStartIndex    = big.NewInt(1 << 6)
+	forecastDataFieldDeltaPctVsLastMonth = big.NewInt(1 << 7)
+	forecastDataFieldBookedToDate        = big.NewInt(1 << 8)
+	forecastDataFieldDailyRate           = big.NewInt(1 << 9)
+	forecastDataFieldDaysRemaining       = big.NewInt(1 << 10)
+	forecastDataFieldActualsThrough      = big.NewInt(1 << 11)
+	forecastDataFieldDaysSinceLastActual = big.NewInt(1 << 12)
+	forecastDataFieldDailyRateSampleDays = big.NewInt(1 << 13)
+	forecastDataFieldDailyRateThinDays   = big.NewInt(1 << 14)
+	forecastDataFieldDailyRateWindowDays = big.NewInt(1 << 15)
+	forecastDataFieldCredits             = big.NewInt(1 << 16)
+	forecastDataFieldShowCostAs          = big.NewInt(1 << 17)
 )
 
 type ForecastData struct {
+	// False when no cost data exists for the provider: every figure is then a placeholder zero, not a forecast
+	HasCostData *bool `json:"has_cost_data,omitempty" url:"has_cost_data,omitempty"`
 	// Forecasted value for the horizon
 	ForecastValue float64 `json:"forecast_value" url:"forecast_value"`
 	// Lower confidence bound
@@ -5580,6 +5583,13 @@ type ForecastData struct {
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
+}
+
+func (f *ForecastData) GetHasCostData() *bool {
+	if f == nil {
+		return nil
+	}
+	return f.HasCostData
 }
 
 func (f *ForecastData) GetForecastValue() float64 {
@@ -5713,6 +5723,13 @@ func (f *ForecastData) require(field *big.Int) {
 		f.explicitFields = big.NewInt(0)
 	}
 	f.explicitFields.Or(f.explicitFields, field)
+}
+
+// SetHasCostData sets the HasCostData field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *ForecastData) SetHasCostData(hasCostData *bool) {
+	f.HasCostData = hasCostData
+	f.require(forecastDataFieldHasCostData)
 }
 
 // SetForecastValue sets the ForecastValue field and marks it as non-optional;
