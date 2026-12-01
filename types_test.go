@@ -12829,6 +12829,273 @@ func TestSettersMarkExplicitAzureSetupResponse(t *testing.T) {
 
 }
 
+func TestSettersBlockedNamespace(t *testing.T) {
+	t.Run("SetClusterID", func(t *testing.T) {
+		obj := &BlockedNamespace{}
+		var fernTestValueClusterID string
+		obj.SetClusterID(fernTestValueClusterID)
+		assert.Equal(t, fernTestValueClusterID, obj.ClusterID)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetNamespace", func(t *testing.T) {
+		obj := &BlockedNamespace{}
+		var fernTestValueNamespace string
+		obj.SetNamespace(fernTestValueNamespace)
+		assert.Equal(t, fernTestValueNamespace, obj.Namespace)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetCode", func(t *testing.T) {
+		obj := &BlockedNamespace{}
+		var fernTestValueCode string
+		obj.SetCode(fernTestValueCode)
+		assert.Equal(t, fernTestValueCode, obj.Code)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetOtherRightsizers", func(t *testing.T) {
+		obj := &BlockedNamespace{}
+		var fernTestValueOtherRightsizers []*OtherRightsizer
+		obj.SetOtherRightsizers(fernTestValueOtherRightsizers)
+		assert.Equal(t, fernTestValueOtherRightsizers, obj.OtherRightsizers)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+}
+
+func TestGettersBlockedNamespace(t *testing.T) {
+	t.Run("GetClusterID", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &BlockedNamespace{}
+		var expected string
+		obj.ClusterID = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetClusterID(), "getter should return the property value")
+	})
+
+	t.Run("GetClusterID_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *BlockedNamespace
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetClusterID() // Should return zero value
+	})
+
+	t.Run("GetNamespace", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &BlockedNamespace{}
+		var expected string
+		obj.Namespace = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetNamespace(), "getter should return the property value")
+	})
+
+	t.Run("GetNamespace_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *BlockedNamespace
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetNamespace() // Should return zero value
+	})
+
+	t.Run("GetCode", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &BlockedNamespace{}
+		var expected string
+		obj.Code = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetCode(), "getter should return the property value")
+	})
+
+	t.Run("GetCode_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *BlockedNamespace
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetCode() // Should return zero value
+	})
+
+	t.Run("GetOtherRightsizers", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &BlockedNamespace{}
+		var expected []*OtherRightsizer
+		obj.OtherRightsizers = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetOtherRightsizers(), "getter should return the property value")
+	})
+
+	t.Run("GetOtherRightsizers_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &BlockedNamespace{}
+		obj.OtherRightsizers = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetOtherRightsizers(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetOtherRightsizers_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *BlockedNamespace
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetOtherRightsizers() // Should return zero value
+	})
+
+}
+
+func TestSettersMarkExplicitBlockedNamespace(t *testing.T) {
+	t.Run("SetClusterID_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &BlockedNamespace{}
+		var fernTestValueClusterID string
+
+		// Act
+		obj.SetClusterID(fernTestValueClusterID)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetNamespace_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &BlockedNamespace{}
+		var fernTestValueNamespace string
+
+		// Act
+		obj.SetNamespace(fernTestValueNamespace)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetCode_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &BlockedNamespace{}
+		var fernTestValueCode string
+
+		// Act
+		obj.SetCode(fernTestValueCode)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetOtherRightsizers_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &BlockedNamespace{}
+		var fernTestValueOtherRightsizers []*OtherRightsizer
+
+		// Act
+		obj.SetOtherRightsizers(fernTestValueOtherRightsizers)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+}
+
 func TestSettersBlockerTotals(t *testing.T) {
 	t.Run("SetNodesHeld", func(t *testing.T) {
 		obj := &BlockerTotals{}
@@ -22496,6 +22763,14 @@ func TestSettersClusterItem(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetAutomationNamespacesSet", func(t *testing.T) {
+		obj := &ClusterItem{}
+		var fernTestValueAutomationNamespacesSet *int
+		obj.SetAutomationNamespacesSet(fernTestValueAutomationNamespacesSet)
+		assert.Equal(t, fernTestValueAutomationNamespacesSet, obj.AutomationNamespacesSet)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetAutomationNamespacesActing", func(t *testing.T) {
 		obj := &ClusterItem{}
 		var fernTestValueAutomationNamespacesActing *int
@@ -23093,6 +23368,39 @@ func TestGettersClusterItem(t *testing.T) {
 			}
 		}()
 		_ = obj.GetAvailableSavingsMonthly() // Should return zero value
+	})
+
+	t.Run("GetAutomationNamespacesSet", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ClusterItem{}
+		var expected *int
+		obj.AutomationNamespacesSet = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetAutomationNamespacesSet(), "getter should return the property value")
+	})
+
+	t.Run("GetAutomationNamespacesSet_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ClusterItem{}
+		obj.AutomationNamespacesSet = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetAutomationNamespacesSet(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetAutomationNamespacesSet_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *ClusterItem
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetAutomationNamespacesSet() // Should return zero value
 	})
 
 	t.Run("GetAutomationNamespacesActing", func(t *testing.T) {
@@ -25026,6 +25334,37 @@ func TestSettersMarkExplicitClusterItem(t *testing.T) {
 		// It verifies that setting a field via setter allows successful JSON round-trip
 	})
 
+	t.Run("SetAutomationNamespacesSet_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ClusterItem{}
+		var fernTestValueAutomationNamespacesSet *int
+
+		// Act
+		obj.SetAutomationNamespacesSet(fernTestValueAutomationNamespacesSet)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
 	t.Run("SetAutomationNamespacesActing_MarksExplicit", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
@@ -26829,7 +27168,7 @@ func TestSettersMarkExplicitClusterItem(t *testing.T) {
 func TestSettersClusterLevers(t *testing.T) {
 	t.Run("SetRightsizing", func(t *testing.T) {
 		obj := &ClusterLevers{}
-		var fernTestValueRightsizing *Lever
+		var fernTestValueRightsizing *RightsizingLever
 		obj.SetRightsizing(fernTestValueRightsizing)
 		assert.Equal(t, fernTestValueRightsizing, obj.Rightsizing)
 		assert.NotNil(t, obj.explicitFields)
@@ -26858,7 +27197,7 @@ func TestGettersClusterLevers(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &ClusterLevers{}
-		var expected *Lever
+		var expected *RightsizingLever
 		obj.Rightsizing = expected
 
 		// Act & Assert
@@ -26960,7 +27299,7 @@ func TestSettersMarkExplicitClusterLevers(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &ClusterLevers{}
-		var fernTestValueRightsizing *Lever
+		var fernTestValueRightsizing *RightsizingLever
 
 		// Act
 		obj.SetRightsizing(fernTestValueRightsizing)
@@ -27811,6 +28150,14 @@ func TestSettersClusterSummary(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetAutomationNamespacesSet", func(t *testing.T) {
+		obj := &ClusterSummary{}
+		var fernTestValueAutomationNamespacesSet *int
+		obj.SetAutomationNamespacesSet(fernTestValueAutomationNamespacesSet)
+		assert.Equal(t, fernTestValueAutomationNamespacesSet, obj.AutomationNamespacesSet)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetAutomationNamespacesActing", func(t *testing.T) {
 		obj := &ClusterSummary{}
 		var fernTestValueAutomationNamespacesActing *int
@@ -28240,6 +28587,39 @@ func TestGettersClusterSummary(t *testing.T) {
 			}
 		}()
 		_ = obj.GetRealized() // Should return zero value
+	})
+
+	t.Run("GetAutomationNamespacesSet", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ClusterSummary{}
+		var expected *int
+		obj.AutomationNamespacesSet = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetAutomationNamespacesSet(), "getter should return the property value")
+	})
+
+	t.Run("GetAutomationNamespacesSet_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ClusterSummary{}
+		obj.AutomationNamespacesSet = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetAutomationNamespacesSet(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetAutomationNamespacesSet_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *ClusterSummary
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetAutomationNamespacesSet() // Should return zero value
 	})
 
 	t.Run("GetAutomationNamespacesActing", func(t *testing.T) {
@@ -29497,6 +29877,37 @@ func TestSettersMarkExplicitClusterSummary(t *testing.T) {
 
 		// Act
 		obj.SetRealized(fernTestValueRealized)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetAutomationNamespacesSet_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ClusterSummary{}
+		var fernTestValueAutomationNamespacesSet *int
+
+		// Act
+		obj.SetAutomationNamespacesSet(fernTestValueAutomationNamespacesSet)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -78095,6 +78506,14 @@ func TestSettersFleetConsolidationLever(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetClustersUnknown", func(t *testing.T) {
+		obj := &FleetConsolidationLever{}
+		var fernTestValueClustersUnknown *int
+		obj.SetClustersUnknown(fernTestValueClustersUnknown)
+		assert.Equal(t, fernTestValueClustersUnknown, obj.ClustersUnknown)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetClusters", func(t *testing.T) {
 		obj := &FleetConsolidationLever{}
 		var fernTestValueClusters int
@@ -78159,6 +78578,39 @@ func TestGettersFleetConsolidationLever(t *testing.T) {
 			}
 		}()
 		_ = obj.GetClustersOn() // Should return zero value
+	})
+
+	t.Run("GetClustersUnknown", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &FleetConsolidationLever{}
+		var expected *int
+		obj.ClustersUnknown = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetClustersUnknown(), "getter should return the property value")
+	})
+
+	t.Run("GetClustersUnknown_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &FleetConsolidationLever{}
+		obj.ClustersUnknown = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetClustersUnknown(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetClustersUnknown_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *FleetConsolidationLever
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetClustersUnknown() // Should return zero value
 	})
 
 	t.Run("GetClusters", func(t *testing.T) {
@@ -78327,6 +78779,37 @@ func TestSettersMarkExplicitFleetConsolidationLever(t *testing.T) {
 
 		// Act
 		obj.SetClustersOn(fernTestValueClustersOn)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetClustersUnknown_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &FleetConsolidationLever{}
+		var fernTestValueClustersUnknown *int
+
+		// Act
+		obj.SetClustersUnknown(fernTestValueClustersUnknown)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -80702,6 +81185,14 @@ func TestSettersFleetLever(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetClustersUnknown", func(t *testing.T) {
+		obj := &FleetLever{}
+		var fernTestValueClustersUnknown *int
+		obj.SetClustersUnknown(fernTestValueClustersUnknown)
+		assert.Equal(t, fernTestValueClustersUnknown, obj.ClustersUnknown)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetClusters", func(t *testing.T) {
 		obj := &FleetLever{}
 		var fernTestValueClusters int
@@ -80750,6 +81241,39 @@ func TestGettersFleetLever(t *testing.T) {
 			}
 		}()
 		_ = obj.GetClustersOn() // Should return zero value
+	})
+
+	t.Run("GetClustersUnknown", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &FleetLever{}
+		var expected *int
+		obj.ClustersUnknown = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetClustersUnknown(), "getter should return the property value")
+	})
+
+	t.Run("GetClustersUnknown_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &FleetLever{}
+		obj.ClustersUnknown = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetClustersUnknown(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetClustersUnknown_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *FleetLever
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetClustersUnknown() // Should return zero value
 	})
 
 	t.Run("GetClusters", func(t *testing.T) {
@@ -80875,6 +81399,37 @@ func TestSettersMarkExplicitFleetLever(t *testing.T) {
 		// It verifies that setting a field via setter allows successful JSON round-trip
 	})
 
+	t.Run("SetClustersUnknown_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &FleetLever{}
+		var fernTestValueClustersUnknown *int
+
+		// Act
+		obj.SetClustersUnknown(fernTestValueClustersUnknown)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
 	t.Run("SetClusters_MarksExplicit", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
@@ -80973,7 +81528,7 @@ func TestSettersMarkExplicitFleetLever(t *testing.T) {
 func TestSettersFleetLevers(t *testing.T) {
 	t.Run("SetRightsizing", func(t *testing.T) {
 		obj := &FleetLevers{}
-		var fernTestValueRightsizing *FleetLever
+		var fernTestValueRightsizing *FleetRightsizingLever
 		obj.SetRightsizing(fernTestValueRightsizing)
 		assert.Equal(t, fernTestValueRightsizing, obj.Rightsizing)
 		assert.NotNil(t, obj.explicitFields)
@@ -81002,7 +81557,7 @@ func TestGettersFleetLevers(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &FleetLevers{}
-		var expected *FleetLever
+		var expected *FleetRightsizingLever
 		obj.Rightsizing = expected
 
 		// Act & Assert
@@ -81104,7 +81659,7 @@ func TestSettersMarkExplicitFleetLevers(t *testing.T) {
 		t.Parallel()
 		// Arrange
 		obj := &FleetLevers{}
-		var fernTestValueRightsizing *FleetLever
+		var fernTestValueRightsizing *FleetRightsizingLever
 
 		// Act
 		obj.SetRightsizing(fernTestValueRightsizing)
@@ -88275,6 +88830,643 @@ func TestSettersMarkExplicitFleetNodePoolResponse(t *testing.T) {
 
 }
 
+func TestSettersFleetRightsizingLever(t *testing.T) {
+	t.Run("SetClustersOn", func(t *testing.T) {
+		obj := &FleetRightsizingLever{}
+		var fernTestValueClustersOn int
+		obj.SetClustersOn(fernTestValueClustersOn)
+		assert.Equal(t, fernTestValueClustersOn, obj.ClustersOn)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetClustersUnknown", func(t *testing.T) {
+		obj := &FleetRightsizingLever{}
+		var fernTestValueClustersUnknown *int
+		obj.SetClustersUnknown(fernTestValueClustersUnknown)
+		assert.Equal(t, fernTestValueClustersUnknown, obj.ClustersUnknown)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetClusters", func(t *testing.T) {
+		obj := &FleetRightsizingLever{}
+		var fernTestValueClusters int
+		obj.SetClusters(fernTestValueClusters)
+		assert.Equal(t, fernTestValueClusters, obj.Clusters)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetMonthly", func(t *testing.T) {
+		obj := &FleetRightsizingLever{}
+		var fernTestValueMonthly *float64
+		obj.SetMonthly(fernTestValueMonthly)
+		assert.Equal(t, fernTestValueMonthly, obj.Monthly)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetCount", func(t *testing.T) {
+		obj := &FleetRightsizingLever{}
+		var fernTestValueCount *LeverCount
+		obj.SetCount(fernTestValueCount)
+		assert.Equal(t, fernTestValueCount, obj.Count)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetSet", func(t *testing.T) {
+		obj := &FleetRightsizingLever{}
+		var fernTestValueSet *int
+		obj.SetSet(fernTestValueSet)
+		assert.Equal(t, fernTestValueSet, obj.Set)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetBlocked", func(t *testing.T) {
+		obj := &FleetRightsizingLever{}
+		var fernTestValueBlocked []*BlockedNamespace
+		obj.SetBlocked(fernTestValueBlocked)
+		assert.Equal(t, fernTestValueBlocked, obj.Blocked)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetNotReporting", func(t *testing.T) {
+		obj := &FleetRightsizingLever{}
+		var fernTestValueNotReporting *int
+		obj.SetNotReporting(fernTestValueNotReporting)
+		assert.Equal(t, fernTestValueNotReporting, obj.NotReporting)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetLastSeenAt", func(t *testing.T) {
+		obj := &FleetRightsizingLever{}
+		var fernTestValueLastSeenAt *time.Time
+		obj.SetLastSeenAt(fernTestValueLastSeenAt)
+		assert.Equal(t, fernTestValueLastSeenAt, obj.LastSeenAt)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+}
+
+func TestGettersFleetRightsizingLever(t *testing.T) {
+	t.Run("GetClustersOn", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &FleetRightsizingLever{}
+		var expected int
+		obj.ClustersOn = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetClustersOn(), "getter should return the property value")
+	})
+
+	t.Run("GetClustersOn_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *FleetRightsizingLever
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetClustersOn() // Should return zero value
+	})
+
+	t.Run("GetClustersUnknown", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &FleetRightsizingLever{}
+		var expected *int
+		obj.ClustersUnknown = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetClustersUnknown(), "getter should return the property value")
+	})
+
+	t.Run("GetClustersUnknown_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &FleetRightsizingLever{}
+		obj.ClustersUnknown = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetClustersUnknown(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetClustersUnknown_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *FleetRightsizingLever
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetClustersUnknown() // Should return zero value
+	})
+
+	t.Run("GetClusters", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &FleetRightsizingLever{}
+		var expected int
+		obj.Clusters = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetClusters(), "getter should return the property value")
+	})
+
+	t.Run("GetClusters_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *FleetRightsizingLever
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetClusters() // Should return zero value
+	})
+
+	t.Run("GetMonthly", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &FleetRightsizingLever{}
+		var expected *float64
+		obj.Monthly = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetMonthly(), "getter should return the property value")
+	})
+
+	t.Run("GetMonthly_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &FleetRightsizingLever{}
+		obj.Monthly = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetMonthly(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetMonthly_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *FleetRightsizingLever
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetMonthly() // Should return zero value
+	})
+
+	t.Run("GetCount", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &FleetRightsizingLever{}
+		var expected *LeverCount
+		obj.Count = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetCount(), "getter should return the property value")
+	})
+
+	t.Run("GetCount_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &FleetRightsizingLever{}
+		obj.Count = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetCount(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetCount_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *FleetRightsizingLever
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetCount() // Should return zero value
+	})
+
+	t.Run("GetSet", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &FleetRightsizingLever{}
+		var expected *int
+		obj.Set = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetSet(), "getter should return the property value")
+	})
+
+	t.Run("GetSet_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &FleetRightsizingLever{}
+		obj.Set = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetSet(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetSet_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *FleetRightsizingLever
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetSet() // Should return zero value
+	})
+
+	t.Run("GetBlocked", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &FleetRightsizingLever{}
+		var expected []*BlockedNamespace
+		obj.Blocked = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetBlocked(), "getter should return the property value")
+	})
+
+	t.Run("GetBlocked_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &FleetRightsizingLever{}
+		obj.Blocked = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetBlocked(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetBlocked_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *FleetRightsizingLever
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetBlocked() // Should return zero value
+	})
+
+	t.Run("GetNotReporting", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &FleetRightsizingLever{}
+		var expected *int
+		obj.NotReporting = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetNotReporting(), "getter should return the property value")
+	})
+
+	t.Run("GetNotReporting_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &FleetRightsizingLever{}
+		obj.NotReporting = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetNotReporting(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetNotReporting_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *FleetRightsizingLever
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetNotReporting() // Should return zero value
+	})
+
+	t.Run("GetLastSeenAt", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &FleetRightsizingLever{}
+		var expected *time.Time
+		obj.LastSeenAt = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetLastSeenAt(), "getter should return the property value")
+	})
+
+	t.Run("GetLastSeenAt_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &FleetRightsizingLever{}
+		obj.LastSeenAt = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetLastSeenAt(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetLastSeenAt_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *FleetRightsizingLever
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetLastSeenAt() // Should return zero value
+	})
+
+}
+
+func TestSettersMarkExplicitFleetRightsizingLever(t *testing.T) {
+	t.Run("SetClustersOn_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &FleetRightsizingLever{}
+		var fernTestValueClustersOn int
+
+		// Act
+		obj.SetClustersOn(fernTestValueClustersOn)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetClustersUnknown_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &FleetRightsizingLever{}
+		var fernTestValueClustersUnknown *int
+
+		// Act
+		obj.SetClustersUnknown(fernTestValueClustersUnknown)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetClusters_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &FleetRightsizingLever{}
+		var fernTestValueClusters int
+
+		// Act
+		obj.SetClusters(fernTestValueClusters)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetMonthly_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &FleetRightsizingLever{}
+		var fernTestValueMonthly *float64
+
+		// Act
+		obj.SetMonthly(fernTestValueMonthly)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetCount_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &FleetRightsizingLever{}
+		var fernTestValueCount *LeverCount
+
+		// Act
+		obj.SetCount(fernTestValueCount)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetSet_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &FleetRightsizingLever{}
+		var fernTestValueSet *int
+
+		// Act
+		obj.SetSet(fernTestValueSet)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetBlocked_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &FleetRightsizingLever{}
+		var fernTestValueBlocked []*BlockedNamespace
+
+		// Act
+		obj.SetBlocked(fernTestValueBlocked)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetNotReporting_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &FleetRightsizingLever{}
+		var fernTestValueNotReporting *int
+
+		// Act
+		obj.SetNotReporting(fernTestValueNotReporting)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetLastSeenAt_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &FleetRightsizingLever{}
+		var fernTestValueLastSeenAt *time.Time
+
+		// Act
+		obj.SetLastSeenAt(fernTestValueLastSeenAt)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+}
+
 func TestSettersFleetStorage(t *testing.T) {
 	t.Run("SetPvcs", func(t *testing.T) {
 		obj := &FleetStorage{}
@@ -88893,6 +90085,14 @@ func TestSettersFleetSummary(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetAutomationNamespacesSet", func(t *testing.T) {
+		obj := &FleetSummary{}
+		var fernTestValueAutomationNamespacesSet *int
+		obj.SetAutomationNamespacesSet(fernTestValueAutomationNamespacesSet)
+		assert.Equal(t, fernTestValueAutomationNamespacesSet, obj.AutomationNamespacesSet)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetAutomationNamespacesActing", func(t *testing.T) {
 		obj := &FleetSummary{}
 		var fernTestValueAutomationNamespacesActing *int
@@ -89290,6 +90490,39 @@ func TestGettersFleetSummary(t *testing.T) {
 			}
 		}()
 		_ = obj.GetRealized() // Should return zero value
+	})
+
+	t.Run("GetAutomationNamespacesSet", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &FleetSummary{}
+		var expected *int
+		obj.AutomationNamespacesSet = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetAutomationNamespacesSet(), "getter should return the property value")
+	})
+
+	t.Run("GetAutomationNamespacesSet_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &FleetSummary{}
+		obj.AutomationNamespacesSet = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetAutomationNamespacesSet(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetAutomationNamespacesSet_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *FleetSummary
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetAutomationNamespacesSet() // Should return zero value
 	})
 
 	t.Run("GetAutomationNamespacesActing", func(t *testing.T) {
@@ -90405,6 +91638,37 @@ func TestSettersMarkExplicitFleetSummary(t *testing.T) {
 
 		// Act
 		obj.SetRealized(fernTestValueRealized)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetAutomationNamespacesSet_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &FleetSummary{}
+		var fernTestValueAutomationNamespacesSet *int
+
+		// Act
+		obj.SetAutomationNamespacesSet(fernTestValueAutomationNamespacesSet)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -102845,6 +104109,14 @@ func TestSettersIndicator(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetCause", func(t *testing.T) {
+		obj := &Indicator{}
+		var fernTestValueCause *IndicatorCause
+		obj.SetCause(fernTestValueCause)
+		assert.Equal(t, fernTestValueCause, obj.Cause)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 }
 
 func TestGettersIndicator(t *testing.T) {
@@ -102983,6 +104255,39 @@ func TestGettersIndicator(t *testing.T) {
 		_ = obj.GetSince() // Should return zero value
 	})
 
+	t.Run("GetCause", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &Indicator{}
+		var expected *IndicatorCause
+		obj.Cause = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetCause(), "getter should return the property value")
+	})
+
+	t.Run("GetCause_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &Indicator{}
+		obj.Cause = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetCause(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetCause_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *Indicator
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetCause() // Should return zero value
+	})
+
 }
 
 func TestSettersMarkExplicitIndicator(t *testing.T) {
@@ -103118,6 +104423,37 @@ func TestSettersMarkExplicitIndicator(t *testing.T) {
 
 		// Act
 		obj.SetSince(fernTestValueSince)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetCause_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &Indicator{}
+		var fernTestValueCause *IndicatorCause
+
+		// Act
+		obj.SetCause(fernTestValueCause)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -189918,6 +191254,519 @@ func TestSettersMarkExplicitRightsizingFrees(t *testing.T) {
 
 }
 
+func TestSettersRightsizingLever(t *testing.T) {
+	t.Run("SetOn", func(t *testing.T) {
+		obj := &RightsizingLever{}
+		var fernTestValueOn *bool
+		obj.SetOn(fernTestValueOn)
+		assert.Equal(t, fernTestValueOn, obj.On)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetMonthly", func(t *testing.T) {
+		obj := &RightsizingLever{}
+		var fernTestValueMonthly *float64
+		obj.SetMonthly(fernTestValueMonthly)
+		assert.Equal(t, fernTestValueMonthly, obj.Monthly)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetCount", func(t *testing.T) {
+		obj := &RightsizingLever{}
+		var fernTestValueCount *LeverCount
+		obj.SetCount(fernTestValueCount)
+		assert.Equal(t, fernTestValueCount, obj.Count)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetSet", func(t *testing.T) {
+		obj := &RightsizingLever{}
+		var fernTestValueSet *int
+		obj.SetSet(fernTestValueSet)
+		assert.Equal(t, fernTestValueSet, obj.Set)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetBlocked", func(t *testing.T) {
+		obj := &RightsizingLever{}
+		var fernTestValueBlocked []*BlockedNamespace
+		obj.SetBlocked(fernTestValueBlocked)
+		assert.Equal(t, fernTestValueBlocked, obj.Blocked)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetReporting", func(t *testing.T) {
+		obj := &RightsizingLever{}
+		var fernTestValueReporting *bool
+		obj.SetReporting(fernTestValueReporting)
+		assert.Equal(t, fernTestValueReporting, obj.Reporting)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetLastSeenAt", func(t *testing.T) {
+		obj := &RightsizingLever{}
+		var fernTestValueLastSeenAt *time.Time
+		obj.SetLastSeenAt(fernTestValueLastSeenAt)
+		assert.Equal(t, fernTestValueLastSeenAt, obj.LastSeenAt)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+}
+
+func TestGettersRightsizingLever(t *testing.T) {
+	t.Run("GetOn", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &RightsizingLever{}
+		var expected *bool
+		obj.On = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetOn(), "getter should return the property value")
+	})
+
+	t.Run("GetOn_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &RightsizingLever{}
+		obj.On = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetOn(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetOn_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *RightsizingLever
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetOn() // Should return zero value
+	})
+
+	t.Run("GetMonthly", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &RightsizingLever{}
+		var expected *float64
+		obj.Monthly = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetMonthly(), "getter should return the property value")
+	})
+
+	t.Run("GetMonthly_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &RightsizingLever{}
+		obj.Monthly = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetMonthly(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetMonthly_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *RightsizingLever
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetMonthly() // Should return zero value
+	})
+
+	t.Run("GetCount", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &RightsizingLever{}
+		var expected *LeverCount
+		obj.Count = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetCount(), "getter should return the property value")
+	})
+
+	t.Run("GetCount_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &RightsizingLever{}
+		obj.Count = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetCount(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetCount_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *RightsizingLever
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetCount() // Should return zero value
+	})
+
+	t.Run("GetSet", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &RightsizingLever{}
+		var expected *int
+		obj.Set = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetSet(), "getter should return the property value")
+	})
+
+	t.Run("GetSet_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &RightsizingLever{}
+		obj.Set = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetSet(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetSet_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *RightsizingLever
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetSet() // Should return zero value
+	})
+
+	t.Run("GetBlocked", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &RightsizingLever{}
+		var expected []*BlockedNamespace
+		obj.Blocked = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetBlocked(), "getter should return the property value")
+	})
+
+	t.Run("GetBlocked_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &RightsizingLever{}
+		obj.Blocked = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetBlocked(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetBlocked_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *RightsizingLever
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetBlocked() // Should return zero value
+	})
+
+	t.Run("GetReporting", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &RightsizingLever{}
+		var expected *bool
+		obj.Reporting = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetReporting(), "getter should return the property value")
+	})
+
+	t.Run("GetReporting_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &RightsizingLever{}
+		obj.Reporting = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetReporting(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetReporting_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *RightsizingLever
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetReporting() // Should return zero value
+	})
+
+	t.Run("GetLastSeenAt", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &RightsizingLever{}
+		var expected *time.Time
+		obj.LastSeenAt = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetLastSeenAt(), "getter should return the property value")
+	})
+
+	t.Run("GetLastSeenAt_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &RightsizingLever{}
+		obj.LastSeenAt = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetLastSeenAt(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetLastSeenAt_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *RightsizingLever
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetLastSeenAt() // Should return zero value
+	})
+
+}
+
+func TestSettersMarkExplicitRightsizingLever(t *testing.T) {
+	t.Run("SetOn_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &RightsizingLever{}
+		var fernTestValueOn *bool
+
+		// Act
+		obj.SetOn(fernTestValueOn)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetMonthly_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &RightsizingLever{}
+		var fernTestValueMonthly *float64
+
+		// Act
+		obj.SetMonthly(fernTestValueMonthly)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetCount_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &RightsizingLever{}
+		var fernTestValueCount *LeverCount
+
+		// Act
+		obj.SetCount(fernTestValueCount)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetSet_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &RightsizingLever{}
+		var fernTestValueSet *int
+
+		// Act
+		obj.SetSet(fernTestValueSet)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetBlocked_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &RightsizingLever{}
+		var fernTestValueBlocked []*BlockedNamespace
+
+		// Act
+		obj.SetBlocked(fernTestValueBlocked)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetReporting_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &RightsizingLever{}
+		var fernTestValueReporting *bool
+
+		// Act
+		obj.SetReporting(fernTestValueReporting)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetLastSeenAt_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &RightsizingLever{}
+		var fernTestValueLastSeenAt *time.Time
+
+		// Act
+		obj.SetLastSeenAt(fernTestValueLastSeenAt)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+}
+
 func TestSettersRotateCredentialRequest(t *testing.T) {
 	t.Run("SetCredentials", func(t *testing.T) {
 		obj := &RotateCredentialRequest{}
@@ -199288,6 +201137,14 @@ func TestSettersSavingsMissing(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetStoppedUnpriced", func(t *testing.T) {
+		obj := &SavingsMissing{}
+		var fernTestValueStoppedUnpriced *int
+		obj.SetStoppedUnpriced(fernTestValueStoppedUnpriced)
+		assert.Equal(t, fernTestValueStoppedUnpriced, obj.StoppedUnpriced)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 }
 
 func TestGettersSavingsMissing(t *testing.T) {
@@ -199522,6 +201379,39 @@ func TestGettersSavingsMissing(t *testing.T) {
 		_ = obj.GetVolumesOffBillSince() // Should return zero value
 	})
 
+	t.Run("GetStoppedUnpriced", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &SavingsMissing{}
+		var expected *int
+		obj.StoppedUnpriced = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetStoppedUnpriced(), "getter should return the property value")
+	})
+
+	t.Run("GetStoppedUnpriced_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &SavingsMissing{}
+		obj.StoppedUnpriced = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetStoppedUnpriced(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetStoppedUnpriced_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *SavingsMissing
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetStoppedUnpriced() // Should return zero value
+	})
+
 }
 
 func TestSettersMarkExplicitSavingsMissing(t *testing.T) {
@@ -199719,6 +201609,37 @@ func TestSettersMarkExplicitSavingsMissing(t *testing.T) {
 
 		// Act
 		obj.SetVolumesOffBillSince(fernTestValueVolumesOffBillSince)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetStoppedUnpriced_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &SavingsMissing{}
+		var fernTestValueStoppedUnpriced *int
+
+		// Act
+		obj.SetStoppedUnpriced(fernTestValueStoppedUnpriced)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -260821,6 +262742,39 @@ func TestJSONMarshalingAzureSetupResponse(t *testing.T) {
 	})
 }
 
+func TestJSONMarshalingBlockedNamespace(t *testing.T) {
+	t.Run("MarshalUnmarshal", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &BlockedNamespace{}
+
+		// Act - Marshal to JSON
+		data, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed")
+		assert.NotNil(t, data, "marshaled data should not be nil")
+		assert.NotEmpty(t, data, "marshaled data should not be empty")
+
+		// Unmarshal back and verify round-trip
+		var unmarshaled BlockedNamespace
+		err = json.Unmarshal(data, &unmarshaled)
+		assert.NoError(t, err, "round-trip unmarshal should succeed")
+	})
+
+	t.Run("UnmarshalInvalidJSON", func(t *testing.T) {
+		t.Parallel()
+		var obj BlockedNamespace
+		err := json.Unmarshal([]byte(`{invalid json}`), &obj)
+		assert.Error(t, err, "unmarshaling invalid JSON should return an error")
+	})
+
+	t.Run("UnmarshalEmptyObject", func(t *testing.T) {
+		t.Parallel()
+		var obj BlockedNamespace
+		err := json.Unmarshal([]byte(`{}`), &obj)
+		assert.NoError(t, err, "unmarshaling empty object should succeed")
+	})
+}
+
 func TestJSONMarshalingBlockerTotals(t *testing.T) {
 	t.Run("MarshalUnmarshal", func(t *testing.T) {
 		t.Parallel()
@@ -266789,6 +268743,39 @@ func TestJSONMarshalingFleetNodePoolResponse(t *testing.T) {
 	t.Run("UnmarshalEmptyObject", func(t *testing.T) {
 		t.Parallel()
 		var obj FleetNodePoolResponse
+		err := json.Unmarshal([]byte(`{}`), &obj)
+		assert.NoError(t, err, "unmarshaling empty object should succeed")
+	})
+}
+
+func TestJSONMarshalingFleetRightsizingLever(t *testing.T) {
+	t.Run("MarshalUnmarshal", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &FleetRightsizingLever{}
+
+		// Act - Marshal to JSON
+		data, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed")
+		assert.NotNil(t, data, "marshaled data should not be nil")
+		assert.NotEmpty(t, data, "marshaled data should not be empty")
+
+		// Unmarshal back and verify round-trip
+		var unmarshaled FleetRightsizingLever
+		err = json.Unmarshal(data, &unmarshaled)
+		assert.NoError(t, err, "round-trip unmarshal should succeed")
+	})
+
+	t.Run("UnmarshalInvalidJSON", func(t *testing.T) {
+		t.Parallel()
+		var obj FleetRightsizingLever
+		err := json.Unmarshal([]byte(`{invalid json}`), &obj)
+		assert.Error(t, err, "unmarshaling invalid JSON should return an error")
+	})
+
+	t.Run("UnmarshalEmptyObject", func(t *testing.T) {
+		t.Parallel()
+		var obj FleetRightsizingLever
 		err := json.Unmarshal([]byte(`{}`), &obj)
 		assert.NoError(t, err, "unmarshaling empty object should succeed")
 	})
@@ -275191,6 +277178,39 @@ func TestJSONMarshalingRightsizingFrees(t *testing.T) {
 	})
 }
 
+func TestJSONMarshalingRightsizingLever(t *testing.T) {
+	t.Run("MarshalUnmarshal", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &RightsizingLever{}
+
+		// Act - Marshal to JSON
+		data, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed")
+		assert.NotNil(t, data, "marshaled data should not be nil")
+		assert.NotEmpty(t, data, "marshaled data should not be empty")
+
+		// Unmarshal back and verify round-trip
+		var unmarshaled RightsizingLever
+		err = json.Unmarshal(data, &unmarshaled)
+		assert.NoError(t, err, "round-trip unmarshal should succeed")
+	})
+
+	t.Run("UnmarshalInvalidJSON", func(t *testing.T) {
+		t.Parallel()
+		var obj RightsizingLever
+		err := json.Unmarshal([]byte(`{invalid json}`), &obj)
+		assert.Error(t, err, "unmarshaling invalid JSON should return an error")
+	})
+
+	t.Run("UnmarshalEmptyObject", func(t *testing.T) {
+		t.Parallel()
+		var obj RightsizingLever
+		err := json.Unmarshal([]byte(`{}`), &obj)
+		assert.NoError(t, err, "unmarshaling empty object should succeed")
+	})
+}
+
 func TestJSONMarshalingRotateCredentialRequest(t *testing.T) {
 	t.Run("MarshalUnmarshal", func(t *testing.T) {
 		t.Parallel()
@@ -280796,6 +282816,22 @@ func TestStringAzureSetupResponse(t *testing.T) {
 	})
 }
 
+func TestStringBlockedNamespace(t *testing.T) {
+	t.Run("StringMethod", func(t *testing.T) {
+		t.Parallel()
+		obj := &BlockedNamespace{}
+		result := obj.String()
+		assert.NotEmpty(t, result, "String() should return a non-empty representation")
+	})
+
+	t.Run("StringMethod_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *BlockedNamespace
+		result := obj.String()
+		assert.Equal(t, "<nil>", result, "String() should return <nil> for nil receiver")
+	})
+}
+
 func TestStringBlockerTotals(t *testing.T) {
 	t.Run("StringMethod", func(t *testing.T) {
 		t.Parallel()
@@ -283687,6 +285723,22 @@ func TestStringFleetNodePoolResponse(t *testing.T) {
 	t.Run("StringMethod_NilReceiver", func(t *testing.T) {
 		t.Parallel()
 		var obj *FleetNodePoolResponse
+		result := obj.String()
+		assert.Equal(t, "<nil>", result, "String() should return <nil> for nil receiver")
+	})
+}
+
+func TestStringFleetRightsizingLever(t *testing.T) {
+	t.Run("StringMethod", func(t *testing.T) {
+		t.Parallel()
+		obj := &FleetRightsizingLever{}
+		result := obj.String()
+		assert.NotEmpty(t, result, "String() should return a non-empty representation")
+	})
+
+	t.Run("StringMethod_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *FleetRightsizingLever
 		result := obj.String()
 		assert.Equal(t, "<nil>", result, "String() should return <nil> for nil receiver")
 	})
@@ -287767,6 +289819,22 @@ func TestStringRightsizingFrees(t *testing.T) {
 	t.Run("StringMethod_NilReceiver", func(t *testing.T) {
 		t.Parallel()
 		var obj *RightsizingFrees
+		result := obj.String()
+		assert.Equal(t, "<nil>", result, "String() should return <nil> for nil receiver")
+	})
+}
+
+func TestStringRightsizingLever(t *testing.T) {
+	t.Run("StringMethod", func(t *testing.T) {
+		t.Parallel()
+		obj := &RightsizingLever{}
+		result := obj.String()
+		assert.NotEmpty(t, result, "String() should return a non-empty representation")
+	})
+
+	t.Run("StringMethod_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *RightsizingLever
 		result := obj.String()
 		assert.Equal(t, "<nil>", result, "String() should return <nil> for nil receiver")
 	})
@@ -293968,6 +296036,84 @@ func TestEnumHeldResourcesMemorySetBy(t *testing.T) {
 	})
 }
 
+func TestEnumIndicatorCause(t *testing.T) {
+	t.Run("NewFromString_unschedulable", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewIndicatorCauseFromString("unschedulable")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, IndicatorCause("unschedulable"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_image_pull", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewIndicatorCauseFromString("image_pull")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, IndicatorCause("image_pull"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_config_missing", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewIndicatorCauseFromString("config_missing")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, IndicatorCause("config_missing"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_volume", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewIndicatorCauseFromString("volume")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, IndicatorCause("volume"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_sandbox", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewIndicatorCauseFromString("sandbox")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, IndicatorCause("sandbox"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_init_failing", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewIndicatorCauseFromString("init_failing")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, IndicatorCause("init_failing"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_crash", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewIndicatorCauseFromString("crash")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, IndicatorCause("crash"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_readiness_failing", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewIndicatorCauseFromString("readiness_failing")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, IndicatorCause("readiness_failing"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_unknown", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewIndicatorCauseFromString("unknown")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, IndicatorCause("unknown"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_Invalid", func(t *testing.T) {
+		_, err := NewIndicatorCauseFromString("invalid_value_that_does_not_exist")
+		assert.Error(t, err)
+	})
+
+	t.Run("Ptr", func(t *testing.T) {
+		val, err := NewIndicatorCauseFromString("unschedulable")
+		assert.NoError(t, err)
+		ptr := val.Ptr()
+		assert.NotNil(t, ptr)
+		assert.Equal(t, val, *ptr)
+	})
+}
+
 func TestEnumIndicatorCountID(t *testing.T) {
 	t.Run("NewFromString_oom", func(t *testing.T) {
 		t.Parallel()
@@ -294072,6 +296218,13 @@ func TestEnumIndicatorCountID(t *testing.T) {
 		val, err := NewIndicatorCountIDFromString("eviction")
 		assert.NoError(t, err, "valid enum value should not return error")
 		assert.Equal(t, IndicatorCountID("eviction"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_never_started", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewIndicatorCountIDFromString("never_started")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, IndicatorCountID("never_started"), val, "enum value should match expected wire value")
 	})
 
 	t.Run("NewFromString_no_ready_replica", func(t *testing.T) {
@@ -294277,6 +296430,13 @@ func TestEnumIndicatorID(t *testing.T) {
 		val, err := NewIndicatorIDFromString("eviction")
 		assert.NoError(t, err, "valid enum value should not return error")
 		assert.Equal(t, IndicatorID("eviction"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_never_started", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewIndicatorIDFromString("never_started")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, IndicatorID("never_started"), val, "enum value should match expected wire value")
 	})
 
 	t.Run("NewFromString_no_ready_replica", func(t *testing.T) {
@@ -300389,6 +302549,29 @@ func TestExtraPropertiesAzureSetupResponse(t *testing.T) {
 	})
 }
 
+func TestExtraPropertiesBlockedNamespace(t *testing.T) {
+	t.Run("GetExtraProperties", func(t *testing.T) {
+		t.Parallel()
+		obj := &BlockedNamespace{}
+		// Should not panic when calling GetExtraProperties()
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("GetExtraProperties() panicked: %v", r)
+			}
+		}()
+		extraProps := obj.GetExtraProperties()
+		// Result can be nil or an empty/non-empty map
+		_ = extraProps
+	})
+
+	t.Run("GetExtraProperties_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *BlockedNamespace
+		extraProps := obj.GetExtraProperties()
+		assert.Nil(t, extraProps, "nil receiver should return nil without panicking")
+	})
+}
+
 func TestExtraPropertiesBlockerTotals(t *testing.T) {
 	t.Run("GetExtraProperties", func(t *testing.T) {
 		t.Parallel()
@@ -304547,6 +306730,29 @@ func TestExtraPropertiesFleetNodePoolResponse(t *testing.T) {
 	t.Run("GetExtraProperties_NilReceiver", func(t *testing.T) {
 		t.Parallel()
 		var obj *FleetNodePoolResponse
+		extraProps := obj.GetExtraProperties()
+		assert.Nil(t, extraProps, "nil receiver should return nil without panicking")
+	})
+}
+
+func TestExtraPropertiesFleetRightsizingLever(t *testing.T) {
+	t.Run("GetExtraProperties", func(t *testing.T) {
+		t.Parallel()
+		obj := &FleetRightsizingLever{}
+		// Should not panic when calling GetExtraProperties()
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("GetExtraProperties() panicked: %v", r)
+			}
+		}()
+		extraProps := obj.GetExtraProperties()
+		// Result can be nil or an empty/non-empty map
+		_ = extraProps
+	})
+
+	t.Run("GetExtraProperties_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *FleetRightsizingLever
 		extraProps := obj.GetExtraProperties()
 		assert.Nil(t, extraProps, "nil receiver should return nil without panicking")
 	})
@@ -310412,6 +312618,29 @@ func TestExtraPropertiesRightsizingFrees(t *testing.T) {
 	t.Run("GetExtraProperties_NilReceiver", func(t *testing.T) {
 		t.Parallel()
 		var obj *RightsizingFrees
+		extraProps := obj.GetExtraProperties()
+		assert.Nil(t, extraProps, "nil receiver should return nil without panicking")
+	})
+}
+
+func TestExtraPropertiesRightsizingLever(t *testing.T) {
+	t.Run("GetExtraProperties", func(t *testing.T) {
+		t.Parallel()
+		obj := &RightsizingLever{}
+		// Should not panic when calling GetExtraProperties()
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("GetExtraProperties() panicked: %v", r)
+			}
+		}()
+		extraProps := obj.GetExtraProperties()
+		// Result can be nil or an empty/non-empty map
+		_ = extraProps
+	})
+
+	t.Run("GetExtraProperties_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *RightsizingLever
 		extraProps := obj.GetExtraProperties()
 		assert.Nil(t, extraProps, "nil receiver should return nil without panicking")
 	})

@@ -5578,6 +5578,140 @@ func (a *AzureSetupResponse) String() string {
 type BadRequest = *ErrorResponse
 
 var (
+	blockedNamespaceFieldClusterID        = big.NewInt(1 << 0)
+	blockedNamespaceFieldNamespace        = big.NewInt(1 << 1)
+	blockedNamespaceFieldCode             = big.NewInt(1 << 2)
+	blockedNamespaceFieldOtherRightsizers = big.NewInt(1 << 3)
+)
+
+type BlockedNamespace struct {
+	ClusterID string `json:"cluster_id" url:"cluster_id"`
+	Namespace string `json:"namespace" url:"namespace"`
+	// Why a namespace set to Automated does not act: the cluster's reason (no_component, component_silent, cluster_off) or the namespace's (other_rightsizer, labelled_off, not_permitted, approver_left), as the namespaces lists' automation_blocked_by names it
+	Code string `json:"code" url:"code"`
+	// With other_rightsizer, the tools that size the namespace's workloads and how many each sizes, so the reason can name the tool; empty otherwise
+	OtherRightsizers []*OtherRightsizer `json:"other_rightsizers,omitempty" url:"other_rightsizers,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (b *BlockedNamespace) GetClusterID() string {
+	if b == nil {
+		return ""
+	}
+	return b.ClusterID
+}
+
+func (b *BlockedNamespace) GetNamespace() string {
+	if b == nil {
+		return ""
+	}
+	return b.Namespace
+}
+
+func (b *BlockedNamespace) GetCode() string {
+	if b == nil {
+		return ""
+	}
+	return b.Code
+}
+
+func (b *BlockedNamespace) GetOtherRightsizers() []*OtherRightsizer {
+	if b == nil {
+		return nil
+	}
+	return b.OtherRightsizers
+}
+
+func (b *BlockedNamespace) GetExtraProperties() map[string]interface{} {
+	if b == nil {
+		return nil
+	}
+	return b.extraProperties
+}
+
+func (b *BlockedNamespace) require(field *big.Int) {
+	if b.explicitFields == nil {
+		b.explicitFields = big.NewInt(0)
+	}
+	b.explicitFields.Or(b.explicitFields, field)
+}
+
+// SetClusterID sets the ClusterID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BlockedNamespace) SetClusterID(clusterID string) {
+	b.ClusterID = clusterID
+	b.require(blockedNamespaceFieldClusterID)
+}
+
+// SetNamespace sets the Namespace field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BlockedNamespace) SetNamespace(namespace string) {
+	b.Namespace = namespace
+	b.require(blockedNamespaceFieldNamespace)
+}
+
+// SetCode sets the Code field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BlockedNamespace) SetCode(code string) {
+	b.Code = code
+	b.require(blockedNamespaceFieldCode)
+}
+
+// SetOtherRightsizers sets the OtherRightsizers field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BlockedNamespace) SetOtherRightsizers(otherRightsizers []*OtherRightsizer) {
+	b.OtherRightsizers = otherRightsizers
+	b.require(blockedNamespaceFieldOtherRightsizers)
+}
+
+func (b *BlockedNamespace) UnmarshalJSON(data []byte) error {
+	type unmarshaler BlockedNamespace
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*b = BlockedNamespace(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *b)
+	if err != nil {
+		return err
+	}
+	b.extraProperties = extraProperties
+	b.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (b *BlockedNamespace) MarshalJSON() ([]byte, error) {
+	type embed BlockedNamespace
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*b),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, b.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (b *BlockedNamespace) String() string {
+	if b == nil {
+		return "<nil>"
+	}
+	if len(b.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(b.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(b); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", b)
+}
+
+var (
 	blockerTotalsFieldNodesHeld                                    = big.NewInt(1 << 0)
 	blockerTotalsFieldPodsHeld                                     = big.NewInt(1 << 1)
 	blockerTotalsFieldNodesHeldUnpriced                            = big.NewInt(1 << 2)
@@ -10367,64 +10501,65 @@ var (
 	clusterItemFieldAutomationStatus           = big.NewInt(1 << 1)
 	clusterItemFieldWorkloadsNotReady          = big.NewInt(1 << 2)
 	clusterItemFieldAvailableSavingsMonthly    = big.NewInt(1 << 3)
-	clusterItemFieldAutomationNamespacesActing = big.NewInt(1 << 4)
-	clusterItemFieldAutomationNamespacesTotal  = big.NewInt(1 << 5)
-	clusterItemFieldLevers                     = big.NewInt(1 << 6)
-	clusterItemFieldOtherSavings               = big.NewInt(1 << 7)
-	clusterItemFieldMonthlyCost                = big.NewInt(1 << 8)
-	clusterItemFieldRealized                   = big.NewInt(1 << 9)
-	clusterItemFieldID                         = big.NewInt(1 << 10)
-	clusterItemFieldName                       = big.NewInt(1 << 11)
-	clusterItemFieldUID                        = big.NewInt(1 << 12)
-	clusterItemFieldConnectedAt                = big.NewInt(1 << 13)
-	clusterItemFieldCollectors                 = big.NewInt(1 << 14)
-	clusterItemFieldAgentCPUSetElsewhere       = big.NewInt(1 << 15)
-	clusterItemFieldProvider                   = big.NewInt(1 << 16)
-	clusterItemFieldRegion                     = big.NewInt(1 << 17)
-	clusterItemFieldAccountID                  = big.NewInt(1 << 18)
-	clusterItemFieldK8SVersion                 = big.NewInt(1 << 19)
-	clusterItemFieldAgentVersion               = big.NewInt(1 << 20)
-	clusterItemFieldLatestAgentVersion         = big.NewInt(1 << 21)
-	clusterItemFieldMetricsSource              = big.NewInt(1 << 22)
-	clusterItemFieldStatus                     = big.NewInt(1 << 23)
-	clusterItemFieldSource                     = big.NewInt(1 << 24)
-	clusterItemFieldLastHeartbeatAt            = big.NewInt(1 << 25)
-	clusterItemFieldLastBatchAt                = big.NewInt(1 << 26)
-	clusterItemFieldUnreportedLists            = big.NewInt(1 << 27)
-	clusterItemFieldLiveNodeCount              = big.NewInt(1 << 28)
-	clusterItemFieldLivePodCount               = big.NewInt(1 << 29)
-	clusterItemFieldNodeCount                  = big.NewInt(1 << 30)
-	clusterItemFieldNamespaceCount             = big.NewInt(1 << 31)
-	clusterItemFieldNamespacesEnabled          = big.NewInt(1 << 32)
-	clusterItemFieldWorkloadCount              = big.NewInt(1 << 33)
-	clusterItemFieldPodCount                   = big.NewInt(1 << 34)
-	clusterItemFieldCPU                        = big.NewInt(1 << 35)
-	clusterItemFieldMemory                     = big.NewInt(1 << 36)
-	clusterItemFieldCost                       = big.NewInt(1 << 37)
-	clusterItemFieldCPUCost                    = big.NewInt(1 << 38)
-	clusterItemFieldMemoryCost                 = big.NewInt(1 << 39)
-	clusterItemFieldStorageCost                = big.NewInt(1 << 40)
-	clusterItemFieldPotentialSavingsMonthly    = big.NewInt(1 << 41)
-	clusterItemFieldIdleCost                   = big.NewInt(1 << 42)
-	clusterItemFieldCostNet                    = big.NewInt(1 << 43)
-	clusterItemFieldIdleCostNet                = big.NewInt(1 << 44)
-	clusterItemFieldIdleShare                  = big.NewInt(1 << 45)
-	clusterItemFieldCPUEfficiency              = big.NewInt(1 << 46)
-	clusterItemFieldMemoryEfficiency           = big.NewInt(1 << 47)
-	clusterItemFieldEfficiency                 = big.NewInt(1 << 48)
-	clusterItemFieldCostBasis                  = big.NewInt(1 << 49)
-	clusterItemFieldPricedThrough              = big.NewInt(1 << 50)
-	clusterItemFieldBillStatus                 = big.NewInt(1 << 51)
-	clusterItemFieldBillExpectedBy             = big.NewInt(1 << 52)
-	clusterItemFieldCostChangePct              = big.NewInt(1 << 53)
-	clusterItemFieldWaste                      = big.NewInt(1 << 54)
-	clusterItemFieldNetwork                    = big.NewInt(1 << 55)
-	clusterItemFieldReliability                = big.NewInt(1 << 56)
-	clusterItemFieldWorkloadsAtRisk            = big.NewInt(1 << 57)
-	clusterItemFieldHealth                     = big.NewInt(1 << 58)
-	clusterItemFieldKarpenter                  = big.NewInt(1 << 59)
-	clusterItemFieldCo2EKg                     = big.NewInt(1 << 60)
-	clusterItemFieldCo2EMethod                 = big.NewInt(1 << 61)
+	clusterItemFieldAutomationNamespacesSet    = big.NewInt(1 << 4)
+	clusterItemFieldAutomationNamespacesActing = big.NewInt(1 << 5)
+	clusterItemFieldAutomationNamespacesTotal  = big.NewInt(1 << 6)
+	clusterItemFieldLevers                     = big.NewInt(1 << 7)
+	clusterItemFieldOtherSavings               = big.NewInt(1 << 8)
+	clusterItemFieldMonthlyCost                = big.NewInt(1 << 9)
+	clusterItemFieldRealized                   = big.NewInt(1 << 10)
+	clusterItemFieldID                         = big.NewInt(1 << 11)
+	clusterItemFieldName                       = big.NewInt(1 << 12)
+	clusterItemFieldUID                        = big.NewInt(1 << 13)
+	clusterItemFieldConnectedAt                = big.NewInt(1 << 14)
+	clusterItemFieldCollectors                 = big.NewInt(1 << 15)
+	clusterItemFieldAgentCPUSetElsewhere       = big.NewInt(1 << 16)
+	clusterItemFieldProvider                   = big.NewInt(1 << 17)
+	clusterItemFieldRegion                     = big.NewInt(1 << 18)
+	clusterItemFieldAccountID                  = big.NewInt(1 << 19)
+	clusterItemFieldK8SVersion                 = big.NewInt(1 << 20)
+	clusterItemFieldAgentVersion               = big.NewInt(1 << 21)
+	clusterItemFieldLatestAgentVersion         = big.NewInt(1 << 22)
+	clusterItemFieldMetricsSource              = big.NewInt(1 << 23)
+	clusterItemFieldStatus                     = big.NewInt(1 << 24)
+	clusterItemFieldSource                     = big.NewInt(1 << 25)
+	clusterItemFieldLastHeartbeatAt            = big.NewInt(1 << 26)
+	clusterItemFieldLastBatchAt                = big.NewInt(1 << 27)
+	clusterItemFieldUnreportedLists            = big.NewInt(1 << 28)
+	clusterItemFieldLiveNodeCount              = big.NewInt(1 << 29)
+	clusterItemFieldLivePodCount               = big.NewInt(1 << 30)
+	clusterItemFieldNodeCount                  = big.NewInt(1 << 31)
+	clusterItemFieldNamespaceCount             = big.NewInt(1 << 32)
+	clusterItemFieldNamespacesEnabled          = big.NewInt(1 << 33)
+	clusterItemFieldWorkloadCount              = big.NewInt(1 << 34)
+	clusterItemFieldPodCount                   = big.NewInt(1 << 35)
+	clusterItemFieldCPU                        = big.NewInt(1 << 36)
+	clusterItemFieldMemory                     = big.NewInt(1 << 37)
+	clusterItemFieldCost                       = big.NewInt(1 << 38)
+	clusterItemFieldCPUCost                    = big.NewInt(1 << 39)
+	clusterItemFieldMemoryCost                 = big.NewInt(1 << 40)
+	clusterItemFieldStorageCost                = big.NewInt(1 << 41)
+	clusterItemFieldPotentialSavingsMonthly    = big.NewInt(1 << 42)
+	clusterItemFieldIdleCost                   = big.NewInt(1 << 43)
+	clusterItemFieldCostNet                    = big.NewInt(1 << 44)
+	clusterItemFieldIdleCostNet                = big.NewInt(1 << 45)
+	clusterItemFieldIdleShare                  = big.NewInt(1 << 46)
+	clusterItemFieldCPUEfficiency              = big.NewInt(1 << 47)
+	clusterItemFieldMemoryEfficiency           = big.NewInt(1 << 48)
+	clusterItemFieldEfficiency                 = big.NewInt(1 << 49)
+	clusterItemFieldCostBasis                  = big.NewInt(1 << 50)
+	clusterItemFieldPricedThrough              = big.NewInt(1 << 51)
+	clusterItemFieldBillStatus                 = big.NewInt(1 << 52)
+	clusterItemFieldBillExpectedBy             = big.NewInt(1 << 53)
+	clusterItemFieldCostChangePct              = big.NewInt(1 << 54)
+	clusterItemFieldWaste                      = big.NewInt(1 << 55)
+	clusterItemFieldNetwork                    = big.NewInt(1 << 56)
+	clusterItemFieldReliability                = big.NewInt(1 << 57)
+	clusterItemFieldWorkloadsAtRisk            = big.NewInt(1 << 58)
+	clusterItemFieldHealth                     = big.NewInt(1 << 59)
+	clusterItemFieldKarpenter                  = big.NewInt(1 << 60)
+	clusterItemFieldCo2EKg                     = big.NewInt(1 << 61)
+	clusterItemFieldCo2EMethod                 = big.NewInt(1 << 62)
 )
 
 type ClusterItem struct {
@@ -10432,10 +10567,12 @@ type ClusterItem struct {
 	State *ClusterItemState `json:"state,omitempty" url:"state,omitempty"`
 	// on when the automation acts in a namespace, off when its component runs and acts nowhere, none without it
 	AutomationStatus *ClusterItemAutomationStatus `json:"automation_status,omitempty" url:"automation_status,omitempty"`
-	// The current workloads with no ready replica now, a crash loop included
+	// The current workloads with no ready replica now, a crash loop and a workload that never started included
 	WorkloadsNotReady *int `json:"workloads_not_ready,omitempty" url:"workloads_not_ready,omitempty"`
 	// What can be saved now a month, GET /savings' totals.monthly: the available recommendations (as the savings page's Available tab counts them), plus the workloads that want replicas and have had none ready for a day and the nodes only they hold. The nodes other pods hold are not in it (levelfour-api#2203)
 	AvailableSavingsMonthly *float64 `json:"available_savings_monthly,omitempty" url:"available_savings_monthly,omitempty"`
+	// The namespaces set to Automated, whether or not they act (dashboard#1699)
+	AutomationNamespacesSet *int `json:"automation_namespaces_set,omitempty" url:"automation_namespaces_set,omitempty"`
 	// The namespaces the automation applies changes in by itself, as the cluster summary counts
 	AutomationNamespacesActing *int `json:"automation_namespaces_acting,omitempty" url:"automation_namespaces_acting,omitempty"`
 	// The namespaces the Automation tab lists
@@ -10443,7 +10580,7 @@ type ClusterItem struct {
 	Levers                    *ClusterLevers `json:"levers,omitempty" url:"levers,omitempty"`
 	// The available recommendations that are not a container change, so no switch turns them on: an HPA's bounds, an idle workload, a NodePool, node group or claim. With rightsizing and consolidation they add up to available_savings_monthly
 	OtherSavings *OtherSavings `json:"other_savings,omitempty" url:"other_savings,omitempty"`
-	// This month's forecast of the cluster's node compute, as the summary's compute.forecast_month
+	// What the cluster's node compute costs a month at its run rate: its pace (the average of the last 7 complete days the bill priced and the agent watched every hour, at least 3 of them) made 30 days, the base its Savings card divides by; null with fewer than 3 such days or nothing priced in the last week
 	MonthlyCost *float64 `json:"monthly_cost,omitempty" url:"monthly_cost,omitempty"`
 	// What the verified changes saved (GET /v1/k8s/realized); null when nothing is verified
 	Realized *KubernetesRealized `json:"realized,omitempty" url:"realized,omitempty"`
@@ -10562,6 +10699,13 @@ func (c *ClusterItem) GetAvailableSavingsMonthly() *float64 {
 		return nil
 	}
 	return c.AvailableSavingsMonthly
+}
+
+func (c *ClusterItem) GetAutomationNamespacesSet() *int {
+	if c == nil {
+		return nil
+	}
+	return c.AutomationNamespacesSet
 }
 
 func (c *ClusterItem) GetAutomationNamespacesActing() *int {
@@ -11010,6 +11154,13 @@ func (c *ClusterItem) SetWorkloadsNotReady(workloadsNotReady *int) {
 func (c *ClusterItem) SetAvailableSavingsMonthly(availableSavingsMonthly *float64) {
 	c.AvailableSavingsMonthly = availableSavingsMonthly
 	c.require(clusterItemFieldAvailableSavingsMonthly)
+}
+
+// SetAutomationNamespacesSet sets the AutomationNamespacesSet field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClusterItem) SetAutomationNamespacesSet(automationNamespacesSet *int) {
+	c.AutomationNamespacesSet = automationNamespacesSet
+	c.require(clusterItemFieldAutomationNamespacesSet)
 }
 
 // SetAutomationNamespacesActing sets the AutomationNamespacesActing field and marks it as non-optional;
@@ -11662,8 +11813,8 @@ var (
 )
 
 type ClusterLevers struct {
-	// On where the automation applies changes by itself in a namespace; yields the available container recommendations, the changes the automation makes; counts the namespaces it acts in of the ones it lists
-	Rightsizing *Lever `json:"rightsizing" url:"rightsizing"`
+	// On while the cluster's automation runs: its component reporting, and enabled and not paused, or turned on by the object that sets it; false otherwise, reporting telling a silent component from none. Yields the available container recommendations, the changes the automation makes; counts the namespaces it acts in of the ones it lists, and names the ones set to Automated that do not act (dashboard#1699)
+	Rightsizing *RightsizingLever `json:"rightsizing" url:"rightsizing"`
 	// On when a Karpenter NodePool removes underused nodes (consolidationPolicy not WhenEmpty, consolidateAfter not Never) or Cluster Autoscaler runs, its scale-down on by default since the agent reports no flags; false when every NodePool keeps them and Cluster Autoscaler does not run; null with neither. Counts the held nodes that would go of the held nodes at the latest batch, as the cluster's Nodes tab counts them. Yields the window's average a month of what the held nodes that would go and no recommendation covers cost, over the hours ingest worked them out in, and counts the changes that free them, as GET /clusters/{cluster_id}/consolidation-changes lists and totals them
 	Consolidation *ConsolidationLever `json:"consolidation" url:"consolidation"`
 	// On when a node runs on Spot at the latest batch; counts the Spot nodes of the nodes. Its saving is null: no estimate of moving to Spot exists apart from a pool's rightsizing. With no node up at the latest batch (agentless, or not reporting yet), on and the node counts of spot and consolidation are null
@@ -11676,7 +11827,7 @@ type ClusterLevers struct {
 	rawJSON         json.RawMessage
 }
 
-func (c *ClusterLevers) GetRightsizing() *Lever {
+func (c *ClusterLevers) GetRightsizing() *RightsizingLever {
 	if c == nil {
 		return nil
 	}
@@ -11713,7 +11864,7 @@ func (c *ClusterLevers) require(field *big.Int) {
 
 // SetRightsizing sets the Rightsizing field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *ClusterLevers) SetRightsizing(rightsizing *Lever) {
+func (c *ClusterLevers) SetRightsizing(rightsizing *RightsizingLever) {
 	c.Rightsizing = rightsizing
 	c.require(clusterLeversFieldRightsizing)
 }
@@ -12143,43 +12294,44 @@ var (
 	clusterSummaryFieldLevers                     = big.NewInt(1 << 1)
 	clusterSummaryFieldOtherSavings               = big.NewInt(1 << 2)
 	clusterSummaryFieldRealized                   = big.NewInt(1 << 3)
-	clusterSummaryFieldAutomationNamespacesActing = big.NewInt(1 << 4)
-	clusterSummaryFieldAutomationNamespacesTotal  = big.NewInt(1 << 5)
-	clusterSummaryFieldAsOf                       = big.NewInt(1 << 6)
-	clusterSummaryFieldUnreportedLists            = big.NewInt(1 << 7)
-	clusterSummaryFieldTotalCost                  = big.NewInt(1 << 8)
-	clusterSummaryFieldIdleCost                   = big.NewInt(1 << 9)
-	clusterSummaryFieldIdleShare                  = big.NewInt(1 << 10)
-	clusterSummaryFieldSystemCost                 = big.NewInt(1 << 11)
-	clusterSummaryFieldTotalCostNet               = big.NewInt(1 << 12)
-	clusterSummaryFieldIdleCostNet                = big.NewInt(1 << 13)
-	clusterSummaryFieldSystemCostNet              = big.NewInt(1 << 14)
-	clusterSummaryFieldCPUEfficiency              = big.NewInt(1 << 15)
-	clusterSummaryFieldMemoryEfficiency           = big.NewInt(1 << 16)
-	clusterSummaryFieldCostBasis                  = big.NewInt(1 << 17)
-	clusterSummaryFieldPricedThrough              = big.NewInt(1 << 18)
-	clusterSummaryFieldBillStatus                 = big.NewInt(1 << 19)
-	clusterSummaryFieldBillExpectedBy             = big.NewInt(1 << 20)
-	clusterSummaryFieldNodesByPurchaseType        = big.NewInt(1 << 21)
-	clusterSummaryFieldWorkloadsAtRisk            = big.NewInt(1 << 22)
-	clusterSummaryFieldPodsPending                = big.NewInt(1 << 23)
-	clusterSummaryFieldNodeCount                  = big.NewInt(1 << 24)
-	clusterSummaryFieldNamespaceCount             = big.NewInt(1 << 25)
-	clusterSummaryFieldNamespacesEnabled          = big.NewInt(1 << 26)
-	clusterSummaryFieldWorkloadCount              = big.NewInt(1 << 27)
-	clusterSummaryFieldPvcCount                   = big.NewInt(1 << 28)
-	clusterSummaryFieldPotentialSavings           = big.NewInt(1 << 29)
-	clusterSummaryFieldRightsizingFrees           = big.NewInt(1 << 30)
-	clusterSummaryFieldOffNamespacesWaste         = big.NewInt(1 << 31)
-	clusterSummaryFieldPurchaseBalance            = big.NewInt(1 << 32)
-	clusterSummaryFieldPods                       = big.NewInt(1 << 33)
-	clusterSummaryFieldWorkloadsByKind            = big.NewInt(1 << 34)
-	clusterSummaryFieldWorkloadNamespaceCount     = big.NewInt(1 << 35)
-	clusterSummaryFieldAutoscalers                = big.NewInt(1 << 36)
-	clusterSummaryFieldFixedReplicaCount          = big.NewInt(1 << 37)
-	clusterSummaryFieldCompute                    = big.NewInt(1 << 38)
-	clusterSummaryFieldCPUUsedP95Milli            = big.NewInt(1 << 39)
-	clusterSummaryFieldMemoryUsedP95Bytes         = big.NewInt(1 << 40)
+	clusterSummaryFieldAutomationNamespacesSet    = big.NewInt(1 << 4)
+	clusterSummaryFieldAutomationNamespacesActing = big.NewInt(1 << 5)
+	clusterSummaryFieldAutomationNamespacesTotal  = big.NewInt(1 << 6)
+	clusterSummaryFieldAsOf                       = big.NewInt(1 << 7)
+	clusterSummaryFieldUnreportedLists            = big.NewInt(1 << 8)
+	clusterSummaryFieldTotalCost                  = big.NewInt(1 << 9)
+	clusterSummaryFieldIdleCost                   = big.NewInt(1 << 10)
+	clusterSummaryFieldIdleShare                  = big.NewInt(1 << 11)
+	clusterSummaryFieldSystemCost                 = big.NewInt(1 << 12)
+	clusterSummaryFieldTotalCostNet               = big.NewInt(1 << 13)
+	clusterSummaryFieldIdleCostNet                = big.NewInt(1 << 14)
+	clusterSummaryFieldSystemCostNet              = big.NewInt(1 << 15)
+	clusterSummaryFieldCPUEfficiency              = big.NewInt(1 << 16)
+	clusterSummaryFieldMemoryEfficiency           = big.NewInt(1 << 17)
+	clusterSummaryFieldCostBasis                  = big.NewInt(1 << 18)
+	clusterSummaryFieldPricedThrough              = big.NewInt(1 << 19)
+	clusterSummaryFieldBillStatus                 = big.NewInt(1 << 20)
+	clusterSummaryFieldBillExpectedBy             = big.NewInt(1 << 21)
+	clusterSummaryFieldNodesByPurchaseType        = big.NewInt(1 << 22)
+	clusterSummaryFieldWorkloadsAtRisk            = big.NewInt(1 << 23)
+	clusterSummaryFieldPodsPending                = big.NewInt(1 << 24)
+	clusterSummaryFieldNodeCount                  = big.NewInt(1 << 25)
+	clusterSummaryFieldNamespaceCount             = big.NewInt(1 << 26)
+	clusterSummaryFieldNamespacesEnabled          = big.NewInt(1 << 27)
+	clusterSummaryFieldWorkloadCount              = big.NewInt(1 << 28)
+	clusterSummaryFieldPvcCount                   = big.NewInt(1 << 29)
+	clusterSummaryFieldPotentialSavings           = big.NewInt(1 << 30)
+	clusterSummaryFieldRightsizingFrees           = big.NewInt(1 << 31)
+	clusterSummaryFieldOffNamespacesWaste         = big.NewInt(1 << 32)
+	clusterSummaryFieldPurchaseBalance            = big.NewInt(1 << 33)
+	clusterSummaryFieldPods                       = big.NewInt(1 << 34)
+	clusterSummaryFieldWorkloadsByKind            = big.NewInt(1 << 35)
+	clusterSummaryFieldWorkloadNamespaceCount     = big.NewInt(1 << 36)
+	clusterSummaryFieldAutoscalers                = big.NewInt(1 << 37)
+	clusterSummaryFieldFixedReplicaCount          = big.NewInt(1 << 38)
+	clusterSummaryFieldCompute                    = big.NewInt(1 << 39)
+	clusterSummaryFieldCPUUsedP95Milli            = big.NewInt(1 << 40)
+	clusterSummaryFieldMemoryUsedP95Bytes         = big.NewInt(1 << 41)
 )
 
 type ClusterSummary struct {
@@ -12190,6 +12342,8 @@ type ClusterSummary struct {
 	OtherSavings *OtherSavings `json:"other_savings,omitempty" url:"other_savings,omitempty"`
 	// What the verified changes saved (GET /v1/k8s/realized); null when nothing is verified
 	Realized *KubernetesRealized `json:"realized,omitempty" url:"realized,omitempty"`
+	// The namespaces set to Automated, whether or not they act (dashboard#1699)
+	AutomationNamespacesSet *int `json:"automation_namespaces_set,omitempty" url:"automation_namespaces_set,omitempty"`
 	// Namespaces where the automation applies changes by itself: apply mode, not opted out by the levelfour.ai/automation=off label, in the Helm install's namespaces, recommendations on, sized by no other tool, not being taken over and not paused because the approver left; 0 while the cluster's automation is off or paused. Null when no cluster has the automation component
 	AutomationNamespacesActing *int `json:"automation_namespaces_acting,omitempty" url:"automation_namespaces_acting,omitempty"`
 	// The namespaces the Automation tab lists: the current ones, system namespaces left out. Null when no cluster has the automation component
@@ -12285,6 +12439,13 @@ func (c *ClusterSummary) GetRealized() *KubernetesRealized {
 		return nil
 	}
 	return c.Realized
+}
+
+func (c *ClusterSummary) GetAutomationNamespacesSet() *int {
+	if c == nil {
+		return nil
+	}
+	return c.AutomationNamespacesSet
 }
 
 func (c *ClusterSummary) GetAutomationNamespacesActing() *int {
@@ -12586,6 +12747,13 @@ func (c *ClusterSummary) SetOtherSavings(otherSavings *OtherSavings) {
 func (c *ClusterSummary) SetRealized(realized *KubernetesRealized) {
 	c.Realized = realized
 	c.require(clusterSummaryFieldRealized)
+}
+
+// SetAutomationNamespacesSet sets the AutomationNamespacesSet field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClusterSummary) SetAutomationNamespacesSet(automationNamespacesSet *int) {
+	c.AutomationNamespacesSet = automationNamespacesSet
+	c.require(clusterSummaryFieldAutomationNamespacesSet)
 }
 
 // SetAutomationNamespacesActing sets the AutomationNamespacesActing field and marks it as non-optional;
@@ -32447,7 +32615,7 @@ var (
 )
 
 type FailingShare struct {
-	// Current workloads that fail now: no replica ready in two batches in a row (the no_ready_replica and crash_looping indicators), or a container restarting at a crash loop's pace in the window's last two days, ready replica or not (the restarts indicator at high)
+	// Current workloads that fail now: no replica ready in two batches in a row (the never_started, no_ready_replica and crash_looping indicators), or a container restarting at a crash loop's pace in the window's last two days, ready replica or not (the restarts indicator at high)
 	Workloads int `json:"workloads" url:"workloads"`
 	// Their restarts in the window: a crash loop restarts every few minutes
 	Restarts int `json:"restarts" url:"restarts"`
@@ -34461,18 +34629,21 @@ func (f *FleetConsolidationChangesResponse) String() string {
 }
 
 var (
-	fleetConsolidationLeverFieldClustersOn = big.NewInt(1 << 0)
-	fleetConsolidationLeverFieldClusters   = big.NewInt(1 << 1)
-	fleetConsolidationLeverFieldMonthly    = big.NewInt(1 << 2)
-	fleetConsolidationLeverFieldCount      = big.NewInt(1 << 3)
-	fleetConsolidationLeverFieldMonthlyNet = big.NewInt(1 << 4)
-	fleetConsolidationLeverFieldChanges    = big.NewInt(1 << 5)
+	fleetConsolidationLeverFieldClustersOn      = big.NewInt(1 << 0)
+	fleetConsolidationLeverFieldClustersUnknown = big.NewInt(1 << 1)
+	fleetConsolidationLeverFieldClusters        = big.NewInt(1 << 2)
+	fleetConsolidationLeverFieldMonthly         = big.NewInt(1 << 3)
+	fleetConsolidationLeverFieldCount           = big.NewInt(1 << 4)
+	fleetConsolidationLeverFieldMonthlyNet      = big.NewInt(1 << 5)
+	fleetConsolidationLeverFieldChanges         = big.NewInt(1 << 6)
 )
 
 type FleetConsolidationLever struct {
 	// The clusters it is on in
 	ClustersOn int `json:"clusters_on" url:"clusters_on"`
-	Clusters   int `json:"clusters" url:"clusters"`
+	// The clusters it cannot be told for (on null), so a fleet of one reads as its cluster does (dashboard#1699)
+	ClustersUnknown *int `json:"clusters_unknown,omitempty" url:"clusters_unknown,omitempty"`
+	Clusters        int  `json:"clusters" url:"clusters"`
 	// What it yields a month, added up
 	Monthly *float64 `json:"monthly,omitempty" url:"monthly,omitempty"`
 	// Its counts added up; null when no cluster has them
@@ -34494,6 +34665,13 @@ func (f *FleetConsolidationLever) GetClustersOn() int {
 		return 0
 	}
 	return f.ClustersOn
+}
+
+func (f *FleetConsolidationLever) GetClustersUnknown() *int {
+	if f == nil {
+		return nil
+	}
+	return f.ClustersUnknown
 }
 
 func (f *FleetConsolidationLever) GetClusters() int {
@@ -34550,6 +34728,13 @@ func (f *FleetConsolidationLever) require(field *big.Int) {
 func (f *FleetConsolidationLever) SetClustersOn(clustersOn int) {
 	f.ClustersOn = clustersOn
 	f.require(fleetConsolidationLeverFieldClustersOn)
+}
+
+// SetClustersUnknown sets the ClustersUnknown field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FleetConsolidationLever) SetClustersUnknown(clustersUnknown *int) {
+	f.ClustersUnknown = clustersUnknown
+	f.require(fleetConsolidationLeverFieldClustersUnknown)
 }
 
 // SetClusters sets the Clusters field and marks it as non-optional;
@@ -35613,16 +35798,19 @@ func (f *FleetLabelKeysResponse) String() string {
 }
 
 var (
-	fleetLeverFieldClustersOn = big.NewInt(1 << 0)
-	fleetLeverFieldClusters   = big.NewInt(1 << 1)
-	fleetLeverFieldMonthly    = big.NewInt(1 << 2)
-	fleetLeverFieldCount      = big.NewInt(1 << 3)
+	fleetLeverFieldClustersOn      = big.NewInt(1 << 0)
+	fleetLeverFieldClustersUnknown = big.NewInt(1 << 1)
+	fleetLeverFieldClusters        = big.NewInt(1 << 2)
+	fleetLeverFieldMonthly         = big.NewInt(1 << 3)
+	fleetLeverFieldCount           = big.NewInt(1 << 4)
 )
 
 type FleetLever struct {
 	// The clusters it is on in
 	ClustersOn int `json:"clusters_on" url:"clusters_on"`
-	Clusters   int `json:"clusters" url:"clusters"`
+	// The clusters it cannot be told for (on null), so a fleet of one reads as its cluster does (dashboard#1699)
+	ClustersUnknown *int `json:"clusters_unknown,omitempty" url:"clusters_unknown,omitempty"`
+	Clusters        int  `json:"clusters" url:"clusters"`
 	// What it yields a month, added up
 	Monthly *float64 `json:"monthly,omitempty" url:"monthly,omitempty"`
 	// Its counts added up; null when no cluster has them
@@ -35640,6 +35828,13 @@ func (f *FleetLever) GetClustersOn() int {
 		return 0
 	}
 	return f.ClustersOn
+}
+
+func (f *FleetLever) GetClustersUnknown() *int {
+	if f == nil {
+		return nil
+	}
+	return f.ClustersUnknown
 }
 
 func (f *FleetLever) GetClusters() int {
@@ -35682,6 +35877,13 @@ func (f *FleetLever) require(field *big.Int) {
 func (f *FleetLever) SetClustersOn(clustersOn int) {
 	f.ClustersOn = clustersOn
 	f.require(fleetLeverFieldClustersOn)
+}
+
+// SetClustersUnknown sets the ClustersUnknown field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FleetLever) SetClustersUnknown(clustersUnknown *int) {
+	f.ClustersUnknown = clustersUnknown
+	f.require(fleetLeverFieldClustersUnknown)
 }
 
 // SetClusters sets the Clusters field and marks it as non-optional;
@@ -35754,7 +35956,7 @@ var (
 )
 
 type FleetLevers struct {
-	Rightsizing   *FleetLever              `json:"rightsizing" url:"rightsizing"`
+	Rightsizing   *FleetRightsizingLever   `json:"rightsizing" url:"rightsizing"`
 	Consolidation *FleetConsolidationLever `json:"consolidation" url:"consolidation"`
 	Spot          *FleetLever              `json:"spot" url:"spot"`
 
@@ -35765,7 +35967,7 @@ type FleetLevers struct {
 	rawJSON         json.RawMessage
 }
 
-func (f *FleetLevers) GetRightsizing() *FleetLever {
+func (f *FleetLevers) GetRightsizing() *FleetRightsizingLever {
 	if f == nil {
 		return nil
 	}
@@ -35802,7 +36004,7 @@ func (f *FleetLevers) require(field *big.Int) {
 
 // SetRightsizing sets the Rightsizing field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (f *FleetLevers) SetRightsizing(rightsizing *FleetLever) {
+func (f *FleetLevers) SetRightsizing(rightsizing *FleetRightsizingLever) {
 	f.Rightsizing = rightsizing
 	f.require(fleetLeversFieldRightsizing)
 }
@@ -38284,6 +38486,234 @@ func (f *FleetNodePoolResponse) String() string {
 	return fmt.Sprintf("%#v", f)
 }
 
+var (
+	fleetRightsizingLeverFieldClustersOn      = big.NewInt(1 << 0)
+	fleetRightsizingLeverFieldClustersUnknown = big.NewInt(1 << 1)
+	fleetRightsizingLeverFieldClusters        = big.NewInt(1 << 2)
+	fleetRightsizingLeverFieldMonthly         = big.NewInt(1 << 3)
+	fleetRightsizingLeverFieldCount           = big.NewInt(1 << 4)
+	fleetRightsizingLeverFieldSet             = big.NewInt(1 << 5)
+	fleetRightsizingLeverFieldBlocked         = big.NewInt(1 << 6)
+	fleetRightsizingLeverFieldNotReporting    = big.NewInt(1 << 7)
+	fleetRightsizingLeverFieldLastSeenAt      = big.NewInt(1 << 8)
+)
+
+type FleetRightsizingLever struct {
+	// The clusters it is on in
+	ClustersOn int `json:"clusters_on" url:"clusters_on"`
+	// The clusters it cannot be told for (on null), so a fleet of one reads as its cluster does (dashboard#1699)
+	ClustersUnknown *int `json:"clusters_unknown,omitempty" url:"clusters_unknown,omitempty"`
+	Clusters        int  `json:"clusters" url:"clusters"`
+	// What it yields a month, added up
+	Monthly *float64 `json:"monthly,omitempty" url:"monthly,omitempty"`
+	// Its counts added up; null when no cluster has them
+	Count *LeverCount `json:"count,omitempty" url:"count,omitempty"`
+	// The namespaces set to Automated, added up over the clusters
+	Set *int `json:"set,omitempty" url:"set,omitempty"`
+	// Each cluster's namespaces set to Automated that do not act, and why
+	Blocked []*BlockedNamespace `json:"blocked,omitempty" url:"blocked,omitempty"`
+	// The clusters whose automation component does not report
+	NotReporting *int `json:"not_reporting,omitempty" url:"not_reporting,omitempty"`
+	// The earliest last report among the clusters whose component does not report; null with none
+	LastSeenAt *time.Time `json:"last_seen_at,omitempty" url:"last_seen_at,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (f *FleetRightsizingLever) GetClustersOn() int {
+	if f == nil {
+		return 0
+	}
+	return f.ClustersOn
+}
+
+func (f *FleetRightsizingLever) GetClustersUnknown() *int {
+	if f == nil {
+		return nil
+	}
+	return f.ClustersUnknown
+}
+
+func (f *FleetRightsizingLever) GetClusters() int {
+	if f == nil {
+		return 0
+	}
+	return f.Clusters
+}
+
+func (f *FleetRightsizingLever) GetMonthly() *float64 {
+	if f == nil {
+		return nil
+	}
+	return f.Monthly
+}
+
+func (f *FleetRightsizingLever) GetCount() *LeverCount {
+	if f == nil {
+		return nil
+	}
+	return f.Count
+}
+
+func (f *FleetRightsizingLever) GetSet() *int {
+	if f == nil {
+		return nil
+	}
+	return f.Set
+}
+
+func (f *FleetRightsizingLever) GetBlocked() []*BlockedNamespace {
+	if f == nil {
+		return nil
+	}
+	return f.Blocked
+}
+
+func (f *FleetRightsizingLever) GetNotReporting() *int {
+	if f == nil {
+		return nil
+	}
+	return f.NotReporting
+}
+
+func (f *FleetRightsizingLever) GetLastSeenAt() *time.Time {
+	if f == nil {
+		return nil
+	}
+	return f.LastSeenAt
+}
+
+func (f *FleetRightsizingLever) GetExtraProperties() map[string]interface{} {
+	if f == nil {
+		return nil
+	}
+	return f.extraProperties
+}
+
+func (f *FleetRightsizingLever) require(field *big.Int) {
+	if f.explicitFields == nil {
+		f.explicitFields = big.NewInt(0)
+	}
+	f.explicitFields.Or(f.explicitFields, field)
+}
+
+// SetClustersOn sets the ClustersOn field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FleetRightsizingLever) SetClustersOn(clustersOn int) {
+	f.ClustersOn = clustersOn
+	f.require(fleetRightsizingLeverFieldClustersOn)
+}
+
+// SetClustersUnknown sets the ClustersUnknown field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FleetRightsizingLever) SetClustersUnknown(clustersUnknown *int) {
+	f.ClustersUnknown = clustersUnknown
+	f.require(fleetRightsizingLeverFieldClustersUnknown)
+}
+
+// SetClusters sets the Clusters field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FleetRightsizingLever) SetClusters(clusters int) {
+	f.Clusters = clusters
+	f.require(fleetRightsizingLeverFieldClusters)
+}
+
+// SetMonthly sets the Monthly field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FleetRightsizingLever) SetMonthly(monthly *float64) {
+	f.Monthly = monthly
+	f.require(fleetRightsizingLeverFieldMonthly)
+}
+
+// SetCount sets the Count field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FleetRightsizingLever) SetCount(count *LeverCount) {
+	f.Count = count
+	f.require(fleetRightsizingLeverFieldCount)
+}
+
+// SetSet sets the Set field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FleetRightsizingLever) SetSet(set *int) {
+	f.Set = set
+	f.require(fleetRightsizingLeverFieldSet)
+}
+
+// SetBlocked sets the Blocked field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FleetRightsizingLever) SetBlocked(blocked []*BlockedNamespace) {
+	f.Blocked = blocked
+	f.require(fleetRightsizingLeverFieldBlocked)
+}
+
+// SetNotReporting sets the NotReporting field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FleetRightsizingLever) SetNotReporting(notReporting *int) {
+	f.NotReporting = notReporting
+	f.require(fleetRightsizingLeverFieldNotReporting)
+}
+
+// SetLastSeenAt sets the LastSeenAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FleetRightsizingLever) SetLastSeenAt(lastSeenAt *time.Time) {
+	f.LastSeenAt = lastSeenAt
+	f.require(fleetRightsizingLeverFieldLastSeenAt)
+}
+
+func (f *FleetRightsizingLever) UnmarshalJSON(data []byte) error {
+	type embed FleetRightsizingLever
+	var unmarshaler = struct {
+		embed
+		LastSeenAt *internal.DateTime `json:"last_seen_at,omitempty"`
+	}{
+		embed: embed(*f),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*f = FleetRightsizingLever(unmarshaler.embed)
+	f.LastSeenAt = unmarshaler.LastSeenAt.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *f)
+	if err != nil {
+		return err
+	}
+	f.extraProperties = extraProperties
+	f.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (f *FleetRightsizingLever) MarshalJSON() ([]byte, error) {
+	type embed FleetRightsizingLever
+	var marshaler = struct {
+		embed
+		LastSeenAt *internal.DateTime `json:"last_seen_at,omitempty"`
+	}{
+		embed:      embed(*f),
+		LastSeenAt: internal.NewOptionalDateTime(f.LastSeenAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, f.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (f *FleetRightsizingLever) String() string {
+	if f == nil {
+		return "<nil>"
+	}
+	if len(f.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(f.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(f); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", f)
+}
+
 // The connected clusters' persistent volume claims as they hold them now, and what they cost over the window.
 var (
 	fleetStorageFieldPvcs             = big.NewInt(1 << 0)
@@ -38489,39 +38919,40 @@ var (
 	fleetSummaryFieldLevers                     = big.NewInt(1 << 1)
 	fleetSummaryFieldOtherSavings               = big.NewInt(1 << 2)
 	fleetSummaryFieldRealized                   = big.NewInt(1 << 3)
-	fleetSummaryFieldAutomationNamespacesActing = big.NewInt(1 << 4)
-	fleetSummaryFieldAutomationNamespacesTotal  = big.NewInt(1 << 5)
-	fleetSummaryFieldAsOf                       = big.NewInt(1 << 6)
-	fleetSummaryFieldUnreportedLists            = big.NewInt(1 << 7)
-	fleetSummaryFieldTotalCost                  = big.NewInt(1 << 8)
-	fleetSummaryFieldIdleCost                   = big.NewInt(1 << 9)
-	fleetSummaryFieldIdleShare                  = big.NewInt(1 << 10)
-	fleetSummaryFieldSystemCost                 = big.NewInt(1 << 11)
-	fleetSummaryFieldTotalCostNet               = big.NewInt(1 << 12)
-	fleetSummaryFieldIdleCostNet                = big.NewInt(1 << 13)
-	fleetSummaryFieldSystemCostNet              = big.NewInt(1 << 14)
-	fleetSummaryFieldCPUEfficiency              = big.NewInt(1 << 15)
-	fleetSummaryFieldMemoryEfficiency           = big.NewInt(1 << 16)
-	fleetSummaryFieldClusterCount               = big.NewInt(1 << 17)
-	fleetSummaryFieldAccountCount               = big.NewInt(1 << 18)
-	fleetSummaryFieldNodesByPurchaseType        = big.NewInt(1 << 19)
-	fleetSummaryFieldClustersByStatus           = big.NewInt(1 << 20)
-	fleetSummaryFieldNodeCount                  = big.NewInt(1 << 21)
-	fleetSummaryFieldNamespaceCount             = big.NewInt(1 << 22)
-	fleetSummaryFieldNamespacesEnabled          = big.NewInt(1 << 23)
-	fleetSummaryFieldWorkloadCount              = big.NewInt(1 << 24)
-	fleetSummaryFieldPodsWaiting                = big.NewInt(1 << 25)
-	fleetSummaryFieldCostBasis                  = big.NewInt(1 << 26)
-	fleetSummaryFieldPricedThrough              = big.NewInt(1 << 27)
-	fleetSummaryFieldBillStatus                 = big.NewInt(1 << 28)
-	fleetSummaryFieldBillExpectedBy             = big.NewInt(1 << 29)
-	fleetSummaryFieldWorkloadsAtRisk            = big.NewInt(1 << 30)
-	fleetSummaryFieldPotentialSavings           = big.NewInt(1 << 31)
-	fleetSummaryFieldRightsizingFrees           = big.NewInt(1 << 32)
-	fleetSummaryFieldOffNamespacesWaste         = big.NewInt(1 << 33)
-	fleetSummaryFieldRealizedSavings            = big.NewInt(1 << 34)
-	fleetSummaryFieldByProvider                 = big.NewInt(1 << 35)
-	fleetSummaryFieldStorage                    = big.NewInt(1 << 36)
+	fleetSummaryFieldAutomationNamespacesSet    = big.NewInt(1 << 4)
+	fleetSummaryFieldAutomationNamespacesActing = big.NewInt(1 << 5)
+	fleetSummaryFieldAutomationNamespacesTotal  = big.NewInt(1 << 6)
+	fleetSummaryFieldAsOf                       = big.NewInt(1 << 7)
+	fleetSummaryFieldUnreportedLists            = big.NewInt(1 << 8)
+	fleetSummaryFieldTotalCost                  = big.NewInt(1 << 9)
+	fleetSummaryFieldIdleCost                   = big.NewInt(1 << 10)
+	fleetSummaryFieldIdleShare                  = big.NewInt(1 << 11)
+	fleetSummaryFieldSystemCost                 = big.NewInt(1 << 12)
+	fleetSummaryFieldTotalCostNet               = big.NewInt(1 << 13)
+	fleetSummaryFieldIdleCostNet                = big.NewInt(1 << 14)
+	fleetSummaryFieldSystemCostNet              = big.NewInt(1 << 15)
+	fleetSummaryFieldCPUEfficiency              = big.NewInt(1 << 16)
+	fleetSummaryFieldMemoryEfficiency           = big.NewInt(1 << 17)
+	fleetSummaryFieldClusterCount               = big.NewInt(1 << 18)
+	fleetSummaryFieldAccountCount               = big.NewInt(1 << 19)
+	fleetSummaryFieldNodesByPurchaseType        = big.NewInt(1 << 20)
+	fleetSummaryFieldClustersByStatus           = big.NewInt(1 << 21)
+	fleetSummaryFieldNodeCount                  = big.NewInt(1 << 22)
+	fleetSummaryFieldNamespaceCount             = big.NewInt(1 << 23)
+	fleetSummaryFieldNamespacesEnabled          = big.NewInt(1 << 24)
+	fleetSummaryFieldWorkloadCount              = big.NewInt(1 << 25)
+	fleetSummaryFieldPodsWaiting                = big.NewInt(1 << 26)
+	fleetSummaryFieldCostBasis                  = big.NewInt(1 << 27)
+	fleetSummaryFieldPricedThrough              = big.NewInt(1 << 28)
+	fleetSummaryFieldBillStatus                 = big.NewInt(1 << 29)
+	fleetSummaryFieldBillExpectedBy             = big.NewInt(1 << 30)
+	fleetSummaryFieldWorkloadsAtRisk            = big.NewInt(1 << 31)
+	fleetSummaryFieldPotentialSavings           = big.NewInt(1 << 32)
+	fleetSummaryFieldRightsizingFrees           = big.NewInt(1 << 33)
+	fleetSummaryFieldOffNamespacesWaste         = big.NewInt(1 << 34)
+	fleetSummaryFieldRealizedSavings            = big.NewInt(1 << 35)
+	fleetSummaryFieldByProvider                 = big.NewInt(1 << 36)
+	fleetSummaryFieldStorage                    = big.NewInt(1 << 37)
 )
 
 type FleetSummary struct {
@@ -38532,6 +38963,8 @@ type FleetSummary struct {
 	OtherSavings *OtherSavings `json:"other_savings,omitempty" url:"other_savings,omitempty"`
 	// What the verified changes saved (GET /v1/k8s/realized); null when nothing is verified
 	Realized *KubernetesRealized `json:"realized,omitempty" url:"realized,omitempty"`
+	// The namespaces set to Automated, whether or not they act (dashboard#1699)
+	AutomationNamespacesSet *int `json:"automation_namespaces_set,omitempty" url:"automation_namespaces_set,omitempty"`
 	// Namespaces where the automation applies changes by itself: apply mode, not opted out by the levelfour.ai/automation=off label, in the Helm install's namespaces, recommendations on, sized by no other tool, not being taken over and not paused because the approver left; 0 while the cluster's automation is off or paused. Null when no cluster has the automation component
 	AutomationNamespacesActing *int `json:"automation_namespaces_acting,omitempty" url:"automation_namespaces_acting,omitempty"`
 	// The namespaces the Automation tab lists: the current ones, system namespaces left out. Null when no cluster has the automation component
@@ -38620,6 +39053,13 @@ func (f *FleetSummary) GetRealized() *KubernetesRealized {
 		return nil
 	}
 	return f.Realized
+}
+
+func (f *FleetSummary) GetAutomationNamespacesSet() *int {
+	if f == nil {
+		return nil
+	}
+	return f.AutomationNamespacesSet
 }
 
 func (f *FleetSummary) GetAutomationNamespacesActing() *int {
@@ -38893,6 +39333,13 @@ func (f *FleetSummary) SetOtherSavings(otherSavings *OtherSavings) {
 func (f *FleetSummary) SetRealized(realized *KubernetesRealized) {
 	f.Realized = realized
 	f.require(fleetSummaryFieldRealized)
+}
+
+// SetAutomationNamespacesSet sets the AutomationNamespacesSet field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FleetSummary) SetAutomationNamespacesSet(automationNamespacesSet *int) {
+	f.AutomationNamespacesSet = automationNamespacesSet
+	f.require(fleetSummaryFieldAutomationNamespacesSet)
 }
 
 // SetAutomationNamespacesActing sets the AutomationNamespacesActing field and marks it as non-optional;
@@ -44587,6 +45034,7 @@ var (
 	indicatorFieldContainer = big.NewInt(1 << 2)
 	indicatorFieldDetail    = big.NewInt(1 << 3)
 	indicatorFieldSince     = big.NewInt(1 << 4)
+	indicatorFieldCause     = big.NewInt(1 << 5)
 )
 
 type Indicator struct {
@@ -44594,8 +45042,10 @@ type Indicator struct {
 	Severity  IndicatorSeverity `json:"severity" url:"severity"`
 	Container *string           `json:"container,omitempty" url:"container,omitempty"`
 	Detail    string            `json:"detail" url:"detail"`
-	// The first moment its condition held in the window, in UTC: the first hour the hourly rows show it on the first day the window's days do (oom, restarts, cpu_throttling, eviction, the usage rules, hpa_at_max), the batch that first read no replica ready (no_ready_replica, crash_looping), the hour pods sat Pending, or the start of a trend. Null for a rule on the current configuration, and once that day's hourly rows are gone
+	// The first moment its condition held in the window, in UTC: the first hour the hourly rows show it on the first day the window's days do (oom, restarts, cpu_throttling, eviction, the usage rules, hpa_at_max), the batch that first read no replica ready (never_started, no_ready_replica, crash_looping), the hour pods sat Pending, or the start of a trend. Null for a rule on the current configuration, and once that day's hourly rows are gone
 	Since *time.Time `json:"since,omitempty" url:"since,omitempty"`
+	// Why no replica is ready, on never_started, no_ready_replica and crash_looping: the first stage that blocks the workload's pods, read from the Warning events of its pods and the terminations of its containers in the 2 hours before its latest batch, else since it had none ready. unschedulable (no node can take them), image_pull, config_missing (a secret, config map or key it needs), volume (a volume can't be mounted), sandbox (its nodes can't create the pod's sandbox), init_failing (an init container), crash (a container crashes or is killed out of memory), readiness_failing (its readiness or startup probe), or unknown when the cluster's agent sends pod events and none says why. `detail` states it with the fix. Null on every other indicator, and when the cluster's agent sends no pod events
+	Cause *IndicatorCause `json:"cause,omitempty" url:"cause,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -44637,6 +45087,13 @@ func (i *Indicator) GetSince() *time.Time {
 		return nil
 	}
 	return i.Since
+}
+
+func (i *Indicator) GetCause() *IndicatorCause {
+	if i == nil {
+		return nil
+	}
+	return i.Cause
 }
 
 func (i *Indicator) GetExtraProperties() map[string]interface{} {
@@ -44688,6 +45145,13 @@ func (i *Indicator) SetSince(since *time.Time) {
 	i.require(indicatorFieldSince)
 }
 
+// SetCause sets the Cause field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *Indicator) SetCause(cause *IndicatorCause) {
+	i.Cause = cause
+	i.require(indicatorFieldCause)
+}
+
 func (i *Indicator) UnmarshalJSON(data []byte) error {
 	type embed Indicator
 	var unmarshaler = struct {
@@ -44736,6 +45200,49 @@ func (i *Indicator) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", i)
+}
+
+type IndicatorCause string
+
+const (
+	IndicatorCauseUnschedulable    IndicatorCause = "unschedulable"
+	IndicatorCauseImagePull        IndicatorCause = "image_pull"
+	IndicatorCauseConfigMissing    IndicatorCause = "config_missing"
+	IndicatorCauseVolume           IndicatorCause = "volume"
+	IndicatorCauseSandbox          IndicatorCause = "sandbox"
+	IndicatorCauseInitFailing      IndicatorCause = "init_failing"
+	IndicatorCauseCrash            IndicatorCause = "crash"
+	IndicatorCauseReadinessFailing IndicatorCause = "readiness_failing"
+	IndicatorCauseUnknown          IndicatorCause = "unknown"
+)
+
+func NewIndicatorCauseFromString(s string) (IndicatorCause, error) {
+	switch s {
+	case "unschedulable":
+		return IndicatorCauseUnschedulable, nil
+	case "image_pull":
+		return IndicatorCauseImagePull, nil
+	case "config_missing":
+		return IndicatorCauseConfigMissing, nil
+	case "volume":
+		return IndicatorCauseVolume, nil
+	case "sandbox":
+		return IndicatorCauseSandbox, nil
+	case "init_failing":
+		return IndicatorCauseInitFailing, nil
+	case "crash":
+		return IndicatorCauseCrash, nil
+	case "readiness_failing":
+		return IndicatorCauseReadinessFailing, nil
+	case "unknown":
+		return IndicatorCauseUnknown, nil
+	}
+	var t IndicatorCause
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (i IndicatorCause) Ptr() *IndicatorCause {
+	return &i
 }
 
 var (
@@ -44889,6 +45396,7 @@ const (
 	IndicatorCountIDOverProvisionedCPURequest     IndicatorCountID = "over_provisioned_cpu_request"
 	IndicatorCountIDOverProvisionedMemoryRequest  IndicatorCountID = "over_provisioned_memory_request"
 	IndicatorCountIDEviction                      IndicatorCountID = "eviction"
+	IndicatorCountIDNeverStarted                  IndicatorCountID = "never_started"
 	IndicatorCountIDNoReadyReplica                IndicatorCountID = "no_ready_replica"
 	IndicatorCountIDCrashLooping                  IndicatorCountID = "crash_looping"
 	IndicatorCountIDPodsPending                   IndicatorCountID = "pods_pending"
@@ -44929,6 +45437,8 @@ func NewIndicatorCountIDFromString(s string) (IndicatorCountID, error) {
 		return IndicatorCountIDOverProvisionedMemoryRequest, nil
 	case "eviction":
 		return IndicatorCountIDEviction, nil
+	case "never_started":
+		return IndicatorCountIDNeverStarted, nil
 	case "no_ready_replica":
 		return IndicatorCountIDNoReadyReplica, nil
 	case "crash_looping":
@@ -44996,6 +45506,7 @@ const (
 	IndicatorIDOverProvisionedCPURequest     IndicatorID = "over_provisioned_cpu_request"
 	IndicatorIDOverProvisionedMemoryRequest  IndicatorID = "over_provisioned_memory_request"
 	IndicatorIDEviction                      IndicatorID = "eviction"
+	IndicatorIDNeverStarted                  IndicatorID = "never_started"
 	IndicatorIDNoReadyReplica                IndicatorID = "no_ready_replica"
 	IndicatorIDCrashLooping                  IndicatorID = "crash_looping"
 	IndicatorIDPodsPending                   IndicatorID = "pods_pending"
@@ -45036,6 +45547,8 @@ func NewIndicatorIDFromString(s string) (IndicatorID, error) {
 		return IndicatorIDOverProvisionedMemoryRequest, nil
 	case "eviction":
 		return IndicatorIDEviction, nil
+	case "never_started":
+		return IndicatorIDNeverStarted, nil
 	case "no_ready_replica":
 		return IndicatorIDNoReadyReplica, nil
 	case "crash_looping":
@@ -60077,7 +60590,7 @@ var (
 )
 
 type NoReadyShare struct {
-	// Current workloads with replicas and none ready in two batches in a row (the no_ready_replica and crash_looping indicators)
+	// Current workloads with replicas and none ready in two batches in a row (the never_started, no_ready_replica and crash_looping indicators)
 	Workloads int `json:"workloads" url:"workloads"`
 	// Their restarts in the window: a crash loop restarts every few minutes
 	Restarts int `json:"restarts" url:"restarts"`
@@ -83024,6 +83537,203 @@ func (r *RightsizingFrees) String() string {
 	return fmt.Sprintf("%#v", r)
 }
 
+// Workload rightsizing: on as the cluster's own automation is (dashboard#1699), never by whether a namespace acts
+// right now.
+var (
+	rightsizingLeverFieldOn         = big.NewInt(1 << 0)
+	rightsizingLeverFieldMonthly    = big.NewInt(1 << 1)
+	rightsizingLeverFieldCount      = big.NewInt(1 << 2)
+	rightsizingLeverFieldSet        = big.NewInt(1 << 3)
+	rightsizingLeverFieldBlocked    = big.NewInt(1 << 4)
+	rightsizingLeverFieldReporting  = big.NewInt(1 << 5)
+	rightsizingLeverFieldLastSeenAt = big.NewInt(1 << 6)
+)
+
+type RightsizingLever struct {
+	// Whether it is on; null when it cannot be told
+	On *bool `json:"on,omitempty" url:"on,omitempty"`
+	// What it yields a month; null when nothing measures it yet
+	Monthly *float64 `json:"monthly,omitempty" url:"monthly,omitempty"`
+	// Of what it can act on, how much it acts on now
+	Count *LeverCount `json:"count,omitempty" url:"count,omitempty"`
+	// The namespaces set to Automated (recommendations on, and turned on or taken over), whether or not they act; null with no automation component
+	Set *int `json:"set,omitempty" url:"set,omitempty"`
+	// Of the namespaces set to Automated, the ones that do not act, and why
+	Blocked []*BlockedNamespace `json:"blocked,omitempty" url:"blocked,omitempty"`
+	// Whether the automation component reported in the last 5 minutes; null with none installed. While it is false, on is false too
+	Reporting *bool `json:"reporting,omitempty" url:"reporting,omitempty"`
+	// When the automation component last reported
+	LastSeenAt *time.Time `json:"last_seen_at,omitempty" url:"last_seen_at,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (r *RightsizingLever) GetOn() *bool {
+	if r == nil {
+		return nil
+	}
+	return r.On
+}
+
+func (r *RightsizingLever) GetMonthly() *float64 {
+	if r == nil {
+		return nil
+	}
+	return r.Monthly
+}
+
+func (r *RightsizingLever) GetCount() *LeverCount {
+	if r == nil {
+		return nil
+	}
+	return r.Count
+}
+
+func (r *RightsizingLever) GetSet() *int {
+	if r == nil {
+		return nil
+	}
+	return r.Set
+}
+
+func (r *RightsizingLever) GetBlocked() []*BlockedNamespace {
+	if r == nil {
+		return nil
+	}
+	return r.Blocked
+}
+
+func (r *RightsizingLever) GetReporting() *bool {
+	if r == nil {
+		return nil
+	}
+	return r.Reporting
+}
+
+func (r *RightsizingLever) GetLastSeenAt() *time.Time {
+	if r == nil {
+		return nil
+	}
+	return r.LastSeenAt
+}
+
+func (r *RightsizingLever) GetExtraProperties() map[string]interface{} {
+	if r == nil {
+		return nil
+	}
+	return r.extraProperties
+}
+
+func (r *RightsizingLever) require(field *big.Int) {
+	if r.explicitFields == nil {
+		r.explicitFields = big.NewInt(0)
+	}
+	r.explicitFields.Or(r.explicitFields, field)
+}
+
+// SetOn sets the On field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RightsizingLever) SetOn(on *bool) {
+	r.On = on
+	r.require(rightsizingLeverFieldOn)
+}
+
+// SetMonthly sets the Monthly field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RightsizingLever) SetMonthly(monthly *float64) {
+	r.Monthly = monthly
+	r.require(rightsizingLeverFieldMonthly)
+}
+
+// SetCount sets the Count field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RightsizingLever) SetCount(count *LeverCount) {
+	r.Count = count
+	r.require(rightsizingLeverFieldCount)
+}
+
+// SetSet sets the Set field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RightsizingLever) SetSet(set *int) {
+	r.Set = set
+	r.require(rightsizingLeverFieldSet)
+}
+
+// SetBlocked sets the Blocked field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RightsizingLever) SetBlocked(blocked []*BlockedNamespace) {
+	r.Blocked = blocked
+	r.require(rightsizingLeverFieldBlocked)
+}
+
+// SetReporting sets the Reporting field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RightsizingLever) SetReporting(reporting *bool) {
+	r.Reporting = reporting
+	r.require(rightsizingLeverFieldReporting)
+}
+
+// SetLastSeenAt sets the LastSeenAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RightsizingLever) SetLastSeenAt(lastSeenAt *time.Time) {
+	r.LastSeenAt = lastSeenAt
+	r.require(rightsizingLeverFieldLastSeenAt)
+}
+
+func (r *RightsizingLever) UnmarshalJSON(data []byte) error {
+	type embed RightsizingLever
+	var unmarshaler = struct {
+		embed
+		LastSeenAt *internal.DateTime `json:"last_seen_at,omitempty"`
+	}{
+		embed: embed(*r),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*r = RightsizingLever(unmarshaler.embed)
+	r.LastSeenAt = unmarshaler.LastSeenAt.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *r)
+	if err != nil {
+		return err
+	}
+	r.extraProperties = extraProperties
+	r.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (r *RightsizingLever) MarshalJSON() ([]byte, error) {
+	type embed RightsizingLever
+	var marshaler = struct {
+		embed
+		LastSeenAt *internal.DateTime `json:"last_seen_at,omitempty"`
+	}{
+		embed:      embed(*r),
+		LastSeenAt: internal.NewOptionalDateTime(r.LastSeenAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, r.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (r *RightsizingLever) String() string {
+	if r == nil {
+		return "<nil>"
+	}
+	if len(r.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(r.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(r); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", r)
+}
+
 var (
 	rotateCredentialRequestFieldCredentials = big.NewInt(1 << 0)
 )
@@ -86184,6 +86894,7 @@ var (
 	savingsMissingFieldClustersBehind        = big.NewInt(1 << 4)
 	savingsMissingFieldVolumesOffBill        = big.NewInt(1 << 5)
 	savingsMissingFieldVolumesOffBillSince   = big.NewInt(1 << 6)
+	savingsMissingFieldStoppedUnpriced       = big.NewInt(1 << 7)
 )
 
 type SavingsMissing struct {
@@ -86201,6 +86912,8 @@ type SavingsMissing struct {
 	VolumesOffBill *int `json:"volumes_off_bill,omitempty" url:"volumes_off_bill,omitempty"`
 	// The latest day the bill named one of those disks; null when it never named any
 	VolumesOffBillSince *time.Time `json:"volumes_off_bill_since,omitempty" url:"volumes_off_bill_since,omitempty" format:"date"`
+	// Stopped workloads left out of scale_to_zero because stopping one saves nothing: the bill priced none of their pods in the last 7 days and none alone holds a node that would go. Their pods still hold their nodes, so a node only stopped workloads hold, these among them, stays in nodes
+	StoppedUnpriced *int `json:"stopped_unpriced,omitempty" url:"stopped_unpriced,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -86256,6 +86969,13 @@ func (s *SavingsMissing) GetVolumesOffBillSince() *time.Time {
 		return nil
 	}
 	return s.VolumesOffBillSince
+}
+
+func (s *SavingsMissing) GetStoppedUnpriced() *int {
+	if s == nil {
+		return nil
+	}
+	return s.StoppedUnpriced
 }
 
 func (s *SavingsMissing) GetExtraProperties() map[string]interface{} {
@@ -86319,6 +87039,13 @@ func (s *SavingsMissing) SetVolumesOffBill(volumesOffBill *int) {
 func (s *SavingsMissing) SetVolumesOffBillSince(volumesOffBillSince *time.Time) {
 	s.VolumesOffBillSince = volumesOffBillSince
 	s.require(savingsMissingFieldVolumesOffBillSince)
+}
+
+// SetStoppedUnpriced sets the StoppedUnpriced field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SavingsMissing) SetStoppedUnpriced(stoppedUnpriced *int) {
+	s.StoppedUnpriced = stoppedUnpriced
+	s.require(savingsMissingFieldStoppedUnpriced)
 }
 
 func (s *SavingsMissing) UnmarshalJSON(data []byte) error {
@@ -86565,7 +87292,7 @@ var (
 type SavingsNow struct {
 	// When the oldest batch read ended
 	AsOf *time.Time `json:"as_of,omitempty" url:"as_of,omitempty"`
-	// The base a percentage of totals.monthly divides by: this month's forecast of the nodes' compute, plus what the claims cost a month (their latest billed day made 30 days), as cost_base_covers says
+	// The base a percentage of totals.monthly divides by, a run rate as every saving is: the nodes' compute at its pace made 30 days (each cluster row's monthly_cost), plus what the claims cost a month (their latest billed day made 30 days), as cost_base_covers says; null while the compute has no pace
 	CostMonthly *float64 `json:"cost_monthly,omitempty" url:"cost_monthly,omitempty"`
 	// The same base net of the enterprise discount, for totals.monthly_net to divide by
 	CostMonthlyNet *float64 `json:"cost_monthly_net,omitempty" url:"cost_monthly_net,omitempty"`

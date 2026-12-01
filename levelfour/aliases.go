@@ -246,6 +246,7 @@ type (
 	BadRequest                                                                         = rootpkg.BadRequest
 	BadRequestError                                                                    = rootpkg.BadRequestError
 	BindReposRequest                                                                   = rootpkg.BindReposRequest
+	BlockedNamespace                                                                   = rootpkg.BlockedNamespace
 	BlockerTotals                                                                      = rootpkg.BlockerTotals
 	BlockingPdb                                                                        = rootpkg.BlockingPdb
 	BlockingReason                                                                     = rootpkg.BlockingReason
@@ -980,6 +981,7 @@ type (
 	FleetNodePool                                                                      = rootpkg.FleetNodePool
 	FleetNodePoolData                                                                  = rootpkg.FleetNodePoolData
 	FleetNodePoolResponse                                                              = rootpkg.FleetNodePoolResponse
+	FleetRightsizingLever                                                              = rootpkg.FleetRightsizingLever
 	FleetStorage                                                                       = rootpkg.FleetStorage
 	FleetSummary                                                                       = rootpkg.FleetSummary
 	FleetSummaryBillStatus                                                             = rootpkg.FleetSummaryBillStatus
@@ -1195,6 +1197,7 @@ type (
 	InboxConfig                                                                        = rootpkg.InboxConfig
 	InboxConfigResponse                                                                = rootpkg.InboxConfigResponse
 	Indicator                                                                          = rootpkg.Indicator
+	IndicatorCause                                                                     = rootpkg.IndicatorCause
 	IndicatorCount                                                                     = rootpkg.IndicatorCount
 	IndicatorCountID                                                                   = rootpkg.IndicatorCountID
 	IndicatorCountSeverity                                                             = rootpkg.IndicatorCountSeverity
@@ -1878,6 +1881,7 @@ type (
 	RightsizedContainerSizedByItem                                                     = rootpkg.RightsizedContainerSizedByItem
 	RightsizedContainerUnpricedReason                                                  = rootpkg.RightsizedContainerUnpricedReason
 	RightsizingFrees                                                                   = rootpkg.RightsizingFrees
+	RightsizingLever                                                                   = rootpkg.RightsizingLever
 	RosterAsked                                                                        = rootpkg.RosterAsked
 	RosterAskedFormat                                                                  = rootpkg.RosterAskedFormat
 	RotateCredentialRequest                                                            = rootpkg.RotateCredentialRequest
@@ -2654,6 +2658,7 @@ var (
 	NewHeldResourcesCPUSetByFromString                                                       = rootpkg.NewHeldResourcesCPUSetByFromString
 	NewHeldResourcesMemorySetByFromString                                                    = rootpkg.NewHeldResourcesMemorySetByFromString
 	NewHistoryEventTypeFromString                                                            = rootpkg.NewHistoryEventTypeFromString
+	NewIndicatorCauseFromString                                                              = rootpkg.NewIndicatorCauseFromString
 	NewIndicatorCountIDFromString                                                            = rootpkg.NewIndicatorCountIDFromString
 	NewIndicatorCountSeverityFromString                                                      = rootpkg.NewIndicatorCountSeverityFromString
 	NewIndicatorIDFromString                                                                 = rootpkg.NewIndicatorIDFromString
