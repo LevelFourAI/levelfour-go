@@ -5541,7 +5541,7 @@ var (
 )
 
 type ForecastData struct {
-	// False when no cost data exists for the provider: every figure is then a placeholder zero, not a forecast
+	// False when no cost data exists for the provider, or none is recent enough to project from: every figure is then a placeholder zero, not a forecast
 	HasCostData *bool `json:"has_cost_data,omitempty" url:"has_cost_data,omitempty"`
 	// Forecasted value for the horizon
 	ForecastValue float64 `json:"forecast_value" url:"forecast_value"`
@@ -5561,9 +5561,9 @@ type ForecastData struct {
 	BookedToDate *float64 `json:"booked_to_date,omitempty" url:"booked_to_date,omitempty"`
 	// Median daily spend the projection uses
 	DailyRate *float64 `json:"daily_rate,omitempty" url:"daily_rate,omitempty"`
-	// Days the projection covers, counted from the last actual
+	// Days the projection covers: from the last actual to the month's end, or every day of the month while it has no row yet. For `all`, the longest of the providers.
 	DaysRemaining *int `json:"days_remaining,omitempty" url:"days_remaining,omitempty"`
-	// Last day with billing data, YYYY-MM-DD. Days after it are projected, not booked.
+	// Last day with billing data, YYYY-MM-DD. Days after it are projected, not booked. Before the month has a row it is a day of last month, and for `all` the oldest of the providers that project.
 	ActualsThrough *string `json:"actuals_through,omitempty" url:"actuals_through,omitempty"`
 	// How far behind today the billing data stops. Above zero means the projection covers days already past.
 	DaysSinceLastActual *int `json:"days_since_last_actual,omitempty" url:"days_since_last_actual,omitempty"`
