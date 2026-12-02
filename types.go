@@ -8103,6 +8103,13 @@ func (c *CheckedObject) GetRecommendationID() *string {
 	return c.RecommendationID
 }
 
+func (c *CheckedObject) GetReason() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Reason
+}
+
 func (c *CheckedObject) GetExtraProperties() map[string]interface{} {
 	if c == nil {
 		return nil
@@ -10501,65 +10508,66 @@ var (
 	clusterItemFieldAutomationStatus           = big.NewInt(1 << 1)
 	clusterItemFieldWorkloadsNotReady          = big.NewInt(1 << 2)
 	clusterItemFieldAvailableSavingsMonthly    = big.NewInt(1 << 3)
-	clusterItemFieldAutomationNamespacesSet    = big.NewInt(1 << 4)
-	clusterItemFieldAutomationNamespacesActing = big.NewInt(1 << 5)
-	clusterItemFieldAutomationNamespacesTotal  = big.NewInt(1 << 6)
-	clusterItemFieldLevers                     = big.NewInt(1 << 7)
-	clusterItemFieldOtherSavings               = big.NewInt(1 << 8)
-	clusterItemFieldMonthlyCost                = big.NewInt(1 << 9)
-	clusterItemFieldRealized                   = big.NewInt(1 << 10)
-	clusterItemFieldID                         = big.NewInt(1 << 11)
-	clusterItemFieldName                       = big.NewInt(1 << 12)
-	clusterItemFieldUID                        = big.NewInt(1 << 13)
-	clusterItemFieldConnectedAt                = big.NewInt(1 << 14)
-	clusterItemFieldCollectors                 = big.NewInt(1 << 15)
-	clusterItemFieldAgentCPUSetElsewhere       = big.NewInt(1 << 16)
-	clusterItemFieldProvider                   = big.NewInt(1 << 17)
-	clusterItemFieldRegion                     = big.NewInt(1 << 18)
-	clusterItemFieldAccountID                  = big.NewInt(1 << 19)
-	clusterItemFieldK8SVersion                 = big.NewInt(1 << 20)
-	clusterItemFieldAgentVersion               = big.NewInt(1 << 21)
-	clusterItemFieldLatestAgentVersion         = big.NewInt(1 << 22)
-	clusterItemFieldMetricsSource              = big.NewInt(1 << 23)
-	clusterItemFieldStatus                     = big.NewInt(1 << 24)
-	clusterItemFieldSource                     = big.NewInt(1 << 25)
-	clusterItemFieldLastHeartbeatAt            = big.NewInt(1 << 26)
-	clusterItemFieldLastBatchAt                = big.NewInt(1 << 27)
-	clusterItemFieldUnreportedLists            = big.NewInt(1 << 28)
-	clusterItemFieldLiveNodeCount              = big.NewInt(1 << 29)
-	clusterItemFieldLivePodCount               = big.NewInt(1 << 30)
-	clusterItemFieldNodeCount                  = big.NewInt(1 << 31)
-	clusterItemFieldNamespaceCount             = big.NewInt(1 << 32)
-	clusterItemFieldNamespacesEnabled          = big.NewInt(1 << 33)
-	clusterItemFieldWorkloadCount              = big.NewInt(1 << 34)
-	clusterItemFieldPodCount                   = big.NewInt(1 << 35)
-	clusterItemFieldCPU                        = big.NewInt(1 << 36)
-	clusterItemFieldMemory                     = big.NewInt(1 << 37)
-	clusterItemFieldCost                       = big.NewInt(1 << 38)
-	clusterItemFieldCPUCost                    = big.NewInt(1 << 39)
-	clusterItemFieldMemoryCost                 = big.NewInt(1 << 40)
-	clusterItemFieldStorageCost                = big.NewInt(1 << 41)
-	clusterItemFieldPotentialSavingsMonthly    = big.NewInt(1 << 42)
-	clusterItemFieldIdleCost                   = big.NewInt(1 << 43)
-	clusterItemFieldCostNet                    = big.NewInt(1 << 44)
-	clusterItemFieldIdleCostNet                = big.NewInt(1 << 45)
-	clusterItemFieldIdleShare                  = big.NewInt(1 << 46)
-	clusterItemFieldCPUEfficiency              = big.NewInt(1 << 47)
-	clusterItemFieldMemoryEfficiency           = big.NewInt(1 << 48)
-	clusterItemFieldEfficiency                 = big.NewInt(1 << 49)
-	clusterItemFieldCostBasis                  = big.NewInt(1 << 50)
-	clusterItemFieldPricedThrough              = big.NewInt(1 << 51)
-	clusterItemFieldBillStatus                 = big.NewInt(1 << 52)
-	clusterItemFieldBillExpectedBy             = big.NewInt(1 << 53)
-	clusterItemFieldCostChangePct              = big.NewInt(1 << 54)
-	clusterItemFieldWaste                      = big.NewInt(1 << 55)
-	clusterItemFieldNetwork                    = big.NewInt(1 << 56)
-	clusterItemFieldReliability                = big.NewInt(1 << 57)
-	clusterItemFieldWorkloadsAtRisk            = big.NewInt(1 << 58)
-	clusterItemFieldHealth                     = big.NewInt(1 << 59)
-	clusterItemFieldKarpenter                  = big.NewInt(1 << 60)
-	clusterItemFieldCo2EKg                     = big.NewInt(1 << 61)
-	clusterItemFieldCo2EMethod                 = big.NewInt(1 << 62)
+	clusterItemFieldAvailableSavingsMonthlyNet = big.NewInt(1 << 4)
+	clusterItemFieldAutomationNamespacesSet    = big.NewInt(1 << 5)
+	clusterItemFieldAutomationNamespacesActing = big.NewInt(1 << 6)
+	clusterItemFieldAutomationNamespacesTotal  = big.NewInt(1 << 7)
+	clusterItemFieldLevers                     = big.NewInt(1 << 8)
+	clusterItemFieldOtherSavings               = big.NewInt(1 << 9)
+	clusterItemFieldMonthlyCost                = big.NewInt(1 << 10)
+	clusterItemFieldRealized                   = big.NewInt(1 << 11)
+	clusterItemFieldID                         = big.NewInt(1 << 12)
+	clusterItemFieldName                       = big.NewInt(1 << 13)
+	clusterItemFieldUID                        = big.NewInt(1 << 14)
+	clusterItemFieldConnectedAt                = big.NewInt(1 << 15)
+	clusterItemFieldCollectors                 = big.NewInt(1 << 16)
+	clusterItemFieldAgentCPUSetElsewhere       = big.NewInt(1 << 17)
+	clusterItemFieldProvider                   = big.NewInt(1 << 18)
+	clusterItemFieldRegion                     = big.NewInt(1 << 19)
+	clusterItemFieldAccountID                  = big.NewInt(1 << 20)
+	clusterItemFieldK8SVersion                 = big.NewInt(1 << 21)
+	clusterItemFieldAgentVersion               = big.NewInt(1 << 22)
+	clusterItemFieldLatestAgentVersion         = big.NewInt(1 << 23)
+	clusterItemFieldMetricsSource              = big.NewInt(1 << 24)
+	clusterItemFieldStatus                     = big.NewInt(1 << 25)
+	clusterItemFieldSource                     = big.NewInt(1 << 26)
+	clusterItemFieldLastHeartbeatAt            = big.NewInt(1 << 27)
+	clusterItemFieldLastBatchAt                = big.NewInt(1 << 28)
+	clusterItemFieldUnreportedLists            = big.NewInt(1 << 29)
+	clusterItemFieldLiveNodeCount              = big.NewInt(1 << 30)
+	clusterItemFieldLivePodCount               = big.NewInt(1 << 31)
+	clusterItemFieldNodeCount                  = big.NewInt(1 << 32)
+	clusterItemFieldNamespaceCount             = big.NewInt(1 << 33)
+	clusterItemFieldNamespacesEnabled          = big.NewInt(1 << 34)
+	clusterItemFieldWorkloadCount              = big.NewInt(1 << 35)
+	clusterItemFieldPodCount                   = big.NewInt(1 << 36)
+	clusterItemFieldCPU                        = big.NewInt(1 << 37)
+	clusterItemFieldMemory                     = big.NewInt(1 << 38)
+	clusterItemFieldCost                       = big.NewInt(1 << 39)
+	clusterItemFieldCPUCost                    = big.NewInt(1 << 40)
+	clusterItemFieldMemoryCost                 = big.NewInt(1 << 41)
+	clusterItemFieldStorageCost                = big.NewInt(1 << 42)
+	clusterItemFieldPotentialSavingsMonthly    = big.NewInt(1 << 43)
+	clusterItemFieldIdleCost                   = big.NewInt(1 << 44)
+	clusterItemFieldCostNet                    = big.NewInt(1 << 45)
+	clusterItemFieldIdleCostNet                = big.NewInt(1 << 46)
+	clusterItemFieldIdleShare                  = big.NewInt(1 << 47)
+	clusterItemFieldCPUEfficiency              = big.NewInt(1 << 48)
+	clusterItemFieldMemoryEfficiency           = big.NewInt(1 << 49)
+	clusterItemFieldEfficiency                 = big.NewInt(1 << 50)
+	clusterItemFieldCostBasis                  = big.NewInt(1 << 51)
+	clusterItemFieldPricedThrough              = big.NewInt(1 << 52)
+	clusterItemFieldBillStatus                 = big.NewInt(1 << 53)
+	clusterItemFieldBillExpectedBy             = big.NewInt(1 << 54)
+	clusterItemFieldCostChangePct              = big.NewInt(1 << 55)
+	clusterItemFieldWaste                      = big.NewInt(1 << 56)
+	clusterItemFieldNetwork                    = big.NewInt(1 << 57)
+	clusterItemFieldReliability                = big.NewInt(1 << 58)
+	clusterItemFieldWorkloadsAtRisk            = big.NewInt(1 << 59)
+	clusterItemFieldHealth                     = big.NewInt(1 << 60)
+	clusterItemFieldKarpenter                  = big.NewInt(1 << 61)
+	clusterItemFieldCo2EKg                     = big.NewInt(1 << 62)
+	clusterItemFieldCo2EMethod                 = big.NewInt(0).Lsh(big.NewInt(1), 63)
 )
 
 type ClusterItem struct {
@@ -10569,8 +10577,10 @@ type ClusterItem struct {
 	AutomationStatus *ClusterItemAutomationStatus `json:"automation_status,omitempty" url:"automation_status,omitempty"`
 	// The current workloads with no ready replica now, a crash loop and a workload that never started included
 	WorkloadsNotReady *int `json:"workloads_not_ready,omitempty" url:"workloads_not_ready,omitempty"`
-	// What can be saved now a month, GET /savings' totals.monthly: the available recommendations (as the savings page's Available tab counts them), plus the workloads that want replicas and have had none ready for a day and the nodes only they hold. The nodes other pods hold are not in it (levelfour-api#2203)
+	// What can be saved now a month, GET /savings' totals.monthly for the same clusters, read from the same items (levelfour-api#2217): the available recommendations (as the savings page's Available tab counts them), the workloads that want replicas and have had none ready for a day, the nodes only they hold and the orphaned claims the bill prices now. The nodes other pods hold are not in it (levelfour-api#2203)
 	AvailableSavingsMonthly *float64 `json:"available_savings_monthly,omitempty" url:"available_savings_monthly,omitempty"`
+	// The same, net of the enterprise discount: GET /savings' totals.monthly_net, which its cost_monthly_net divides
+	AvailableSavingsMonthlyNet *float64 `json:"available_savings_monthly_net,omitempty" url:"available_savings_monthly_net,omitempty"`
 	// The namespaces set to Automated, whether or not they act (dashboard#1699)
 	AutomationNamespacesSet *int `json:"automation_namespaces_set,omitempty" url:"automation_namespaces_set,omitempty"`
 	// The namespaces the automation applies changes in by itself, as the cluster summary counts
@@ -10699,6 +10709,13 @@ func (c *ClusterItem) GetAvailableSavingsMonthly() *float64 {
 		return nil
 	}
 	return c.AvailableSavingsMonthly
+}
+
+func (c *ClusterItem) GetAvailableSavingsMonthlyNet() *float64 {
+	if c == nil {
+		return nil
+	}
+	return c.AvailableSavingsMonthlyNet
 }
 
 func (c *ClusterItem) GetAutomationNamespacesSet() *int {
@@ -11154,6 +11171,13 @@ func (c *ClusterItem) SetWorkloadsNotReady(workloadsNotReady *int) {
 func (c *ClusterItem) SetAvailableSavingsMonthly(availableSavingsMonthly *float64) {
 	c.AvailableSavingsMonthly = availableSavingsMonthly
 	c.require(clusterItemFieldAvailableSavingsMonthly)
+}
+
+// SetAvailableSavingsMonthlyNet sets the AvailableSavingsMonthlyNet field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClusterItem) SetAvailableSavingsMonthlyNet(availableSavingsMonthlyNet *float64) {
+	c.AvailableSavingsMonthlyNet = availableSavingsMonthlyNet
+	c.require(clusterItemFieldAvailableSavingsMonthlyNet)
 }
 
 // SetAutomationNamespacesSet sets the AutomationNamespacesSet field and marks it as non-optional;
@@ -12291,53 +12315,56 @@ func (c *ClusterResponse) String() string {
 
 var (
 	clusterSummaryFieldAvailableSavingsMonthly    = big.NewInt(1 << 0)
-	clusterSummaryFieldLevers                     = big.NewInt(1 << 1)
-	clusterSummaryFieldOtherSavings               = big.NewInt(1 << 2)
-	clusterSummaryFieldRealized                   = big.NewInt(1 << 3)
-	clusterSummaryFieldAutomationNamespacesSet    = big.NewInt(1 << 4)
-	clusterSummaryFieldAutomationNamespacesActing = big.NewInt(1 << 5)
-	clusterSummaryFieldAutomationNamespacesTotal  = big.NewInt(1 << 6)
-	clusterSummaryFieldAsOf                       = big.NewInt(1 << 7)
-	clusterSummaryFieldUnreportedLists            = big.NewInt(1 << 8)
-	clusterSummaryFieldTotalCost                  = big.NewInt(1 << 9)
-	clusterSummaryFieldIdleCost                   = big.NewInt(1 << 10)
-	clusterSummaryFieldIdleShare                  = big.NewInt(1 << 11)
-	clusterSummaryFieldSystemCost                 = big.NewInt(1 << 12)
-	clusterSummaryFieldTotalCostNet               = big.NewInt(1 << 13)
-	clusterSummaryFieldIdleCostNet                = big.NewInt(1 << 14)
-	clusterSummaryFieldSystemCostNet              = big.NewInt(1 << 15)
-	clusterSummaryFieldCPUEfficiency              = big.NewInt(1 << 16)
-	clusterSummaryFieldMemoryEfficiency           = big.NewInt(1 << 17)
-	clusterSummaryFieldCostBasis                  = big.NewInt(1 << 18)
-	clusterSummaryFieldPricedThrough              = big.NewInt(1 << 19)
-	clusterSummaryFieldBillStatus                 = big.NewInt(1 << 20)
-	clusterSummaryFieldBillExpectedBy             = big.NewInt(1 << 21)
-	clusterSummaryFieldNodesByPurchaseType        = big.NewInt(1 << 22)
-	clusterSummaryFieldWorkloadsAtRisk            = big.NewInt(1 << 23)
-	clusterSummaryFieldPodsPending                = big.NewInt(1 << 24)
-	clusterSummaryFieldNodeCount                  = big.NewInt(1 << 25)
-	clusterSummaryFieldNamespaceCount             = big.NewInt(1 << 26)
-	clusterSummaryFieldNamespacesEnabled          = big.NewInt(1 << 27)
-	clusterSummaryFieldWorkloadCount              = big.NewInt(1 << 28)
-	clusterSummaryFieldPvcCount                   = big.NewInt(1 << 29)
-	clusterSummaryFieldPotentialSavings           = big.NewInt(1 << 30)
-	clusterSummaryFieldRightsizingFrees           = big.NewInt(1 << 31)
-	clusterSummaryFieldOffNamespacesWaste         = big.NewInt(1 << 32)
-	clusterSummaryFieldPurchaseBalance            = big.NewInt(1 << 33)
-	clusterSummaryFieldPods                       = big.NewInt(1 << 34)
-	clusterSummaryFieldWorkloadsByKind            = big.NewInt(1 << 35)
-	clusterSummaryFieldWorkloadNamespaceCount     = big.NewInt(1 << 36)
-	clusterSummaryFieldAutoscalers                = big.NewInt(1 << 37)
-	clusterSummaryFieldFixedReplicaCount          = big.NewInt(1 << 38)
-	clusterSummaryFieldCompute                    = big.NewInt(1 << 39)
-	clusterSummaryFieldCPUUsedP95Milli            = big.NewInt(1 << 40)
-	clusterSummaryFieldMemoryUsedP95Bytes         = big.NewInt(1 << 41)
+	clusterSummaryFieldAvailableSavingsMonthlyNet = big.NewInt(1 << 1)
+	clusterSummaryFieldLevers                     = big.NewInt(1 << 2)
+	clusterSummaryFieldOtherSavings               = big.NewInt(1 << 3)
+	clusterSummaryFieldRealized                   = big.NewInt(1 << 4)
+	clusterSummaryFieldAutomationNamespacesSet    = big.NewInt(1 << 5)
+	clusterSummaryFieldAutomationNamespacesActing = big.NewInt(1 << 6)
+	clusterSummaryFieldAutomationNamespacesTotal  = big.NewInt(1 << 7)
+	clusterSummaryFieldAsOf                       = big.NewInt(1 << 8)
+	clusterSummaryFieldUnreportedLists            = big.NewInt(1 << 9)
+	clusterSummaryFieldTotalCost                  = big.NewInt(1 << 10)
+	clusterSummaryFieldIdleCost                   = big.NewInt(1 << 11)
+	clusterSummaryFieldIdleShare                  = big.NewInt(1 << 12)
+	clusterSummaryFieldSystemCost                 = big.NewInt(1 << 13)
+	clusterSummaryFieldTotalCostNet               = big.NewInt(1 << 14)
+	clusterSummaryFieldIdleCostNet                = big.NewInt(1 << 15)
+	clusterSummaryFieldSystemCostNet              = big.NewInt(1 << 16)
+	clusterSummaryFieldCPUEfficiency              = big.NewInt(1 << 17)
+	clusterSummaryFieldMemoryEfficiency           = big.NewInt(1 << 18)
+	clusterSummaryFieldCostBasis                  = big.NewInt(1 << 19)
+	clusterSummaryFieldPricedThrough              = big.NewInt(1 << 20)
+	clusterSummaryFieldBillStatus                 = big.NewInt(1 << 21)
+	clusterSummaryFieldBillExpectedBy             = big.NewInt(1 << 22)
+	clusterSummaryFieldNodesByPurchaseType        = big.NewInt(1 << 23)
+	clusterSummaryFieldWorkloadsAtRisk            = big.NewInt(1 << 24)
+	clusterSummaryFieldPodsPending                = big.NewInt(1 << 25)
+	clusterSummaryFieldNodeCount                  = big.NewInt(1 << 26)
+	clusterSummaryFieldNamespaceCount             = big.NewInt(1 << 27)
+	clusterSummaryFieldNamespacesEnabled          = big.NewInt(1 << 28)
+	clusterSummaryFieldWorkloadCount              = big.NewInt(1 << 29)
+	clusterSummaryFieldPvcCount                   = big.NewInt(1 << 30)
+	clusterSummaryFieldPotentialSavings           = big.NewInt(1 << 31)
+	clusterSummaryFieldRightsizingFrees           = big.NewInt(1 << 32)
+	clusterSummaryFieldOffNamespacesWaste         = big.NewInt(1 << 33)
+	clusterSummaryFieldPurchaseBalance            = big.NewInt(1 << 34)
+	clusterSummaryFieldPods                       = big.NewInt(1 << 35)
+	clusterSummaryFieldWorkloadsByKind            = big.NewInt(1 << 36)
+	clusterSummaryFieldWorkloadNamespaceCount     = big.NewInt(1 << 37)
+	clusterSummaryFieldAutoscalers                = big.NewInt(1 << 38)
+	clusterSummaryFieldFixedReplicaCount          = big.NewInt(1 << 39)
+	clusterSummaryFieldCompute                    = big.NewInt(1 << 40)
+	clusterSummaryFieldCPUUsedP95Milli            = big.NewInt(1 << 41)
+	clusterSummaryFieldMemoryUsedP95Bytes         = big.NewInt(1 << 42)
 )
 
 type ClusterSummary struct {
-	// What can be saved now a month, GET /savings' totals.monthly: the available recommendations (as the savings page's Available tab counts them), plus the workloads that want replicas and have had none ready for a day and the nodes only they hold. The nodes other pods hold are not in it (levelfour-api#2203)
-	AvailableSavingsMonthly *float64       `json:"available_savings_monthly,omitempty" url:"available_savings_monthly,omitempty"`
-	Levers                  *ClusterLevers `json:"levers,omitempty" url:"levers,omitempty"`
+	// What can be saved now a month, GET /savings' totals.monthly for the same clusters, read from the same items (levelfour-api#2217): the available recommendations (as the savings page's Available tab counts them), the workloads that want replicas and have had none ready for a day, the nodes only they hold and the orphaned claims the bill prices now. The nodes other pods hold are not in it (levelfour-api#2203)
+	AvailableSavingsMonthly *float64 `json:"available_savings_monthly,omitempty" url:"available_savings_monthly,omitempty"`
+	// The same, net of the enterprise discount: GET /savings' totals.monthly_net, which its cost_monthly_net divides
+	AvailableSavingsMonthlyNet *float64       `json:"available_savings_monthly_net,omitempty" url:"available_savings_monthly_net,omitempty"`
+	Levers                     *ClusterLevers `json:"levers,omitempty" url:"levers,omitempty"`
 	// The available recommendations that are not a container change, so no switch turns them on: an HPA's bounds, an idle workload, a NodePool, node group or claim. With rightsizing and consolidation they add up to available_savings_monthly
 	OtherSavings *OtherSavings `json:"other_savings,omitempty" url:"other_savings,omitempty"`
 	// What the verified changes saved (GET /v1/k8s/realized); null when nothing is verified
@@ -12418,6 +12445,13 @@ func (c *ClusterSummary) GetAvailableSavingsMonthly() *float64 {
 		return nil
 	}
 	return c.AvailableSavingsMonthly
+}
+
+func (c *ClusterSummary) GetAvailableSavingsMonthlyNet() *float64 {
+	if c == nil {
+		return nil
+	}
+	return c.AvailableSavingsMonthlyNet
 }
 
 func (c *ClusterSummary) GetLevers() *ClusterLevers {
@@ -12726,6 +12760,13 @@ func (c *ClusterSummary) require(field *big.Int) {
 func (c *ClusterSummary) SetAvailableSavingsMonthly(availableSavingsMonthly *float64) {
 	c.AvailableSavingsMonthly = availableSavingsMonthly
 	c.require(clusterSummaryFieldAvailableSavingsMonthly)
+}
+
+// SetAvailableSavingsMonthlyNet sets the AvailableSavingsMonthlyNet field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClusterSummary) SetAvailableSavingsMonthlyNet(availableSavingsMonthlyNet *float64) {
+	c.AvailableSavingsMonthlyNet = availableSavingsMonthlyNet
+	c.require(clusterSummaryFieldAvailableSavingsMonthlyNet)
 }
 
 // SetLevers sets the Levers field and marks it as non-optional;
@@ -15081,10 +15122,11 @@ type ConfigObjectView struct {
 	// The workload a Workload kind configures
 	Target *ConfigTarget `json:"target,omitempty" url:"target,omitempty"`
 	// spec.automation of an AutomationConfig, or spec.policies of a RecommendationsConfig, as applied
-	Spec    map[string]any         `json:"spec,omitempty" url:"spec,omitempty"`
-	Ready   bool                   `json:"ready" url:"ready"`
-	Reason  ConfigObjectViewReason `json:"reason" url:"reason"`
-	Message *string                `json:"message,omitempty" url:"message,omitempty"`
+	Spec  map[string]any `json:"spec,omitempty" url:"spec,omitempty"`
+	Ready bool           `json:"ready" url:"ready"`
+	// One of Accepted, MissingApproval, Conflict, InvalidWindow, NamespaceNotAllowed, TooManyObjects, InvalidSpec, or one a newer component adds
+	Reason  string  `json:"reason" url:"reason"`
+	Message *string `json:"message,omitempty" url:"message,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -15149,7 +15191,7 @@ func (c *ConfigObjectView) GetReady() bool {
 	return c.Ready
 }
 
-func (c *ConfigObjectView) GetReason() ConfigObjectViewReason {
+func (c *ConfigObjectView) GetReason() string {
 	if c == nil {
 		return ""
 	}
@@ -15235,7 +15277,7 @@ func (c *ConfigObjectView) SetReady(ready bool) {
 
 // SetReason sets the Reason field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (c *ConfigObjectView) SetReason(reason ConfigObjectViewReason) {
+func (c *ConfigObjectView) SetReason(reason string) {
 	c.Reason = reason
 	c.require(configObjectViewFieldReason)
 }
@@ -15320,43 +15362,6 @@ func NewConfigObjectViewKindFromString(s string) (ConfigObjectViewKind, error) {
 }
 
 func (c ConfigObjectViewKind) Ptr() *ConfigObjectViewKind {
-	return &c
-}
-
-type ConfigObjectViewReason string
-
-const (
-	ConfigObjectViewReasonAccepted            ConfigObjectViewReason = "Accepted"
-	ConfigObjectViewReasonMissingApproval     ConfigObjectViewReason = "MissingApproval"
-	ConfigObjectViewReasonConflict            ConfigObjectViewReason = "Conflict"
-	ConfigObjectViewReasonInvalidWindow       ConfigObjectViewReason = "InvalidWindow"
-	ConfigObjectViewReasonNamespaceNotAllowed ConfigObjectViewReason = "NamespaceNotAllowed"
-	ConfigObjectViewReasonTooManyObjects      ConfigObjectViewReason = "TooManyObjects"
-	ConfigObjectViewReasonInvalidSpec         ConfigObjectViewReason = "InvalidSpec"
-)
-
-func NewConfigObjectViewReasonFromString(s string) (ConfigObjectViewReason, error) {
-	switch s {
-	case "Accepted":
-		return ConfigObjectViewReasonAccepted, nil
-	case "MissingApproval":
-		return ConfigObjectViewReasonMissingApproval, nil
-	case "Conflict":
-		return ConfigObjectViewReasonConflict, nil
-	case "InvalidWindow":
-		return ConfigObjectViewReasonInvalidWindow, nil
-	case "NamespaceNotAllowed":
-		return ConfigObjectViewReasonNamespaceNotAllowed, nil
-	case "TooManyObjects":
-		return ConfigObjectViewReasonTooManyObjects, nil
-	case "InvalidSpec":
-		return ConfigObjectViewReasonInvalidSpec, nil
-	}
-	var t ConfigObjectViewReason
-	return "", fmt.Errorf("%s is not a valid %T", s, t)
-}
-
-func (c ConfigObjectViewReason) Ptr() *ConfigObjectViewReason {
 	return &c
 }
 
@@ -17809,15 +17814,17 @@ var (
 	consolidationBlockerFieldPdbs                       = big.NewInt(1 << 14)
 	consolidationBlockerFieldScaler                     = big.NewInt(1 << 15)
 	consolidationBlockerFieldReasons                    = big.NewInt(1 << 16)
-	consolidationBlockerFieldUnhealthyReasons           = big.NewInt(1 << 17)
-	consolidationBlockerFieldKarpenterSays              = big.NewInt(1 << 18)
-	consolidationBlockerFieldNodeMonthlyCost            = big.NewInt(1 << 19)
-	consolidationBlockerFieldNodeMonthlyCostNet         = big.NewInt(1 << 20)
-	consolidationBlockerFieldNodePricedBy               = big.NewInt(1 << 21)
-	consolidationBlockerFieldNodeWouldFree              = big.NewInt(1 << 22)
-	consolidationBlockerFieldNodeKeptReason             = big.NewInt(1 << 23)
-	consolidationBlockerFieldNodeNotKnownReason         = big.NewInt(1 << 24)
-	consolidationBlockerFieldHasPublishedRecommendation = big.NewInt(1 << 25)
+	consolidationBlockerFieldFix                        = big.NewInt(1 << 17)
+	consolidationBlockerFieldFixReason                  = big.NewInt(1 << 18)
+	consolidationBlockerFieldUnhealthyReasons           = big.NewInt(1 << 19)
+	consolidationBlockerFieldKarpenterSays              = big.NewInt(1 << 20)
+	consolidationBlockerFieldNodeMonthlyCost            = big.NewInt(1 << 21)
+	consolidationBlockerFieldNodeMonthlyCostNet         = big.NewInt(1 << 22)
+	consolidationBlockerFieldNodePricedBy               = big.NewInt(1 << 23)
+	consolidationBlockerFieldNodeWouldFree              = big.NewInt(1 << 24)
+	consolidationBlockerFieldNodeKeptReason             = big.NewInt(1 << 25)
+	consolidationBlockerFieldNodeNotKnownReason         = big.NewInt(1 << 26)
+	consolidationBlockerFieldHasPublishedRecommendation = big.NewInt(1 << 27)
 )
 
 type ConsolidationBlocker struct {
@@ -17848,6 +17855,10 @@ type ConsolidationBlocker struct {
 	Scaler *WorkloadScaler `json:"scaler,omitempty" url:"scaler,omitempty"`
 	// static_pod alone for a static pod, which goes with its node
 	Reasons []*BlockingReason `json:"reasons" url:"reasons"`
+	// The one fix the change needs, the first that applies: fix_or_scale_to_zero when its Deployment or StatefulSet wants replicas and has none ready; pdb_allows_no_eviction when a PodDisruptionBudget lets none of its pods leave; do_not_disrupt for Karpenter's annotation; other for the rest (affinity, taints, local storage, no controller). The pod's change, its workload or the pod itself, as the held changes list decides it, so a drawer shows the fix the list does (dashboard#1689)
+	Fix ConsolidationBlockerFix `json:"fix" url:"fix"`
+	// With the fix other, the reason its sentence names: the first of its reasons in BlockerReason's order (do_not_disrupt, pdb, node_affinity, anti_affinity, topology_spread, taints, local_storage, safe_to_evict, kube_system, no_controller); null with any other fix, which names its own cause (dashboard#1689)
+	FixReason *ConsolidationBlockerFixReason `json:"fix_reason,omitempty" url:"fix_reason,omitempty"`
 	// Why moving the pod carries no risk: its app has no healthy pod, or its workload has no ready replica. Empty for a pod of a healthy app
 	UnhealthyReasons []*UnhealthyReason `json:"unhealthy_reasons,omitempty" url:"unhealthy_reasons,omitempty"`
 	// Its node's latest Unconsolidatable and DisruptionBlocked events in the last 24 hours, newest first, at most 5
@@ -17991,6 +18002,20 @@ func (c *ConsolidationBlocker) GetReasons() []*BlockingReason {
 		return nil
 	}
 	return c.Reasons
+}
+
+func (c *ConsolidationBlocker) GetFix() ConsolidationBlockerFix {
+	if c == nil {
+		return ""
+	}
+	return c.Fix
+}
+
+func (c *ConsolidationBlocker) GetFixReason() *ConsolidationBlockerFixReason {
+	if c == nil {
+		return nil
+	}
+	return c.FixReason
 }
 
 func (c *ConsolidationBlocker) GetUnhealthyReasons() []*UnhealthyReason {
@@ -18189,6 +18214,20 @@ func (c *ConsolidationBlocker) SetReasons(reasons []*BlockingReason) {
 	c.require(consolidationBlockerFieldReasons)
 }
 
+// SetFix sets the Fix field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationBlocker) SetFix(fix ConsolidationBlockerFix) {
+	c.Fix = fix
+	c.require(consolidationBlockerFieldFix)
+}
+
+// SetFixReason sets the FixReason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationBlocker) SetFixReason(fixReason *ConsolidationBlockerFixReason) {
+	c.FixReason = fixReason
+	c.require(consolidationBlockerFieldFixReason)
+}
+
 // SetUnhealthyReasons sets the UnhealthyReasons field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (c *ConsolidationBlocker) SetUnhealthyReasons(unhealthyReasons []*UnhealthyReason) {
@@ -18322,6 +18361,84 @@ func NewConsolidationBlockerAutoscalerFromString(s string) (ConsolidationBlocker
 }
 
 func (c ConsolidationBlockerAutoscaler) Ptr() *ConsolidationBlockerAutoscaler {
+	return &c
+}
+
+// The one fix the change needs, the first that applies: fix_or_scale_to_zero when its Deployment or StatefulSet wants replicas and has none ready; pdb_allows_no_eviction when a PodDisruptionBudget lets none of its pods leave; do_not_disrupt for Karpenter's annotation; other for the rest (affinity, taints, local storage, no controller). The pod's change, its workload or the pod itself, as the held changes list decides it, so a drawer shows the fix the list does (dashboard#1689)
+type ConsolidationBlockerFix string
+
+const (
+	ConsolidationBlockerFixFixOrScaleToZero    ConsolidationBlockerFix = "fix_or_scale_to_zero"
+	ConsolidationBlockerFixPdbAllowsNoEviction ConsolidationBlockerFix = "pdb_allows_no_eviction"
+	ConsolidationBlockerFixDoNotDisrupt        ConsolidationBlockerFix = "do_not_disrupt"
+	ConsolidationBlockerFixOther               ConsolidationBlockerFix = "other"
+)
+
+func NewConsolidationBlockerFixFromString(s string) (ConsolidationBlockerFix, error) {
+	switch s {
+	case "fix_or_scale_to_zero":
+		return ConsolidationBlockerFixFixOrScaleToZero, nil
+	case "pdb_allows_no_eviction":
+		return ConsolidationBlockerFixPdbAllowsNoEviction, nil
+	case "do_not_disrupt":
+		return ConsolidationBlockerFixDoNotDisrupt, nil
+	case "other":
+		return ConsolidationBlockerFixOther, nil
+	}
+	var t ConsolidationBlockerFix
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c ConsolidationBlockerFix) Ptr() *ConsolidationBlockerFix {
+	return &c
+}
+
+type ConsolidationBlockerFixReason string
+
+const (
+	ConsolidationBlockerFixReasonDoNotDisrupt   ConsolidationBlockerFixReason = "do_not_disrupt"
+	ConsolidationBlockerFixReasonPdb            ConsolidationBlockerFixReason = "pdb"
+	ConsolidationBlockerFixReasonNodeAffinity   ConsolidationBlockerFixReason = "node_affinity"
+	ConsolidationBlockerFixReasonAntiAffinity   ConsolidationBlockerFixReason = "anti_affinity"
+	ConsolidationBlockerFixReasonTopologySpread ConsolidationBlockerFixReason = "topology_spread"
+	ConsolidationBlockerFixReasonTaints         ConsolidationBlockerFixReason = "taints"
+	ConsolidationBlockerFixReasonLocalStorage   ConsolidationBlockerFixReason = "local_storage"
+	ConsolidationBlockerFixReasonSafeToEvict    ConsolidationBlockerFixReason = "safe_to_evict"
+	ConsolidationBlockerFixReasonKubeSystem     ConsolidationBlockerFixReason = "kube_system"
+	ConsolidationBlockerFixReasonNoController   ConsolidationBlockerFixReason = "no_controller"
+	ConsolidationBlockerFixReasonStaticPod      ConsolidationBlockerFixReason = "static_pod"
+)
+
+func NewConsolidationBlockerFixReasonFromString(s string) (ConsolidationBlockerFixReason, error) {
+	switch s {
+	case "do_not_disrupt":
+		return ConsolidationBlockerFixReasonDoNotDisrupt, nil
+	case "pdb":
+		return ConsolidationBlockerFixReasonPdb, nil
+	case "node_affinity":
+		return ConsolidationBlockerFixReasonNodeAffinity, nil
+	case "anti_affinity":
+		return ConsolidationBlockerFixReasonAntiAffinity, nil
+	case "topology_spread":
+		return ConsolidationBlockerFixReasonTopologySpread, nil
+	case "taints":
+		return ConsolidationBlockerFixReasonTaints, nil
+	case "local_storage":
+		return ConsolidationBlockerFixReasonLocalStorage, nil
+	case "safe_to_evict":
+		return ConsolidationBlockerFixReasonSafeToEvict, nil
+	case "kube_system":
+		return ConsolidationBlockerFixReasonKubeSystem, nil
+	case "no_controller":
+		return ConsolidationBlockerFixReasonNoController, nil
+	case "static_pod":
+		return ConsolidationBlockerFixReasonStaticPod, nil
+	}
+	var t ConsolidationBlockerFixReason
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c ConsolidationBlockerFixReason) Ptr() *ConsolidationBlockerFixReason {
 	return &c
 }
 
@@ -18655,17 +18772,18 @@ var (
 	consolidationChangeFieldKind                   = big.NewInt(1 << 1)
 	consolidationChangeFieldName                   = big.NewInt(1 << 2)
 	consolidationChangeFieldFix                    = big.NewInt(1 << 3)
-	consolidationChangeFieldReasons                = big.NewInt(1 << 4)
-	consolidationChangeFieldCounts                 = big.NewInt(1 << 5)
-	consolidationChangeFieldHoursHeld              = big.NewInt(1 << 6)
-	consolidationChangeFieldWorkloadReplicas       = big.NewInt(1 << 7)
-	consolidationChangeFieldWorkloadReadyReplicas  = big.NewInt(1 << 8)
-	consolidationChangeFieldWorkloadZeroReadySince = big.NewInt(1 << 9)
-	consolidationChangeFieldPdbs                   = big.NewInt(1 << 10)
-	consolidationChangeFieldScaler                 = big.NewInt(1 << 11)
-	consolidationChangeFieldHoldsNow               = big.NewInt(1 << 12)
-	consolidationChangeFieldMonthlyAverage         = big.NewInt(1 << 13)
-	consolidationChangeFieldMonthlyAverageNet      = big.NewInt(1 << 14)
+	consolidationChangeFieldFixReason              = big.NewInt(1 << 4)
+	consolidationChangeFieldReasons                = big.NewInt(1 << 5)
+	consolidationChangeFieldCounts                 = big.NewInt(1 << 6)
+	consolidationChangeFieldHoursHeld              = big.NewInt(1 << 7)
+	consolidationChangeFieldWorkloadReplicas       = big.NewInt(1 << 8)
+	consolidationChangeFieldWorkloadReadyReplicas  = big.NewInt(1 << 9)
+	consolidationChangeFieldWorkloadZeroReadySince = big.NewInt(1 << 10)
+	consolidationChangeFieldPdbs                   = big.NewInt(1 << 11)
+	consolidationChangeFieldScaler                 = big.NewInt(1 << 12)
+	consolidationChangeFieldHoldsNow               = big.NewInt(1 << 13)
+	consolidationChangeFieldMonthlyAverage         = big.NewInt(1 << 14)
+	consolidationChangeFieldMonthlyAverageNet      = big.NewInt(1 << 15)
 )
 
 type ConsolidationChange struct {
@@ -18676,6 +18794,8 @@ type ConsolidationChange struct {
 	Name string `json:"name" url:"name"`
 	// The one fix the change needs, the first that applies: fix_or_scale_to_zero when its Deployment or StatefulSet wants replicas and has none ready; pdb_allows_no_eviction when a PodDisruptionBudget lets none of its pods leave; do_not_disrupt for Karpenter's annotation; other for the rest (affinity, taints, local storage, no controller)
 	Fix ConsolidationChangeFix `json:"fix" url:"fix"`
+	// With the fix other, the reason its sentence names: the first of its reasons in BlockerReason's order (do_not_disrupt, pdb, node_affinity, anti_affinity, topology_spread, taints, local_storage, safe_to_evict, kube_system, no_controller); null with any other fix, which names its own cause (dashboard#1689)
+	FixReason *ConsolidationChangeFixReason `json:"fix_reason,omitempty" url:"fix_reason,omitempty"`
 	// The kinds of blocker its pods raise at the latest batch
 	Reasons []ConsolidationChangeReasonsItem `json:"reasons" url:"reasons"`
 	// Whether it holds a node now that would go once its blockers clear and no open recommendation covers
@@ -18732,6 +18852,13 @@ func (c *ConsolidationChange) GetFix() ConsolidationChangeFix {
 		return ""
 	}
 	return c.Fix
+}
+
+func (c *ConsolidationChange) GetFixReason() *ConsolidationChangeFixReason {
+	if c == nil {
+		return nil
+	}
+	return c.FixReason
 }
 
 func (c *ConsolidationChange) GetReasons() []ConsolidationChangeReasonsItem {
@@ -18851,6 +18978,13 @@ func (c *ConsolidationChange) SetName(name string) {
 func (c *ConsolidationChange) SetFix(fix ConsolidationChangeFix) {
 	c.Fix = fix
 	c.require(consolidationChangeFieldFix)
+}
+
+// SetFixReason sets the FixReason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationChange) SetFixReason(fixReason *ConsolidationChangeFixReason) {
+	c.FixReason = fixReason
+	c.require(consolidationChangeFieldFixReason)
 }
 
 // SetReasons sets the Reasons field and marks it as non-optional;
@@ -18985,20 +19119,21 @@ var (
 	consolidationChangeDetailFieldKind                   = big.NewInt(1 << 1)
 	consolidationChangeDetailFieldName                   = big.NewInt(1 << 2)
 	consolidationChangeDetailFieldFix                    = big.NewInt(1 << 3)
-	consolidationChangeDetailFieldReasons                = big.NewInt(1 << 4)
-	consolidationChangeDetailFieldCounts                 = big.NewInt(1 << 5)
-	consolidationChangeDetailFieldHoursHeld              = big.NewInt(1 << 6)
-	consolidationChangeDetailFieldWorkloadReplicas       = big.NewInt(1 << 7)
-	consolidationChangeDetailFieldWorkloadReadyReplicas  = big.NewInt(1 << 8)
-	consolidationChangeDetailFieldWorkloadZeroReadySince = big.NewInt(1 << 9)
-	consolidationChangeDetailFieldPdbs                   = big.NewInt(1 << 10)
-	consolidationChangeDetailFieldScaler                 = big.NewInt(1 << 11)
-	consolidationChangeDetailFieldHoldsNow               = big.NewInt(1 << 12)
-	consolidationChangeDetailFieldMonthlyAverage         = big.NewInt(1 << 13)
-	consolidationChangeDetailFieldMonthlyAverageNet      = big.NewInt(1 << 14)
-	consolidationChangeDetailFieldFrees                  = big.NewInt(1 << 15)
-	consolidationChangeDetailFieldCommand                = big.NewInt(1 << 16)
-	consolidationChangeDetailFieldYaml                   = big.NewInt(1 << 17)
+	consolidationChangeDetailFieldFixReason              = big.NewInt(1 << 4)
+	consolidationChangeDetailFieldReasons                = big.NewInt(1 << 5)
+	consolidationChangeDetailFieldCounts                 = big.NewInt(1 << 6)
+	consolidationChangeDetailFieldHoursHeld              = big.NewInt(1 << 7)
+	consolidationChangeDetailFieldWorkloadReplicas       = big.NewInt(1 << 8)
+	consolidationChangeDetailFieldWorkloadReadyReplicas  = big.NewInt(1 << 9)
+	consolidationChangeDetailFieldWorkloadZeroReadySince = big.NewInt(1 << 10)
+	consolidationChangeDetailFieldPdbs                   = big.NewInt(1 << 11)
+	consolidationChangeDetailFieldScaler                 = big.NewInt(1 << 12)
+	consolidationChangeDetailFieldHoldsNow               = big.NewInt(1 << 13)
+	consolidationChangeDetailFieldMonthlyAverage         = big.NewInt(1 << 14)
+	consolidationChangeDetailFieldMonthlyAverageNet      = big.NewInt(1 << 15)
+	consolidationChangeDetailFieldFrees                  = big.NewInt(1 << 16)
+	consolidationChangeDetailFieldCommand                = big.NewInt(1 << 17)
+	consolidationChangeDetailFieldYaml                   = big.NewInt(1 << 18)
 )
 
 type ConsolidationChangeDetail struct {
@@ -19009,6 +19144,8 @@ type ConsolidationChangeDetail struct {
 	Name string `json:"name" url:"name"`
 	// The one fix the change needs, the first that applies: fix_or_scale_to_zero when its Deployment or StatefulSet wants replicas and has none ready; pdb_allows_no_eviction when a PodDisruptionBudget lets none of its pods leave; do_not_disrupt for Karpenter's annotation; other for the rest (affinity, taints, local storage, no controller)
 	Fix ConsolidationChangeDetailFix `json:"fix" url:"fix"`
+	// With the fix other, the reason its sentence names: the first of its reasons in BlockerReason's order (do_not_disrupt, pdb, node_affinity, anti_affinity, topology_spread, taints, local_storage, safe_to_evict, kube_system, no_controller); null with any other fix, which names its own cause (dashboard#1689)
+	FixReason *ConsolidationChangeDetailFixReason `json:"fix_reason,omitempty" url:"fix_reason,omitempty"`
 	// The kinds of blocker its pods raise at the latest batch
 	Reasons []ConsolidationChangeDetailReasonsItem `json:"reasons" url:"reasons"`
 	// Whether it holds a node now that would go once its blockers clear and no open recommendation covers
@@ -19071,6 +19208,13 @@ func (c *ConsolidationChangeDetail) GetFix() ConsolidationChangeDetailFix {
 		return ""
 	}
 	return c.Fix
+}
+
+func (c *ConsolidationChangeDetail) GetFixReason() *ConsolidationChangeDetailFixReason {
+	if c == nil {
+		return nil
+	}
+	return c.FixReason
 }
 
 func (c *ConsolidationChangeDetail) GetReasons() []ConsolidationChangeDetailReasonsItem {
@@ -19211,6 +19355,13 @@ func (c *ConsolidationChangeDetail) SetName(name string) {
 func (c *ConsolidationChangeDetail) SetFix(fix ConsolidationChangeDetailFix) {
 	c.Fix = fix
 	c.require(consolidationChangeDetailFieldFix)
+}
+
+// SetFixReason sets the FixReason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationChangeDetail) SetFixReason(fixReason *ConsolidationChangeDetailFixReason) {
+	c.FixReason = fixReason
+	c.require(consolidationChangeDetailFieldFixReason)
 }
 
 // SetReasons sets the Reasons field and marks it as non-optional;
@@ -19390,6 +19541,55 @@ func (c ConsolidationChangeDetailFix) Ptr() *ConsolidationChangeDetailFix {
 	return &c
 }
 
+type ConsolidationChangeDetailFixReason string
+
+const (
+	ConsolidationChangeDetailFixReasonDoNotDisrupt   ConsolidationChangeDetailFixReason = "do_not_disrupt"
+	ConsolidationChangeDetailFixReasonPdb            ConsolidationChangeDetailFixReason = "pdb"
+	ConsolidationChangeDetailFixReasonNodeAffinity   ConsolidationChangeDetailFixReason = "node_affinity"
+	ConsolidationChangeDetailFixReasonAntiAffinity   ConsolidationChangeDetailFixReason = "anti_affinity"
+	ConsolidationChangeDetailFixReasonTopologySpread ConsolidationChangeDetailFixReason = "topology_spread"
+	ConsolidationChangeDetailFixReasonTaints         ConsolidationChangeDetailFixReason = "taints"
+	ConsolidationChangeDetailFixReasonLocalStorage   ConsolidationChangeDetailFixReason = "local_storage"
+	ConsolidationChangeDetailFixReasonSafeToEvict    ConsolidationChangeDetailFixReason = "safe_to_evict"
+	ConsolidationChangeDetailFixReasonKubeSystem     ConsolidationChangeDetailFixReason = "kube_system"
+	ConsolidationChangeDetailFixReasonNoController   ConsolidationChangeDetailFixReason = "no_controller"
+	ConsolidationChangeDetailFixReasonStaticPod      ConsolidationChangeDetailFixReason = "static_pod"
+)
+
+func NewConsolidationChangeDetailFixReasonFromString(s string) (ConsolidationChangeDetailFixReason, error) {
+	switch s {
+	case "do_not_disrupt":
+		return ConsolidationChangeDetailFixReasonDoNotDisrupt, nil
+	case "pdb":
+		return ConsolidationChangeDetailFixReasonPdb, nil
+	case "node_affinity":
+		return ConsolidationChangeDetailFixReasonNodeAffinity, nil
+	case "anti_affinity":
+		return ConsolidationChangeDetailFixReasonAntiAffinity, nil
+	case "topology_spread":
+		return ConsolidationChangeDetailFixReasonTopologySpread, nil
+	case "taints":
+		return ConsolidationChangeDetailFixReasonTaints, nil
+	case "local_storage":
+		return ConsolidationChangeDetailFixReasonLocalStorage, nil
+	case "safe_to_evict":
+		return ConsolidationChangeDetailFixReasonSafeToEvict, nil
+	case "kube_system":
+		return ConsolidationChangeDetailFixReasonKubeSystem, nil
+	case "no_controller":
+		return ConsolidationChangeDetailFixReasonNoController, nil
+	case "static_pod":
+		return ConsolidationChangeDetailFixReasonStaticPod, nil
+	}
+	var t ConsolidationChangeDetailFixReason
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c ConsolidationChangeDetailFixReason) Ptr() *ConsolidationChangeDetailFixReason {
+	return &c
+}
+
 type ConsolidationChangeDetailReasonsItem string
 
 const (
@@ -19465,6 +19665,55 @@ func NewConsolidationChangeFixFromString(s string) (ConsolidationChangeFix, erro
 }
 
 func (c ConsolidationChangeFix) Ptr() *ConsolidationChangeFix {
+	return &c
+}
+
+type ConsolidationChangeFixReason string
+
+const (
+	ConsolidationChangeFixReasonDoNotDisrupt   ConsolidationChangeFixReason = "do_not_disrupt"
+	ConsolidationChangeFixReasonPdb            ConsolidationChangeFixReason = "pdb"
+	ConsolidationChangeFixReasonNodeAffinity   ConsolidationChangeFixReason = "node_affinity"
+	ConsolidationChangeFixReasonAntiAffinity   ConsolidationChangeFixReason = "anti_affinity"
+	ConsolidationChangeFixReasonTopologySpread ConsolidationChangeFixReason = "topology_spread"
+	ConsolidationChangeFixReasonTaints         ConsolidationChangeFixReason = "taints"
+	ConsolidationChangeFixReasonLocalStorage   ConsolidationChangeFixReason = "local_storage"
+	ConsolidationChangeFixReasonSafeToEvict    ConsolidationChangeFixReason = "safe_to_evict"
+	ConsolidationChangeFixReasonKubeSystem     ConsolidationChangeFixReason = "kube_system"
+	ConsolidationChangeFixReasonNoController   ConsolidationChangeFixReason = "no_controller"
+	ConsolidationChangeFixReasonStaticPod      ConsolidationChangeFixReason = "static_pod"
+)
+
+func NewConsolidationChangeFixReasonFromString(s string) (ConsolidationChangeFixReason, error) {
+	switch s {
+	case "do_not_disrupt":
+		return ConsolidationChangeFixReasonDoNotDisrupt, nil
+	case "pdb":
+		return ConsolidationChangeFixReasonPdb, nil
+	case "node_affinity":
+		return ConsolidationChangeFixReasonNodeAffinity, nil
+	case "anti_affinity":
+		return ConsolidationChangeFixReasonAntiAffinity, nil
+	case "topology_spread":
+		return ConsolidationChangeFixReasonTopologySpread, nil
+	case "taints":
+		return ConsolidationChangeFixReasonTaints, nil
+	case "local_storage":
+		return ConsolidationChangeFixReasonLocalStorage, nil
+	case "safe_to_evict":
+		return ConsolidationChangeFixReasonSafeToEvict, nil
+	case "kube_system":
+		return ConsolidationChangeFixReasonKubeSystem, nil
+	case "no_controller":
+		return ConsolidationChangeFixReasonNoController, nil
+	case "static_pod":
+		return ConsolidationChangeFixReasonStaticPod, nil
+	}
+	var t ConsolidationChangeFixReason
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c ConsolidationChangeFixReason) Ptr() *ConsolidationChangeFixReason {
 	return &c
 }
 
@@ -19927,15 +20176,17 @@ var (
 	consolidationChangeTotalsFieldChanges           = big.NewInt(1 << 2)
 	consolidationChangeTotalsFieldListed            = big.NewInt(1 << 3)
 	consolidationChangeTotalsFieldNodes             = big.NewInt(1 << 4)
-	consolidationChangeTotalsFieldNodesWouldFree    = big.NewInt(1 << 5)
-	consolidationChangeTotalsFieldNotCounted        = big.NewInt(1 << 6)
-	consolidationChangeTotalsFieldWindow            = big.NewInt(1 << 7)
-	consolidationChangeTotalsFieldGroups            = big.NewInt(1 << 8)
-	consolidationChangeTotalsFieldPools             = big.NewInt(1 << 9)
-	consolidationChangeTotalsFieldAsOf              = big.NewInt(1 << 10)
-	consolidationChangeTotalsFieldMonthlyAverage    = big.NewInt(1 << 11)
-	consolidationChangeTotalsFieldMonthlyAverageNet = big.NewInt(1 << 12)
-	consolidationChangeTotalsFieldHoursAveraged     = big.NewInt(1 << 13)
+	consolidationChangeTotalsFieldWorkloads         = big.NewInt(1 << 5)
+	consolidationChangeTotalsFieldNodesWouldFree    = big.NewInt(1 << 6)
+	consolidationChangeTotalsFieldNotCounted        = big.NewInt(1 << 7)
+	consolidationChangeTotalsFieldOutcomes          = big.NewInt(1 << 8)
+	consolidationChangeTotalsFieldWindow            = big.NewInt(1 << 9)
+	consolidationChangeTotalsFieldGroups            = big.NewInt(1 << 10)
+	consolidationChangeTotalsFieldPools             = big.NewInt(1 << 11)
+	consolidationChangeTotalsFieldAsOf              = big.NewInt(1 << 12)
+	consolidationChangeTotalsFieldMonthlyAverage    = big.NewInt(1 << 13)
+	consolidationChangeTotalsFieldMonthlyAverageNet = big.NewInt(1 << 14)
+	consolidationChangeTotalsFieldHoursAveraged     = big.NewInt(1 << 15)
 )
 
 type ConsolidationChangeTotals struct {
@@ -19947,12 +20198,16 @@ type ConsolidationChangeTotals struct {
 	Changes int `json:"changes" url:"changes"`
 	// The changes listed: every one holding a node now
 	Listed int `json:"listed" url:"listed"`
-	// The distinct nodes the listed changes hold now
+	// The distinct nodes held now, the levers.consolidation.count.of and the Nodes tab's figure: the ones the listed changes hold and the ones only workloads with an open recommendation hold, which are covered and count in no saving (dashboard#1689)
 	Nodes int `json:"nodes" url:"nodes"`
+	// The workloads holding those nodes, the recommendation's own included though its change is listed nowhere: the M of 'N nodes can't scale down because of M workloads' (dashboard#1689)
+	Workloads *int `json:"workloads,omitempty" url:"workloads,omitempty"`
 	// Of those, the ones that would go now and no recommendation covers: levers.consolidation.count.value
 	NodesWouldFree int `json:"nodes_would_free" url:"nodes_would_free"`
 	// The changes that held a node that would go in the window and hold none now: not listed
 	NotCounted *int `json:"not_counted,omitempty" url:"not_counted,omitempty"`
+	// The held nodes by outcome, each node once, so they add up to nodes: goes, covered, then the reasons a node stays and the reasons it is not known, in that order, only outcomes with a node; the fleet's summed by outcome (dashboard#1689)
+	Outcomes []*HeldOutcome `json:"outcomes,omitempty" url:"outcomes,omitempty"`
 	// History, outside every total; null when no hour was kept
 	Window *HeldWindow `json:"window,omitempty" url:"window,omitempty"`
 	// The listed changes by the fix each needs, in that order, only fixes with one
@@ -20010,6 +20265,13 @@ func (c *ConsolidationChangeTotals) GetNodes() int {
 	return c.Nodes
 }
 
+func (c *ConsolidationChangeTotals) GetWorkloads() *int {
+	if c == nil {
+		return nil
+	}
+	return c.Workloads
+}
+
 func (c *ConsolidationChangeTotals) GetNodesWouldFree() int {
 	if c == nil {
 		return 0
@@ -20022,6 +20284,13 @@ func (c *ConsolidationChangeTotals) GetNotCounted() *int {
 		return nil
 	}
 	return c.NotCounted
+}
+
+func (c *ConsolidationChangeTotals) GetOutcomes() []*HeldOutcome {
+	if c == nil {
+		return nil
+	}
+	return c.Outcomes
 }
 
 func (c *ConsolidationChangeTotals) GetWindow() *HeldWindow {
@@ -20122,6 +20391,13 @@ func (c *ConsolidationChangeTotals) SetNodes(nodes int) {
 	c.require(consolidationChangeTotalsFieldNodes)
 }
 
+// SetWorkloads sets the Workloads field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationChangeTotals) SetWorkloads(workloads *int) {
+	c.Workloads = workloads
+	c.require(consolidationChangeTotalsFieldWorkloads)
+}
+
 // SetNodesWouldFree sets the NodesWouldFree field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (c *ConsolidationChangeTotals) SetNodesWouldFree(nodesWouldFree int) {
@@ -20134,6 +20410,13 @@ func (c *ConsolidationChangeTotals) SetNodesWouldFree(nodesWouldFree int) {
 func (c *ConsolidationChangeTotals) SetNotCounted(notCounted *int) {
 	c.NotCounted = notCounted
 	c.require(consolidationChangeTotalsFieldNotCounted)
+}
+
+// SetOutcomes sets the Outcomes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationChangeTotals) SetOutcomes(outcomes []*HeldOutcome) {
+	c.Outcomes = outcomes
+	c.require(consolidationChangeTotalsFieldOutcomes)
 }
 
 // SetWindow sets the Window field and marks it as non-optional;
@@ -20478,6 +20761,7 @@ var (
 	consolidationLeverFieldMonthlyNet    = big.NewInt(1 << 3)
 	consolidationLeverFieldChanges       = big.NewInt(1 << 4)
 	consolidationLeverFieldHoursAveraged = big.NewInt(1 << 5)
+	consolidationLeverFieldCountAt       = big.NewInt(1 << 6)
 )
 
 type ConsolidationLever struct {
@@ -20493,6 +20777,8 @@ type ConsolidationLever struct {
 	Changes *int `json:"changes,omitempty" url:"changes,omitempty"`
 	// The hours of the window its history counts (totals.window.hours_averaged); null with none
 	HoursAveraged *int `json:"hours_averaged,omitempty" url:"hours_averaged,omitempty"`
+	// When the batch its count was read from ended, the held nodes' as_of, so a screen says which hourly check the count is (dashboard#1689). Null when the count is
+	CountAt *time.Time `json:"count_at,omitempty" url:"count_at,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -20541,6 +20827,13 @@ func (c *ConsolidationLever) GetHoursAveraged() *int {
 		return nil
 	}
 	return c.HoursAveraged
+}
+
+func (c *ConsolidationLever) GetCountAt() *time.Time {
+	if c == nil {
+		return nil
+	}
+	return c.CountAt
 }
 
 func (c *ConsolidationLever) GetExtraProperties() map[string]interface{} {
@@ -20599,13 +20892,26 @@ func (c *ConsolidationLever) SetHoursAveraged(hoursAveraged *int) {
 	c.require(consolidationLeverFieldHoursAveraged)
 }
 
+// SetCountAt sets the CountAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationLever) SetCountAt(countAt *time.Time) {
+	c.CountAt = countAt
+	c.require(consolidationLeverFieldCountAt)
+}
+
 func (c *ConsolidationLever) UnmarshalJSON(data []byte) error {
-	type unmarshaler ConsolidationLever
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
+	type embed ConsolidationLever
+	var unmarshaler = struct {
+		embed
+		CountAt *internal.DateTime `json:"count_at,omitempty"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
 		return err
 	}
-	*c = ConsolidationLever(value)
+	*c = ConsolidationLever(unmarshaler.embed)
+	c.CountAt = unmarshaler.CountAt.TimePtr()
 	extraProperties, err := internal.ExtractExtraProperties(data, *c)
 	if err != nil {
 		return err
@@ -20619,8 +20925,10 @@ func (c *ConsolidationLever) MarshalJSON() ([]byte, error) {
 	type embed ConsolidationLever
 	var marshaler = struct {
 		embed
+		CountAt *internal.DateTime `json:"count_at,omitempty"`
 	}{
-		embed: embed(*c),
+		embed:   embed(*c),
+		CountAt: internal.NewOptionalDateTime(c.CountAt),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
 	return json.Marshal(explicitMarshaler)
@@ -33959,19 +34267,20 @@ var (
 	fleetConsolidationChangeFieldKind                   = big.NewInt(1 << 1)
 	fleetConsolidationChangeFieldName                   = big.NewInt(1 << 2)
 	fleetConsolidationChangeFieldFix                    = big.NewInt(1 << 3)
-	fleetConsolidationChangeFieldReasons                = big.NewInt(1 << 4)
-	fleetConsolidationChangeFieldCounts                 = big.NewInt(1 << 5)
-	fleetConsolidationChangeFieldHoursHeld              = big.NewInt(1 << 6)
-	fleetConsolidationChangeFieldWorkloadReplicas       = big.NewInt(1 << 7)
-	fleetConsolidationChangeFieldWorkloadReadyReplicas  = big.NewInt(1 << 8)
-	fleetConsolidationChangeFieldWorkloadZeroReadySince = big.NewInt(1 << 9)
-	fleetConsolidationChangeFieldPdbs                   = big.NewInt(1 << 10)
-	fleetConsolidationChangeFieldScaler                 = big.NewInt(1 << 11)
-	fleetConsolidationChangeFieldHoldsNow               = big.NewInt(1 << 12)
-	fleetConsolidationChangeFieldMonthlyAverage         = big.NewInt(1 << 13)
-	fleetConsolidationChangeFieldMonthlyAverageNet      = big.NewInt(1 << 14)
-	fleetConsolidationChangeFieldClusterID              = big.NewInt(1 << 15)
-	fleetConsolidationChangeFieldClusterName            = big.NewInt(1 << 16)
+	fleetConsolidationChangeFieldFixReason              = big.NewInt(1 << 4)
+	fleetConsolidationChangeFieldReasons                = big.NewInt(1 << 5)
+	fleetConsolidationChangeFieldCounts                 = big.NewInt(1 << 6)
+	fleetConsolidationChangeFieldHoursHeld              = big.NewInt(1 << 7)
+	fleetConsolidationChangeFieldWorkloadReplicas       = big.NewInt(1 << 8)
+	fleetConsolidationChangeFieldWorkloadReadyReplicas  = big.NewInt(1 << 9)
+	fleetConsolidationChangeFieldWorkloadZeroReadySince = big.NewInt(1 << 10)
+	fleetConsolidationChangeFieldPdbs                   = big.NewInt(1 << 11)
+	fleetConsolidationChangeFieldScaler                 = big.NewInt(1 << 12)
+	fleetConsolidationChangeFieldHoldsNow               = big.NewInt(1 << 13)
+	fleetConsolidationChangeFieldMonthlyAverage         = big.NewInt(1 << 14)
+	fleetConsolidationChangeFieldMonthlyAverageNet      = big.NewInt(1 << 15)
+	fleetConsolidationChangeFieldClusterID              = big.NewInt(1 << 16)
+	fleetConsolidationChangeFieldClusterName            = big.NewInt(1 << 17)
 )
 
 type FleetConsolidationChange struct {
@@ -33982,6 +34291,8 @@ type FleetConsolidationChange struct {
 	Name string `json:"name" url:"name"`
 	// The one fix the change needs, the first that applies: fix_or_scale_to_zero when its Deployment or StatefulSet wants replicas and has none ready; pdb_allows_no_eviction when a PodDisruptionBudget lets none of its pods leave; do_not_disrupt for Karpenter's annotation; other for the rest (affinity, taints, local storage, no controller)
 	Fix FleetConsolidationChangeFix `json:"fix" url:"fix"`
+	// With the fix other, the reason its sentence names: the first of its reasons in BlockerReason's order (do_not_disrupt, pdb, node_affinity, anti_affinity, topology_spread, taints, local_storage, safe_to_evict, kube_system, no_controller); null with any other fix, which names its own cause (dashboard#1689)
+	FixReason *FleetConsolidationChangeFixReason `json:"fix_reason,omitempty" url:"fix_reason,omitempty"`
 	// The kinds of blocker its pods raise at the latest batch
 	Reasons []FleetConsolidationChangeReasonsItem `json:"reasons" url:"reasons"`
 	// Whether it holds a node now that would go once its blockers clear and no open recommendation covers
@@ -34040,6 +34351,13 @@ func (f *FleetConsolidationChange) GetFix() FleetConsolidationChangeFix {
 		return ""
 	}
 	return f.Fix
+}
+
+func (f *FleetConsolidationChange) GetFixReason() *FleetConsolidationChangeFixReason {
+	if f == nil {
+		return nil
+	}
+	return f.FixReason
 }
 
 func (f *FleetConsolidationChange) GetReasons() []FleetConsolidationChangeReasonsItem {
@@ -34173,6 +34491,13 @@ func (f *FleetConsolidationChange) SetName(name string) {
 func (f *FleetConsolidationChange) SetFix(fix FleetConsolidationChangeFix) {
 	f.Fix = fix
 	f.require(fleetConsolidationChangeFieldFix)
+}
+
+// SetFixReason sets the FixReason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FleetConsolidationChange) SetFixReason(fixReason *FleetConsolidationChangeFixReason) {
+	f.FixReason = fixReason
+	f.require(fleetConsolidationChangeFieldFixReason)
 }
 
 // SetReasons sets the Reasons field and marks it as non-optional;
@@ -34342,6 +34667,55 @@ func NewFleetConsolidationChangeFixFromString(s string) (FleetConsolidationChang
 }
 
 func (f FleetConsolidationChangeFix) Ptr() *FleetConsolidationChangeFix {
+	return &f
+}
+
+type FleetConsolidationChangeFixReason string
+
+const (
+	FleetConsolidationChangeFixReasonDoNotDisrupt   FleetConsolidationChangeFixReason = "do_not_disrupt"
+	FleetConsolidationChangeFixReasonPdb            FleetConsolidationChangeFixReason = "pdb"
+	FleetConsolidationChangeFixReasonNodeAffinity   FleetConsolidationChangeFixReason = "node_affinity"
+	FleetConsolidationChangeFixReasonAntiAffinity   FleetConsolidationChangeFixReason = "anti_affinity"
+	FleetConsolidationChangeFixReasonTopologySpread FleetConsolidationChangeFixReason = "topology_spread"
+	FleetConsolidationChangeFixReasonTaints         FleetConsolidationChangeFixReason = "taints"
+	FleetConsolidationChangeFixReasonLocalStorage   FleetConsolidationChangeFixReason = "local_storage"
+	FleetConsolidationChangeFixReasonSafeToEvict    FleetConsolidationChangeFixReason = "safe_to_evict"
+	FleetConsolidationChangeFixReasonKubeSystem     FleetConsolidationChangeFixReason = "kube_system"
+	FleetConsolidationChangeFixReasonNoController   FleetConsolidationChangeFixReason = "no_controller"
+	FleetConsolidationChangeFixReasonStaticPod      FleetConsolidationChangeFixReason = "static_pod"
+)
+
+func NewFleetConsolidationChangeFixReasonFromString(s string) (FleetConsolidationChangeFixReason, error) {
+	switch s {
+	case "do_not_disrupt":
+		return FleetConsolidationChangeFixReasonDoNotDisrupt, nil
+	case "pdb":
+		return FleetConsolidationChangeFixReasonPdb, nil
+	case "node_affinity":
+		return FleetConsolidationChangeFixReasonNodeAffinity, nil
+	case "anti_affinity":
+		return FleetConsolidationChangeFixReasonAntiAffinity, nil
+	case "topology_spread":
+		return FleetConsolidationChangeFixReasonTopologySpread, nil
+	case "taints":
+		return FleetConsolidationChangeFixReasonTaints, nil
+	case "local_storage":
+		return FleetConsolidationChangeFixReasonLocalStorage, nil
+	case "safe_to_evict":
+		return FleetConsolidationChangeFixReasonSafeToEvict, nil
+	case "kube_system":
+		return FleetConsolidationChangeFixReasonKubeSystem, nil
+	case "no_controller":
+		return FleetConsolidationChangeFixReasonNoController, nil
+	case "static_pod":
+		return FleetConsolidationChangeFixReasonStaticPod, nil
+	}
+	var t FleetConsolidationChangeFixReason
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (f FleetConsolidationChangeFixReason) Ptr() *FleetConsolidationChangeFixReason {
 	return &f
 }
 
@@ -34636,6 +35010,7 @@ var (
 	fleetConsolidationLeverFieldCount           = big.NewInt(1 << 4)
 	fleetConsolidationLeverFieldMonthlyNet      = big.NewInt(1 << 5)
 	fleetConsolidationLeverFieldChanges         = big.NewInt(1 << 6)
+	fleetConsolidationLeverFieldCountAt         = big.NewInt(1 << 7)
 )
 
 type FleetConsolidationLever struct {
@@ -34652,6 +35027,8 @@ type FleetConsolidationLever struct {
 	MonthlyNet *float64 `json:"monthly_net,omitempty" url:"monthly_net,omitempty"`
 	// The clusters' changes that free their held nodes over the window, added up
 	Changes *int `json:"changes,omitempty" url:"changes,omitempty"`
+	// The oldest check the clusters' counts were read from, as the held nodes' fleet as_of (dashboard#1689); null when no count is
+	CountAt *time.Time `json:"count_at,omitempty" url:"count_at,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -34707,6 +35084,13 @@ func (f *FleetConsolidationLever) GetChanges() *int {
 		return nil
 	}
 	return f.Changes
+}
+
+func (f *FleetConsolidationLever) GetCountAt() *time.Time {
+	if f == nil {
+		return nil
+	}
+	return f.CountAt
 }
 
 func (f *FleetConsolidationLever) GetExtraProperties() map[string]interface{} {
@@ -34772,13 +35156,26 @@ func (f *FleetConsolidationLever) SetChanges(changes *int) {
 	f.require(fleetConsolidationLeverFieldChanges)
 }
 
+// SetCountAt sets the CountAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FleetConsolidationLever) SetCountAt(countAt *time.Time) {
+	f.CountAt = countAt
+	f.require(fleetConsolidationLeverFieldCountAt)
+}
+
 func (f *FleetConsolidationLever) UnmarshalJSON(data []byte) error {
-	type unmarshaler FleetConsolidationLever
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
+	type embed FleetConsolidationLever
+	var unmarshaler = struct {
+		embed
+		CountAt *internal.DateTime `json:"count_at,omitempty"`
+	}{
+		embed: embed(*f),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
 		return err
 	}
-	*f = FleetConsolidationLever(value)
+	*f = FleetConsolidationLever(unmarshaler.embed)
+	f.CountAt = unmarshaler.CountAt.TimePtr()
 	extraProperties, err := internal.ExtractExtraProperties(data, *f)
 	if err != nil {
 		return err
@@ -34792,8 +35189,10 @@ func (f *FleetConsolidationLever) MarshalJSON() ([]byte, error) {
 	type embed FleetConsolidationLever
 	var marshaler = struct {
 		embed
+		CountAt *internal.DateTime `json:"count_at,omitempty"`
 	}{
-		embed: embed(*f),
+		embed:   embed(*f),
+		CountAt: internal.NewOptionalDateTime(f.CountAt),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, f.explicitFields)
 	return json.Marshal(explicitMarshaler)
@@ -36066,51 +36465,52 @@ func (f *FleetLevers) String() string {
 }
 
 var (
-	fleetNamespaceFieldState                   = big.NewInt(1 << 0)
-	fleetNamespaceFieldAutomationStatus        = big.NewInt(1 << 1)
-	fleetNamespaceFieldAutomationStep          = big.NewInt(1 << 2)
-	fleetNamespaceFieldAutomationBlockedBy     = big.NewInt(1 << 3)
-	fleetNamespaceFieldAvailableSavingsMonthly = big.NewInt(1 << 4)
-	fleetNamespaceFieldName                    = big.NewInt(1 << 5)
-	fleetNamespaceFieldKind                    = big.NewInt(1 << 6)
-	fleetNamespaceFieldRemoved                 = big.NewInt(1 << 7)
-	fleetNamespaceFieldUnreportedSince         = big.NewInt(1 << 8)
-	fleetNamespaceFieldCreatedAt               = big.NewInt(1 << 9)
-	fleetNamespaceFieldCost                    = big.NewInt(1 << 10)
-	fleetNamespaceFieldCostUnknownReason       = big.NewInt(1 << 11)
-	fleetNamespaceFieldCostShare               = big.NewInt(1 << 12)
-	fleetNamespaceFieldRequestShare            = big.NewInt(1 << 13)
-	fleetNamespaceFieldCostChangePct           = big.NewInt(1 << 14)
-	fleetNamespaceFieldCPUCost                 = big.NewInt(1 << 15)
-	fleetNamespaceFieldMemoryCost              = big.NewInt(1 << 16)
-	fleetNamespaceFieldGpuCost                 = big.NewInt(1 << 17)
-	fleetNamespaceFieldStorageCost             = big.NewInt(1 << 18)
-	fleetNamespaceFieldNetworkCost             = big.NewInt(1 << 19)
-	fleetNamespaceFieldCostNet                 = big.NewInt(1 << 20)
-	fleetNamespaceFieldCPUCostNet              = big.NewInt(1 << 21)
-	fleetNamespaceFieldMemoryCostNet           = big.NewInt(1 << 22)
-	fleetNamespaceFieldGpuCostNet              = big.NewInt(1 << 23)
-	fleetNamespaceFieldStorageCostNet          = big.NewInt(1 << 24)
-	fleetNamespaceFieldNetworkCostNet          = big.NewInt(1 << 25)
-	fleetNamespaceFieldRequestsAvg             = big.NewInt(1 << 26)
-	fleetNamespaceFieldWaste                   = big.NewInt(1 << 27)
-	fleetNamespaceFieldNetwork                 = big.NewInt(1 << 28)
-	fleetNamespaceFieldReliability             = big.NewInt(1 << 29)
-	fleetNamespaceFieldLabelValues             = big.NewInt(1 << 30)
-	fleetNamespaceFieldStorageRequestBytes     = big.NewInt(1 << 31)
-	fleetNamespaceFieldCPURequestCores         = big.NewInt(1 << 32)
-	fleetNamespaceFieldCPUUsageCores           = big.NewInt(1 << 33)
-	fleetNamespaceFieldCPUEfficiency           = big.NewInt(1 << 34)
-	fleetNamespaceFieldMemoryRequestBytes      = big.NewInt(1 << 35)
-	fleetNamespaceFieldMemoryUsageBytes        = big.NewInt(1 << 36)
-	fleetNamespaceFieldMemoryEfficiency        = big.NewInt(1 << 37)
-	fleetNamespaceFieldWorkloadCount           = big.NewInt(1 << 38)
-	fleetNamespaceFieldRecommendations         = big.NewInt(1 << 39)
-	fleetNamespaceFieldRecommendationsSource   = big.NewInt(1 << 40)
-	fleetNamespaceFieldRecommendationsObject   = big.NewInt(1 << 41)
-	fleetNamespaceFieldClusterID               = big.NewInt(1 << 42)
-	fleetNamespaceFieldClusterName             = big.NewInt(1 << 43)
-	fleetNamespaceFieldPotentialSavingsMonthly = big.NewInt(1 << 44)
+	fleetNamespaceFieldState                      = big.NewInt(1 << 0)
+	fleetNamespaceFieldAutomationStatus           = big.NewInt(1 << 1)
+	fleetNamespaceFieldAutomationStep             = big.NewInt(1 << 2)
+	fleetNamespaceFieldAutomationBlockedBy        = big.NewInt(1 << 3)
+	fleetNamespaceFieldAvailableSavingsMonthly    = big.NewInt(1 << 4)
+	fleetNamespaceFieldAvailableSavingsMonthlyNet = big.NewInt(1 << 5)
+	fleetNamespaceFieldName                       = big.NewInt(1 << 6)
+	fleetNamespaceFieldKind                       = big.NewInt(1 << 7)
+	fleetNamespaceFieldRemoved                    = big.NewInt(1 << 8)
+	fleetNamespaceFieldUnreportedSince            = big.NewInt(1 << 9)
+	fleetNamespaceFieldCreatedAt                  = big.NewInt(1 << 10)
+	fleetNamespaceFieldCost                       = big.NewInt(1 << 11)
+	fleetNamespaceFieldCostUnknownReason          = big.NewInt(1 << 12)
+	fleetNamespaceFieldCostShare                  = big.NewInt(1 << 13)
+	fleetNamespaceFieldRequestShare               = big.NewInt(1 << 14)
+	fleetNamespaceFieldCostChangePct              = big.NewInt(1 << 15)
+	fleetNamespaceFieldCPUCost                    = big.NewInt(1 << 16)
+	fleetNamespaceFieldMemoryCost                 = big.NewInt(1 << 17)
+	fleetNamespaceFieldGpuCost                    = big.NewInt(1 << 18)
+	fleetNamespaceFieldStorageCost                = big.NewInt(1 << 19)
+	fleetNamespaceFieldNetworkCost                = big.NewInt(1 << 20)
+	fleetNamespaceFieldCostNet                    = big.NewInt(1 << 21)
+	fleetNamespaceFieldCPUCostNet                 = big.NewInt(1 << 22)
+	fleetNamespaceFieldMemoryCostNet              = big.NewInt(1 << 23)
+	fleetNamespaceFieldGpuCostNet                 = big.NewInt(1 << 24)
+	fleetNamespaceFieldStorageCostNet             = big.NewInt(1 << 25)
+	fleetNamespaceFieldNetworkCostNet             = big.NewInt(1 << 26)
+	fleetNamespaceFieldRequestsAvg                = big.NewInt(1 << 27)
+	fleetNamespaceFieldWaste                      = big.NewInt(1 << 28)
+	fleetNamespaceFieldNetwork                    = big.NewInt(1 << 29)
+	fleetNamespaceFieldReliability                = big.NewInt(1 << 30)
+	fleetNamespaceFieldLabelValues                = big.NewInt(1 << 31)
+	fleetNamespaceFieldStorageRequestBytes        = big.NewInt(1 << 32)
+	fleetNamespaceFieldCPURequestCores            = big.NewInt(1 << 33)
+	fleetNamespaceFieldCPUUsageCores              = big.NewInt(1 << 34)
+	fleetNamespaceFieldCPUEfficiency              = big.NewInt(1 << 35)
+	fleetNamespaceFieldMemoryRequestBytes         = big.NewInt(1 << 36)
+	fleetNamespaceFieldMemoryUsageBytes           = big.NewInt(1 << 37)
+	fleetNamespaceFieldMemoryEfficiency           = big.NewInt(1 << 38)
+	fleetNamespaceFieldWorkloadCount              = big.NewInt(1 << 39)
+	fleetNamespaceFieldRecommendations            = big.NewInt(1 << 40)
+	fleetNamespaceFieldRecommendationsSource      = big.NewInt(1 << 41)
+	fleetNamespaceFieldRecommendationsObject      = big.NewInt(1 << 42)
+	fleetNamespaceFieldClusterID                  = big.NewInt(1 << 43)
+	fleetNamespaceFieldClusterName                = big.NewInt(1 << 44)
+	fleetNamespaceFieldPotentialSavingsMonthly    = big.NewInt(1 << 45)
 )
 
 type FleetNamespace struct {
@@ -36122,9 +36522,11 @@ type FleetNamespace struct {
 	AutomationStep *FleetNamespaceAutomationStep `json:"automation_step,omitempty" url:"automation_step,omitempty"`
 	// Why a blocked step cannot act: no automation component, a component that stopped reporting, the cluster's rightsizing off, another tool sizing the namespace, the levelfour.ai/automation=off label, the Helm install's namespaces leaving it out, or the approver gone; null unless blocked
 	AutomationBlockedBy *FleetNamespaceAutomationBlockedBy `json:"automation_blocked_by,omitempty" url:"automation_blocked_by,omitempty"`
-	// What the namespace's available recommendations would save a month
+	// What the namespace can save now a month: the sum of GET /savings' own items in it, a stopped workload at what its item is (the NodePool or node group it alone held included, its pods on a node that would go left out), its published recommendations and its orphaned claims. The nodes two or more stopped workloads hold and a NodePool's or node group's saving are their cluster's alone, so the namespaces add up to their cluster's available_savings_monthly less the Savings tab's nodes section
 	AvailableSavingsMonthly *float64 `json:"available_savings_monthly,omitempty" url:"available_savings_monthly,omitempty"`
-	Name                    string   `json:"name" url:"name"`
+	// The same, net of the enterprise discount: GET /savings' monthly_net of the namespace's items
+	AvailableSavingsMonthlyNet *float64 `json:"available_savings_monthly_net,omitempty" url:"available_savings_monthly_net,omitempty"`
+	Name                       string   `json:"name" url:"name"`
 	// idle is the nodes' unallocated capacity; node is the data transfer no workload sent
 	Kind FleetNamespaceKind `json:"kind" url:"kind"`
 	// No longer in the cluster: a later read of its list left it out. Listed for its cost in the window. False for a row whose list went unreported (unreported_since)
@@ -36224,6 +36626,13 @@ func (f *FleetNamespace) GetAvailableSavingsMonthly() *float64 {
 		return nil
 	}
 	return f.AvailableSavingsMonthly
+}
+
+func (f *FleetNamespace) GetAvailableSavingsMonthlyNet() *float64 {
+	if f == nil {
+		return nil
+	}
+	return f.AvailableSavingsMonthlyNet
 }
 
 func (f *FleetNamespace) GetName() string {
@@ -36553,6 +36962,13 @@ func (f *FleetNamespace) SetAutomationBlockedBy(automationBlockedBy *FleetNamesp
 func (f *FleetNamespace) SetAvailableSavingsMonthly(availableSavingsMonthly *float64) {
 	f.AvailableSavingsMonthly = availableSavingsMonthly
 	f.require(fleetNamespaceFieldAvailableSavingsMonthly)
+}
+
+// SetAvailableSavingsMonthlyNet sets the AvailableSavingsMonthlyNet field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FleetNamespace) SetAvailableSavingsMonthlyNet(availableSavingsMonthlyNet *float64) {
+	f.AvailableSavingsMonthlyNet = availableSavingsMonthlyNet
+	f.require(fleetNamespaceFieldAvailableSavingsMonthlyNet)
 }
 
 // SetName sets the Name field and marks it as non-optional;
@@ -38916,49 +39332,52 @@ func (f *FleetStorage) String() string {
 
 var (
 	fleetSummaryFieldAvailableSavingsMonthly    = big.NewInt(1 << 0)
-	fleetSummaryFieldLevers                     = big.NewInt(1 << 1)
-	fleetSummaryFieldOtherSavings               = big.NewInt(1 << 2)
-	fleetSummaryFieldRealized                   = big.NewInt(1 << 3)
-	fleetSummaryFieldAutomationNamespacesSet    = big.NewInt(1 << 4)
-	fleetSummaryFieldAutomationNamespacesActing = big.NewInt(1 << 5)
-	fleetSummaryFieldAutomationNamespacesTotal  = big.NewInt(1 << 6)
-	fleetSummaryFieldAsOf                       = big.NewInt(1 << 7)
-	fleetSummaryFieldUnreportedLists            = big.NewInt(1 << 8)
-	fleetSummaryFieldTotalCost                  = big.NewInt(1 << 9)
-	fleetSummaryFieldIdleCost                   = big.NewInt(1 << 10)
-	fleetSummaryFieldIdleShare                  = big.NewInt(1 << 11)
-	fleetSummaryFieldSystemCost                 = big.NewInt(1 << 12)
-	fleetSummaryFieldTotalCostNet               = big.NewInt(1 << 13)
-	fleetSummaryFieldIdleCostNet                = big.NewInt(1 << 14)
-	fleetSummaryFieldSystemCostNet              = big.NewInt(1 << 15)
-	fleetSummaryFieldCPUEfficiency              = big.NewInt(1 << 16)
-	fleetSummaryFieldMemoryEfficiency           = big.NewInt(1 << 17)
-	fleetSummaryFieldClusterCount               = big.NewInt(1 << 18)
-	fleetSummaryFieldAccountCount               = big.NewInt(1 << 19)
-	fleetSummaryFieldNodesByPurchaseType        = big.NewInt(1 << 20)
-	fleetSummaryFieldClustersByStatus           = big.NewInt(1 << 21)
-	fleetSummaryFieldNodeCount                  = big.NewInt(1 << 22)
-	fleetSummaryFieldNamespaceCount             = big.NewInt(1 << 23)
-	fleetSummaryFieldNamespacesEnabled          = big.NewInt(1 << 24)
-	fleetSummaryFieldWorkloadCount              = big.NewInt(1 << 25)
-	fleetSummaryFieldPodsWaiting                = big.NewInt(1 << 26)
-	fleetSummaryFieldCostBasis                  = big.NewInt(1 << 27)
-	fleetSummaryFieldPricedThrough              = big.NewInt(1 << 28)
-	fleetSummaryFieldBillStatus                 = big.NewInt(1 << 29)
-	fleetSummaryFieldBillExpectedBy             = big.NewInt(1 << 30)
-	fleetSummaryFieldWorkloadsAtRisk            = big.NewInt(1 << 31)
-	fleetSummaryFieldPotentialSavings           = big.NewInt(1 << 32)
-	fleetSummaryFieldRightsizingFrees           = big.NewInt(1 << 33)
-	fleetSummaryFieldOffNamespacesWaste         = big.NewInt(1 << 34)
-	fleetSummaryFieldRealizedSavings            = big.NewInt(1 << 35)
-	fleetSummaryFieldByProvider                 = big.NewInt(1 << 36)
-	fleetSummaryFieldStorage                    = big.NewInt(1 << 37)
+	fleetSummaryFieldAvailableSavingsMonthlyNet = big.NewInt(1 << 1)
+	fleetSummaryFieldLevers                     = big.NewInt(1 << 2)
+	fleetSummaryFieldOtherSavings               = big.NewInt(1 << 3)
+	fleetSummaryFieldRealized                   = big.NewInt(1 << 4)
+	fleetSummaryFieldAutomationNamespacesSet    = big.NewInt(1 << 5)
+	fleetSummaryFieldAutomationNamespacesActing = big.NewInt(1 << 6)
+	fleetSummaryFieldAutomationNamespacesTotal  = big.NewInt(1 << 7)
+	fleetSummaryFieldAsOf                       = big.NewInt(1 << 8)
+	fleetSummaryFieldUnreportedLists            = big.NewInt(1 << 9)
+	fleetSummaryFieldTotalCost                  = big.NewInt(1 << 10)
+	fleetSummaryFieldIdleCost                   = big.NewInt(1 << 11)
+	fleetSummaryFieldIdleShare                  = big.NewInt(1 << 12)
+	fleetSummaryFieldSystemCost                 = big.NewInt(1 << 13)
+	fleetSummaryFieldTotalCostNet               = big.NewInt(1 << 14)
+	fleetSummaryFieldIdleCostNet                = big.NewInt(1 << 15)
+	fleetSummaryFieldSystemCostNet              = big.NewInt(1 << 16)
+	fleetSummaryFieldCPUEfficiency              = big.NewInt(1 << 17)
+	fleetSummaryFieldMemoryEfficiency           = big.NewInt(1 << 18)
+	fleetSummaryFieldClusterCount               = big.NewInt(1 << 19)
+	fleetSummaryFieldAccountCount               = big.NewInt(1 << 20)
+	fleetSummaryFieldNodesByPurchaseType        = big.NewInt(1 << 21)
+	fleetSummaryFieldClustersByStatus           = big.NewInt(1 << 22)
+	fleetSummaryFieldNodeCount                  = big.NewInt(1 << 23)
+	fleetSummaryFieldNamespaceCount             = big.NewInt(1 << 24)
+	fleetSummaryFieldNamespacesEnabled          = big.NewInt(1 << 25)
+	fleetSummaryFieldWorkloadCount              = big.NewInt(1 << 26)
+	fleetSummaryFieldPodsWaiting                = big.NewInt(1 << 27)
+	fleetSummaryFieldCostBasis                  = big.NewInt(1 << 28)
+	fleetSummaryFieldPricedThrough              = big.NewInt(1 << 29)
+	fleetSummaryFieldBillStatus                 = big.NewInt(1 << 30)
+	fleetSummaryFieldBillExpectedBy             = big.NewInt(1 << 31)
+	fleetSummaryFieldWorkloadsAtRisk            = big.NewInt(1 << 32)
+	fleetSummaryFieldPotentialSavings           = big.NewInt(1 << 33)
+	fleetSummaryFieldRightsizingFrees           = big.NewInt(1 << 34)
+	fleetSummaryFieldOffNamespacesWaste         = big.NewInt(1 << 35)
+	fleetSummaryFieldRealizedSavings            = big.NewInt(1 << 36)
+	fleetSummaryFieldByProvider                 = big.NewInt(1 << 37)
+	fleetSummaryFieldStorage                    = big.NewInt(1 << 38)
 )
 
 type FleetSummary struct {
-	// What can be saved now a month, GET /savings' totals.monthly: the available recommendations (as the savings page's Available tab counts them), plus the workloads that want replicas and have had none ready for a day and the nodes only they hold. The nodes other pods hold are not in it (levelfour-api#2203), added up over the connected clusters; null when none has any
-	AvailableSavingsMonthly *float64     `json:"available_savings_monthly,omitempty" url:"available_savings_monthly,omitempty"`
-	Levers                  *FleetLevers `json:"levers,omitempty" url:"levers,omitempty"`
+	// What can be saved now a month, GET /savings' totals.monthly for the same clusters, read from the same items (levelfour-api#2217): the available recommendations (as the savings page's Available tab counts them), the workloads that want replicas and have had none ready for a day, the nodes only they hold and the orphaned claims the bill prices now. The nodes other pods hold are not in it (levelfour-api#2203), added up over the connected clusters; null when none has any
+	AvailableSavingsMonthly *float64 `json:"available_savings_monthly,omitempty" url:"available_savings_monthly,omitempty"`
+	// The same, net of the enterprise discount: GET /savings' totals.monthly_net, which its cost_monthly_net divides, added up over the connected clusters; null when none has any
+	AvailableSavingsMonthlyNet *float64     `json:"available_savings_monthly_net,omitempty" url:"available_savings_monthly_net,omitempty"`
+	Levers                     *FleetLevers `json:"levers,omitempty" url:"levers,omitempty"`
 	// Every connected cluster's other savings, added up
 	OtherSavings *OtherSavings `json:"other_savings,omitempty" url:"other_savings,omitempty"`
 	// What the verified changes saved (GET /v1/k8s/realized); null when nothing is verified
@@ -39032,6 +39451,13 @@ func (f *FleetSummary) GetAvailableSavingsMonthly() *float64 {
 		return nil
 	}
 	return f.AvailableSavingsMonthly
+}
+
+func (f *FleetSummary) GetAvailableSavingsMonthlyNet() *float64 {
+	if f == nil {
+		return nil
+	}
+	return f.AvailableSavingsMonthlyNet
 }
 
 func (f *FleetSummary) GetLevers() *FleetLevers {
@@ -39312,6 +39738,13 @@ func (f *FleetSummary) require(field *big.Int) {
 func (f *FleetSummary) SetAvailableSavingsMonthly(availableSavingsMonthly *float64) {
 	f.AvailableSavingsMonthly = availableSavingsMonthly
 	f.require(fleetSummaryFieldAvailableSavingsMonthly)
+}
+
+// SetAvailableSavingsMonthlyNet sets the AvailableSavingsMonthlyNet field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FleetSummary) SetAvailableSavingsMonthlyNet(availableSavingsMonthlyNet *float64) {
+	f.AvailableSavingsMonthlyNet = availableSavingsMonthlyNet
+	f.require(fleetSummaryFieldAvailableSavingsMonthlyNet)
 }
 
 // SetLevers sets the Levers field and marks it as non-optional;
@@ -40170,6 +40603,13 @@ func (f *FleetVolume) GetCostUnknownReason() *FleetVolumeCostUnknownReason {
 		return nil
 	}
 	return f.CostUnknownReason
+}
+
+func (f *FleetVolume) GetUnpricedReason() *string {
+	if f == nil {
+		return nil
+	}
+	return f.UnpricedReason
 }
 
 func (f *FleetVolume) GetLastBilledOn() *time.Time {
@@ -42780,14 +43220,15 @@ var (
 	heldChangeFieldKind                   = big.NewInt(1 << 1)
 	heldChangeFieldName                   = big.NewInt(1 << 2)
 	heldChangeFieldFix                    = big.NewInt(1 << 3)
-	heldChangeFieldReasons                = big.NewInt(1 << 4)
-	heldChangeFieldCounts                 = big.NewInt(1 << 5)
-	heldChangeFieldHoursHeld              = big.NewInt(1 << 6)
-	heldChangeFieldWorkloadReplicas       = big.NewInt(1 << 7)
-	heldChangeFieldWorkloadReadyReplicas  = big.NewInt(1 << 8)
-	heldChangeFieldWorkloadZeroReadySince = big.NewInt(1 << 9)
-	heldChangeFieldPdbs                   = big.NewInt(1 << 10)
-	heldChangeFieldScaler                 = big.NewInt(1 << 11)
+	heldChangeFieldFixReason              = big.NewInt(1 << 4)
+	heldChangeFieldReasons                = big.NewInt(1 << 5)
+	heldChangeFieldCounts                 = big.NewInt(1 << 6)
+	heldChangeFieldHoursHeld              = big.NewInt(1 << 7)
+	heldChangeFieldWorkloadReplicas       = big.NewInt(1 << 8)
+	heldChangeFieldWorkloadReadyReplicas  = big.NewInt(1 << 9)
+	heldChangeFieldWorkloadZeroReadySince = big.NewInt(1 << 10)
+	heldChangeFieldPdbs                   = big.NewInt(1 << 11)
+	heldChangeFieldScaler                 = big.NewInt(1 << 12)
 )
 
 type HeldChange struct {
@@ -42798,6 +43239,8 @@ type HeldChange struct {
 	Name string `json:"name" url:"name"`
 	// The one fix the change needs, the first that applies: fix_or_scale_to_zero when its Deployment or StatefulSet wants replicas and has none ready; pdb_allows_no_eviction when a PodDisruptionBudget lets none of its pods leave; do_not_disrupt for Karpenter's annotation; other for the rest (affinity, taints, local storage, no controller)
 	Fix HeldChangeFix `json:"fix" url:"fix"`
+	// With the fix other, the reason its sentence names: the first of its reasons in BlockerReason's order (do_not_disrupt, pdb, node_affinity, anti_affinity, topology_spread, taints, local_storage, safe_to_evict, kube_system, no_controller); null with any other fix, which names its own cause (dashboard#1689)
+	FixReason *HeldChangeFixReason `json:"fix_reason,omitempty" url:"fix_reason,omitempty"`
 	// The kinds of blocker its pods raise at the latest batch
 	Reasons []HeldChangeReasonsItem `json:"reasons" url:"reasons"`
 	// Whether it holds a node now that would go once its blockers clear and no open recommendation covers
@@ -42848,6 +43291,13 @@ func (h *HeldChange) GetFix() HeldChangeFix {
 		return ""
 	}
 	return h.Fix
+}
+
+func (h *HeldChange) GetFixReason() *HeldChangeFixReason {
+	if h == nil {
+		return nil
+	}
+	return h.FixReason
 }
 
 func (h *HeldChange) GetReasons() []HeldChangeReasonsItem {
@@ -42946,6 +43396,13 @@ func (h *HeldChange) SetName(name string) {
 func (h *HeldChange) SetFix(fix HeldChangeFix) {
 	h.Fix = fix
 	h.require(heldChangeFieldFix)
+}
+
+// SetFixReason sets the FixReason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (h *HeldChange) SetFixReason(fixReason *HeldChangeFixReason) {
+	h.FixReason = fixReason
+	h.require(heldChangeFieldFixReason)
 }
 
 // SetReasons sets the Reasons field and marks it as non-optional;
@@ -43080,6 +43537,55 @@ func NewHeldChangeFixFromString(s string) (HeldChangeFix, error) {
 }
 
 func (h HeldChangeFix) Ptr() *HeldChangeFix {
+	return &h
+}
+
+type HeldChangeFixReason string
+
+const (
+	HeldChangeFixReasonDoNotDisrupt   HeldChangeFixReason = "do_not_disrupt"
+	HeldChangeFixReasonPdb            HeldChangeFixReason = "pdb"
+	HeldChangeFixReasonNodeAffinity   HeldChangeFixReason = "node_affinity"
+	HeldChangeFixReasonAntiAffinity   HeldChangeFixReason = "anti_affinity"
+	HeldChangeFixReasonTopologySpread HeldChangeFixReason = "topology_spread"
+	HeldChangeFixReasonTaints         HeldChangeFixReason = "taints"
+	HeldChangeFixReasonLocalStorage   HeldChangeFixReason = "local_storage"
+	HeldChangeFixReasonSafeToEvict    HeldChangeFixReason = "safe_to_evict"
+	HeldChangeFixReasonKubeSystem     HeldChangeFixReason = "kube_system"
+	HeldChangeFixReasonNoController   HeldChangeFixReason = "no_controller"
+	HeldChangeFixReasonStaticPod      HeldChangeFixReason = "static_pod"
+)
+
+func NewHeldChangeFixReasonFromString(s string) (HeldChangeFixReason, error) {
+	switch s {
+	case "do_not_disrupt":
+		return HeldChangeFixReasonDoNotDisrupt, nil
+	case "pdb":
+		return HeldChangeFixReasonPdb, nil
+	case "node_affinity":
+		return HeldChangeFixReasonNodeAffinity, nil
+	case "anti_affinity":
+		return HeldChangeFixReasonAntiAffinity, nil
+	case "topology_spread":
+		return HeldChangeFixReasonTopologySpread, nil
+	case "taints":
+		return HeldChangeFixReasonTaints, nil
+	case "local_storage":
+		return HeldChangeFixReasonLocalStorage, nil
+	case "safe_to_evict":
+		return HeldChangeFixReasonSafeToEvict, nil
+	case "kube_system":
+		return HeldChangeFixReasonKubeSystem, nil
+	case "no_controller":
+		return HeldChangeFixReasonNoController, nil
+	case "static_pod":
+		return HeldChangeFixReasonStaticPod, nil
+	}
+	var t HeldChangeFixReason
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (h HeldChangeFixReason) Ptr() *HeldChangeFixReason {
 	return &h
 }
 
@@ -43295,6 +43801,109 @@ func NewHeldFixGroupFixFromString(s string) (HeldFixGroupFix, error) {
 
 func (h HeldFixGroupFix) Ptr() *HeldFixGroupFix {
 	return &h
+}
+
+// How many held nodes end one way once their changes land (dashboard#1689).
+var (
+	heldOutcomeFieldOutcome = big.NewInt(1 << 0)
+	heldOutcomeFieldNodes   = big.NewInt(1 << 1)
+)
+
+type HeldOutcome struct {
+	// goes (it goes once its changes land, the nodes_would_free); covered (an open recommendation covers it, so its cost counts there); the node_kept_reason it stays for (pods_need_room, pool_removes_only_empty, pool_never_consolidates, autoscaler_threshold); the node_not_known_reason it is not known for (not_worked_out, pool_not_reported, budget_not_reported); unknown for a node that would stay with no reason given. A code the reader does not know reads as not known
+	Outcome string `json:"outcome" url:"outcome"`
+	// The held nodes with this outcome
+	Nodes int `json:"nodes" url:"nodes"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (h *HeldOutcome) GetOutcome() string {
+	if h == nil {
+		return ""
+	}
+	return h.Outcome
+}
+
+func (h *HeldOutcome) GetNodes() int {
+	if h == nil {
+		return 0
+	}
+	return h.Nodes
+}
+
+func (h *HeldOutcome) GetExtraProperties() map[string]interface{} {
+	if h == nil {
+		return nil
+	}
+	return h.extraProperties
+}
+
+func (h *HeldOutcome) require(field *big.Int) {
+	if h.explicitFields == nil {
+		h.explicitFields = big.NewInt(0)
+	}
+	h.explicitFields.Or(h.explicitFields, field)
+}
+
+// SetOutcome sets the Outcome field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (h *HeldOutcome) SetOutcome(outcome string) {
+	h.Outcome = outcome
+	h.require(heldOutcomeFieldOutcome)
+}
+
+// SetNodes sets the Nodes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (h *HeldOutcome) SetNodes(nodes int) {
+	h.Nodes = nodes
+	h.require(heldOutcomeFieldNodes)
+}
+
+func (h *HeldOutcome) UnmarshalJSON(data []byte) error {
+	type unmarshaler HeldOutcome
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*h = HeldOutcome(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *h)
+	if err != nil {
+		return err
+	}
+	h.extraProperties = extraProperties
+	h.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (h *HeldOutcome) MarshalJSON() ([]byte, error) {
+	type embed HeldOutcome
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*h),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, h.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (h *HeldOutcome) String() string {
+	if h == nil {
+		return "<nil>"
+	}
+	if len(h.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(h.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(h); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", h)
 }
 
 var (
@@ -43833,6 +44442,5877 @@ func (h *HeldWindow) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", h)
+}
+
+var (
+	impactFieldRequests            = big.NewInt(1 << 0)
+	impactFieldWastePerDay         = big.NewInt(1 << 1)
+	impactFieldOom                 = big.NewInt(1 << 2)
+	impactFieldThrottled           = big.NewInt(1 << 3)
+	impactFieldEstimatedMonthlyUsd = big.NewInt(1 << 4)
+	impactFieldPricedThrough       = big.NewInt(1 << 5)
+	impactFieldFirstReportDay      = big.NewInt(1 << 6)
+	impactFieldMeasuring           = big.NewInt(1 << 7)
+	impactFieldState               = big.NewInt(1 << 8)
+	impactFieldScope               = big.NewInt(1 << 9)
+	impactFieldMeasuredThrough     = big.NewInt(1 << 10)
+	impactFieldAutomatedSince      = big.NewInt(1 << 11)
+	impactFieldChanges             = big.NewInt(1 << 12)
+	impactFieldWasteMonthlyPaceUsd = big.NewInt(1 << 13)
+	impactFieldSavedByPullRequest  = big.NewInt(1 << 14)
+	impactFieldAutomationSaved     = big.NewInt(1 << 15)
+	impactFieldSeries              = big.NewInt(1 << 16)
+)
+
+type Impact struct {
+	Requests *ImpactRequests `json:"requests,omitempty" url:"requests,omitempty"`
+	// Every container of these workloads, as on the Efficiency tab. The estimate counts only the containers LevelFour changed, so the two don't subtract
+	WastePerDay *ImpactWaste `json:"waste_per_day,omitempty" url:"waste_per_day,omitempty"`
+	Oom         *ImpactCount `json:"oom,omitempty" url:"oom,omitempty"`
+	// Null where no hour carried a throttling figure
+	Throttled *ImpactCount `json:"throttled,omitempty" url:"throttled,omitempty"`
+	// What a month of the requests the changes freed is worth, an estimate at the rates your bill's nodes work out to. A raise takes from it. A container with no rate for a resource it moved, or with no request of either on the last day watched, is out of it. It never adds to saved, and it is no saving until a node leaves
+	EstimatedMonthlyUsd *float64 `json:"estimated_monthly_usd,omitempty" url:"estimated_monthly_usd,omitempty"`
+	// The last day the bill priced every cluster it prices now. A cluster whose bill is over 7 days behind the newest is none of them
+	PricedThrough *time.Time `json:"priced_through,omitempty" url:"priced_through,omitempty" format:"date"`
+	// The first day a cluster counted was watched
+	FirstReportDay *time.Time       `json:"first_report_day,omitempty" url:"first_report_day,omitempty" format:"date"`
+	Measuring      *ImpactMeasuring `json:"measuring,omitempty" url:"measuring,omitempty"`
+	// acting once a change reached a pod, measuring while a workload is measured before its first one, off otherwise
+	State           ImpactState            `json:"state" url:"state"`
+	Scope           *ImpactScope           `json:"scope" url:"scope"`
+	MeasuredThrough *ImpactMeasuredThrough `json:"measured_through,omitempty" url:"measured_through,omitempty"`
+	// Of the namespaces of the scope on now, the one turned on first in LevelFour: its newest change from off, or from a preview, to on. A preview changes nothing, so it turns none on. Null where no such change was recorded: a configuration object that turns one on records none
+	AutomatedSince *time.Time     `json:"automated_since,omitempty" url:"automated_since,omitempty"`
+	Changes        *ImpactChanges `json:"changes,omitempty" url:"changes,omitempty"`
+	// A projection, only while nothing changed yet, and null with fewer than 3 days priced
+	WasteMonthlyPaceUsd *ImpactPace `json:"waste_monthly_pace_usd,omitempty" url:"waste_monthly_pace_usd,omitempty"`
+	// The Saved view's own figures for every connected cluster asked about, one no other figure counts included. Null for a namespace
+	SavedByPullRequest *ImpactSaved `json:"saved_by_pull_request,omitempty" url:"saved_by_pull_request,omitempty"`
+	// Always null: what the automation's own changes took off the bill is not measured
+	AutomationSaved *float64 `json:"automation_saved,omitempty" url:"automation_saved,omitempty"`
+	// 90 days ending yesterday, oldest first, of the resource asked for. The only cluster asked about keeps the days it was watched once it stopped; null with nothing changed and nothing being measured
+	Series []*ImpactPoint `json:"series,omitempty" url:"series,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *Impact) GetRequests() *ImpactRequests {
+	if i == nil {
+		return nil
+	}
+	return i.Requests
+}
+
+func (i *Impact) GetWastePerDay() *ImpactWaste {
+	if i == nil {
+		return nil
+	}
+	return i.WastePerDay
+}
+
+func (i *Impact) GetOom() *ImpactCount {
+	if i == nil {
+		return nil
+	}
+	return i.Oom
+}
+
+func (i *Impact) GetThrottled() *ImpactCount {
+	if i == nil {
+		return nil
+	}
+	return i.Throttled
+}
+
+func (i *Impact) GetEstimatedMonthlyUsd() *float64 {
+	if i == nil {
+		return nil
+	}
+	return i.EstimatedMonthlyUsd
+}
+
+func (i *Impact) GetPricedThrough() *time.Time {
+	if i == nil {
+		return nil
+	}
+	return i.PricedThrough
+}
+
+func (i *Impact) GetFirstReportDay() *time.Time {
+	if i == nil {
+		return nil
+	}
+	return i.FirstReportDay
+}
+
+func (i *Impact) GetMeasuring() *ImpactMeasuring {
+	if i == nil {
+		return nil
+	}
+	return i.Measuring
+}
+
+func (i *Impact) GetState() ImpactState {
+	if i == nil {
+		return ""
+	}
+	return i.State
+}
+
+func (i *Impact) GetScope() *ImpactScope {
+	if i == nil {
+		return nil
+	}
+	return i.Scope
+}
+
+func (i *Impact) GetMeasuredThrough() *ImpactMeasuredThrough {
+	if i == nil {
+		return nil
+	}
+	return i.MeasuredThrough
+}
+
+func (i *Impact) GetAutomatedSince() *time.Time {
+	if i == nil {
+		return nil
+	}
+	return i.AutomatedSince
+}
+
+func (i *Impact) GetChanges() *ImpactChanges {
+	if i == nil {
+		return nil
+	}
+	return i.Changes
+}
+
+func (i *Impact) GetWasteMonthlyPaceUsd() *ImpactPace {
+	if i == nil {
+		return nil
+	}
+	return i.WasteMonthlyPaceUsd
+}
+
+func (i *Impact) GetSavedByPullRequest() *ImpactSaved {
+	if i == nil {
+		return nil
+	}
+	return i.SavedByPullRequest
+}
+
+func (i *Impact) GetAutomationSaved() *float64 {
+	if i == nil {
+		return nil
+	}
+	return i.AutomationSaved
+}
+
+func (i *Impact) GetSeries() []*ImpactPoint {
+	if i == nil {
+		return nil
+	}
+	return i.Series
+}
+
+func (i *Impact) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *Impact) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetRequests sets the Requests field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *Impact) SetRequests(requests *ImpactRequests) {
+	i.Requests = requests
+	i.require(impactFieldRequests)
+}
+
+// SetWastePerDay sets the WastePerDay field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *Impact) SetWastePerDay(wastePerDay *ImpactWaste) {
+	i.WastePerDay = wastePerDay
+	i.require(impactFieldWastePerDay)
+}
+
+// SetOom sets the Oom field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *Impact) SetOom(oom *ImpactCount) {
+	i.Oom = oom
+	i.require(impactFieldOom)
+}
+
+// SetThrottled sets the Throttled field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *Impact) SetThrottled(throttled *ImpactCount) {
+	i.Throttled = throttled
+	i.require(impactFieldThrottled)
+}
+
+// SetEstimatedMonthlyUsd sets the EstimatedMonthlyUsd field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *Impact) SetEstimatedMonthlyUsd(estimatedMonthlyUsd *float64) {
+	i.EstimatedMonthlyUsd = estimatedMonthlyUsd
+	i.require(impactFieldEstimatedMonthlyUsd)
+}
+
+// SetPricedThrough sets the PricedThrough field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *Impact) SetPricedThrough(pricedThrough *time.Time) {
+	i.PricedThrough = pricedThrough
+	i.require(impactFieldPricedThrough)
+}
+
+// SetFirstReportDay sets the FirstReportDay field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *Impact) SetFirstReportDay(firstReportDay *time.Time) {
+	i.FirstReportDay = firstReportDay
+	i.require(impactFieldFirstReportDay)
+}
+
+// SetMeasuring sets the Measuring field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *Impact) SetMeasuring(measuring *ImpactMeasuring) {
+	i.Measuring = measuring
+	i.require(impactFieldMeasuring)
+}
+
+// SetState sets the State field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *Impact) SetState(state ImpactState) {
+	i.State = state
+	i.require(impactFieldState)
+}
+
+// SetScope sets the Scope field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *Impact) SetScope(scope *ImpactScope) {
+	i.Scope = scope
+	i.require(impactFieldScope)
+}
+
+// SetMeasuredThrough sets the MeasuredThrough field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *Impact) SetMeasuredThrough(measuredThrough *ImpactMeasuredThrough) {
+	i.MeasuredThrough = measuredThrough
+	i.require(impactFieldMeasuredThrough)
+}
+
+// SetAutomatedSince sets the AutomatedSince field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *Impact) SetAutomatedSince(automatedSince *time.Time) {
+	i.AutomatedSince = automatedSince
+	i.require(impactFieldAutomatedSince)
+}
+
+// SetChanges sets the Changes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *Impact) SetChanges(changes *ImpactChanges) {
+	i.Changes = changes
+	i.require(impactFieldChanges)
+}
+
+// SetWasteMonthlyPaceUsd sets the WasteMonthlyPaceUsd field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *Impact) SetWasteMonthlyPaceUsd(wasteMonthlyPaceUsd *ImpactPace) {
+	i.WasteMonthlyPaceUsd = wasteMonthlyPaceUsd
+	i.require(impactFieldWasteMonthlyPaceUsd)
+}
+
+// SetSavedByPullRequest sets the SavedByPullRequest field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *Impact) SetSavedByPullRequest(savedByPullRequest *ImpactSaved) {
+	i.SavedByPullRequest = savedByPullRequest
+	i.require(impactFieldSavedByPullRequest)
+}
+
+// SetAutomationSaved sets the AutomationSaved field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *Impact) SetAutomationSaved(automationSaved *float64) {
+	i.AutomationSaved = automationSaved
+	i.require(impactFieldAutomationSaved)
+}
+
+// SetSeries sets the Series field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *Impact) SetSeries(series []*ImpactPoint) {
+	i.Series = series
+	i.require(impactFieldSeries)
+}
+
+func (i *Impact) UnmarshalJSON(data []byte) error {
+	type embed Impact
+	var unmarshaler = struct {
+		embed
+		PricedThrough  *internal.Date     `json:"priced_through,omitempty"`
+		FirstReportDay *internal.Date     `json:"first_report_day,omitempty"`
+		AutomatedSince *internal.DateTime `json:"automated_since,omitempty"`
+	}{
+		embed: embed(*i),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*i = Impact(unmarshaler.embed)
+	i.PricedThrough = unmarshaler.PricedThrough.TimePtr()
+	i.FirstReportDay = unmarshaler.FirstReportDay.TimePtr()
+	i.AutomatedSince = unmarshaler.AutomatedSince.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *Impact) MarshalJSON() ([]byte, error) {
+	type embed Impact
+	var marshaler = struct {
+		embed
+		PricedThrough  *internal.Date     `json:"priced_through,omitempty"`
+		FirstReportDay *internal.Date     `json:"first_report_day,omitempty"`
+		AutomatedSince *internal.DateTime `json:"automated_since,omitempty"`
+	}{
+		embed:          embed(*i),
+		PricedThrough:  internal.NewOptionalDate(i.PricedThrough),
+		FirstReportDay: internal.NewOptionalDate(i.FirstReportDay),
+		AutomatedSince: internal.NewOptionalDateTime(i.AutomatedSince),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *Impact) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
+	impactBeforeNowFieldBefore = big.NewInt(1 << 0)
+	impactBeforeNowFieldNow    = big.NewInt(1 << 1)
+)
+
+type ImpactBeforeNow struct {
+	Before *int `json:"before,omitempty" url:"before,omitempty"`
+	// With no changed container seen that day, what the ones being measured requested, with no before. A total never counts it
+	Now *int `json:"now,omitempty" url:"now,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactBeforeNow) GetBefore() *int {
+	if i == nil {
+		return nil
+	}
+	return i.Before
+}
+
+func (i *ImpactBeforeNow) GetNow() *int {
+	if i == nil {
+		return nil
+	}
+	return i.Now
+}
+
+func (i *ImpactBeforeNow) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactBeforeNow) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetBefore sets the Before field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactBeforeNow) SetBefore(before *int) {
+	i.Before = before
+	i.require(impactBeforeNowFieldBefore)
+}
+
+// SetNow sets the Now field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactBeforeNow) SetNow(now *int) {
+	i.Now = now
+	i.require(impactBeforeNowFieldNow)
+}
+
+func (i *ImpactBeforeNow) UnmarshalJSON(data []byte) error {
+	type unmarshaler ImpactBeforeNow
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = ImpactBeforeNow(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactBeforeNow) MarshalJSON() ([]byte, error) {
+	type embed ImpactBeforeNow
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactBeforeNow) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
+	impactChangeFieldID                 = big.NewInt(1 << 0)
+	impactChangeFieldActionID           = big.NewInt(1 << 1)
+	impactChangeFieldWhat               = big.NewInt(1 << 2)
+	impactChangeFieldN                  = big.NewInt(1 << 3)
+	impactChangeFieldOccurredAt         = big.NewInt(1 << 4)
+	impactChangeFieldClusterID          = big.NewInt(1 << 5)
+	impactChangeFieldClusterName        = big.NewInt(1 << 6)
+	impactChangeFieldNamespace          = big.NewInt(1 << 7)
+	impactChangeFieldKind               = big.NewInt(1 << 8)
+	impactChangeFieldName               = big.NewInt(1 << 9)
+	impactChangeFieldContainer          = big.NewInt(1 << 10)
+	impactChangeFieldResource           = big.NewInt(1 << 11)
+	impactChangeFieldBefore             = big.NewInt(1 << 12)
+	impactChangeFieldAfter              = big.NewInt(1 << 13)
+	impactChangeFieldReason             = big.NewInt(1 << 14)
+	impactChangeFieldResult             = big.NewInt(1 << 15)
+	impactChangeFieldStatus             = big.NewInt(1 << 16)
+	impactChangeFieldApprovedBy         = big.NewInt(1 << 17)
+	impactChangeFieldApprovedByDeclared = big.NewInt(1 << 18)
+	impactChangeFieldEventID            = big.NewInt(1 << 19)
+)
+
+type ImpactChange struct {
+	// The row's own: the action's for a change, derived from it for its way back
+	ID       string           `json:"id" url:"id"`
+	ActionID string           `json:"action_id" url:"action_id"`
+	What     ImpactChangeWhat `json:"what" url:"what"`
+	// The change's number in the order they reached the workload
+	N           int                  `json:"n" url:"n"`
+	OccurredAt  time.Time            `json:"occurred_at" url:"occurred_at"`
+	ClusterID   string               `json:"cluster_id" url:"cluster_id"`
+	ClusterName string               `json:"cluster_name" url:"cluster_name"`
+	Namespace   string               `json:"namespace" url:"namespace"`
+	Kind        string               `json:"kind" url:"kind"`
+	Name        string               `json:"name" url:"name"`
+	Container   string               `json:"container" url:"container"`
+	Resource    ImpactChangeResource `json:"resource" url:"resource"`
+	Before      *int                 `json:"before,omitempty" url:"before,omitempty"`
+	After       *int                 `json:"after,omitempty" url:"after,omitempty"`
+	// Why it was asked for, by the code the activity log gives its event. Null on a way back
+	Reason *string            `json:"reason,omitempty" url:"reason,omitempty"`
+	Result ImpactChangeResult `json:"result" url:"result"`
+	// Where the action stands now
+	Status string `json:"status" url:"status"`
+	// The person LevelFour verified. Null on a way back
+	ApprovedBy *string `json:"approved_by,omitempty" url:"approved_by,omitempty"`
+	// Who the object that turned it on declares, which anyone who may write the object can set
+	ApprovedByDeclared *string `json:"approved_by_declared,omitempty" url:"approved_by_declared,omitempty"`
+	// The event that opens the activity log at this row
+	EventID string `json:"event_id" url:"event_id"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactChange) GetID() string {
+	if i == nil {
+		return ""
+	}
+	return i.ID
+}
+
+func (i *ImpactChange) GetActionID() string {
+	if i == nil {
+		return ""
+	}
+	return i.ActionID
+}
+
+func (i *ImpactChange) GetWhat() ImpactChangeWhat {
+	if i == nil {
+		return ""
+	}
+	return i.What
+}
+
+func (i *ImpactChange) GetN() int {
+	if i == nil {
+		return 0
+	}
+	return i.N
+}
+
+func (i *ImpactChange) GetOccurredAt() time.Time {
+	if i == nil {
+		return time.Time{}
+	}
+	return i.OccurredAt
+}
+
+func (i *ImpactChange) GetClusterID() string {
+	if i == nil {
+		return ""
+	}
+	return i.ClusterID
+}
+
+func (i *ImpactChange) GetClusterName() string {
+	if i == nil {
+		return ""
+	}
+	return i.ClusterName
+}
+
+func (i *ImpactChange) GetNamespace() string {
+	if i == nil {
+		return ""
+	}
+	return i.Namespace
+}
+
+func (i *ImpactChange) GetKind() string {
+	if i == nil {
+		return ""
+	}
+	return i.Kind
+}
+
+func (i *ImpactChange) GetName() string {
+	if i == nil {
+		return ""
+	}
+	return i.Name
+}
+
+func (i *ImpactChange) GetContainer() string {
+	if i == nil {
+		return ""
+	}
+	return i.Container
+}
+
+func (i *ImpactChange) GetResource() ImpactChangeResource {
+	if i == nil {
+		return ""
+	}
+	return i.Resource
+}
+
+func (i *ImpactChange) GetBefore() *int {
+	if i == nil {
+		return nil
+	}
+	return i.Before
+}
+
+func (i *ImpactChange) GetAfter() *int {
+	if i == nil {
+		return nil
+	}
+	return i.After
+}
+
+func (i *ImpactChange) GetReason() *string {
+	if i == nil {
+		return nil
+	}
+	return i.Reason
+}
+
+func (i *ImpactChange) GetResult() ImpactChangeResult {
+	if i == nil {
+		return ""
+	}
+	return i.Result
+}
+
+func (i *ImpactChange) GetStatus() string {
+	if i == nil {
+		return ""
+	}
+	return i.Status
+}
+
+func (i *ImpactChange) GetApprovedBy() *string {
+	if i == nil {
+		return nil
+	}
+	return i.ApprovedBy
+}
+
+func (i *ImpactChange) GetApprovedByDeclared() *string {
+	if i == nil {
+		return nil
+	}
+	return i.ApprovedByDeclared
+}
+
+func (i *ImpactChange) GetEventID() string {
+	if i == nil {
+		return ""
+	}
+	return i.EventID
+}
+
+func (i *ImpactChange) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactChange) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactChange) SetID(id string) {
+	i.ID = id
+	i.require(impactChangeFieldID)
+}
+
+// SetActionID sets the ActionID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactChange) SetActionID(actionID string) {
+	i.ActionID = actionID
+	i.require(impactChangeFieldActionID)
+}
+
+// SetWhat sets the What field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactChange) SetWhat(what ImpactChangeWhat) {
+	i.What = what
+	i.require(impactChangeFieldWhat)
+}
+
+// SetN sets the N field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactChange) SetN(n int) {
+	i.N = n
+	i.require(impactChangeFieldN)
+}
+
+// SetOccurredAt sets the OccurredAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactChange) SetOccurredAt(occurredAt time.Time) {
+	i.OccurredAt = occurredAt
+	i.require(impactChangeFieldOccurredAt)
+}
+
+// SetClusterID sets the ClusterID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactChange) SetClusterID(clusterID string) {
+	i.ClusterID = clusterID
+	i.require(impactChangeFieldClusterID)
+}
+
+// SetClusterName sets the ClusterName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactChange) SetClusterName(clusterName string) {
+	i.ClusterName = clusterName
+	i.require(impactChangeFieldClusterName)
+}
+
+// SetNamespace sets the Namespace field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactChange) SetNamespace(namespace string) {
+	i.Namespace = namespace
+	i.require(impactChangeFieldNamespace)
+}
+
+// SetKind sets the Kind field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactChange) SetKind(kind string) {
+	i.Kind = kind
+	i.require(impactChangeFieldKind)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactChange) SetName(name string) {
+	i.Name = name
+	i.require(impactChangeFieldName)
+}
+
+// SetContainer sets the Container field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactChange) SetContainer(container string) {
+	i.Container = container
+	i.require(impactChangeFieldContainer)
+}
+
+// SetResource sets the Resource field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactChange) SetResource(resource ImpactChangeResource) {
+	i.Resource = resource
+	i.require(impactChangeFieldResource)
+}
+
+// SetBefore sets the Before field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactChange) SetBefore(before *int) {
+	i.Before = before
+	i.require(impactChangeFieldBefore)
+}
+
+// SetAfter sets the After field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactChange) SetAfter(after *int) {
+	i.After = after
+	i.require(impactChangeFieldAfter)
+}
+
+// SetReason sets the Reason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactChange) SetReason(reason *string) {
+	i.Reason = reason
+	i.require(impactChangeFieldReason)
+}
+
+// SetResult sets the Result field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactChange) SetResult(result ImpactChangeResult) {
+	i.Result = result
+	i.require(impactChangeFieldResult)
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactChange) SetStatus(status string) {
+	i.Status = status
+	i.require(impactChangeFieldStatus)
+}
+
+// SetApprovedBy sets the ApprovedBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactChange) SetApprovedBy(approvedBy *string) {
+	i.ApprovedBy = approvedBy
+	i.require(impactChangeFieldApprovedBy)
+}
+
+// SetApprovedByDeclared sets the ApprovedByDeclared field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactChange) SetApprovedByDeclared(approvedByDeclared *string) {
+	i.ApprovedByDeclared = approvedByDeclared
+	i.require(impactChangeFieldApprovedByDeclared)
+}
+
+// SetEventID sets the EventID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactChange) SetEventID(eventID string) {
+	i.EventID = eventID
+	i.require(impactChangeFieldEventID)
+}
+
+func (i *ImpactChange) UnmarshalJSON(data []byte) error {
+	type embed ImpactChange
+	var unmarshaler = struct {
+		embed
+		OccurredAt *internal.DateTime `json:"occurred_at"`
+	}{
+		embed: embed(*i),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*i = ImpactChange(unmarshaler.embed)
+	i.OccurredAt = unmarshaler.OccurredAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactChange) MarshalJSON() ([]byte, error) {
+	type embed ImpactChange
+	var marshaler = struct {
+		embed
+		OccurredAt *internal.DateTime `json:"occurred_at"`
+	}{
+		embed:      embed(*i),
+		OccurredAt: internal.NewDateTime(i.OccurredAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactChange) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
+	impactChangeListFieldItems      = big.NewInt(1 << 0)
+	impactChangeListFieldPagination = big.NewInt(1 << 1)
+)
+
+type ImpactChangeList struct {
+	Items      []*ImpactChange `json:"items" url:"items"`
+	Pagination *PaginationMeta `json:"pagination" url:"pagination"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactChangeList) GetItems() []*ImpactChange {
+	if i == nil {
+		return nil
+	}
+	return i.Items
+}
+
+func (i *ImpactChangeList) GetPagination() *PaginationMeta {
+	if i == nil {
+		return nil
+	}
+	return i.Pagination
+}
+
+func (i *ImpactChangeList) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactChangeList) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetItems sets the Items field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactChangeList) SetItems(items []*ImpactChange) {
+	i.Items = items
+	i.require(impactChangeListFieldItems)
+}
+
+// SetPagination sets the Pagination field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactChangeList) SetPagination(pagination *PaginationMeta) {
+	i.Pagination = pagination
+	i.require(impactChangeListFieldPagination)
+}
+
+func (i *ImpactChangeList) UnmarshalJSON(data []byte) error {
+	type unmarshaler ImpactChangeList
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = ImpactChangeList(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactChangeList) MarshalJSON() ([]byte, error) {
+	type embed ImpactChangeList
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactChangeList) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
+	impactChangeListResponseFieldSuccess   = big.NewInt(1 << 0)
+	impactChangeListResponseFieldData      = big.NewInt(1 << 1)
+	impactChangeListResponseFieldTimestamp = big.NewInt(1 << 2)
+)
+
+type ImpactChangeListResponse struct {
+	Success   *bool             `json:"success,omitempty" url:"success,omitempty"`
+	Data      *ImpactChangeList `json:"data" url:"data"`
+	Timestamp string            `json:"timestamp" url:"timestamp"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactChangeListResponse) GetSuccess() *bool {
+	if i == nil {
+		return nil
+	}
+	return i.Success
+}
+
+func (i *ImpactChangeListResponse) GetData() *ImpactChangeList {
+	if i == nil {
+		return nil
+	}
+	return i.Data
+}
+
+func (i *ImpactChangeListResponse) GetTimestamp() string {
+	if i == nil {
+		return ""
+	}
+	return i.Timestamp
+}
+
+func (i *ImpactChangeListResponse) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactChangeListResponse) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetSuccess sets the Success field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactChangeListResponse) SetSuccess(success *bool) {
+	i.Success = success
+	i.require(impactChangeListResponseFieldSuccess)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactChangeListResponse) SetData(data *ImpactChangeList) {
+	i.Data = data
+	i.require(impactChangeListResponseFieldData)
+}
+
+// SetTimestamp sets the Timestamp field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactChangeListResponse) SetTimestamp(timestamp string) {
+	i.Timestamp = timestamp
+	i.require(impactChangeListResponseFieldTimestamp)
+}
+
+func (i *ImpactChangeListResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler ImpactChangeListResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = ImpactChangeListResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactChangeListResponse) MarshalJSON() ([]byte, error) {
+	type embed ImpactChangeListResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactChangeListResponse) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+type ImpactChangeResource string
+
+const (
+	ImpactChangeResourceCPUMilli    ImpactChangeResource = "cpu_milli"
+	ImpactChangeResourceMemoryBytes ImpactChangeResource = "memory_bytes"
+)
+
+func NewImpactChangeResourceFromString(s string) (ImpactChangeResource, error) {
+	switch s {
+	case "cpu_milli":
+		return ImpactChangeResourceCPUMilli, nil
+	case "memory_bytes":
+		return ImpactChangeResourceMemoryBytes, nil
+	}
+	var t ImpactChangeResource
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (i ImpactChangeResource) Ptr() *ImpactChangeResource {
+	return &i
+}
+
+type ImpactChangeResult string
+
+const (
+	ImpactChangeResultRolledBack ImpactChangeResult = "rolled_back"
+	ImpactChangeResultInProgress ImpactChangeResult = "in_progress"
+	ImpactChangeResultChanged    ImpactChangeResult = "changed"
+)
+
+func NewImpactChangeResultFromString(s string) (ImpactChangeResult, error) {
+	switch s {
+	case "rolled_back":
+		return ImpactChangeResultRolledBack, nil
+	case "in_progress":
+		return ImpactChangeResultInProgress, nil
+	case "changed":
+		return ImpactChangeResultChanged, nil
+	}
+	var t ImpactChangeResult
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (i ImpactChangeResult) Ptr() *ImpactChangeResult {
+	return &i
+}
+
+type ImpactChangeWhat string
+
+const (
+	ImpactChangeWhatApplied    ImpactChangeWhat = "applied"
+	ImpactChangeWhatRolledBack ImpactChangeWhat = "rolled_back"
+)
+
+func NewImpactChangeWhatFromString(s string) (ImpactChangeWhat, error) {
+	switch s {
+	case "applied":
+		return ImpactChangeWhatApplied, nil
+	case "rolled_back":
+		return ImpactChangeWhatRolledBack, nil
+	}
+	var t ImpactChangeWhat
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (i ImpactChangeWhat) Ptr() *ImpactChangeWhat {
+	return &i
+}
+
+var (
+	impactChangesFieldApplied          = big.NewInt(1 << 0)
+	impactChangesFieldRolledBack       = big.NewInt(1 << 1)
+	impactChangesFieldRolledBackByStop = big.NewInt(1 << 2)
+)
+
+type ImpactChanges struct {
+	// The changes that reached a pod in the days the series draws and today, each once however many pods took it. One of a workload since removed, or of a pull-request environment, counts
+	Applied int `json:"applied" url:"applied"`
+	// The changes that went back in the same days, on the day they did: one applied before them counts here and not in applied
+	RolledBack int `json:"rolled_back" url:"rolled_back"`
+	// The containers whose pods a stop put back in the same days. It is no change of its own, so it never adds into rolled_back
+	RolledBackByStop int `json:"rolled_back_by_stop" url:"rolled_back_by_stop"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactChanges) GetApplied() int {
+	if i == nil {
+		return 0
+	}
+	return i.Applied
+}
+
+func (i *ImpactChanges) GetRolledBack() int {
+	if i == nil {
+		return 0
+	}
+	return i.RolledBack
+}
+
+func (i *ImpactChanges) GetRolledBackByStop() int {
+	if i == nil {
+		return 0
+	}
+	return i.RolledBackByStop
+}
+
+func (i *ImpactChanges) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactChanges) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetApplied sets the Applied field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactChanges) SetApplied(applied int) {
+	i.Applied = applied
+	i.require(impactChangesFieldApplied)
+}
+
+// SetRolledBack sets the RolledBack field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactChanges) SetRolledBack(rolledBack int) {
+	i.RolledBack = rolledBack
+	i.require(impactChangesFieldRolledBack)
+}
+
+// SetRolledBackByStop sets the RolledBackByStop field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactChanges) SetRolledBackByStop(rolledBackByStop int) {
+	i.RolledBackByStop = rolledBackByStop
+	i.require(impactChangesFieldRolledBackByStop)
+}
+
+func (i *ImpactChanges) UnmarshalJSON(data []byte) error {
+	type unmarshaler ImpactChanges
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = ImpactChanges(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactChanges) MarshalJSON() ([]byte, error) {
+	type embed ImpactChanges
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactChanges) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
+	impactClusterFieldCPUMilli            = big.NewInt(1 << 0)
+	impactClusterFieldMemoryBytes         = big.NewInt(1 << 1)
+	impactClusterFieldWastePerDay         = big.NewInt(1 << 2)
+	impactClusterFieldOom                 = big.NewInt(1 << 3)
+	impactClusterFieldEstimatedMonthlyUsd = big.NewInt(1 << 4)
+	impactClusterFieldClusterID           = big.NewInt(1 << 5)
+	impactClusterFieldName                = big.NewInt(1 << 6)
+	impactClusterFieldSavedUsd            = big.NewInt(1 << 7)
+	impactClusterFieldFirstReportDay      = big.NewInt(1 << 8)
+	impactClusterFieldExcludedReason      = big.NewInt(1 << 9)
+)
+
+type ImpactCluster struct {
+	CPUMilli            *ImpactBeforeNow   `json:"cpu_milli,omitempty" url:"cpu_milli,omitempty"`
+	MemoryBytes         *ImpactBeforeNow   `json:"memory_bytes,omitempty" url:"memory_bytes,omitempty"`
+	WastePerDay         *ImpactWasNowUsd   `json:"waste_per_day,omitempty" url:"waste_per_day,omitempty"`
+	Oom                 *ImpactWasNowCount `json:"oom,omitempty" url:"oom,omitempty"`
+	EstimatedMonthlyUsd *float64           `json:"estimated_monthly_usd,omitempty" url:"estimated_monthly_usd,omitempty"`
+	ClusterID           string             `json:"cluster_id" url:"cluster_id"`
+	Name                string             `json:"name" url:"name"`
+	// A month, as the Saved view has it for the cluster
+	SavedUsd       *float64   `json:"saved_usd,omitempty" url:"saved_usd,omitempty"`
+	FirstReportDay *time.Time `json:"first_report_day,omitempty" url:"first_report_day,omitempty" format:"date"`
+	// Why no total counts it; every figure of the row is then null
+	ExcludedReason *ImpactClusterExcludedReason `json:"excluded_reason,omitempty" url:"excluded_reason,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactCluster) GetCPUMilli() *ImpactBeforeNow {
+	if i == nil {
+		return nil
+	}
+	return i.CPUMilli
+}
+
+func (i *ImpactCluster) GetMemoryBytes() *ImpactBeforeNow {
+	if i == nil {
+		return nil
+	}
+	return i.MemoryBytes
+}
+
+func (i *ImpactCluster) GetWastePerDay() *ImpactWasNowUsd {
+	if i == nil {
+		return nil
+	}
+	return i.WastePerDay
+}
+
+func (i *ImpactCluster) GetOom() *ImpactWasNowCount {
+	if i == nil {
+		return nil
+	}
+	return i.Oom
+}
+
+func (i *ImpactCluster) GetEstimatedMonthlyUsd() *float64 {
+	if i == nil {
+		return nil
+	}
+	return i.EstimatedMonthlyUsd
+}
+
+func (i *ImpactCluster) GetClusterID() string {
+	if i == nil {
+		return ""
+	}
+	return i.ClusterID
+}
+
+func (i *ImpactCluster) GetName() string {
+	if i == nil {
+		return ""
+	}
+	return i.Name
+}
+
+func (i *ImpactCluster) GetSavedUsd() *float64 {
+	if i == nil {
+		return nil
+	}
+	return i.SavedUsd
+}
+
+func (i *ImpactCluster) GetFirstReportDay() *time.Time {
+	if i == nil {
+		return nil
+	}
+	return i.FirstReportDay
+}
+
+func (i *ImpactCluster) GetExcludedReason() *ImpactClusterExcludedReason {
+	if i == nil {
+		return nil
+	}
+	return i.ExcludedReason
+}
+
+func (i *ImpactCluster) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactCluster) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetCPUMilli sets the CPUMilli field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactCluster) SetCPUMilli(cpuMilli *ImpactBeforeNow) {
+	i.CPUMilli = cpuMilli
+	i.require(impactClusterFieldCPUMilli)
+}
+
+// SetMemoryBytes sets the MemoryBytes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactCluster) SetMemoryBytes(memoryBytes *ImpactBeforeNow) {
+	i.MemoryBytes = memoryBytes
+	i.require(impactClusterFieldMemoryBytes)
+}
+
+// SetWastePerDay sets the WastePerDay field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactCluster) SetWastePerDay(wastePerDay *ImpactWasNowUsd) {
+	i.WastePerDay = wastePerDay
+	i.require(impactClusterFieldWastePerDay)
+}
+
+// SetOom sets the Oom field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactCluster) SetOom(oom *ImpactWasNowCount) {
+	i.Oom = oom
+	i.require(impactClusterFieldOom)
+}
+
+// SetEstimatedMonthlyUsd sets the EstimatedMonthlyUsd field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactCluster) SetEstimatedMonthlyUsd(estimatedMonthlyUsd *float64) {
+	i.EstimatedMonthlyUsd = estimatedMonthlyUsd
+	i.require(impactClusterFieldEstimatedMonthlyUsd)
+}
+
+// SetClusterID sets the ClusterID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactCluster) SetClusterID(clusterID string) {
+	i.ClusterID = clusterID
+	i.require(impactClusterFieldClusterID)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactCluster) SetName(name string) {
+	i.Name = name
+	i.require(impactClusterFieldName)
+}
+
+// SetSavedUsd sets the SavedUsd field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactCluster) SetSavedUsd(savedUsd *float64) {
+	i.SavedUsd = savedUsd
+	i.require(impactClusterFieldSavedUsd)
+}
+
+// SetFirstReportDay sets the FirstReportDay field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactCluster) SetFirstReportDay(firstReportDay *time.Time) {
+	i.FirstReportDay = firstReportDay
+	i.require(impactClusterFieldFirstReportDay)
+}
+
+// SetExcludedReason sets the ExcludedReason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactCluster) SetExcludedReason(excludedReason *ImpactClusterExcludedReason) {
+	i.ExcludedReason = excludedReason
+	i.require(impactClusterFieldExcludedReason)
+}
+
+func (i *ImpactCluster) UnmarshalJSON(data []byte) error {
+	type embed ImpactCluster
+	var unmarshaler = struct {
+		embed
+		FirstReportDay *internal.Date `json:"first_report_day,omitempty"`
+	}{
+		embed: embed(*i),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*i = ImpactCluster(unmarshaler.embed)
+	i.FirstReportDay = unmarshaler.FirstReportDay.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactCluster) MarshalJSON() ([]byte, error) {
+	type embed ImpactCluster
+	var marshaler = struct {
+		embed
+		FirstReportDay *internal.Date `json:"first_report_day,omitempty"`
+	}{
+		embed:          embed(*i),
+		FirstReportDay: internal.NewOptionalDate(i.FirstReportDay),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactCluster) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+type ImpactClusterExcludedReason string
+
+const (
+	ImpactClusterExcludedReasonStopped     ImpactClusterExcludedReason = "stopped"
+	ImpactClusterExcludedReasonNoComponent ImpactClusterExcludedReason = "no_component"
+)
+
+func NewImpactClusterExcludedReasonFromString(s string) (ImpactClusterExcludedReason, error) {
+	switch s {
+	case "stopped":
+		return ImpactClusterExcludedReasonStopped, nil
+	case "no_component":
+		return ImpactClusterExcludedReasonNoComponent, nil
+	}
+	var t ImpactClusterExcludedReason
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (i ImpactClusterExcludedReason) Ptr() *ImpactClusterExcludedReason {
+	return &i
+}
+
+var (
+	impactClusterListResponseFieldSuccess   = big.NewInt(1 << 0)
+	impactClusterListResponseFieldData      = big.NewInt(1 << 1)
+	impactClusterListResponseFieldTimestamp = big.NewInt(1 << 2)
+)
+
+type ImpactClusterListResponse struct {
+	Success   *bool           `json:"success,omitempty" url:"success,omitempty"`
+	Data      *ImpactClusters `json:"data" url:"data"`
+	Timestamp string          `json:"timestamp" url:"timestamp"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactClusterListResponse) GetSuccess() *bool {
+	if i == nil {
+		return nil
+	}
+	return i.Success
+}
+
+func (i *ImpactClusterListResponse) GetData() *ImpactClusters {
+	if i == nil {
+		return nil
+	}
+	return i.Data
+}
+
+func (i *ImpactClusterListResponse) GetTimestamp() string {
+	if i == nil {
+		return ""
+	}
+	return i.Timestamp
+}
+
+func (i *ImpactClusterListResponse) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactClusterListResponse) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetSuccess sets the Success field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactClusterListResponse) SetSuccess(success *bool) {
+	i.Success = success
+	i.require(impactClusterListResponseFieldSuccess)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactClusterListResponse) SetData(data *ImpactClusters) {
+	i.Data = data
+	i.require(impactClusterListResponseFieldData)
+}
+
+// SetTimestamp sets the Timestamp field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactClusterListResponse) SetTimestamp(timestamp string) {
+	i.Timestamp = timestamp
+	i.require(impactClusterListResponseFieldTimestamp)
+}
+
+func (i *ImpactClusterListResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler ImpactClusterListResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = ImpactClusterListResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactClusterListResponse) MarshalJSON() ([]byte, error) {
+	type embed ImpactClusterListResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactClusterListResponse) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
+	impactClustersFieldItems      = big.NewInt(1 << 0)
+	impactClustersFieldPagination = big.NewInt(1 << 1)
+	impactClustersFieldTotals     = big.NewInt(1 << 2)
+)
+
+type ImpactClusters struct {
+	Items      []*ImpactCluster `json:"items" url:"items"`
+	Pagination *PaginationMeta  `json:"pagination" url:"pagination"`
+	// Null with no cluster
+	Totals *ImpactRowTotals `json:"totals,omitempty" url:"totals,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactClusters) GetItems() []*ImpactCluster {
+	if i == nil {
+		return nil
+	}
+	return i.Items
+}
+
+func (i *ImpactClusters) GetPagination() *PaginationMeta {
+	if i == nil {
+		return nil
+	}
+	return i.Pagination
+}
+
+func (i *ImpactClusters) GetTotals() *ImpactRowTotals {
+	if i == nil {
+		return nil
+	}
+	return i.Totals
+}
+
+func (i *ImpactClusters) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactClusters) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetItems sets the Items field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactClusters) SetItems(items []*ImpactCluster) {
+	i.Items = items
+	i.require(impactClustersFieldItems)
+}
+
+// SetPagination sets the Pagination field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactClusters) SetPagination(pagination *PaginationMeta) {
+	i.Pagination = pagination
+	i.require(impactClustersFieldPagination)
+}
+
+// SetTotals sets the Totals field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactClusters) SetTotals(totals *ImpactRowTotals) {
+	i.Totals = totals
+	i.require(impactClustersFieldTotals)
+}
+
+func (i *ImpactClusters) UnmarshalJSON(data []byte) error {
+	type unmarshaler ImpactClusters
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = ImpactClusters(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactClusters) MarshalJSON() ([]byte, error) {
+	type embed ImpactClusters
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactClusters) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
+	impactCountFieldDays      = big.NewInt(1 << 0)
+	impactCountFieldWasWindow = big.NewInt(1 << 1)
+	impactCountFieldNowWindow = big.NewInt(1 << 2)
+	impactCountFieldCompared  = big.NewInt(1 << 3)
+	impactCountFieldPending   = big.NewInt(1 << 4)
+	impactCountFieldWas       = big.NewInt(1 << 5)
+	impactCountFieldNow       = big.NewInt(1 << 6)
+)
+
+type ImpactCount struct {
+	// The whole weeks of days on each side, 7 to 28, fewest and most of any workload compared
+	Days *ImpactDaysCompared `json:"days,omitempty" url:"days,omitempty"`
+	// The days of was: each workload's own, before its first change
+	WasWindow *ImpactWasWindow `json:"was_window,omitempty" url:"was_window,omitempty"`
+	// The days of now: the most recent ones, through the last day priced
+	NowWindow *ImpactDaySpan `json:"now_window" url:"now_window"`
+	// The workloads both sides add up
+	Compared int `json:"compared" url:"compared"`
+	// The changed workloads left out of both sides, short of a week on one of them
+	Pending int  `json:"pending" url:"pending"`
+	Was     *int `json:"was,omitempty" url:"was,omitempty"`
+	// Over the workloads compared; with none, over every workload and the last 28 days
+	Now *int `json:"now,omitempty" url:"now,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactCount) GetDays() *ImpactDaysCompared {
+	if i == nil {
+		return nil
+	}
+	return i.Days
+}
+
+func (i *ImpactCount) GetWasWindow() *ImpactWasWindow {
+	if i == nil {
+		return nil
+	}
+	return i.WasWindow
+}
+
+func (i *ImpactCount) GetNowWindow() *ImpactDaySpan {
+	if i == nil {
+		return nil
+	}
+	return i.NowWindow
+}
+
+func (i *ImpactCount) GetCompared() int {
+	if i == nil {
+		return 0
+	}
+	return i.Compared
+}
+
+func (i *ImpactCount) GetPending() int {
+	if i == nil {
+		return 0
+	}
+	return i.Pending
+}
+
+func (i *ImpactCount) GetWas() *int {
+	if i == nil {
+		return nil
+	}
+	return i.Was
+}
+
+func (i *ImpactCount) GetNow() *int {
+	if i == nil {
+		return nil
+	}
+	return i.Now
+}
+
+func (i *ImpactCount) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactCount) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetDays sets the Days field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactCount) SetDays(days *ImpactDaysCompared) {
+	i.Days = days
+	i.require(impactCountFieldDays)
+}
+
+// SetWasWindow sets the WasWindow field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactCount) SetWasWindow(wasWindow *ImpactWasWindow) {
+	i.WasWindow = wasWindow
+	i.require(impactCountFieldWasWindow)
+}
+
+// SetNowWindow sets the NowWindow field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactCount) SetNowWindow(nowWindow *ImpactDaySpan) {
+	i.NowWindow = nowWindow
+	i.require(impactCountFieldNowWindow)
+}
+
+// SetCompared sets the Compared field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactCount) SetCompared(compared int) {
+	i.Compared = compared
+	i.require(impactCountFieldCompared)
+}
+
+// SetPending sets the Pending field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactCount) SetPending(pending int) {
+	i.Pending = pending
+	i.require(impactCountFieldPending)
+}
+
+// SetWas sets the Was field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactCount) SetWas(was *int) {
+	i.Was = was
+	i.require(impactCountFieldWas)
+}
+
+// SetNow sets the Now field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactCount) SetNow(now *int) {
+	i.Now = now
+	i.require(impactCountFieldNow)
+}
+
+func (i *ImpactCount) UnmarshalJSON(data []byte) error {
+	type unmarshaler ImpactCount
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = ImpactCount(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactCount) MarshalJSON() ([]byte, error) {
+	type embed ImpactCount
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactCount) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
+	impactDaySpanFieldFirst = big.NewInt(1 << 0)
+	impactDaySpanFieldLast  = big.NewInt(1 << 1)
+)
+
+type ImpactDaySpan struct {
+	First time.Time `json:"first" url:"first" format:"date"`
+	Last  time.Time `json:"last" url:"last" format:"date"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactDaySpan) GetFirst() time.Time {
+	if i == nil {
+		return time.Time{}
+	}
+	return i.First
+}
+
+func (i *ImpactDaySpan) GetLast() time.Time {
+	if i == nil {
+		return time.Time{}
+	}
+	return i.Last
+}
+
+func (i *ImpactDaySpan) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactDaySpan) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetFirst sets the First field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactDaySpan) SetFirst(first time.Time) {
+	i.First = first
+	i.require(impactDaySpanFieldFirst)
+}
+
+// SetLast sets the Last field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactDaySpan) SetLast(last time.Time) {
+	i.Last = last
+	i.require(impactDaySpanFieldLast)
+}
+
+func (i *ImpactDaySpan) UnmarshalJSON(data []byte) error {
+	type embed ImpactDaySpan
+	var unmarshaler = struct {
+		embed
+		First *internal.Date `json:"first"`
+		Last  *internal.Date `json:"last"`
+	}{
+		embed: embed(*i),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*i = ImpactDaySpan(unmarshaler.embed)
+	i.First = unmarshaler.First.Time()
+	i.Last = unmarshaler.Last.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactDaySpan) MarshalJSON() ([]byte, error) {
+	type embed ImpactDaySpan
+	var marshaler = struct {
+		embed
+		First *internal.Date `json:"first"`
+		Last  *internal.Date `json:"last"`
+	}{
+		embed: embed(*i),
+		First: internal.NewDate(i.First),
+		Last:  internal.NewDate(i.Last),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactDaySpan) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
+	impactDaysComparedFieldMin = big.NewInt(1 << 0)
+	impactDaysComparedFieldMax = big.NewInt(1 << 1)
+)
+
+type ImpactDaysCompared struct {
+	Min int `json:"min" url:"min"`
+	Max int `json:"max" url:"max"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactDaysCompared) GetMin() int {
+	if i == nil {
+		return 0
+	}
+	return i.Min
+}
+
+func (i *ImpactDaysCompared) GetMax() int {
+	if i == nil {
+		return 0
+	}
+	return i.Max
+}
+
+func (i *ImpactDaysCompared) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactDaysCompared) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetMin sets the Min field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactDaysCompared) SetMin(min int) {
+	i.Min = min
+	i.require(impactDaysComparedFieldMin)
+}
+
+// SetMax sets the Max field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactDaysCompared) SetMax(max int) {
+	i.Max = max
+	i.require(impactDaysComparedFieldMax)
+}
+
+func (i *ImpactDaysCompared) UnmarshalJSON(data []byte) error {
+	type unmarshaler ImpactDaysCompared
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = ImpactDaysCompared(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactDaysCompared) MarshalJSON() ([]byte, error) {
+	type embed ImpactDaysCompared
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactDaysCompared) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
+	impactExcludedFieldClusterID = big.NewInt(1 << 0)
+	impactExcludedFieldName      = big.NewInt(1 << 1)
+	impactExcludedFieldReason    = big.NewInt(1 << 2)
+)
+
+type ImpactExcluded struct {
+	ClusterID string `json:"cluster_id" url:"cluster_id"`
+	Name      string `json:"name" url:"name"`
+	// stopped: the agent has not reported for 15 minutes; no_component: the automation's component has never reported from the cluster
+	Reason ImpactExcludedReason `json:"reason" url:"reason"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactExcluded) GetClusterID() string {
+	if i == nil {
+		return ""
+	}
+	return i.ClusterID
+}
+
+func (i *ImpactExcluded) GetName() string {
+	if i == nil {
+		return ""
+	}
+	return i.Name
+}
+
+func (i *ImpactExcluded) GetReason() ImpactExcludedReason {
+	if i == nil {
+		return ""
+	}
+	return i.Reason
+}
+
+func (i *ImpactExcluded) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactExcluded) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetClusterID sets the ClusterID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactExcluded) SetClusterID(clusterID string) {
+	i.ClusterID = clusterID
+	i.require(impactExcludedFieldClusterID)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactExcluded) SetName(name string) {
+	i.Name = name
+	i.require(impactExcludedFieldName)
+}
+
+// SetReason sets the Reason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactExcluded) SetReason(reason ImpactExcludedReason) {
+	i.Reason = reason
+	i.require(impactExcludedFieldReason)
+}
+
+func (i *ImpactExcluded) UnmarshalJSON(data []byte) error {
+	type unmarshaler ImpactExcluded
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = ImpactExcluded(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactExcluded) MarshalJSON() ([]byte, error) {
+	type embed ImpactExcluded
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactExcluded) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+// stopped: the agent has not reported for 15 minutes; no_component: the automation's component has never reported from the cluster
+type ImpactExcludedReason string
+
+const (
+	ImpactExcludedReasonStopped     ImpactExcludedReason = "stopped"
+	ImpactExcludedReasonNoComponent ImpactExcludedReason = "no_component"
+)
+
+func NewImpactExcludedReasonFromString(s string) (ImpactExcludedReason, error) {
+	switch s {
+	case "stopped":
+		return ImpactExcludedReasonStopped, nil
+	case "no_component":
+		return ImpactExcludedReasonNoComponent, nil
+	}
+	var t ImpactExcludedReason
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (i ImpactExcludedReason) Ptr() *ImpactExcludedReason {
+	return &i
+}
+
+var (
+	impactMeasuredThroughFieldLast     = big.NewInt(1 << 0)
+	impactMeasuredThroughFieldEarliest = big.NewInt(1 << 1)
+)
+
+type ImpactMeasuredThrough struct {
+	// The last day watched of any cluster counted
+	Last time.Time `json:"last" url:"last" format:"date"`
+	// The last day watched of the cluster that stopped first. The figures run through one day only where the two are the same
+	Earliest time.Time `json:"earliest" url:"earliest" format:"date"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactMeasuredThrough) GetLast() time.Time {
+	if i == nil {
+		return time.Time{}
+	}
+	return i.Last
+}
+
+func (i *ImpactMeasuredThrough) GetEarliest() time.Time {
+	if i == nil {
+		return time.Time{}
+	}
+	return i.Earliest
+}
+
+func (i *ImpactMeasuredThrough) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactMeasuredThrough) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetLast sets the Last field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactMeasuredThrough) SetLast(last time.Time) {
+	i.Last = last
+	i.require(impactMeasuredThroughFieldLast)
+}
+
+// SetEarliest sets the Earliest field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactMeasuredThrough) SetEarliest(earliest time.Time) {
+	i.Earliest = earliest
+	i.require(impactMeasuredThroughFieldEarliest)
+}
+
+func (i *ImpactMeasuredThrough) UnmarshalJSON(data []byte) error {
+	type embed ImpactMeasuredThrough
+	var unmarshaler = struct {
+		embed
+		Last     *internal.Date `json:"last"`
+		Earliest *internal.Date `json:"earliest"`
+	}{
+		embed: embed(*i),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*i = ImpactMeasuredThrough(unmarshaler.embed)
+	i.Last = unmarshaler.Last.Time()
+	i.Earliest = unmarshaler.Earliest.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactMeasuredThrough) MarshalJSON() ([]byte, error) {
+	type embed ImpactMeasuredThrough
+	var marshaler = struct {
+		embed
+		Last     *internal.Date `json:"last"`
+		Earliest *internal.Date `json:"earliest"`
+	}{
+		embed:    embed(*i),
+		Last:     internal.NewDate(i.Last),
+		Earliest: internal.NewDate(i.Earliest),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactMeasuredThrough) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
+	impactMeasuringFieldWorkloads             = big.NewInt(1 << 0)
+	impactMeasuringFieldFirstChangePossibleOn = big.NewInt(1 << 1)
+)
+
+type ImpactMeasuring struct {
+	// The workloads whose usage is still being measured before a first change
+	Workloads int `json:"workloads" url:"workloads"`
+	// The earliest day one of them may be rightsized: its first usage plus the days its policy measures. A raise after an OOM kill can come sooner. Null with more than 50 containers measuring, or while none has reported usage
+	FirstChangePossibleOn *time.Time `json:"first_change_possible_on,omitempty" url:"first_change_possible_on,omitempty" format:"date"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactMeasuring) GetWorkloads() int {
+	if i == nil {
+		return 0
+	}
+	return i.Workloads
+}
+
+func (i *ImpactMeasuring) GetFirstChangePossibleOn() *time.Time {
+	if i == nil {
+		return nil
+	}
+	return i.FirstChangePossibleOn
+}
+
+func (i *ImpactMeasuring) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactMeasuring) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetWorkloads sets the Workloads field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactMeasuring) SetWorkloads(workloads int) {
+	i.Workloads = workloads
+	i.require(impactMeasuringFieldWorkloads)
+}
+
+// SetFirstChangePossibleOn sets the FirstChangePossibleOn field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactMeasuring) SetFirstChangePossibleOn(firstChangePossibleOn *time.Time) {
+	i.FirstChangePossibleOn = firstChangePossibleOn
+	i.require(impactMeasuringFieldFirstChangePossibleOn)
+}
+
+func (i *ImpactMeasuring) UnmarshalJSON(data []byte) error {
+	type embed ImpactMeasuring
+	var unmarshaler = struct {
+		embed
+		FirstChangePossibleOn *internal.Date `json:"first_change_possible_on,omitempty"`
+	}{
+		embed: embed(*i),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*i = ImpactMeasuring(unmarshaler.embed)
+	i.FirstChangePossibleOn = unmarshaler.FirstChangePossibleOn.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactMeasuring) MarshalJSON() ([]byte, error) {
+	type embed ImpactMeasuring
+	var marshaler = struct {
+		embed
+		FirstChangePossibleOn *internal.Date `json:"first_change_possible_on,omitempty"`
+	}{
+		embed:                 embed(*i),
+		FirstChangePossibleOn: internal.NewOptionalDate(i.FirstChangePossibleOn),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactMeasuring) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
+	impactNamespaceFieldCPUMilli            = big.NewInt(1 << 0)
+	impactNamespaceFieldMemoryBytes         = big.NewInt(1 << 1)
+	impactNamespaceFieldWastePerDay         = big.NewInt(1 << 2)
+	impactNamespaceFieldOom                 = big.NewInt(1 << 3)
+	impactNamespaceFieldEstimatedMonthlyUsd = big.NewInt(1 << 4)
+	impactNamespaceFieldClusterID           = big.NewInt(1 << 5)
+	impactNamespaceFieldClusterName         = big.NewInt(1 << 6)
+	impactNamespaceFieldNamespace           = big.NewInt(1 << 7)
+)
+
+type ImpactNamespace struct {
+	CPUMilli            *ImpactBeforeNow   `json:"cpu_milli,omitempty" url:"cpu_milli,omitempty"`
+	MemoryBytes         *ImpactBeforeNow   `json:"memory_bytes,omitempty" url:"memory_bytes,omitempty"`
+	WastePerDay         *ImpactWasNowUsd   `json:"waste_per_day,omitempty" url:"waste_per_day,omitempty"`
+	Oom                 *ImpactWasNowCount `json:"oom,omitempty" url:"oom,omitempty"`
+	EstimatedMonthlyUsd *float64           `json:"estimated_monthly_usd,omitempty" url:"estimated_monthly_usd,omitempty"`
+	ClusterID           string             `json:"cluster_id" url:"cluster_id"`
+	ClusterName         string             `json:"cluster_name" url:"cluster_name"`
+	Namespace           string             `json:"namespace" url:"namespace"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactNamespace) GetCPUMilli() *ImpactBeforeNow {
+	if i == nil {
+		return nil
+	}
+	return i.CPUMilli
+}
+
+func (i *ImpactNamespace) GetMemoryBytes() *ImpactBeforeNow {
+	if i == nil {
+		return nil
+	}
+	return i.MemoryBytes
+}
+
+func (i *ImpactNamespace) GetWastePerDay() *ImpactWasNowUsd {
+	if i == nil {
+		return nil
+	}
+	return i.WastePerDay
+}
+
+func (i *ImpactNamespace) GetOom() *ImpactWasNowCount {
+	if i == nil {
+		return nil
+	}
+	return i.Oom
+}
+
+func (i *ImpactNamespace) GetEstimatedMonthlyUsd() *float64 {
+	if i == nil {
+		return nil
+	}
+	return i.EstimatedMonthlyUsd
+}
+
+func (i *ImpactNamespace) GetClusterID() string {
+	if i == nil {
+		return ""
+	}
+	return i.ClusterID
+}
+
+func (i *ImpactNamespace) GetClusterName() string {
+	if i == nil {
+		return ""
+	}
+	return i.ClusterName
+}
+
+func (i *ImpactNamespace) GetNamespace() string {
+	if i == nil {
+		return ""
+	}
+	return i.Namespace
+}
+
+func (i *ImpactNamespace) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactNamespace) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetCPUMilli sets the CPUMilli field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactNamespace) SetCPUMilli(cpuMilli *ImpactBeforeNow) {
+	i.CPUMilli = cpuMilli
+	i.require(impactNamespaceFieldCPUMilli)
+}
+
+// SetMemoryBytes sets the MemoryBytes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactNamespace) SetMemoryBytes(memoryBytes *ImpactBeforeNow) {
+	i.MemoryBytes = memoryBytes
+	i.require(impactNamespaceFieldMemoryBytes)
+}
+
+// SetWastePerDay sets the WastePerDay field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactNamespace) SetWastePerDay(wastePerDay *ImpactWasNowUsd) {
+	i.WastePerDay = wastePerDay
+	i.require(impactNamespaceFieldWastePerDay)
+}
+
+// SetOom sets the Oom field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactNamespace) SetOom(oom *ImpactWasNowCount) {
+	i.Oom = oom
+	i.require(impactNamespaceFieldOom)
+}
+
+// SetEstimatedMonthlyUsd sets the EstimatedMonthlyUsd field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactNamespace) SetEstimatedMonthlyUsd(estimatedMonthlyUsd *float64) {
+	i.EstimatedMonthlyUsd = estimatedMonthlyUsd
+	i.require(impactNamespaceFieldEstimatedMonthlyUsd)
+}
+
+// SetClusterID sets the ClusterID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactNamespace) SetClusterID(clusterID string) {
+	i.ClusterID = clusterID
+	i.require(impactNamespaceFieldClusterID)
+}
+
+// SetClusterName sets the ClusterName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactNamespace) SetClusterName(clusterName string) {
+	i.ClusterName = clusterName
+	i.require(impactNamespaceFieldClusterName)
+}
+
+// SetNamespace sets the Namespace field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactNamespace) SetNamespace(namespace string) {
+	i.Namespace = namespace
+	i.require(impactNamespaceFieldNamespace)
+}
+
+func (i *ImpactNamespace) UnmarshalJSON(data []byte) error {
+	type unmarshaler ImpactNamespace
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = ImpactNamespace(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactNamespace) MarshalJSON() ([]byte, error) {
+	type embed ImpactNamespace
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactNamespace) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
+	impactNamespaceListResponseFieldSuccess   = big.NewInt(1 << 0)
+	impactNamespaceListResponseFieldData      = big.NewInt(1 << 1)
+	impactNamespaceListResponseFieldTimestamp = big.NewInt(1 << 2)
+)
+
+type ImpactNamespaceListResponse struct {
+	Success   *bool             `json:"success,omitempty" url:"success,omitempty"`
+	Data      *ImpactNamespaces `json:"data" url:"data"`
+	Timestamp string            `json:"timestamp" url:"timestamp"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactNamespaceListResponse) GetSuccess() *bool {
+	if i == nil {
+		return nil
+	}
+	return i.Success
+}
+
+func (i *ImpactNamespaceListResponse) GetData() *ImpactNamespaces {
+	if i == nil {
+		return nil
+	}
+	return i.Data
+}
+
+func (i *ImpactNamespaceListResponse) GetTimestamp() string {
+	if i == nil {
+		return ""
+	}
+	return i.Timestamp
+}
+
+func (i *ImpactNamespaceListResponse) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactNamespaceListResponse) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetSuccess sets the Success field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactNamespaceListResponse) SetSuccess(success *bool) {
+	i.Success = success
+	i.require(impactNamespaceListResponseFieldSuccess)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactNamespaceListResponse) SetData(data *ImpactNamespaces) {
+	i.Data = data
+	i.require(impactNamespaceListResponseFieldData)
+}
+
+// SetTimestamp sets the Timestamp field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactNamespaceListResponse) SetTimestamp(timestamp string) {
+	i.Timestamp = timestamp
+	i.require(impactNamespaceListResponseFieldTimestamp)
+}
+
+func (i *ImpactNamespaceListResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler ImpactNamespaceListResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = ImpactNamespaceListResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactNamespaceListResponse) MarshalJSON() ([]byte, error) {
+	type embed ImpactNamespaceListResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactNamespaceListResponse) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
+	impactNamespacesFieldItems      = big.NewInt(1 << 0)
+	impactNamespacesFieldPagination = big.NewInt(1 << 1)
+	impactNamespacesFieldTotals     = big.NewInt(1 << 2)
+)
+
+type ImpactNamespaces struct {
+	Items      []*ImpactNamespace `json:"items" url:"items"`
+	Pagination *PaginationMeta    `json:"pagination" url:"pagination"`
+	Totals     *ImpactRowTotals   `json:"totals" url:"totals"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactNamespaces) GetItems() []*ImpactNamespace {
+	if i == nil {
+		return nil
+	}
+	return i.Items
+}
+
+func (i *ImpactNamespaces) GetPagination() *PaginationMeta {
+	if i == nil {
+		return nil
+	}
+	return i.Pagination
+}
+
+func (i *ImpactNamespaces) GetTotals() *ImpactRowTotals {
+	if i == nil {
+		return nil
+	}
+	return i.Totals
+}
+
+func (i *ImpactNamespaces) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactNamespaces) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetItems sets the Items field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactNamespaces) SetItems(items []*ImpactNamespace) {
+	i.Items = items
+	i.require(impactNamespacesFieldItems)
+}
+
+// SetPagination sets the Pagination field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactNamespaces) SetPagination(pagination *PaginationMeta) {
+	i.Pagination = pagination
+	i.require(impactNamespacesFieldPagination)
+}
+
+// SetTotals sets the Totals field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactNamespaces) SetTotals(totals *ImpactRowTotals) {
+	i.Totals = totals
+	i.require(impactNamespacesFieldTotals)
+}
+
+func (i *ImpactNamespaces) UnmarshalJSON(data []byte) error {
+	type unmarshaler ImpactNamespaces
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = ImpactNamespaces(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactNamespaces) MarshalJSON() ([]byte, error) {
+	type embed ImpactNamespaces
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactNamespaces) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
+	impactPaceFieldUsd  = big.NewInt(1 << 0)
+	impactPaceFieldDays = big.NewInt(1 << 1)
+)
+
+type ImpactPace struct {
+	// What a month wastes at the pace of the days priced so far, before any change
+	Usd float64 `json:"usd" url:"usd"`
+	// The days priced, at least 3
+	Days int `json:"days" url:"days"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactPace) GetUsd() float64 {
+	if i == nil {
+		return 0
+	}
+	return i.Usd
+}
+
+func (i *ImpactPace) GetDays() int {
+	if i == nil {
+		return 0
+	}
+	return i.Days
+}
+
+func (i *ImpactPace) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactPace) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetUsd sets the Usd field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactPace) SetUsd(usd float64) {
+	i.Usd = usd
+	i.require(impactPaceFieldUsd)
+}
+
+// SetDays sets the Days field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactPace) SetDays(days int) {
+	i.Days = days
+	i.require(impactPaceFieldDays)
+}
+
+func (i *ImpactPace) UnmarshalJSON(data []byte) error {
+	type unmarshaler ImpactPace
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = ImpactPace(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactPace) MarshalJSON() ([]byte, error) {
+	type embed ImpactPace
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactPace) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
+	impactPointFieldDay             = big.NewInt(1 << 0)
+	impactPointFieldClusters        = big.NewInt(1 << 1)
+	impactPointFieldExpected        = big.NewInt(1 << 2)
+	impactPointFieldOriginal        = big.NewInt(1 << 3)
+	impactPointFieldCurrent         = big.NewInt(1 << 4)
+	impactPointFieldUsed            = big.NewInt(1 << 5)
+	impactPointFieldWasteUsd        = big.NewInt(1 << 6)
+	impactPointFieldWasteWithoutUsd = big.NewInt(1 << 7)
+	impactPointFieldOomKills        = big.NewInt(1 << 8)
+	impactPointFieldSavedUsd        = big.NewInt(1 << 9)
+	impactPointFieldApplied         = big.NewInt(1 << 10)
+	impactPointFieldRolledBack      = big.NewInt(1 << 11)
+)
+
+type ImpactPoint struct {
+	Day time.Time `json:"day" url:"day" format:"date"`
+	// How many of the clusters counted were watched that day
+	Clusters int `json:"clusters" url:"clusters"`
+	// How many of them had reported by that day. With fewer counted, one did not report, and the day's figures are short of its
+	Expected int `json:"expected" url:"expected"`
+	// What the pods would have requested without the changes: what they requested until a container's first change, then its base. A container is on neither line before its template last changed
+	Original *int `json:"original,omitempty" url:"original,omitempty"`
+	// What the pods requested, null on a day no cluster was watched
+	Current *int `json:"current,omitempty" url:"current,omitempty"`
+	Used    *int `json:"used,omitempty" url:"used,omitempty"`
+	// Null past the last day the bill priced, never 0
+	WasteUsd *float64 `json:"waste_usd,omitempty" url:"waste_usd,omitempty"`
+	// At least what the day would have wasted without the changes: the waste measured, or what the original request leaves unused at the container's own rate where that is more
+	WasteWithoutUsd *float64 `json:"waste_without_usd,omitempty" url:"waste_without_usd,omitempty"`
+	OomKills        *int     `json:"oom_kills,omitempty" url:"oom_kills,omitempty"`
+	// What the verified pull requests saved that day. Null for a namespace or a workload
+	SavedUsd   *float64 `json:"saved_usd,omitempty" url:"saved_usd,omitempty"`
+	Applied    int      `json:"applied" url:"applied"`
+	RolledBack int      `json:"rolled_back" url:"rolled_back"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactPoint) GetDay() time.Time {
+	if i == nil {
+		return time.Time{}
+	}
+	return i.Day
+}
+
+func (i *ImpactPoint) GetClusters() int {
+	if i == nil {
+		return 0
+	}
+	return i.Clusters
+}
+
+func (i *ImpactPoint) GetExpected() int {
+	if i == nil {
+		return 0
+	}
+	return i.Expected
+}
+
+func (i *ImpactPoint) GetOriginal() *int {
+	if i == nil {
+		return nil
+	}
+	return i.Original
+}
+
+func (i *ImpactPoint) GetCurrent() *int {
+	if i == nil {
+		return nil
+	}
+	return i.Current
+}
+
+func (i *ImpactPoint) GetUsed() *int {
+	if i == nil {
+		return nil
+	}
+	return i.Used
+}
+
+func (i *ImpactPoint) GetWasteUsd() *float64 {
+	if i == nil {
+		return nil
+	}
+	return i.WasteUsd
+}
+
+func (i *ImpactPoint) GetWasteWithoutUsd() *float64 {
+	if i == nil {
+		return nil
+	}
+	return i.WasteWithoutUsd
+}
+
+func (i *ImpactPoint) GetOomKills() *int {
+	if i == nil {
+		return nil
+	}
+	return i.OomKills
+}
+
+func (i *ImpactPoint) GetSavedUsd() *float64 {
+	if i == nil {
+		return nil
+	}
+	return i.SavedUsd
+}
+
+func (i *ImpactPoint) GetApplied() int {
+	if i == nil {
+		return 0
+	}
+	return i.Applied
+}
+
+func (i *ImpactPoint) GetRolledBack() int {
+	if i == nil {
+		return 0
+	}
+	return i.RolledBack
+}
+
+func (i *ImpactPoint) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactPoint) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetDay sets the Day field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactPoint) SetDay(day time.Time) {
+	i.Day = day
+	i.require(impactPointFieldDay)
+}
+
+// SetClusters sets the Clusters field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactPoint) SetClusters(clusters int) {
+	i.Clusters = clusters
+	i.require(impactPointFieldClusters)
+}
+
+// SetExpected sets the Expected field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactPoint) SetExpected(expected int) {
+	i.Expected = expected
+	i.require(impactPointFieldExpected)
+}
+
+// SetOriginal sets the Original field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactPoint) SetOriginal(original *int) {
+	i.Original = original
+	i.require(impactPointFieldOriginal)
+}
+
+// SetCurrent sets the Current field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactPoint) SetCurrent(current *int) {
+	i.Current = current
+	i.require(impactPointFieldCurrent)
+}
+
+// SetUsed sets the Used field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactPoint) SetUsed(used *int) {
+	i.Used = used
+	i.require(impactPointFieldUsed)
+}
+
+// SetWasteUsd sets the WasteUsd field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactPoint) SetWasteUsd(wasteUsd *float64) {
+	i.WasteUsd = wasteUsd
+	i.require(impactPointFieldWasteUsd)
+}
+
+// SetWasteWithoutUsd sets the WasteWithoutUsd field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactPoint) SetWasteWithoutUsd(wasteWithoutUsd *float64) {
+	i.WasteWithoutUsd = wasteWithoutUsd
+	i.require(impactPointFieldWasteWithoutUsd)
+}
+
+// SetOomKills sets the OomKills field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactPoint) SetOomKills(oomKills *int) {
+	i.OomKills = oomKills
+	i.require(impactPointFieldOomKills)
+}
+
+// SetSavedUsd sets the SavedUsd field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactPoint) SetSavedUsd(savedUsd *float64) {
+	i.SavedUsd = savedUsd
+	i.require(impactPointFieldSavedUsd)
+}
+
+// SetApplied sets the Applied field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactPoint) SetApplied(applied int) {
+	i.Applied = applied
+	i.require(impactPointFieldApplied)
+}
+
+// SetRolledBack sets the RolledBack field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactPoint) SetRolledBack(rolledBack int) {
+	i.RolledBack = rolledBack
+	i.require(impactPointFieldRolledBack)
+}
+
+func (i *ImpactPoint) UnmarshalJSON(data []byte) error {
+	type embed ImpactPoint
+	var unmarshaler = struct {
+		embed
+		Day *internal.Date `json:"day"`
+	}{
+		embed: embed(*i),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*i = ImpactPoint(unmarshaler.embed)
+	i.Day = unmarshaler.Day.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactPoint) MarshalJSON() ([]byte, error) {
+	type embed ImpactPoint
+	var marshaler = struct {
+		embed
+		Day *internal.Date `json:"day"`
+	}{
+		embed: embed(*i),
+		Day:   internal.NewDate(i.Day),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactPoint) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
+	impactRequestsFieldCPUMilli    = big.NewInt(1 << 0)
+	impactRequestsFieldMemoryBytes = big.NewInt(1 << 1)
+)
+
+type ImpactRequests struct {
+	// Null where no changed container requested any of it on the last day watched
+	CPUMilli *ImpactRequestsMoved `json:"cpu_milli,omitempty" url:"cpu_milli,omitempty"`
+	// Null where no changed container requested any of it on the last day watched
+	MemoryBytes *ImpactRequestsMoved `json:"memory_bytes,omitempty" url:"memory_bytes,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactRequests) GetCPUMilli() *ImpactRequestsMoved {
+	if i == nil {
+		return nil
+	}
+	return i.CPUMilli
+}
+
+func (i *ImpactRequests) GetMemoryBytes() *ImpactRequestsMoved {
+	if i == nil {
+		return nil
+	}
+	return i.MemoryBytes
+}
+
+func (i *ImpactRequests) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactRequests) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetCPUMilli sets the CPUMilli field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactRequests) SetCPUMilli(cpuMilli *ImpactRequestsMoved) {
+	i.CPUMilli = cpuMilli
+	i.require(impactRequestsFieldCPUMilli)
+}
+
+// SetMemoryBytes sets the MemoryBytes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactRequests) SetMemoryBytes(memoryBytes *ImpactRequestsMoved) {
+	i.MemoryBytes = memoryBytes
+	i.require(impactRequestsFieldMemoryBytes)
+}
+
+func (i *ImpactRequests) UnmarshalJSON(data []byte) error {
+	type unmarshaler ImpactRequests
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = ImpactRequests(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactRequests) MarshalJSON() ([]byte, error) {
+	type embed ImpactRequests
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactRequests) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
+	impactRequestsMovedFieldBefore = big.NewInt(1 << 0)
+	impactRequestsMovedFieldNow    = big.NewInt(1 << 1)
+	impactRequestsMovedFieldCut    = big.NewInt(1 << 2)
+	impactRequestsMovedFieldRaised = big.NewInt(1 << 3)
+)
+
+type ImpactRequestsMoved struct {
+	// What the pods would request without the changes: each container's value before its first change that reached a pod since its template last changed, times its pods that day
+	Before int `json:"before" url:"before"`
+	// What the pods requested on the last day watched
+	Now int `json:"now" url:"now"`
+	// What the containers that request less than before cut, never net of a raise
+	Cut int `json:"cut" url:"cut"`
+	// What the containers that request more than before added, never net of a cut
+	Raised int `json:"raised" url:"raised"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactRequestsMoved) GetBefore() int {
+	if i == nil {
+		return 0
+	}
+	return i.Before
+}
+
+func (i *ImpactRequestsMoved) GetNow() int {
+	if i == nil {
+		return 0
+	}
+	return i.Now
+}
+
+func (i *ImpactRequestsMoved) GetCut() int {
+	if i == nil {
+		return 0
+	}
+	return i.Cut
+}
+
+func (i *ImpactRequestsMoved) GetRaised() int {
+	if i == nil {
+		return 0
+	}
+	return i.Raised
+}
+
+func (i *ImpactRequestsMoved) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactRequestsMoved) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetBefore sets the Before field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactRequestsMoved) SetBefore(before int) {
+	i.Before = before
+	i.require(impactRequestsMovedFieldBefore)
+}
+
+// SetNow sets the Now field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactRequestsMoved) SetNow(now int) {
+	i.Now = now
+	i.require(impactRequestsMovedFieldNow)
+}
+
+// SetCut sets the Cut field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactRequestsMoved) SetCut(cut int) {
+	i.Cut = cut
+	i.require(impactRequestsMovedFieldCut)
+}
+
+// SetRaised sets the Raised field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactRequestsMoved) SetRaised(raised int) {
+	i.Raised = raised
+	i.require(impactRequestsMovedFieldRaised)
+}
+
+func (i *ImpactRequestsMoved) UnmarshalJSON(data []byte) error {
+	type unmarshaler ImpactRequestsMoved
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = ImpactRequestsMoved(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactRequestsMoved) MarshalJSON() ([]byte, error) {
+	type embed ImpactRequestsMoved
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactRequestsMoved) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
+	impactResponseFieldSuccess   = big.NewInt(1 << 0)
+	impactResponseFieldData      = big.NewInt(1 << 1)
+	impactResponseFieldTimestamp = big.NewInt(1 << 2)
+)
+
+type ImpactResponse struct {
+	Success   *bool   `json:"success,omitempty" url:"success,omitempty"`
+	Data      *Impact `json:"data" url:"data"`
+	Timestamp string  `json:"timestamp" url:"timestamp"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactResponse) GetSuccess() *bool {
+	if i == nil {
+		return nil
+	}
+	return i.Success
+}
+
+func (i *ImpactResponse) GetData() *Impact {
+	if i == nil {
+		return nil
+	}
+	return i.Data
+}
+
+func (i *ImpactResponse) GetTimestamp() string {
+	if i == nil {
+		return ""
+	}
+	return i.Timestamp
+}
+
+func (i *ImpactResponse) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactResponse) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetSuccess sets the Success field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactResponse) SetSuccess(success *bool) {
+	i.Success = success
+	i.require(impactResponseFieldSuccess)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactResponse) SetData(data *Impact) {
+	i.Data = data
+	i.require(impactResponseFieldData)
+}
+
+// SetTimestamp sets the Timestamp field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactResponse) SetTimestamp(timestamp string) {
+	i.Timestamp = timestamp
+	i.require(impactResponseFieldTimestamp)
+}
+
+func (i *ImpactResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler ImpactResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = ImpactResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactResponse) MarshalJSON() ([]byte, error) {
+	type embed ImpactResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactResponse) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
+	impactResultWindowsFieldBefore = big.NewInt(1 << 0)
+	impactResultWindowsFieldAfter  = big.NewInt(1 << 1)
+)
+
+type ImpactResultWindows struct {
+	Before *ImpactDaySpan `json:"before" url:"before"`
+	After  *ImpactDaySpan `json:"after" url:"after"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactResultWindows) GetBefore() *ImpactDaySpan {
+	if i == nil {
+		return nil
+	}
+	return i.Before
+}
+
+func (i *ImpactResultWindows) GetAfter() *ImpactDaySpan {
+	if i == nil {
+		return nil
+	}
+	return i.After
+}
+
+func (i *ImpactResultWindows) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactResultWindows) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetBefore sets the Before field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactResultWindows) SetBefore(before *ImpactDaySpan) {
+	i.Before = before
+	i.require(impactResultWindowsFieldBefore)
+}
+
+// SetAfter sets the After field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactResultWindows) SetAfter(after *ImpactDaySpan) {
+	i.After = after
+	i.require(impactResultWindowsFieldAfter)
+}
+
+func (i *ImpactResultWindows) UnmarshalJSON(data []byte) error {
+	type unmarshaler ImpactResultWindows
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = ImpactResultWindows(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactResultWindows) MarshalJSON() ([]byte, error) {
+	type embed ImpactResultWindows
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactResultWindows) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
+	impactRowTotalsFieldCPUMilli            = big.NewInt(1 << 0)
+	impactRowTotalsFieldMemoryBytes         = big.NewInt(1 << 1)
+	impactRowTotalsFieldEstimatedMonthlyUsd = big.NewInt(1 << 2)
+)
+
+type ImpactRowTotals struct {
+	CPUMilli            *ImpactBeforeNow `json:"cpu_milli" url:"cpu_milli"`
+	MemoryBytes         *ImpactBeforeNow `json:"memory_bytes" url:"memory_bytes"`
+	EstimatedMonthlyUsd *float64         `json:"estimated_monthly_usd,omitempty" url:"estimated_monthly_usd,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactRowTotals) GetCPUMilli() *ImpactBeforeNow {
+	if i == nil {
+		return nil
+	}
+	return i.CPUMilli
+}
+
+func (i *ImpactRowTotals) GetMemoryBytes() *ImpactBeforeNow {
+	if i == nil {
+		return nil
+	}
+	return i.MemoryBytes
+}
+
+func (i *ImpactRowTotals) GetEstimatedMonthlyUsd() *float64 {
+	if i == nil {
+		return nil
+	}
+	return i.EstimatedMonthlyUsd
+}
+
+func (i *ImpactRowTotals) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactRowTotals) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetCPUMilli sets the CPUMilli field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactRowTotals) SetCPUMilli(cpuMilli *ImpactBeforeNow) {
+	i.CPUMilli = cpuMilli
+	i.require(impactRowTotalsFieldCPUMilli)
+}
+
+// SetMemoryBytes sets the MemoryBytes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactRowTotals) SetMemoryBytes(memoryBytes *ImpactBeforeNow) {
+	i.MemoryBytes = memoryBytes
+	i.require(impactRowTotalsFieldMemoryBytes)
+}
+
+// SetEstimatedMonthlyUsd sets the EstimatedMonthlyUsd field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactRowTotals) SetEstimatedMonthlyUsd(estimatedMonthlyUsd *float64) {
+	i.EstimatedMonthlyUsd = estimatedMonthlyUsd
+	i.require(impactRowTotalsFieldEstimatedMonthlyUsd)
+}
+
+func (i *ImpactRowTotals) UnmarshalJSON(data []byte) error {
+	type unmarshaler ImpactRowTotals
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = ImpactRowTotals(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactRowTotals) MarshalJSON() ([]byte, error) {
+	type embed ImpactRowTotals
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactRowTotals) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
+	impactSavedFieldMonthlyUsd = big.NewInt(1 << 0)
+	impactSavedFieldToDateUsd  = big.NewInt(1 << 1)
+)
+
+type ImpactSaved struct {
+	MonthlyUsd *float64 `json:"monthly_usd,omitempty" url:"monthly_usd,omitempty"`
+	ToDateUsd  *float64 `json:"to_date_usd,omitempty" url:"to_date_usd,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactSaved) GetMonthlyUsd() *float64 {
+	if i == nil {
+		return nil
+	}
+	return i.MonthlyUsd
+}
+
+func (i *ImpactSaved) GetToDateUsd() *float64 {
+	if i == nil {
+		return nil
+	}
+	return i.ToDateUsd
+}
+
+func (i *ImpactSaved) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactSaved) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetMonthlyUsd sets the MonthlyUsd field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactSaved) SetMonthlyUsd(monthlyUsd *float64) {
+	i.MonthlyUsd = monthlyUsd
+	i.require(impactSavedFieldMonthlyUsd)
+}
+
+// SetToDateUsd sets the ToDateUsd field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactSaved) SetToDateUsd(toDateUsd *float64) {
+	i.ToDateUsd = toDateUsd
+	i.require(impactSavedFieldToDateUsd)
+}
+
+func (i *ImpactSaved) UnmarshalJSON(data []byte) error {
+	type unmarshaler ImpactSaved
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = ImpactSaved(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactSaved) MarshalJSON() ([]byte, error) {
+	type embed ImpactSaved
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactSaved) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
+	impactScopeFieldClusters  = big.NewInt(1 << 0)
+	impactScopeFieldReporting = big.NewInt(1 << 1)
+	impactScopeFieldExcluded  = big.NewInt(1 << 2)
+)
+
+type ImpactScope struct {
+	// The connected clusters asked about
+	Clusters int `json:"clusters" url:"clusters"`
+	// How many of them the figures count
+	Reporting int `json:"reporting" url:"reporting"`
+	// The ones no figure counts, and why
+	Excluded []*ImpactExcluded `json:"excluded" url:"excluded"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactScope) GetClusters() int {
+	if i == nil {
+		return 0
+	}
+	return i.Clusters
+}
+
+func (i *ImpactScope) GetReporting() int {
+	if i == nil {
+		return 0
+	}
+	return i.Reporting
+}
+
+func (i *ImpactScope) GetExcluded() []*ImpactExcluded {
+	if i == nil {
+		return nil
+	}
+	return i.Excluded
+}
+
+func (i *ImpactScope) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactScope) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetClusters sets the Clusters field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactScope) SetClusters(clusters int) {
+	i.Clusters = clusters
+	i.require(impactScopeFieldClusters)
+}
+
+// SetReporting sets the Reporting field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactScope) SetReporting(reporting int) {
+	i.Reporting = reporting
+	i.require(impactScopeFieldReporting)
+}
+
+// SetExcluded sets the Excluded field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactScope) SetExcluded(excluded []*ImpactExcluded) {
+	i.Excluded = excluded
+	i.require(impactScopeFieldExcluded)
+}
+
+func (i *ImpactScope) UnmarshalJSON(data []byte) error {
+	type unmarshaler ImpactScope
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = ImpactScope(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactScope) MarshalJSON() ([]byte, error) {
+	type embed ImpactScope
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactScope) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
+	impactSeriesFieldItems = big.NewInt(1 << 0)
+)
+
+type ImpactSeries struct {
+	// 90 days ending yesterday, oldest first
+	Items []*ImpactPoint `json:"items" url:"items"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactSeries) GetItems() []*ImpactPoint {
+	if i == nil {
+		return nil
+	}
+	return i.Items
+}
+
+func (i *ImpactSeries) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactSeries) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetItems sets the Items field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactSeries) SetItems(items []*ImpactPoint) {
+	i.Items = items
+	i.require(impactSeriesFieldItems)
+}
+
+func (i *ImpactSeries) UnmarshalJSON(data []byte) error {
+	type unmarshaler ImpactSeries
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = ImpactSeries(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactSeries) MarshalJSON() ([]byte, error) {
+	type embed ImpactSeries
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactSeries) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
+	impactSeriesResponseFieldSuccess   = big.NewInt(1 << 0)
+	impactSeriesResponseFieldData      = big.NewInt(1 << 1)
+	impactSeriesResponseFieldTimestamp = big.NewInt(1 << 2)
+)
+
+type ImpactSeriesResponse struct {
+	Success   *bool         `json:"success,omitempty" url:"success,omitempty"`
+	Data      *ImpactSeries `json:"data" url:"data"`
+	Timestamp string        `json:"timestamp" url:"timestamp"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactSeriesResponse) GetSuccess() *bool {
+	if i == nil {
+		return nil
+	}
+	return i.Success
+}
+
+func (i *ImpactSeriesResponse) GetData() *ImpactSeries {
+	if i == nil {
+		return nil
+	}
+	return i.Data
+}
+
+func (i *ImpactSeriesResponse) GetTimestamp() string {
+	if i == nil {
+		return ""
+	}
+	return i.Timestamp
+}
+
+func (i *ImpactSeriesResponse) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactSeriesResponse) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetSuccess sets the Success field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactSeriesResponse) SetSuccess(success *bool) {
+	i.Success = success
+	i.require(impactSeriesResponseFieldSuccess)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactSeriesResponse) SetData(data *ImpactSeries) {
+	i.Data = data
+	i.require(impactSeriesResponseFieldData)
+}
+
+// SetTimestamp sets the Timestamp field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactSeriesResponse) SetTimestamp(timestamp string) {
+	i.Timestamp = timestamp
+	i.require(impactSeriesResponseFieldTimestamp)
+}
+
+func (i *ImpactSeriesResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler ImpactSeriesResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = ImpactSeriesResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactSeriesResponse) MarshalJSON() ([]byte, error) {
+	type embed ImpactSeriesResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactSeriesResponse) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+// acting once a change reached a pod, measuring while a workload is measured before its first one, off otherwise
+type ImpactState string
+
+const (
+	ImpactStateOff       ImpactState = "off"
+	ImpactStateMeasuring ImpactState = "measuring"
+	ImpactStateActing    ImpactState = "acting"
+)
+
+func NewImpactStateFromString(s string) (ImpactState, error) {
+	switch s {
+	case "off":
+		return ImpactStateOff, nil
+	case "measuring":
+		return ImpactStateMeasuring, nil
+	case "acting":
+		return ImpactStateActing, nil
+	}
+	var t ImpactState
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (i ImpactState) Ptr() *ImpactState {
+	return &i
+}
+
+var (
+	impactWasNowCountFieldWas = big.NewInt(1 << 0)
+	impactWasNowCountFieldNow = big.NewInt(1 << 1)
+)
+
+type ImpactWasNowCount struct {
+	Was *int `json:"was,omitempty" url:"was,omitempty"`
+	Now *int `json:"now,omitempty" url:"now,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactWasNowCount) GetWas() *int {
+	if i == nil {
+		return nil
+	}
+	return i.Was
+}
+
+func (i *ImpactWasNowCount) GetNow() *int {
+	if i == nil {
+		return nil
+	}
+	return i.Now
+}
+
+func (i *ImpactWasNowCount) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactWasNowCount) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetWas sets the Was field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWasNowCount) SetWas(was *int) {
+	i.Was = was
+	i.require(impactWasNowCountFieldWas)
+}
+
+// SetNow sets the Now field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWasNowCount) SetNow(now *int) {
+	i.Now = now
+	i.require(impactWasNowCountFieldNow)
+}
+
+func (i *ImpactWasNowCount) UnmarshalJSON(data []byte) error {
+	type unmarshaler ImpactWasNowCount
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = ImpactWasNowCount(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactWasNowCount) MarshalJSON() ([]byte, error) {
+	type embed ImpactWasNowCount
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactWasNowCount) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
+	impactWasNowUsdFieldWas = big.NewInt(1 << 0)
+	impactWasNowUsdFieldNow = big.NewInt(1 << 1)
+)
+
+type ImpactWasNowUsd struct {
+	Was *float64 `json:"was,omitempty" url:"was,omitempty"`
+	Now *float64 `json:"now,omitempty" url:"now,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactWasNowUsd) GetWas() *float64 {
+	if i == nil {
+		return nil
+	}
+	return i.Was
+}
+
+func (i *ImpactWasNowUsd) GetNow() *float64 {
+	if i == nil {
+		return nil
+	}
+	return i.Now
+}
+
+func (i *ImpactWasNowUsd) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactWasNowUsd) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetWas sets the Was field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWasNowUsd) SetWas(was *float64) {
+	i.Was = was
+	i.require(impactWasNowUsdFieldWas)
+}
+
+// SetNow sets the Now field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWasNowUsd) SetNow(now *float64) {
+	i.Now = now
+	i.require(impactWasNowUsdFieldNow)
+}
+
+func (i *ImpactWasNowUsd) UnmarshalJSON(data []byte) error {
+	type unmarshaler ImpactWasNowUsd
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = ImpactWasNowUsd(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactWasNowUsd) MarshalJSON() ([]byte, error) {
+	type embed ImpactWasNowUsd
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactWasNowUsd) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
+	impactWasWindowFieldFirst          = big.NewInt(1 << 0)
+	impactWasWindowFieldLast           = big.NewInt(1 << 1)
+	impactWasWindowFieldEarliestChange = big.NewInt(1 << 2)
+	impactWasWindowFieldLatestChange   = big.NewInt(1 << 3)
+)
+
+type ImpactWasWindow struct {
+	First time.Time `json:"first" url:"first" format:"date"`
+	Last  time.Time `json:"last" url:"last" format:"date"`
+	// The first change of the workload changed first
+	EarliestChange time.Time `json:"earliest_change" url:"earliest_change" format:"date"`
+	// The first change of the workload changed last
+	LatestChange time.Time `json:"latest_change" url:"latest_change" format:"date"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactWasWindow) GetFirst() time.Time {
+	if i == nil {
+		return time.Time{}
+	}
+	return i.First
+}
+
+func (i *ImpactWasWindow) GetLast() time.Time {
+	if i == nil {
+		return time.Time{}
+	}
+	return i.Last
+}
+
+func (i *ImpactWasWindow) GetEarliestChange() time.Time {
+	if i == nil {
+		return time.Time{}
+	}
+	return i.EarliestChange
+}
+
+func (i *ImpactWasWindow) GetLatestChange() time.Time {
+	if i == nil {
+		return time.Time{}
+	}
+	return i.LatestChange
+}
+
+func (i *ImpactWasWindow) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactWasWindow) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetFirst sets the First field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWasWindow) SetFirst(first time.Time) {
+	i.First = first
+	i.require(impactWasWindowFieldFirst)
+}
+
+// SetLast sets the Last field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWasWindow) SetLast(last time.Time) {
+	i.Last = last
+	i.require(impactWasWindowFieldLast)
+}
+
+// SetEarliestChange sets the EarliestChange field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWasWindow) SetEarliestChange(earliestChange time.Time) {
+	i.EarliestChange = earliestChange
+	i.require(impactWasWindowFieldEarliestChange)
+}
+
+// SetLatestChange sets the LatestChange field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWasWindow) SetLatestChange(latestChange time.Time) {
+	i.LatestChange = latestChange
+	i.require(impactWasWindowFieldLatestChange)
+}
+
+func (i *ImpactWasWindow) UnmarshalJSON(data []byte) error {
+	type embed ImpactWasWindow
+	var unmarshaler = struct {
+		embed
+		First          *internal.Date `json:"first"`
+		Last           *internal.Date `json:"last"`
+		EarliestChange *internal.Date `json:"earliest_change"`
+		LatestChange   *internal.Date `json:"latest_change"`
+	}{
+		embed: embed(*i),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*i = ImpactWasWindow(unmarshaler.embed)
+	i.First = unmarshaler.First.Time()
+	i.Last = unmarshaler.Last.Time()
+	i.EarliestChange = unmarshaler.EarliestChange.Time()
+	i.LatestChange = unmarshaler.LatestChange.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactWasWindow) MarshalJSON() ([]byte, error) {
+	type embed ImpactWasWindow
+	var marshaler = struct {
+		embed
+		First          *internal.Date `json:"first"`
+		Last           *internal.Date `json:"last"`
+		EarliestChange *internal.Date `json:"earliest_change"`
+		LatestChange   *internal.Date `json:"latest_change"`
+	}{
+		embed:          embed(*i),
+		First:          internal.NewDate(i.First),
+		Last:           internal.NewDate(i.Last),
+		EarliestChange: internal.NewDate(i.EarliestChange),
+		LatestChange:   internal.NewDate(i.LatestChange),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactWasWindow) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
+	impactWasteFieldDays      = big.NewInt(1 << 0)
+	impactWasteFieldWasWindow = big.NewInt(1 << 1)
+	impactWasteFieldNowWindow = big.NewInt(1 << 2)
+	impactWasteFieldCompared  = big.NewInt(1 << 3)
+	impactWasteFieldPending   = big.NewInt(1 << 4)
+	impactWasteFieldWas       = big.NewInt(1 << 5)
+	impactWasteFieldNow       = big.NewInt(1 << 6)
+	impactWasteFieldPodsThen  = big.NewInt(1 << 7)
+	impactWasteFieldPodsNow   = big.NewInt(1 << 8)
+)
+
+type ImpactWaste struct {
+	// The whole weeks of days on each side, 7 to 28, fewest and most of any workload compared
+	Days *ImpactDaysCompared `json:"days,omitempty" url:"days,omitempty"`
+	// The days of was: each workload's own, before its first change
+	WasWindow *ImpactWasWindow `json:"was_window,omitempty" url:"was_window,omitempty"`
+	// The days of now: the most recent ones, through the last day priced
+	NowWindow *ImpactDaySpan `json:"now_window" url:"now_window"`
+	// The workloads both sides add up
+	Compared int `json:"compared" url:"compared"`
+	// The changed workloads left out of both sides, short of a week on one of them
+	Pending int `json:"pending" url:"pending"`
+	// What a day cost unused, in USD, on average. No estimate stands for it
+	Was *float64 `json:"was,omitempty" url:"was,omitempty"`
+	// Over the workloads compared; with none, over every workload and the last 28 days
+	Now *float64 `json:"now,omitempty" url:"now,omitempty"`
+	// The pods that ran at once, on average: traffic moves waste too
+	PodsThen *float64 `json:"pods_then,omitempty" url:"pods_then,omitempty"`
+	PodsNow  *float64 `json:"pods_now,omitempty" url:"pods_now,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactWaste) GetDays() *ImpactDaysCompared {
+	if i == nil {
+		return nil
+	}
+	return i.Days
+}
+
+func (i *ImpactWaste) GetWasWindow() *ImpactWasWindow {
+	if i == nil {
+		return nil
+	}
+	return i.WasWindow
+}
+
+func (i *ImpactWaste) GetNowWindow() *ImpactDaySpan {
+	if i == nil {
+		return nil
+	}
+	return i.NowWindow
+}
+
+func (i *ImpactWaste) GetCompared() int {
+	if i == nil {
+		return 0
+	}
+	return i.Compared
+}
+
+func (i *ImpactWaste) GetPending() int {
+	if i == nil {
+		return 0
+	}
+	return i.Pending
+}
+
+func (i *ImpactWaste) GetWas() *float64 {
+	if i == nil {
+		return nil
+	}
+	return i.Was
+}
+
+func (i *ImpactWaste) GetNow() *float64 {
+	if i == nil {
+		return nil
+	}
+	return i.Now
+}
+
+func (i *ImpactWaste) GetPodsThen() *float64 {
+	if i == nil {
+		return nil
+	}
+	return i.PodsThen
+}
+
+func (i *ImpactWaste) GetPodsNow() *float64 {
+	if i == nil {
+		return nil
+	}
+	return i.PodsNow
+}
+
+func (i *ImpactWaste) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactWaste) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetDays sets the Days field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWaste) SetDays(days *ImpactDaysCompared) {
+	i.Days = days
+	i.require(impactWasteFieldDays)
+}
+
+// SetWasWindow sets the WasWindow field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWaste) SetWasWindow(wasWindow *ImpactWasWindow) {
+	i.WasWindow = wasWindow
+	i.require(impactWasteFieldWasWindow)
+}
+
+// SetNowWindow sets the NowWindow field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWaste) SetNowWindow(nowWindow *ImpactDaySpan) {
+	i.NowWindow = nowWindow
+	i.require(impactWasteFieldNowWindow)
+}
+
+// SetCompared sets the Compared field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWaste) SetCompared(compared int) {
+	i.Compared = compared
+	i.require(impactWasteFieldCompared)
+}
+
+// SetPending sets the Pending field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWaste) SetPending(pending int) {
+	i.Pending = pending
+	i.require(impactWasteFieldPending)
+}
+
+// SetWas sets the Was field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWaste) SetWas(was *float64) {
+	i.Was = was
+	i.require(impactWasteFieldWas)
+}
+
+// SetNow sets the Now field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWaste) SetNow(now *float64) {
+	i.Now = now
+	i.require(impactWasteFieldNow)
+}
+
+// SetPodsThen sets the PodsThen field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWaste) SetPodsThen(podsThen *float64) {
+	i.PodsThen = podsThen
+	i.require(impactWasteFieldPodsThen)
+}
+
+// SetPodsNow sets the PodsNow field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWaste) SetPodsNow(podsNow *float64) {
+	i.PodsNow = podsNow
+	i.require(impactWasteFieldPodsNow)
+}
+
+func (i *ImpactWaste) UnmarshalJSON(data []byte) error {
+	type unmarshaler ImpactWaste
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = ImpactWaste(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactWaste) MarshalJSON() ([]byte, error) {
+	type embed ImpactWaste
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactWaste) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
+	impactWorkloadFieldCPUMilli            = big.NewInt(1 << 0)
+	impactWorkloadFieldMemoryBytes         = big.NewInt(1 << 1)
+	impactWorkloadFieldWastePerDay         = big.NewInt(1 << 2)
+	impactWorkloadFieldOom                 = big.NewInt(1 << 3)
+	impactWorkloadFieldEstimatedMonthlyUsd = big.NewInt(1 << 4)
+	impactWorkloadFieldClusterID           = big.NewInt(1 << 5)
+	impactWorkloadFieldClusterName         = big.NewInt(1 << 6)
+	impactWorkloadFieldNamespace           = big.NewInt(1 << 7)
+	impactWorkloadFieldKind                = big.NewInt(1 << 8)
+	impactWorkloadFieldName                = big.NewInt(1 << 9)
+	impactWorkloadFieldResult              = big.NewInt(1 << 10)
+)
+
+type ImpactWorkload struct {
+	CPUMilli            *ImpactBeforeNow   `json:"cpu_milli,omitempty" url:"cpu_milli,omitempty"`
+	MemoryBytes         *ImpactBeforeNow   `json:"memory_bytes,omitempty" url:"memory_bytes,omitempty"`
+	WastePerDay         *ImpactWasNowUsd   `json:"waste_per_day,omitempty" url:"waste_per_day,omitempty"`
+	Oom                 *ImpactWasNowCount `json:"oom,omitempty" url:"oom,omitempty"`
+	EstimatedMonthlyUsd *float64           `json:"estimated_monthly_usd,omitempty" url:"estimated_monthly_usd,omitempty"`
+	ClusterID           string             `json:"cluster_id" url:"cluster_id"`
+	ClusterName         string             `json:"cluster_name" url:"cluster_name"`
+	Namespace           string             `json:"namespace" url:"namespace"`
+	Kind                string             `json:"kind" url:"kind"`
+	Name                string             `json:"name" url:"name"`
+	// The first that applies: measuring; in_progress, its step under watch; rolled_back, its last change went back; too_early, 28 days on a side of its first change are not over; needs_review, more OOM kills or throttled hours after it; improved, none of those and less waste a day, fewer kills or fewer throttled hours; changed. Null without a namespace
+	Result *ImpactWorkloadResult `json:"result,omitempty" url:"result,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactWorkload) GetCPUMilli() *ImpactBeforeNow {
+	if i == nil {
+		return nil
+	}
+	return i.CPUMilli
+}
+
+func (i *ImpactWorkload) GetMemoryBytes() *ImpactBeforeNow {
+	if i == nil {
+		return nil
+	}
+	return i.MemoryBytes
+}
+
+func (i *ImpactWorkload) GetWastePerDay() *ImpactWasNowUsd {
+	if i == nil {
+		return nil
+	}
+	return i.WastePerDay
+}
+
+func (i *ImpactWorkload) GetOom() *ImpactWasNowCount {
+	if i == nil {
+		return nil
+	}
+	return i.Oom
+}
+
+func (i *ImpactWorkload) GetEstimatedMonthlyUsd() *float64 {
+	if i == nil {
+		return nil
+	}
+	return i.EstimatedMonthlyUsd
+}
+
+func (i *ImpactWorkload) GetClusterID() string {
+	if i == nil {
+		return ""
+	}
+	return i.ClusterID
+}
+
+func (i *ImpactWorkload) GetClusterName() string {
+	if i == nil {
+		return ""
+	}
+	return i.ClusterName
+}
+
+func (i *ImpactWorkload) GetNamespace() string {
+	if i == nil {
+		return ""
+	}
+	return i.Namespace
+}
+
+func (i *ImpactWorkload) GetKind() string {
+	if i == nil {
+		return ""
+	}
+	return i.Kind
+}
+
+func (i *ImpactWorkload) GetName() string {
+	if i == nil {
+		return ""
+	}
+	return i.Name
+}
+
+func (i *ImpactWorkload) GetResult() *ImpactWorkloadResult {
+	if i == nil {
+		return nil
+	}
+	return i.Result
+}
+
+func (i *ImpactWorkload) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactWorkload) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetCPUMilli sets the CPUMilli field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkload) SetCPUMilli(cpuMilli *ImpactBeforeNow) {
+	i.CPUMilli = cpuMilli
+	i.require(impactWorkloadFieldCPUMilli)
+}
+
+// SetMemoryBytes sets the MemoryBytes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkload) SetMemoryBytes(memoryBytes *ImpactBeforeNow) {
+	i.MemoryBytes = memoryBytes
+	i.require(impactWorkloadFieldMemoryBytes)
+}
+
+// SetWastePerDay sets the WastePerDay field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkload) SetWastePerDay(wastePerDay *ImpactWasNowUsd) {
+	i.WastePerDay = wastePerDay
+	i.require(impactWorkloadFieldWastePerDay)
+}
+
+// SetOom sets the Oom field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkload) SetOom(oom *ImpactWasNowCount) {
+	i.Oom = oom
+	i.require(impactWorkloadFieldOom)
+}
+
+// SetEstimatedMonthlyUsd sets the EstimatedMonthlyUsd field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkload) SetEstimatedMonthlyUsd(estimatedMonthlyUsd *float64) {
+	i.EstimatedMonthlyUsd = estimatedMonthlyUsd
+	i.require(impactWorkloadFieldEstimatedMonthlyUsd)
+}
+
+// SetClusterID sets the ClusterID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkload) SetClusterID(clusterID string) {
+	i.ClusterID = clusterID
+	i.require(impactWorkloadFieldClusterID)
+}
+
+// SetClusterName sets the ClusterName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkload) SetClusterName(clusterName string) {
+	i.ClusterName = clusterName
+	i.require(impactWorkloadFieldClusterName)
+}
+
+// SetNamespace sets the Namespace field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkload) SetNamespace(namespace string) {
+	i.Namespace = namespace
+	i.require(impactWorkloadFieldNamespace)
+}
+
+// SetKind sets the Kind field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkload) SetKind(kind string) {
+	i.Kind = kind
+	i.require(impactWorkloadFieldKind)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkload) SetName(name string) {
+	i.Name = name
+	i.require(impactWorkloadFieldName)
+}
+
+// SetResult sets the Result field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkload) SetResult(result *ImpactWorkloadResult) {
+	i.Result = result
+	i.require(impactWorkloadFieldResult)
+}
+
+func (i *ImpactWorkload) UnmarshalJSON(data []byte) error {
+	type unmarshaler ImpactWorkload
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = ImpactWorkload(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactWorkload) MarshalJSON() ([]byte, error) {
+	type embed ImpactWorkload
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactWorkload) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
+	impactWorkloadDetailFieldRequests            = big.NewInt(1 << 0)
+	impactWorkloadDetailFieldWastePerDay         = big.NewInt(1 << 1)
+	impactWorkloadDetailFieldOom                 = big.NewInt(1 << 2)
+	impactWorkloadDetailFieldThrottled           = big.NewInt(1 << 3)
+	impactWorkloadDetailFieldEstimatedMonthlyUsd = big.NewInt(1 << 4)
+	impactWorkloadDetailFieldPricedThrough       = big.NewInt(1 << 5)
+	impactWorkloadDetailFieldFirstReportDay      = big.NewInt(1 << 6)
+	impactWorkloadDetailFieldMeasuring           = big.NewInt(1 << 7)
+	impactWorkloadDetailFieldResult              = big.NewInt(1 << 8)
+	impactWorkloadDetailFieldResultWindows       = big.NewInt(1 << 9)
+	impactWorkloadDetailFieldSeries              = big.NewInt(1 << 10)
+	impactWorkloadDetailFieldChanges             = big.NewInt(1 << 11)
+)
+
+type ImpactWorkloadDetail struct {
+	Requests *ImpactRequests `json:"requests,omitempty" url:"requests,omitempty"`
+	// Every container of these workloads, as on the Efficiency tab. The estimate counts only the containers LevelFour changed, so the two don't subtract
+	WastePerDay *ImpactWaste `json:"waste_per_day,omitempty" url:"waste_per_day,omitempty"`
+	Oom         *ImpactCount `json:"oom,omitempty" url:"oom,omitempty"`
+	// Null where no hour carried a throttling figure
+	Throttled *ImpactCount `json:"throttled,omitempty" url:"throttled,omitempty"`
+	// What a month of the requests the changes freed is worth, an estimate at the rates your bill's nodes work out to. A raise takes from it. A container with no rate for a resource it moved, or with no request of either on the last day watched, is out of it. It never adds to saved, and it is no saving until a node leaves
+	EstimatedMonthlyUsd *float64 `json:"estimated_monthly_usd,omitempty" url:"estimated_monthly_usd,omitempty"`
+	// The last day the bill priced every cluster it prices now. A cluster whose bill is over 7 days behind the newest is none of them
+	PricedThrough *time.Time `json:"priced_through,omitempty" url:"priced_through,omitempty" format:"date"`
+	// The first day a cluster counted was watched
+	FirstReportDay *time.Time                 `json:"first_report_day,omitempty" url:"first_report_day,omitempty" format:"date"`
+	Measuring      *ImpactMeasuring           `json:"measuring,omitempty" url:"measuring,omitempty"`
+	Result         ImpactWorkloadDetailResult `json:"result" url:"result"`
+	// The 28 days on each side of its first change the result is judged on
+	ResultWindows *ImpactResultWindows `json:"result_windows,omitempty" url:"result_windows,omitempty"`
+	Series        []*ImpactPoint       `json:"series" url:"series"`
+	// Every change that reached it and every way back, newest first
+	Changes []*ImpactChange `json:"changes" url:"changes"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactWorkloadDetail) GetRequests() *ImpactRequests {
+	if i == nil {
+		return nil
+	}
+	return i.Requests
+}
+
+func (i *ImpactWorkloadDetail) GetWastePerDay() *ImpactWaste {
+	if i == nil {
+		return nil
+	}
+	return i.WastePerDay
+}
+
+func (i *ImpactWorkloadDetail) GetOom() *ImpactCount {
+	if i == nil {
+		return nil
+	}
+	return i.Oom
+}
+
+func (i *ImpactWorkloadDetail) GetThrottled() *ImpactCount {
+	if i == nil {
+		return nil
+	}
+	return i.Throttled
+}
+
+func (i *ImpactWorkloadDetail) GetEstimatedMonthlyUsd() *float64 {
+	if i == nil {
+		return nil
+	}
+	return i.EstimatedMonthlyUsd
+}
+
+func (i *ImpactWorkloadDetail) GetPricedThrough() *time.Time {
+	if i == nil {
+		return nil
+	}
+	return i.PricedThrough
+}
+
+func (i *ImpactWorkloadDetail) GetFirstReportDay() *time.Time {
+	if i == nil {
+		return nil
+	}
+	return i.FirstReportDay
+}
+
+func (i *ImpactWorkloadDetail) GetMeasuring() *ImpactMeasuring {
+	if i == nil {
+		return nil
+	}
+	return i.Measuring
+}
+
+func (i *ImpactWorkloadDetail) GetResult() ImpactWorkloadDetailResult {
+	if i == nil {
+		return ""
+	}
+	return i.Result
+}
+
+func (i *ImpactWorkloadDetail) GetResultWindows() *ImpactResultWindows {
+	if i == nil {
+		return nil
+	}
+	return i.ResultWindows
+}
+
+func (i *ImpactWorkloadDetail) GetSeries() []*ImpactPoint {
+	if i == nil {
+		return nil
+	}
+	return i.Series
+}
+
+func (i *ImpactWorkloadDetail) GetChanges() []*ImpactChange {
+	if i == nil {
+		return nil
+	}
+	return i.Changes
+}
+
+func (i *ImpactWorkloadDetail) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactWorkloadDetail) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetRequests sets the Requests field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkloadDetail) SetRequests(requests *ImpactRequests) {
+	i.Requests = requests
+	i.require(impactWorkloadDetailFieldRequests)
+}
+
+// SetWastePerDay sets the WastePerDay field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkloadDetail) SetWastePerDay(wastePerDay *ImpactWaste) {
+	i.WastePerDay = wastePerDay
+	i.require(impactWorkloadDetailFieldWastePerDay)
+}
+
+// SetOom sets the Oom field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkloadDetail) SetOom(oom *ImpactCount) {
+	i.Oom = oom
+	i.require(impactWorkloadDetailFieldOom)
+}
+
+// SetThrottled sets the Throttled field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkloadDetail) SetThrottled(throttled *ImpactCount) {
+	i.Throttled = throttled
+	i.require(impactWorkloadDetailFieldThrottled)
+}
+
+// SetEstimatedMonthlyUsd sets the EstimatedMonthlyUsd field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkloadDetail) SetEstimatedMonthlyUsd(estimatedMonthlyUsd *float64) {
+	i.EstimatedMonthlyUsd = estimatedMonthlyUsd
+	i.require(impactWorkloadDetailFieldEstimatedMonthlyUsd)
+}
+
+// SetPricedThrough sets the PricedThrough field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkloadDetail) SetPricedThrough(pricedThrough *time.Time) {
+	i.PricedThrough = pricedThrough
+	i.require(impactWorkloadDetailFieldPricedThrough)
+}
+
+// SetFirstReportDay sets the FirstReportDay field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkloadDetail) SetFirstReportDay(firstReportDay *time.Time) {
+	i.FirstReportDay = firstReportDay
+	i.require(impactWorkloadDetailFieldFirstReportDay)
+}
+
+// SetMeasuring sets the Measuring field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkloadDetail) SetMeasuring(measuring *ImpactMeasuring) {
+	i.Measuring = measuring
+	i.require(impactWorkloadDetailFieldMeasuring)
+}
+
+// SetResult sets the Result field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkloadDetail) SetResult(result ImpactWorkloadDetailResult) {
+	i.Result = result
+	i.require(impactWorkloadDetailFieldResult)
+}
+
+// SetResultWindows sets the ResultWindows field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkloadDetail) SetResultWindows(resultWindows *ImpactResultWindows) {
+	i.ResultWindows = resultWindows
+	i.require(impactWorkloadDetailFieldResultWindows)
+}
+
+// SetSeries sets the Series field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkloadDetail) SetSeries(series []*ImpactPoint) {
+	i.Series = series
+	i.require(impactWorkloadDetailFieldSeries)
+}
+
+// SetChanges sets the Changes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkloadDetail) SetChanges(changes []*ImpactChange) {
+	i.Changes = changes
+	i.require(impactWorkloadDetailFieldChanges)
+}
+
+func (i *ImpactWorkloadDetail) UnmarshalJSON(data []byte) error {
+	type embed ImpactWorkloadDetail
+	var unmarshaler = struct {
+		embed
+		PricedThrough  *internal.Date `json:"priced_through,omitempty"`
+		FirstReportDay *internal.Date `json:"first_report_day,omitempty"`
+	}{
+		embed: embed(*i),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*i = ImpactWorkloadDetail(unmarshaler.embed)
+	i.PricedThrough = unmarshaler.PricedThrough.TimePtr()
+	i.FirstReportDay = unmarshaler.FirstReportDay.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactWorkloadDetail) MarshalJSON() ([]byte, error) {
+	type embed ImpactWorkloadDetail
+	var marshaler = struct {
+		embed
+		PricedThrough  *internal.Date `json:"priced_through,omitempty"`
+		FirstReportDay *internal.Date `json:"first_report_day,omitempty"`
+	}{
+		embed:          embed(*i),
+		PricedThrough:  internal.NewOptionalDate(i.PricedThrough),
+		FirstReportDay: internal.NewOptionalDate(i.FirstReportDay),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactWorkloadDetail) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+type ImpactWorkloadDetailResult string
+
+const (
+	ImpactWorkloadDetailResultMeasuring   ImpactWorkloadDetailResult = "measuring"
+	ImpactWorkloadDetailResultInProgress  ImpactWorkloadDetailResult = "in_progress"
+	ImpactWorkloadDetailResultRolledBack  ImpactWorkloadDetailResult = "rolled_back"
+	ImpactWorkloadDetailResultTooEarly    ImpactWorkloadDetailResult = "too_early"
+	ImpactWorkloadDetailResultNeedsReview ImpactWorkloadDetailResult = "needs_review"
+	ImpactWorkloadDetailResultImproved    ImpactWorkloadDetailResult = "improved"
+	ImpactWorkloadDetailResultChanged     ImpactWorkloadDetailResult = "changed"
+)
+
+func NewImpactWorkloadDetailResultFromString(s string) (ImpactWorkloadDetailResult, error) {
+	switch s {
+	case "measuring":
+		return ImpactWorkloadDetailResultMeasuring, nil
+	case "in_progress":
+		return ImpactWorkloadDetailResultInProgress, nil
+	case "rolled_back":
+		return ImpactWorkloadDetailResultRolledBack, nil
+	case "too_early":
+		return ImpactWorkloadDetailResultTooEarly, nil
+	case "needs_review":
+		return ImpactWorkloadDetailResultNeedsReview, nil
+	case "improved":
+		return ImpactWorkloadDetailResultImproved, nil
+	case "changed":
+		return ImpactWorkloadDetailResultChanged, nil
+	}
+	var t ImpactWorkloadDetailResult
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (i ImpactWorkloadDetailResult) Ptr() *ImpactWorkloadDetailResult {
+	return &i
+}
+
+var (
+	impactWorkloadListResponseFieldSuccess   = big.NewInt(1 << 0)
+	impactWorkloadListResponseFieldData      = big.NewInt(1 << 1)
+	impactWorkloadListResponseFieldTimestamp = big.NewInt(1 << 2)
+)
+
+type ImpactWorkloadListResponse struct {
+	Success   *bool            `json:"success,omitempty" url:"success,omitempty"`
+	Data      *ImpactWorkloads `json:"data" url:"data"`
+	Timestamp string           `json:"timestamp" url:"timestamp"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactWorkloadListResponse) GetSuccess() *bool {
+	if i == nil {
+		return nil
+	}
+	return i.Success
+}
+
+func (i *ImpactWorkloadListResponse) GetData() *ImpactWorkloads {
+	if i == nil {
+		return nil
+	}
+	return i.Data
+}
+
+func (i *ImpactWorkloadListResponse) GetTimestamp() string {
+	if i == nil {
+		return ""
+	}
+	return i.Timestamp
+}
+
+func (i *ImpactWorkloadListResponse) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactWorkloadListResponse) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetSuccess sets the Success field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkloadListResponse) SetSuccess(success *bool) {
+	i.Success = success
+	i.require(impactWorkloadListResponseFieldSuccess)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkloadListResponse) SetData(data *ImpactWorkloads) {
+	i.Data = data
+	i.require(impactWorkloadListResponseFieldData)
+}
+
+// SetTimestamp sets the Timestamp field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkloadListResponse) SetTimestamp(timestamp string) {
+	i.Timestamp = timestamp
+	i.require(impactWorkloadListResponseFieldTimestamp)
+}
+
+func (i *ImpactWorkloadListResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler ImpactWorkloadListResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = ImpactWorkloadListResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactWorkloadListResponse) MarshalJSON() ([]byte, error) {
+	type embed ImpactWorkloadListResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactWorkloadListResponse) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
+	impactWorkloadResponseFieldSuccess   = big.NewInt(1 << 0)
+	impactWorkloadResponseFieldData      = big.NewInt(1 << 1)
+	impactWorkloadResponseFieldTimestamp = big.NewInt(1 << 2)
+)
+
+type ImpactWorkloadResponse struct {
+	Success   *bool                 `json:"success,omitempty" url:"success,omitempty"`
+	Data      *ImpactWorkloadDetail `json:"data" url:"data"`
+	Timestamp string                `json:"timestamp" url:"timestamp"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactWorkloadResponse) GetSuccess() *bool {
+	if i == nil {
+		return nil
+	}
+	return i.Success
+}
+
+func (i *ImpactWorkloadResponse) GetData() *ImpactWorkloadDetail {
+	if i == nil {
+		return nil
+	}
+	return i.Data
+}
+
+func (i *ImpactWorkloadResponse) GetTimestamp() string {
+	if i == nil {
+		return ""
+	}
+	return i.Timestamp
+}
+
+func (i *ImpactWorkloadResponse) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactWorkloadResponse) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetSuccess sets the Success field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkloadResponse) SetSuccess(success *bool) {
+	i.Success = success
+	i.require(impactWorkloadResponseFieldSuccess)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkloadResponse) SetData(data *ImpactWorkloadDetail) {
+	i.Data = data
+	i.require(impactWorkloadResponseFieldData)
+}
+
+// SetTimestamp sets the Timestamp field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkloadResponse) SetTimestamp(timestamp string) {
+	i.Timestamp = timestamp
+	i.require(impactWorkloadResponseFieldTimestamp)
+}
+
+func (i *ImpactWorkloadResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler ImpactWorkloadResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = ImpactWorkloadResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactWorkloadResponse) MarshalJSON() ([]byte, error) {
+	type embed ImpactWorkloadResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactWorkloadResponse) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+type ImpactWorkloadResult string
+
+const (
+	ImpactWorkloadResultMeasuring   ImpactWorkloadResult = "measuring"
+	ImpactWorkloadResultInProgress  ImpactWorkloadResult = "in_progress"
+	ImpactWorkloadResultRolledBack  ImpactWorkloadResult = "rolled_back"
+	ImpactWorkloadResultTooEarly    ImpactWorkloadResult = "too_early"
+	ImpactWorkloadResultNeedsReview ImpactWorkloadResult = "needs_review"
+	ImpactWorkloadResultImproved    ImpactWorkloadResult = "improved"
+	ImpactWorkloadResultChanged     ImpactWorkloadResult = "changed"
+)
+
+func NewImpactWorkloadResultFromString(s string) (ImpactWorkloadResult, error) {
+	switch s {
+	case "measuring":
+		return ImpactWorkloadResultMeasuring, nil
+	case "in_progress":
+		return ImpactWorkloadResultInProgress, nil
+	case "rolled_back":
+		return ImpactWorkloadResultRolledBack, nil
+	case "too_early":
+		return ImpactWorkloadResultTooEarly, nil
+	case "needs_review":
+		return ImpactWorkloadResultNeedsReview, nil
+	case "improved":
+		return ImpactWorkloadResultImproved, nil
+	case "changed":
+		return ImpactWorkloadResultChanged, nil
+	}
+	var t ImpactWorkloadResult
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (i ImpactWorkloadResult) Ptr() *ImpactWorkloadResult {
+	return &i
+}
+
+var (
+	impactWorkloadsFieldItems      = big.NewInt(1 << 0)
+	impactWorkloadsFieldPagination = big.NewInt(1 << 1)
+	impactWorkloadsFieldTotals     = big.NewInt(1 << 2)
+)
+
+type ImpactWorkloads struct {
+	Items      []*ImpactWorkload `json:"items" url:"items"`
+	Pagination *PaginationMeta   `json:"pagination" url:"pagination"`
+	Totals     *ImpactRowTotals  `json:"totals" url:"totals"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactWorkloads) GetItems() []*ImpactWorkload {
+	if i == nil {
+		return nil
+	}
+	return i.Items
+}
+
+func (i *ImpactWorkloads) GetPagination() *PaginationMeta {
+	if i == nil {
+		return nil
+	}
+	return i.Pagination
+}
+
+func (i *ImpactWorkloads) GetTotals() *ImpactRowTotals {
+	if i == nil {
+		return nil
+	}
+	return i.Totals
+}
+
+func (i *ImpactWorkloads) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactWorkloads) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetItems sets the Items field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkloads) SetItems(items []*ImpactWorkload) {
+	i.Items = items
+	i.require(impactWorkloadsFieldItems)
+}
+
+// SetPagination sets the Pagination field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkloads) SetPagination(pagination *PaginationMeta) {
+	i.Pagination = pagination
+	i.require(impactWorkloadsFieldPagination)
+}
+
+// SetTotals sets the Totals field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkloads) SetTotals(totals *ImpactRowTotals) {
+	i.Totals = totals
+	i.require(impactWorkloadsFieldTotals)
+}
+
+func (i *ImpactWorkloads) UnmarshalJSON(data []byte) error {
+	type unmarshaler ImpactWorkloads
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = ImpactWorkloads(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactWorkloads) MarshalJSON() ([]byte, error) {
+	type embed ImpactWorkloads
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactWorkloads) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
 }
 
 var (
@@ -56366,23 +62846,24 @@ var (
 	namespaceAutomationFieldScopeObject        = big.NewInt(1 << 3)
 	namespaceAutomationFieldResizeEnabled      = big.NewInt(1 << 4)
 	namespaceAutomationFieldResizeEnabledBy    = big.NewInt(1 << 5)
-	namespaceAutomationFieldAutomergeClasses   = big.NewInt(1 << 6)
-	namespaceAutomationFieldAutomergeEnabledBy = big.NewInt(1 << 7)
-	namespaceAutomationFieldMode               = big.NewInt(1 << 8)
-	namespaceAutomationFieldModeSetBy          = big.NewInt(1 << 9)
-	namespaceAutomationFieldModeSetAt          = big.NewInt(1 << 10)
-	namespaceAutomationFieldPausedReason       = big.NewInt(1 << 11)
-	namespaceAutomationFieldPermitted          = big.NewInt(1 << 12)
-	namespaceAutomationFieldVersion            = big.NewInt(1 << 13)
-	namespaceAutomationFieldTurnedOnAt         = big.NewInt(1 << 14)
-	namespaceAutomationFieldBlockedByLabel     = big.NewInt(1 << 15)
-	namespaceAutomationFieldOtherRightsizers   = big.NewInt(1 << 16)
-	namespaceAutomationFieldTakeover           = big.NewInt(1 << 17)
-	namespaceAutomationFieldTakeoverSetBy      = big.NewInt(1 << 18)
-	namespaceAutomationFieldTakeoverSetAt      = big.NewInt(1 << 19)
-	namespaceAutomationFieldTakeoverLabelOffAt = big.NewInt(1 << 20)
-	namespaceAutomationFieldTakeoverFrozenAt   = big.NewInt(1 << 21)
-	namespaceAutomationFieldTakeoverBlockers   = big.NewInt(1 << 22)
+	namespaceAutomationFieldResizeInForce      = big.NewInt(1 << 6)
+	namespaceAutomationFieldAutomergeClasses   = big.NewInt(1 << 7)
+	namespaceAutomationFieldAutomergeEnabledBy = big.NewInt(1 << 8)
+	namespaceAutomationFieldMode               = big.NewInt(1 << 9)
+	namespaceAutomationFieldModeSetBy          = big.NewInt(1 << 10)
+	namespaceAutomationFieldModeSetAt          = big.NewInt(1 << 11)
+	namespaceAutomationFieldPausedReason       = big.NewInt(1 << 12)
+	namespaceAutomationFieldPermitted          = big.NewInt(1 << 13)
+	namespaceAutomationFieldVersion            = big.NewInt(1 << 14)
+	namespaceAutomationFieldTurnedOnAt         = big.NewInt(1 << 15)
+	namespaceAutomationFieldBlockedByLabel     = big.NewInt(1 << 16)
+	namespaceAutomationFieldOtherRightsizers   = big.NewInt(1 << 17)
+	namespaceAutomationFieldTakeover           = big.NewInt(1 << 18)
+	namespaceAutomationFieldTakeoverSetBy      = big.NewInt(1 << 19)
+	namespaceAutomationFieldTakeoverSetAt      = big.NewInt(1 << 20)
+	namespaceAutomationFieldTakeoverLabelOffAt = big.NewInt(1 << 21)
+	namespaceAutomationFieldTakeoverFrozenAt   = big.NewInt(1 << 22)
+	namespaceAutomationFieldTakeoverBlockers   = big.NewInt(1 << 23)
 )
 
 type NamespaceAutomation struct {
@@ -56394,7 +62875,9 @@ type NamespaceAutomation struct {
 	ScopeObject   map[string]*string `json:"scope_object,omitempty" url:"scope_object,omitempty"`
 	ResizeEnabled bool               `json:"resize_enabled" url:"resize_enabled"`
 	// The person who turned in-place resize on
-	ResizeEnabledBy  *string                                   `json:"resize_enabled_by,omitempty" url:"resize_enabled_by,omitempty"`
+	ResizeEnabledBy *string `json:"resize_enabled_by,omitempty" url:"resize_enabled_by,omitempty"`
+	// Who turned in-place resize on in this namespace: object (a configuration object turned on a workload of it), dashboard, or off. Same rule as the answer to the component's sync, so it is off wherever the sync leaves the namespace out: automation paused, recommendations off, the levelfour.ai/automation=off label, another tool sizing it, or a takeover not finished. With the cluster's switch off, only an object counts. An object LevelFour can't read is left out, though the component still follows it. permitted says whether the component may act in the namespace. Null while the component is not reporting, and on every other route
+	ResizeInForce    *NamespaceAutomationResizeInForce         `json:"resize_in_force,omitempty" url:"resize_in_force,omitempty"`
 	AutomergeClasses []NamespaceAutomationAutomergeClassesItem `json:"automerge_classes" url:"automerge_classes"`
 	// The person who turned auto-merge on
 	AutomergeEnabledBy *string `json:"automerge_enabled_by,omitempty" url:"automerge_enabled_by,omitempty"`
@@ -56475,6 +62958,13 @@ func (n *NamespaceAutomation) GetResizeEnabledBy() *string {
 		return nil
 	}
 	return n.ResizeEnabledBy
+}
+
+func (n *NamespaceAutomation) GetResizeInForce() *NamespaceAutomationResizeInForce {
+	if n == nil {
+		return nil
+	}
+	return n.ResizeInForce
 }
 
 func (n *NamespaceAutomation) GetAutomergeClasses() []NamespaceAutomationAutomergeClassesItem {
@@ -56650,6 +63140,13 @@ func (n *NamespaceAutomation) SetResizeEnabled(resizeEnabled bool) {
 func (n *NamespaceAutomation) SetResizeEnabledBy(resizeEnabledBy *string) {
 	n.ResizeEnabledBy = resizeEnabledBy
 	n.require(namespaceAutomationFieldResizeEnabledBy)
+}
+
+// SetResizeInForce sets the ResizeInForce field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NamespaceAutomation) SetResizeInForce(resizeInForce *NamespaceAutomationResizeInForce) {
+	n.ResizeInForce = resizeInForce
+	n.require(namespaceAutomationFieldResizeInForce)
 }
 
 // SetAutomergeClasses sets the AutomergeClasses field and marks it as non-optional;
@@ -56911,6 +63408,31 @@ func NewNamespaceAutomationRecommendationsFromString(s string) (NamespaceAutomat
 }
 
 func (n NamespaceAutomationRecommendations) Ptr() *NamespaceAutomationRecommendations {
+	return &n
+}
+
+type NamespaceAutomationResizeInForce string
+
+const (
+	NamespaceAutomationResizeInForceObject    NamespaceAutomationResizeInForce = "object"
+	NamespaceAutomationResizeInForceDashboard NamespaceAutomationResizeInForce = "dashboard"
+	NamespaceAutomationResizeInForceOff       NamespaceAutomationResizeInForce = "off"
+)
+
+func NewNamespaceAutomationResizeInForceFromString(s string) (NamespaceAutomationResizeInForce, error) {
+	switch s {
+	case "object":
+		return NamespaceAutomationResizeInForceObject, nil
+	case "dashboard":
+		return NamespaceAutomationResizeInForceDashboard, nil
+	case "off":
+		return NamespaceAutomationResizeInForceOff, nil
+	}
+	var t NamespaceAutomationResizeInForce
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (n NamespaceAutomationResizeInForce) Ptr() *NamespaceAutomationResizeInForce {
 	return &n
 }
 
@@ -57487,48 +64009,49 @@ func (n *NamespaceFacets) String() string {
 }
 
 var (
-	namespaceItemFieldState                   = big.NewInt(1 << 0)
-	namespaceItemFieldAutomationStatus        = big.NewInt(1 << 1)
-	namespaceItemFieldAutomationStep          = big.NewInt(1 << 2)
-	namespaceItemFieldAutomationBlockedBy     = big.NewInt(1 << 3)
-	namespaceItemFieldAvailableSavingsMonthly = big.NewInt(1 << 4)
-	namespaceItemFieldName                    = big.NewInt(1 << 5)
-	namespaceItemFieldKind                    = big.NewInt(1 << 6)
-	namespaceItemFieldRemoved                 = big.NewInt(1 << 7)
-	namespaceItemFieldUnreportedSince         = big.NewInt(1 << 8)
-	namespaceItemFieldCreatedAt               = big.NewInt(1 << 9)
-	namespaceItemFieldCost                    = big.NewInt(1 << 10)
-	namespaceItemFieldCostUnknownReason       = big.NewInt(1 << 11)
-	namespaceItemFieldCostShare               = big.NewInt(1 << 12)
-	namespaceItemFieldRequestShare            = big.NewInt(1 << 13)
-	namespaceItemFieldCostChangePct           = big.NewInt(1 << 14)
-	namespaceItemFieldCPUCost                 = big.NewInt(1 << 15)
-	namespaceItemFieldMemoryCost              = big.NewInt(1 << 16)
-	namespaceItemFieldGpuCost                 = big.NewInt(1 << 17)
-	namespaceItemFieldStorageCost             = big.NewInt(1 << 18)
-	namespaceItemFieldNetworkCost             = big.NewInt(1 << 19)
-	namespaceItemFieldCostNet                 = big.NewInt(1 << 20)
-	namespaceItemFieldCPUCostNet              = big.NewInt(1 << 21)
-	namespaceItemFieldMemoryCostNet           = big.NewInt(1 << 22)
-	namespaceItemFieldGpuCostNet              = big.NewInt(1 << 23)
-	namespaceItemFieldStorageCostNet          = big.NewInt(1 << 24)
-	namespaceItemFieldNetworkCostNet          = big.NewInt(1 << 25)
-	namespaceItemFieldRequestsAvg             = big.NewInt(1 << 26)
-	namespaceItemFieldWaste                   = big.NewInt(1 << 27)
-	namespaceItemFieldNetwork                 = big.NewInt(1 << 28)
-	namespaceItemFieldReliability             = big.NewInt(1 << 29)
-	namespaceItemFieldLabelValues             = big.NewInt(1 << 30)
-	namespaceItemFieldStorageRequestBytes     = big.NewInt(1 << 31)
-	namespaceItemFieldCPURequestCores         = big.NewInt(1 << 32)
-	namespaceItemFieldCPUUsageCores           = big.NewInt(1 << 33)
-	namespaceItemFieldCPUEfficiency           = big.NewInt(1 << 34)
-	namespaceItemFieldMemoryRequestBytes      = big.NewInt(1 << 35)
-	namespaceItemFieldMemoryUsageBytes        = big.NewInt(1 << 36)
-	namespaceItemFieldMemoryEfficiency        = big.NewInt(1 << 37)
-	namespaceItemFieldWorkloadCount           = big.NewInt(1 << 38)
-	namespaceItemFieldRecommendations         = big.NewInt(1 << 39)
-	namespaceItemFieldRecommendationsSource   = big.NewInt(1 << 40)
-	namespaceItemFieldRecommendationsObject   = big.NewInt(1 << 41)
+	namespaceItemFieldState                      = big.NewInt(1 << 0)
+	namespaceItemFieldAutomationStatus           = big.NewInt(1 << 1)
+	namespaceItemFieldAutomationStep             = big.NewInt(1 << 2)
+	namespaceItemFieldAutomationBlockedBy        = big.NewInt(1 << 3)
+	namespaceItemFieldAvailableSavingsMonthly    = big.NewInt(1 << 4)
+	namespaceItemFieldAvailableSavingsMonthlyNet = big.NewInt(1 << 5)
+	namespaceItemFieldName                       = big.NewInt(1 << 6)
+	namespaceItemFieldKind                       = big.NewInt(1 << 7)
+	namespaceItemFieldRemoved                    = big.NewInt(1 << 8)
+	namespaceItemFieldUnreportedSince            = big.NewInt(1 << 9)
+	namespaceItemFieldCreatedAt                  = big.NewInt(1 << 10)
+	namespaceItemFieldCost                       = big.NewInt(1 << 11)
+	namespaceItemFieldCostUnknownReason          = big.NewInt(1 << 12)
+	namespaceItemFieldCostShare                  = big.NewInt(1 << 13)
+	namespaceItemFieldRequestShare               = big.NewInt(1 << 14)
+	namespaceItemFieldCostChangePct              = big.NewInt(1 << 15)
+	namespaceItemFieldCPUCost                    = big.NewInt(1 << 16)
+	namespaceItemFieldMemoryCost                 = big.NewInt(1 << 17)
+	namespaceItemFieldGpuCost                    = big.NewInt(1 << 18)
+	namespaceItemFieldStorageCost                = big.NewInt(1 << 19)
+	namespaceItemFieldNetworkCost                = big.NewInt(1 << 20)
+	namespaceItemFieldCostNet                    = big.NewInt(1 << 21)
+	namespaceItemFieldCPUCostNet                 = big.NewInt(1 << 22)
+	namespaceItemFieldMemoryCostNet              = big.NewInt(1 << 23)
+	namespaceItemFieldGpuCostNet                 = big.NewInt(1 << 24)
+	namespaceItemFieldStorageCostNet             = big.NewInt(1 << 25)
+	namespaceItemFieldNetworkCostNet             = big.NewInt(1 << 26)
+	namespaceItemFieldRequestsAvg                = big.NewInt(1 << 27)
+	namespaceItemFieldWaste                      = big.NewInt(1 << 28)
+	namespaceItemFieldNetwork                    = big.NewInt(1 << 29)
+	namespaceItemFieldReliability                = big.NewInt(1 << 30)
+	namespaceItemFieldLabelValues                = big.NewInt(1 << 31)
+	namespaceItemFieldStorageRequestBytes        = big.NewInt(1 << 32)
+	namespaceItemFieldCPURequestCores            = big.NewInt(1 << 33)
+	namespaceItemFieldCPUUsageCores              = big.NewInt(1 << 34)
+	namespaceItemFieldCPUEfficiency              = big.NewInt(1 << 35)
+	namespaceItemFieldMemoryRequestBytes         = big.NewInt(1 << 36)
+	namespaceItemFieldMemoryUsageBytes           = big.NewInt(1 << 37)
+	namespaceItemFieldMemoryEfficiency           = big.NewInt(1 << 38)
+	namespaceItemFieldWorkloadCount              = big.NewInt(1 << 39)
+	namespaceItemFieldRecommendations            = big.NewInt(1 << 40)
+	namespaceItemFieldRecommendationsSource      = big.NewInt(1 << 41)
+	namespaceItemFieldRecommendationsObject      = big.NewInt(1 << 42)
 )
 
 type NamespaceItem struct {
@@ -57540,9 +64063,11 @@ type NamespaceItem struct {
 	AutomationStep *NamespaceItemAutomationStep `json:"automation_step,omitempty" url:"automation_step,omitempty"`
 	// Why a blocked step cannot act: no automation component, a component that stopped reporting, the cluster's rightsizing off, another tool sizing the namespace, the levelfour.ai/automation=off label, the Helm install's namespaces leaving it out, or the approver gone; null unless blocked
 	AutomationBlockedBy *NamespaceItemAutomationBlockedBy `json:"automation_blocked_by,omitempty" url:"automation_blocked_by,omitempty"`
-	// What the namespace's available recommendations would save a month
+	// What the namespace can save now a month: the sum of GET /savings' own items in it, a stopped workload at what its item is (the NodePool or node group it alone held included, its pods on a node that would go left out), its published recommendations and its orphaned claims. The nodes two or more stopped workloads hold and a NodePool's or node group's saving are their cluster's alone, so the namespaces add up to their cluster's available_savings_monthly less the Savings tab's nodes section
 	AvailableSavingsMonthly *float64 `json:"available_savings_monthly,omitempty" url:"available_savings_monthly,omitempty"`
-	Name                    string   `json:"name" url:"name"`
+	// The same, net of the enterprise discount: GET /savings' monthly_net of the namespace's items
+	AvailableSavingsMonthlyNet *float64 `json:"available_savings_monthly_net,omitempty" url:"available_savings_monthly_net,omitempty"`
+	Name                       string   `json:"name" url:"name"`
 	// idle is the nodes' unallocated capacity; node is the data transfer no workload sent
 	Kind NamespaceItemKind `json:"kind" url:"kind"`
 	// No longer in the cluster: a later read of its list left it out. Listed for its cost in the window. False for a row whose list went unreported (unreported_since)
@@ -57638,6 +64163,13 @@ func (n *NamespaceItem) GetAvailableSavingsMonthly() *float64 {
 		return nil
 	}
 	return n.AvailableSavingsMonthly
+}
+
+func (n *NamespaceItem) GetAvailableSavingsMonthlyNet() *float64 {
+	if n == nil {
+		return nil
+	}
+	return n.AvailableSavingsMonthlyNet
 }
 
 func (n *NamespaceItem) GetName() string {
@@ -57946,6 +64478,13 @@ func (n *NamespaceItem) SetAutomationBlockedBy(automationBlockedBy *NamespaceIte
 func (n *NamespaceItem) SetAvailableSavingsMonthly(availableSavingsMonthly *float64) {
 	n.AvailableSavingsMonthly = availableSavingsMonthly
 	n.require(namespaceItemFieldAvailableSavingsMonthly)
+}
+
+// SetAvailableSavingsMonthlyNet sets the AvailableSavingsMonthlyNet field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NamespaceItem) SetAvailableSavingsMonthlyNet(availableSavingsMonthlyNet *float64) {
+	n.AvailableSavingsMonthlyNet = availableSavingsMonthlyNet
+	n.require(namespaceItemFieldAvailableSavingsMonthlyNet)
 }
 
 // SetName sets the Name field and marks it as non-optional;
@@ -77120,13 +83659,16 @@ func (r *ReliabilityGroup) String() string {
 }
 
 var (
-	reliabilityLensFieldTotals     = big.NewInt(1 << 0)
-	reliabilityLensFieldIndicators = big.NewInt(1 << 1)
-	reliabilityLensFieldDays       = big.NewInt(1 << 2)
-	reliabilityLensFieldGroups     = big.NewInt(1 << 3)
+	reliabilityLensFieldThresholds = big.NewInt(1 << 0)
+	reliabilityLensFieldTotals     = big.NewInt(1 << 1)
+	reliabilityLensFieldIndicators = big.NewInt(1 << 2)
+	reliabilityLensFieldDays       = big.NewInt(1 << 3)
+	reliabilityLensFieldGroups     = big.NewInt(1 << 4)
 )
 
 type ReliabilityLens struct {
+	// What each rule checks, for its sentence; always sent by this API
+	Thresholds *ReliabilityThresholds `json:"thresholds,omitempty" url:"thresholds,omitempty"`
 	// Of the workloads the lists show with ephemeral=exclude, or of all of them with include_ephemeral
 	Totals     *ReliabilityTotals `json:"totals" url:"totals"`
 	Indicators []*IndicatorCount  `json:"indicators" url:"indicators"`
@@ -77139,6 +83681,13 @@ type ReliabilityLens struct {
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
+}
+
+func (r *ReliabilityLens) GetThresholds() *ReliabilityThresholds {
+	if r == nil {
+		return nil
+	}
+	return r.Thresholds
 }
 
 func (r *ReliabilityLens) GetTotals() *ReliabilityTotals {
@@ -77181,6 +83730,13 @@ func (r *ReliabilityLens) require(field *big.Int) {
 		r.explicitFields = big.NewInt(0)
 	}
 	r.explicitFields.Or(r.explicitFields, field)
+}
+
+// SetThresholds sets the Thresholds field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *ReliabilityLens) SetThresholds(thresholds *ReliabilityThresholds) {
+	r.Thresholds = thresholds
+	r.require(reliabilityLensFieldThresholds)
 }
 
 // SetTotals sets the Totals field and marks it as non-optional;
@@ -77355,6 +83911,348 @@ func (r *ReliabilityResponse) MarshalJSON() ([]byte, error) {
 }
 
 func (r *ReliabilityResponse) String() string {
+	if r == nil {
+		return "<nil>"
+	}
+	if len(r.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(r.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(r); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", r)
+}
+
+// What the reliability rules check (workload_sql.rule_thresholds), for the dashboard's rule sentences to state
+// rather than restate (dashboard#1688). A share is 0 to 1; over_request_ratio is the p99 over the request.
+var (
+	reliabilityThresholdsFieldLimitAtRisk             = big.NewInt(1 << 0)
+	reliabilityThresholdsFieldNearLimitHours          = big.NewInt(1 << 1)
+	reliabilityThresholdsFieldNearLimitHourShare      = big.NewInt(1 << 2)
+	reliabilityThresholdsFieldThrottledHour           = big.NewInt(1 << 3)
+	reliabilityThresholdsFieldRestartsPerPod          = big.NewInt(1 << 4)
+	reliabilityThresholdsFieldRestartHours            = big.NewInt(1 << 5)
+	reliabilityThresholdsFieldCrashLoopPerPodHour     = big.NewInt(1 << 6)
+	reliabilityThresholdsFieldRecentDays              = big.NewInt(1 << 7)
+	reliabilityThresholdsFieldPendingAtRiskMinutes    = big.NewInt(1 << 8)
+	reliabilityThresholdsFieldUnderRequestShare       = big.NewInt(1 << 9)
+	reliabilityThresholdsFieldOverRequestRatio        = big.NewInt(1 << 10)
+	reliabilityThresholdsFieldOverRequestMib          = big.NewInt(1 << 11)
+	reliabilityThresholdsFieldOverRequestWatchedHours = big.NewInt(1 << 12)
+	reliabilityThresholdsFieldOverRequestHourShare    = big.NewInt(1 << 13)
+	reliabilityThresholdsFieldNoReadyAgeHours         = big.NewInt(1 << 14)
+	reliabilityThresholdsFieldNoReadyBatches          = big.NewInt(1 << 15)
+	reliabilityThresholdsFieldAtMaxShare              = big.NewInt(1 << 16)
+)
+
+type ReliabilityThresholds struct {
+	LimitAtRisk             float64 `json:"limit_at_risk" url:"limit_at_risk"`
+	NearLimitHours          int     `json:"near_limit_hours" url:"near_limit_hours"`
+	NearLimitHourShare      float64 `json:"near_limit_hour_share" url:"near_limit_hour_share"`
+	ThrottledHour           float64 `json:"throttled_hour" url:"throttled_hour"`
+	RestartsPerPod          int     `json:"restarts_per_pod" url:"restarts_per_pod"`
+	RestartHours            int     `json:"restart_hours" url:"restart_hours"`
+	CrashLoopPerPodHour     int     `json:"crash_loop_per_pod_hour" url:"crash_loop_per_pod_hour"`
+	RecentDays              int     `json:"recent_days" url:"recent_days"`
+	PendingAtRiskMinutes    int     `json:"pending_at_risk_minutes" url:"pending_at_risk_minutes"`
+	UnderRequestShare       float64 `json:"under_request_share" url:"under_request_share"`
+	OverRequestRatio        float64 `json:"over_request_ratio" url:"over_request_ratio"`
+	OverRequestMib          int     `json:"over_request_mib" url:"over_request_mib"`
+	OverRequestWatchedHours int     `json:"over_request_watched_hours" url:"over_request_watched_hours"`
+	OverRequestHourShare    float64 `json:"over_request_hour_share" url:"over_request_hour_share"`
+	NoReadyAgeHours         int     `json:"no_ready_age_hours" url:"no_ready_age_hours"`
+	NoReadyBatches          int     `json:"no_ready_batches" url:"no_ready_batches"`
+	AtMaxShare              float64 `json:"at_max_share" url:"at_max_share"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (r *ReliabilityThresholds) GetLimitAtRisk() float64 {
+	if r == nil {
+		return 0
+	}
+	return r.LimitAtRisk
+}
+
+func (r *ReliabilityThresholds) GetNearLimitHours() int {
+	if r == nil {
+		return 0
+	}
+	return r.NearLimitHours
+}
+
+func (r *ReliabilityThresholds) GetNearLimitHourShare() float64 {
+	if r == nil {
+		return 0
+	}
+	return r.NearLimitHourShare
+}
+
+func (r *ReliabilityThresholds) GetThrottledHour() float64 {
+	if r == nil {
+		return 0
+	}
+	return r.ThrottledHour
+}
+
+func (r *ReliabilityThresholds) GetRestartsPerPod() int {
+	if r == nil {
+		return 0
+	}
+	return r.RestartsPerPod
+}
+
+func (r *ReliabilityThresholds) GetRestartHours() int {
+	if r == nil {
+		return 0
+	}
+	return r.RestartHours
+}
+
+func (r *ReliabilityThresholds) GetCrashLoopPerPodHour() int {
+	if r == nil {
+		return 0
+	}
+	return r.CrashLoopPerPodHour
+}
+
+func (r *ReliabilityThresholds) GetRecentDays() int {
+	if r == nil {
+		return 0
+	}
+	return r.RecentDays
+}
+
+func (r *ReliabilityThresholds) GetPendingAtRiskMinutes() int {
+	if r == nil {
+		return 0
+	}
+	return r.PendingAtRiskMinutes
+}
+
+func (r *ReliabilityThresholds) GetUnderRequestShare() float64 {
+	if r == nil {
+		return 0
+	}
+	return r.UnderRequestShare
+}
+
+func (r *ReliabilityThresholds) GetOverRequestRatio() float64 {
+	if r == nil {
+		return 0
+	}
+	return r.OverRequestRatio
+}
+
+func (r *ReliabilityThresholds) GetOverRequestMib() int {
+	if r == nil {
+		return 0
+	}
+	return r.OverRequestMib
+}
+
+func (r *ReliabilityThresholds) GetOverRequestWatchedHours() int {
+	if r == nil {
+		return 0
+	}
+	return r.OverRequestWatchedHours
+}
+
+func (r *ReliabilityThresholds) GetOverRequestHourShare() float64 {
+	if r == nil {
+		return 0
+	}
+	return r.OverRequestHourShare
+}
+
+func (r *ReliabilityThresholds) GetNoReadyAgeHours() int {
+	if r == nil {
+		return 0
+	}
+	return r.NoReadyAgeHours
+}
+
+func (r *ReliabilityThresholds) GetNoReadyBatches() int {
+	if r == nil {
+		return 0
+	}
+	return r.NoReadyBatches
+}
+
+func (r *ReliabilityThresholds) GetAtMaxShare() float64 {
+	if r == nil {
+		return 0
+	}
+	return r.AtMaxShare
+}
+
+func (r *ReliabilityThresholds) GetExtraProperties() map[string]interface{} {
+	if r == nil {
+		return nil
+	}
+	return r.extraProperties
+}
+
+func (r *ReliabilityThresholds) require(field *big.Int) {
+	if r.explicitFields == nil {
+		r.explicitFields = big.NewInt(0)
+	}
+	r.explicitFields.Or(r.explicitFields, field)
+}
+
+// SetLimitAtRisk sets the LimitAtRisk field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *ReliabilityThresholds) SetLimitAtRisk(limitAtRisk float64) {
+	r.LimitAtRisk = limitAtRisk
+	r.require(reliabilityThresholdsFieldLimitAtRisk)
+}
+
+// SetNearLimitHours sets the NearLimitHours field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *ReliabilityThresholds) SetNearLimitHours(nearLimitHours int) {
+	r.NearLimitHours = nearLimitHours
+	r.require(reliabilityThresholdsFieldNearLimitHours)
+}
+
+// SetNearLimitHourShare sets the NearLimitHourShare field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *ReliabilityThresholds) SetNearLimitHourShare(nearLimitHourShare float64) {
+	r.NearLimitHourShare = nearLimitHourShare
+	r.require(reliabilityThresholdsFieldNearLimitHourShare)
+}
+
+// SetThrottledHour sets the ThrottledHour field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *ReliabilityThresholds) SetThrottledHour(throttledHour float64) {
+	r.ThrottledHour = throttledHour
+	r.require(reliabilityThresholdsFieldThrottledHour)
+}
+
+// SetRestartsPerPod sets the RestartsPerPod field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *ReliabilityThresholds) SetRestartsPerPod(restartsPerPod int) {
+	r.RestartsPerPod = restartsPerPod
+	r.require(reliabilityThresholdsFieldRestartsPerPod)
+}
+
+// SetRestartHours sets the RestartHours field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *ReliabilityThresholds) SetRestartHours(restartHours int) {
+	r.RestartHours = restartHours
+	r.require(reliabilityThresholdsFieldRestartHours)
+}
+
+// SetCrashLoopPerPodHour sets the CrashLoopPerPodHour field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *ReliabilityThresholds) SetCrashLoopPerPodHour(crashLoopPerPodHour int) {
+	r.CrashLoopPerPodHour = crashLoopPerPodHour
+	r.require(reliabilityThresholdsFieldCrashLoopPerPodHour)
+}
+
+// SetRecentDays sets the RecentDays field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *ReliabilityThresholds) SetRecentDays(recentDays int) {
+	r.RecentDays = recentDays
+	r.require(reliabilityThresholdsFieldRecentDays)
+}
+
+// SetPendingAtRiskMinutes sets the PendingAtRiskMinutes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *ReliabilityThresholds) SetPendingAtRiskMinutes(pendingAtRiskMinutes int) {
+	r.PendingAtRiskMinutes = pendingAtRiskMinutes
+	r.require(reliabilityThresholdsFieldPendingAtRiskMinutes)
+}
+
+// SetUnderRequestShare sets the UnderRequestShare field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *ReliabilityThresholds) SetUnderRequestShare(underRequestShare float64) {
+	r.UnderRequestShare = underRequestShare
+	r.require(reliabilityThresholdsFieldUnderRequestShare)
+}
+
+// SetOverRequestRatio sets the OverRequestRatio field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *ReliabilityThresholds) SetOverRequestRatio(overRequestRatio float64) {
+	r.OverRequestRatio = overRequestRatio
+	r.require(reliabilityThresholdsFieldOverRequestRatio)
+}
+
+// SetOverRequestMib sets the OverRequestMib field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *ReliabilityThresholds) SetOverRequestMib(overRequestMib int) {
+	r.OverRequestMib = overRequestMib
+	r.require(reliabilityThresholdsFieldOverRequestMib)
+}
+
+// SetOverRequestWatchedHours sets the OverRequestWatchedHours field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *ReliabilityThresholds) SetOverRequestWatchedHours(overRequestWatchedHours int) {
+	r.OverRequestWatchedHours = overRequestWatchedHours
+	r.require(reliabilityThresholdsFieldOverRequestWatchedHours)
+}
+
+// SetOverRequestHourShare sets the OverRequestHourShare field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *ReliabilityThresholds) SetOverRequestHourShare(overRequestHourShare float64) {
+	r.OverRequestHourShare = overRequestHourShare
+	r.require(reliabilityThresholdsFieldOverRequestHourShare)
+}
+
+// SetNoReadyAgeHours sets the NoReadyAgeHours field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *ReliabilityThresholds) SetNoReadyAgeHours(noReadyAgeHours int) {
+	r.NoReadyAgeHours = noReadyAgeHours
+	r.require(reliabilityThresholdsFieldNoReadyAgeHours)
+}
+
+// SetNoReadyBatches sets the NoReadyBatches field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *ReliabilityThresholds) SetNoReadyBatches(noReadyBatches int) {
+	r.NoReadyBatches = noReadyBatches
+	r.require(reliabilityThresholdsFieldNoReadyBatches)
+}
+
+// SetAtMaxShare sets the AtMaxShare field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *ReliabilityThresholds) SetAtMaxShare(atMaxShare float64) {
+	r.AtMaxShare = atMaxShare
+	r.require(reliabilityThresholdsFieldAtMaxShare)
+}
+
+func (r *ReliabilityThresholds) UnmarshalJSON(data []byte) error {
+	type unmarshaler ReliabilityThresholds
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*r = ReliabilityThresholds(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *r)
+	if err != nil {
+		return err
+	}
+	r.extraProperties = extraProperties
+	r.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (r *ReliabilityThresholds) MarshalJSON() ([]byte, error) {
+	type embed ReliabilityThresholds
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*r),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, r.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (r *ReliabilityThresholds) String() string {
 	if r == nil {
 		return "<nil>"
 	}
@@ -82334,26 +89232,27 @@ var (
 	rightsizedContainerFieldWalked            = big.NewInt(1 << 6)
 	rightsizedContainerFieldSizedBy           = big.NewInt(1 << 7)
 	rightsizedContainerFieldExcludedReason    = big.NewInt(1 << 8)
-	rightsizedContainerFieldManifest          = big.NewInt(1 << 9)
-	rightsizedContainerFieldLive              = big.NewInt(1 << 10)
-	rightsizedContainerFieldTarget            = big.NewInt(1 << 11)
-	rightsizedContainerFieldNext              = big.NewInt(1 << 12)
-	rightsizedContainerFieldPhase             = big.NewInt(1 << 13)
-	rightsizedContainerFieldHeldReason        = big.NewInt(1 << 14)
-	rightsizedContainerFieldHeldBySettings    = big.NewInt(1 << 15)
-	rightsizedContainerFieldHeldByComponent   = big.NewInt(1 << 16)
-	rightsizedContainerFieldConfidence        = big.NewInt(1 << 17)
-	rightsizedContainerFieldDataSince         = big.NewInt(1 << 18)
-	rightsizedContainerFieldComputedAt        = big.NewInt(1 << 19)
-	rightsizedContainerFieldTemplateChangedAt = big.NewInt(1 << 20)
-	rightsizedContainerFieldBillEffect        = big.NewInt(1 << 21)
-	rightsizedContainerFieldBillEffects       = big.NewInt(1 << 22)
-	rightsizedContainerFieldPriced            = big.NewInt(1 << 23)
-	rightsizedContainerFieldNodesFreed        = big.NewInt(1 << 24)
-	rightsizedContainerFieldUnpricedReason    = big.NewInt(1 << 25)
-	rightsizedContainerFieldNodeFreed         = big.NewInt(1 << 26)
-	rightsizedContainerFieldNoNodeFreedToday  = big.NewInt(1 << 27)
-	rightsizedContainerFieldWaste             = big.NewInt(1 << 28)
+	rightsizedContainerFieldDisabledBy        = big.NewInt(1 << 9)
+	rightsizedContainerFieldManifest          = big.NewInt(1 << 10)
+	rightsizedContainerFieldLive              = big.NewInt(1 << 11)
+	rightsizedContainerFieldTarget            = big.NewInt(1 << 12)
+	rightsizedContainerFieldNext              = big.NewInt(1 << 13)
+	rightsizedContainerFieldPhase             = big.NewInt(1 << 14)
+	rightsizedContainerFieldHeldReason        = big.NewInt(1 << 15)
+	rightsizedContainerFieldHeldBySettings    = big.NewInt(1 << 16)
+	rightsizedContainerFieldHeldByComponent   = big.NewInt(1 << 17)
+	rightsizedContainerFieldConfidence        = big.NewInt(1 << 18)
+	rightsizedContainerFieldDataSince         = big.NewInt(1 << 19)
+	rightsizedContainerFieldComputedAt        = big.NewInt(1 << 20)
+	rightsizedContainerFieldTemplateChangedAt = big.NewInt(1 << 21)
+	rightsizedContainerFieldBillEffect        = big.NewInt(1 << 22)
+	rightsizedContainerFieldBillEffects       = big.NewInt(1 << 23)
+	rightsizedContainerFieldPriced            = big.NewInt(1 << 24)
+	rightsizedContainerFieldNodesFreed        = big.NewInt(1 << 25)
+	rightsizedContainerFieldUnpricedReason    = big.NewInt(1 << 26)
+	rightsizedContainerFieldNodeFreed         = big.NewInt(1 << 27)
+	rightsizedContainerFieldNoNodeFreedToday  = big.NewInt(1 << 28)
+	rightsizedContainerFieldWaste             = big.NewInt(1 << 29)
 )
 
 type RightsizedContainer struct {
@@ -82371,6 +89270,8 @@ type RightsizedContainer struct {
 	SizedBy []RightsizedContainerSizedByItem `json:"sized_by,omitempty" url:"sized_by,omitempty"`
 	// Why the loop leaves it alone: workload_off when a person took the workload out, label_off when it carries levelfour.ai/automation=off, job for a Job or CronJob
 	ExcludedReason *RightsizedContainerExcludedReason `json:"excluded_reason,omitempty" url:"excluded_reason,omitempty"`
+	// The configuration object that turns this container off, as {kind, namespace, name}: its automationMode is Disabled, or its label selectors leave the workload out. LevelFour reads the labels of the pod template, the component those of the pod. Read from the component's last report. Null when none does, for a Job or CronJob, and for a workload missing from the latest batch. An object LevelFour can't read is left out, though the component still follows it
+	DisabledBy map[string]*string `json:"disabled_by,omitempty" url:"disabled_by,omitempty"`
 	// What the owner's template sets
 	Manifest *ContainerResources `json:"manifest" url:"manifest"`
 	// What the pods held for most of the last batch
@@ -82480,6 +89381,13 @@ func (r *RightsizedContainer) GetExcludedReason() *RightsizedContainerExcludedRe
 		return nil
 	}
 	return r.ExcludedReason
+}
+
+func (r *RightsizedContainer) GetDisabledBy() map[string]*string {
+	if r == nil {
+		return nil
+	}
+	return r.DisabledBy
 }
 
 func (r *RightsizedContainer) GetManifest() *ContainerResources {
@@ -82690,6 +89598,13 @@ func (r *RightsizedContainer) SetSizedBy(sizedBy []RightsizedContainerSizedByIte
 func (r *RightsizedContainer) SetExcludedReason(excludedReason *RightsizedContainerExcludedReason) {
 	r.ExcludedReason = excludedReason
 	r.require(rightsizedContainerFieldExcludedReason)
+}
+
+// SetDisabledBy sets the DisabledBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RightsizedContainer) SetDisabledBy(disabledBy map[string]*string) {
+	r.DisabledBy = disabledBy
+	r.require(rightsizedContainerFieldDisabledBy)
 }
 
 // SetManifest sets the Manifest field and marks it as non-optional;
@@ -85988,6 +92903,128 @@ func (s *SavedSummaryResponse) String() string {
 	return fmt.Sprintf("%#v", s)
 }
 
+var (
+	savingsBasisFieldDays      = big.NewInt(1 << 0)
+	savingsBasisFieldUpdatedAt = big.NewInt(1 << 1)
+)
+
+type SavingsBasis struct {
+	// The window, 14 days
+	Days int `json:"days" url:"days"`
+	// The end of the latest hour checked; null before any
+	UpdatedAt *time.Time `json:"updated_at,omitempty" url:"updated_at,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	kind           string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (s *SavingsBasis) GetDays() int {
+	if s == nil {
+		return 0
+	}
+	return s.Days
+}
+
+func (s *SavingsBasis) GetUpdatedAt() *time.Time {
+	if s == nil {
+		return nil
+	}
+	return s.UpdatedAt
+}
+
+func (s *SavingsBasis) Kind() string {
+	return s.kind
+}
+
+func (s *SavingsBasis) GetExtraProperties() map[string]interface{} {
+	if s == nil {
+		return nil
+	}
+	return s.extraProperties
+}
+
+func (s *SavingsBasis) require(field *big.Int) {
+	if s.explicitFields == nil {
+		s.explicitFields = big.NewInt(0)
+	}
+	s.explicitFields.Or(s.explicitFields, field)
+}
+
+// SetDays sets the Days field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SavingsBasis) SetDays(days int) {
+	s.Days = days
+	s.require(savingsBasisFieldDays)
+}
+
+// SetUpdatedAt sets the UpdatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SavingsBasis) SetUpdatedAt(updatedAt *time.Time) {
+	s.UpdatedAt = updatedAt
+	s.require(savingsBasisFieldUpdatedAt)
+}
+
+func (s *SavingsBasis) UnmarshalJSON(data []byte) error {
+	type embed SavingsBasis
+	var unmarshaler = struct {
+		embed
+		UpdatedAt *internal.DateTime `json:"updated_at,omitempty"`
+		Kind      string             `json:"kind"`
+	}{
+		embed: embed(*s),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*s = SavingsBasis(unmarshaler.embed)
+	s.UpdatedAt = unmarshaler.UpdatedAt.TimePtr()
+	if unmarshaler.Kind != "hourly_checks" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", s, "hourly_checks", unmarshaler.Kind)
+	}
+	s.kind = unmarshaler.Kind
+	extraProperties, err := internal.ExtractExtraProperties(data, *s, "kind")
+	if err != nil {
+		return err
+	}
+	s.extraProperties = extraProperties
+	s.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (s *SavingsBasis) MarshalJSON() ([]byte, error) {
+	type embed SavingsBasis
+	var marshaler = struct {
+		embed
+		UpdatedAt *internal.DateTime `json:"updated_at,omitempty"`
+		Kind      string             `json:"kind"`
+	}{
+		embed:     embed(*s),
+		UpdatedAt: internal.NewOptionalDateTime(s.UpdatedAt),
+		Kind:      "hourly_checks",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (s *SavingsBasis) String() string {
+	if s == nil {
+		return "<nil>"
+	}
+	if len(s.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(s); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", s)
+}
+
 // The monthly by what a recommendation changes; null for a kind with none open.
 var (
 	savingsByKindFieldWorkload = big.NewInt(1 << 0)
@@ -86224,6 +93261,108 @@ func (s *SavingsChangeRef) String() string {
 	return fmt.Sprintf("%#v", s)
 }
 
+var (
+	savingsCollectingFieldDays = big.NewInt(1 << 0)
+	savingsCollectingFieldOf   = big.NewInt(1 << 1)
+)
+
+type SavingsCollecting struct {
+	// The whole days of hourly checks the cluster has, the fewest across the fleet
+	Days int `json:"days" url:"days"`
+	// The days the rule needs, 14
+	Of int `json:"of" url:"of"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (s *SavingsCollecting) GetDays() int {
+	if s == nil {
+		return 0
+	}
+	return s.Days
+}
+
+func (s *SavingsCollecting) GetOf() int {
+	if s == nil {
+		return 0
+	}
+	return s.Of
+}
+
+func (s *SavingsCollecting) GetExtraProperties() map[string]interface{} {
+	if s == nil {
+		return nil
+	}
+	return s.extraProperties
+}
+
+func (s *SavingsCollecting) require(field *big.Int) {
+	if s.explicitFields == nil {
+		s.explicitFields = big.NewInt(0)
+	}
+	s.explicitFields.Or(s.explicitFields, field)
+}
+
+// SetDays sets the Days field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SavingsCollecting) SetDays(days int) {
+	s.Days = days
+	s.require(savingsCollectingFieldDays)
+}
+
+// SetOf sets the Of field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SavingsCollecting) SetOf(of int) {
+	s.Of = of
+	s.require(savingsCollectingFieldOf)
+}
+
+func (s *SavingsCollecting) UnmarshalJSON(data []byte) error {
+	type unmarshaler SavingsCollecting
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*s = SavingsCollecting(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *s)
+	if err != nil {
+		return err
+	}
+	s.extraProperties = extraProperties
+	s.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (s *SavingsCollecting) MarshalJSON() ([]byte, error) {
+	type embed SavingsCollecting
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*s),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (s *SavingsCollecting) String() string {
+	if s == nil {
+		return "<nil>"
+	}
+	if len(s.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(s); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", s)
+}
+
 // One change that saves money now. The fields a section does not use are null.
 var (
 	savingsItemFieldID                 = big.NewInt(1 << 0)
@@ -86243,24 +93382,27 @@ var (
 	savingsItemFieldReplicas           = big.NewInt(1 << 14)
 	savingsItemFieldReadyReplicas      = big.NewInt(1 << 15)
 	savingsItemFieldZeroReadySince     = big.NewInt(1 << 16)
-	savingsItemFieldPdbs               = big.NewInt(1 << 17)
-	savingsItemFieldScaler             = big.NewInt(1 << 18)
-	savingsItemFieldFrees              = big.NewInt(1 << 19)
-	savingsItemFieldCommand            = big.NewInt(1 << 20)
-	savingsItemFieldYaml               = big.NewInt(1 << 21)
-	savingsItemFieldNode               = big.NewInt(1 << 22)
-	savingsItemFieldNodePool           = big.NewInt(1 << 23)
-	savingsItemFieldInstanceType       = big.NewInt(1 << 24)
-	savingsItemFieldCapacityType       = big.NewInt(1 << 25)
-	savingsItemFieldZone               = big.NewInt(1 << 26)
-	savingsItemFieldNodeMonthlyCost    = big.NewInt(1 << 27)
-	savingsItemFieldNodeMonthlyCostNet = big.NewInt(1 << 28)
-	savingsItemFieldChanges            = big.NewInt(1 << 29)
-	savingsItemFieldCapacityBytes      = big.NewInt(1 << 30)
-	savingsItemFieldStorageClass       = big.NewInt(1 << 31)
-	savingsItemFieldReclaimPolicy      = big.NewInt(1 << 32)
-	savingsItemFieldCreatedAt          = big.NewInt(1 << 33)
-	savingsItemFieldUnpricedReason     = big.NewInt(1 << 34)
+	savingsItemFieldEphemeral          = big.NewInt(1 << 17)
+	savingsItemFieldPdbs               = big.NewInt(1 << 18)
+	savingsItemFieldScaler             = big.NewInt(1 << 19)
+	savingsItemFieldFrees              = big.NewInt(1 << 20)
+	savingsItemFieldCommand            = big.NewInt(1 << 21)
+	savingsItemFieldYaml               = big.NewInt(1 << 22)
+	savingsItemFieldNode               = big.NewInt(1 << 23)
+	savingsItemFieldNodePool           = big.NewInt(1 << 24)
+	savingsItemFieldNodeGroup          = big.NewInt(1 << 25)
+	savingsItemFieldNodes              = big.NewInt(1 << 26)
+	savingsItemFieldInstanceType       = big.NewInt(1 << 27)
+	savingsItemFieldCapacityType       = big.NewInt(1 << 28)
+	savingsItemFieldZone               = big.NewInt(1 << 29)
+	savingsItemFieldNodeMonthlyCost    = big.NewInt(1 << 30)
+	savingsItemFieldNodeMonthlyCostNet = big.NewInt(1 << 31)
+	savingsItemFieldChanges            = big.NewInt(1 << 32)
+	savingsItemFieldCapacityBytes      = big.NewInt(1 << 33)
+	savingsItemFieldStorageClass       = big.NewInt(1 << 34)
+	savingsItemFieldReclaimPolicy      = big.NewInt(1 << 35)
+	savingsItemFieldCreatedAt          = big.NewInt(1 << 36)
+	savingsItemFieldUnpricedReason     = big.NewInt(1 << 37)
 )
 
 type SavingsItem struct {
@@ -86290,18 +93432,23 @@ type SavingsItem struct {
 	Replicas      *int `json:"replicas,omitempty" url:"replicas,omitempty"`
 	ReadyReplicas *int `json:"ready_replicas,omitempty" url:"ready_replicas,omitempty"`
 	// scale_to_zero: since when none has been ready
-	ZeroReadySince *time.Time      `json:"zero_ready_since,omitempty" url:"zero_ready_since,omitempty"`
-	Pdbs           []*BlockingPdb  `json:"pdbs,omitempty" url:"pdbs,omitempty"`
-	Scaler         *WorkloadScaler `json:"scaler,omitempty" url:"scaler,omitempty"`
-	// scale_to_zero: the nodes only it holds that would go now, whose cost its monthly carries in place of its pods on them
+	ZeroReadySince *time.Time `json:"zero_ready_since,omitempty" url:"zero_ready_since,omitempty"`
+	// scale_to_zero, read live: whether it is a pull-request or branch environment, which the Reliability list leaves out unless asked to include them; null on a published recommendation
+	Ephemeral *bool           `json:"ephemeral,omitempty" url:"ephemeral,omitempty"`
+	Pdbs      []*BlockingPdb  `json:"pdbs,omitempty" url:"pdbs,omitempty"`
+	Scaler    *WorkloadScaler `json:"scaler,omitempty" url:"scaler,omitempty"`
+	// scale_to_zero: the NodePools and node groups only it held, whose nodes would have gone in every hour of the last 14 days that read the cluster; its monthly carries their figure in place of its pods on their nodes now
 	Frees []*SavingsNode `json:"frees,omitempty" url:"frees,omitempty"`
 	// scale_to_zero: the kubectl line, null for a name Kubernetes refuses
 	Command *string `json:"command,omitempty" url:"command,omitempty"`
 	// scale_to_zero: the same change as a manifest fragment
 	Yaml *string `json:"yaml,omitempty" url:"yaml,omitempty"`
-	// nodes: the node, for one only stopped workloads hold
-	Node            *string  `json:"node,omitempty" url:"node,omitempty"`
-	NodePool        *string  `json:"node_pool,omitempty" url:"node_pool,omitempty"`
+	// nodes: the NodePool or node group two or more stopped workloads held, whose nodes would have gone in every hour of the last 14 days that read the cluster
+	Node      *string `json:"node,omitempty" url:"node,omitempty"`
+	NodePool  *string `json:"node_pool,omitempty" url:"node_pool,omitempty"`
+	NodeGroup *string `json:"node_group,omitempty" url:"node_group,omitempty"`
+	// nodes: its nodes that would go now, by name
+	Nodes           []string `json:"nodes,omitempty" url:"nodes,omitempty"`
 	InstanceType    *string  `json:"instance_type,omitempty" url:"instance_type,omitempty"`
 	CapacityType    *string  `json:"capacity_type,omitempty" url:"capacity_type,omitempty"`
 	Zone            *string  `json:"zone,omitempty" url:"zone,omitempty"`
@@ -86317,7 +93464,7 @@ type SavingsItem struct {
 	ReclaimPolicy *string `json:"reclaim_policy,omitempty" url:"reclaim_policy,omitempty"`
 	// volumes: when the claim was made
 	CreatedAt *time.Time `json:"created_at,omitempty" url:"created_at,omitempty"`
-	// Why monthly is null, when it is
+	// Why monthly is null, on a volume: awaiting_bill while its cluster's first bill has not arrived, not_on_bill once the bill arrives and names no line for it (dashboard#1688); null when it is priced
 	UnpricedReason *string `json:"unpriced_reason,omitempty" url:"unpriced_reason,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -86446,6 +93593,13 @@ func (s *SavingsItem) GetZeroReadySince() *time.Time {
 	return s.ZeroReadySince
 }
 
+func (s *SavingsItem) GetEphemeral() *bool {
+	if s == nil {
+		return nil
+	}
+	return s.Ephemeral
+}
+
 func (s *SavingsItem) GetPdbs() []*BlockingPdb {
 	if s == nil {
 		return nil
@@ -86493,6 +93647,20 @@ func (s *SavingsItem) GetNodePool() *string {
 		return nil
 	}
 	return s.NodePool
+}
+
+func (s *SavingsItem) GetNodeGroup() *string {
+	if s == nil {
+		return nil
+	}
+	return s.NodeGroup
+}
+
+func (s *SavingsItem) GetNodes() []string {
+	if s == nil {
+		return nil
+	}
+	return s.Nodes
 }
 
 func (s *SavingsItem) GetInstanceType() *string {
@@ -86705,6 +93873,13 @@ func (s *SavingsItem) SetZeroReadySince(zeroReadySince *time.Time) {
 	s.require(savingsItemFieldZeroReadySince)
 }
 
+// SetEphemeral sets the Ephemeral field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SavingsItem) SetEphemeral(ephemeral *bool) {
+	s.Ephemeral = ephemeral
+	s.require(savingsItemFieldEphemeral)
+}
+
 // SetPdbs sets the Pdbs field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (s *SavingsItem) SetPdbs(pdbs []*BlockingPdb) {
@@ -86752,6 +93927,20 @@ func (s *SavingsItem) SetNode(node *string) {
 func (s *SavingsItem) SetNodePool(nodePool *string) {
 	s.NodePool = nodePool
 	s.require(savingsItemFieldNodePool)
+}
+
+// SetNodeGroup sets the NodeGroup field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SavingsItem) SetNodeGroup(nodeGroup *string) {
+	s.NodeGroup = nodeGroup
+	s.require(savingsItemFieldNodeGroup)
+}
+
+// SetNodes sets the Nodes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SavingsItem) SetNodes(nodes []string) {
+	s.Nodes = nodes
+	s.require(savingsItemFieldNodes)
 }
 
 // SetInstanceType sets the InstanceType field and marks it as non-optional;
@@ -86892,9 +94081,11 @@ var (
 	savingsMissingFieldAgentVersion          = big.NewInt(1 << 2)
 	savingsMissingFieldAgentNeeds            = big.NewInt(1 << 3)
 	savingsMissingFieldClustersBehind        = big.NewInt(1 << 4)
-	savingsMissingFieldVolumesOffBill        = big.NewInt(1 << 5)
-	savingsMissingFieldVolumesOffBillSince   = big.NewInt(1 << 6)
-	savingsMissingFieldStoppedUnpriced       = big.NewInt(1 << 7)
+	savingsMissingFieldClustersWithoutAgent  = big.NewInt(1 << 5)
+	savingsMissingFieldListsNotReportedSince = big.NewInt(1 << 6)
+	savingsMissingFieldVolumesOffBill        = big.NewInt(1 << 7)
+	savingsMissingFieldVolumesOffBillSince   = big.NewInt(1 << 8)
+	savingsMissingFieldStoppedUnpriced       = big.NewInt(1 << 9)
 )
 
 type SavingsMissing struct {
@@ -86906,13 +94097,17 @@ type SavingsMissing struct {
 	AgentVersion *string `json:"agent_version,omitempty" url:"agent_version,omitempty"`
 	// The agent version to upgrade to, when that cluster is behind
 	AgentNeeds *string `json:"agent_needs,omitempty" url:"agent_needs,omitempty"`
-	// The clusters whose agent is older than agent_needs would be
+	// The clusters whose agent reports a version older than agent_needs would be; none without one
 	ClustersBehind *int `json:"clusters_behind,omitempty" url:"clusters_behind,omitempty"`
+	// The clusters no agent reports a version for: never counted as behind, and not counted here (dashboard#1688)
+	ClustersWithoutAgent *int `json:"clusters_without_agent,omitempty" url:"clusters_without_agent,omitempty"`
+	// The lists the agent stopped sending, each since its last read: their stopped workloads and namespaces are not counted, and read as not reported rather than gone (dashboard#1688). The earliest across the fleet
+	ListsNotReportedSince map[string]time.Time `json:"lists_not_reported_since,omitempty" url:"lists_not_reported_since,omitempty"`
 	// Orphaned claims whose disk the bill has not named for 3 days: it no longer exists, or lives where no bill reaches, so the claim is no orphan to delete and is left out of volumes
 	VolumesOffBill *int `json:"volumes_off_bill,omitempty" url:"volumes_off_bill,omitempty"`
 	// The latest day the bill named one of those disks; null when it never named any
 	VolumesOffBillSince *time.Time `json:"volumes_off_bill_since,omitempty" url:"volumes_off_bill_since,omitempty" format:"date"`
-	// Stopped workloads left out of scale_to_zero because stopping one saves nothing: the bill priced none of their pods in the last 7 days and none alone holds a node that would go. Their pods still hold their nodes, so a node only stopped workloads hold, these among them, stays in nodes
+	// Stopped workloads left out of scale_to_zero because stopping one saves nothing: the bill priced none of their pods in the last 7 days and none alone held a NodePool or node group that counts. Their pods still hold their nodes, so a group only stopped workloads hold, these among them, can still count in nodes
 	StoppedUnpriced *int `json:"stopped_unpriced,omitempty" url:"stopped_unpriced,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -86955,6 +94150,20 @@ func (s *SavingsMissing) GetClustersBehind() *int {
 		return nil
 	}
 	return s.ClustersBehind
+}
+
+func (s *SavingsMissing) GetClustersWithoutAgent() *int {
+	if s == nil {
+		return nil
+	}
+	return s.ClustersWithoutAgent
+}
+
+func (s *SavingsMissing) GetListsNotReportedSince() map[string]time.Time {
+	if s == nil {
+		return nil
+	}
+	return s.ListsNotReportedSince
 }
 
 func (s *SavingsMissing) GetVolumesOffBill() *int {
@@ -87025,6 +94234,20 @@ func (s *SavingsMissing) SetAgentNeeds(agentNeeds *string) {
 func (s *SavingsMissing) SetClustersBehind(clustersBehind *int) {
 	s.ClustersBehind = clustersBehind
 	s.require(savingsMissingFieldClustersBehind)
+}
+
+// SetClustersWithoutAgent sets the ClustersWithoutAgent field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SavingsMissing) SetClustersWithoutAgent(clustersWithoutAgent *int) {
+	s.ClustersWithoutAgent = clustersWithoutAgent
+	s.require(savingsMissingFieldClustersWithoutAgent)
+}
+
+// SetListsNotReportedSince sets the ListsNotReportedSince field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SavingsMissing) SetListsNotReportedSince(listsNotReportedSince map[string]time.Time) {
+	s.ListsNotReportedSince = listsNotReportedSince
+	s.require(savingsMissingFieldListsNotReportedSince)
 }
 
 // SetVolumesOffBill sets the VolumesOffBill field and marks it as non-optional;
@@ -87098,25 +94321,38 @@ func (s *SavingsMissing) String() string {
 	return fmt.Sprintf("%#v", s)
 }
 
+// A NodePool or node group whose nodes would have gone in every hour of the last 14 days that read the cluster, at
+// least 300 of the 336 (levelfour-api#2226).
 var (
 	savingsNodeFieldNode               = big.NewInt(1 << 0)
 	savingsNodeFieldNodePool           = big.NewInt(1 << 1)
-	savingsNodeFieldInstanceType       = big.NewInt(1 << 2)
-	savingsNodeFieldCapacityType       = big.NewInt(1 << 3)
-	savingsNodeFieldZone               = big.NewInt(1 << 4)
-	savingsNodeFieldNodeMonthlyCost    = big.NewInt(1 << 5)
-	savingsNodeFieldNodeMonthlyCostNet = big.NewInt(1 << 6)
+	savingsNodeFieldNodeGroup          = big.NewInt(1 << 2)
+	savingsNodeFieldInstanceType       = big.NewInt(1 << 3)
+	savingsNodeFieldCapacityType       = big.NewInt(1 << 4)
+	savingsNodeFieldZone               = big.NewInt(1 << 5)
+	savingsNodeFieldNodeMonthlyCost    = big.NewInt(1 << 6)
+	savingsNodeFieldNodeMonthlyCostNet = big.NewInt(1 << 7)
+	savingsNodeFieldNodes              = big.NewInt(1 << 8)
 )
 
 type SavingsNode struct {
-	Node            string   `json:"node" url:"node"`
-	NodePool        *string  `json:"node_pool,omitempty" url:"node_pool,omitempty"`
-	InstanceType    *string  `json:"instance_type,omitempty" url:"instance_type,omitempty"`
-	CapacityType    *string  `json:"capacity_type,omitempty" url:"capacity_type,omitempty"`
-	Zone            *string  `json:"zone,omitempty" url:"zone,omitempty"`
+	// The NodePool's or node group's name
+	Node string `json:"node" url:"node"`
+	// The NodePool, empty for a node group
+	NodePool *string `json:"node_pool,omitempty" url:"node_pool,omitempty"`
+	// The node group, null for a NodePool
+	NodeGroup *string `json:"node_group,omitempty" url:"node_group,omitempty"`
+	// The instance type its nodes share now, null when they differ
+	InstanceType *string `json:"instance_type,omitempty" url:"instance_type,omitempty"`
+	// The capacity type its nodes share now, null when they differ
+	CapacityType *string `json:"capacity_type,omitempty" url:"capacity_type,omitempty"`
+	Zone         *string `json:"zone,omitempty" url:"zone,omitempty"`
+	// What it is worth a month: the lowest cost of its nodes that would go, on the bill, of the last 14 days' hours that read the cluster, made 30 days
 	NodeMonthlyCost *float64 `json:"node_monthly_cost,omitempty" url:"node_monthly_cost,omitempty"`
 	// The same after the enterprise discount and the commitments; a day rolled up before the net basis counts at its amortized cost
 	NodeMonthlyCostNet *float64 `json:"node_monthly_cost_net,omitempty" url:"node_monthly_cost_net,omitempty"`
+	// Its nodes that would go now, by name
+	Nodes []string `json:"nodes,omitempty" url:"nodes,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -87137,6 +94373,13 @@ func (s *SavingsNode) GetNodePool() *string {
 		return nil
 	}
 	return s.NodePool
+}
+
+func (s *SavingsNode) GetNodeGroup() *string {
+	if s == nil {
+		return nil
+	}
+	return s.NodeGroup
 }
 
 func (s *SavingsNode) GetInstanceType() *string {
@@ -87174,6 +94417,13 @@ func (s *SavingsNode) GetNodeMonthlyCostNet() *float64 {
 	return s.NodeMonthlyCostNet
 }
 
+func (s *SavingsNode) GetNodes() []string {
+	if s == nil {
+		return nil
+	}
+	return s.Nodes
+}
+
 func (s *SavingsNode) GetExtraProperties() map[string]interface{} {
 	if s == nil {
 		return nil
@@ -87200,6 +94450,13 @@ func (s *SavingsNode) SetNode(node string) {
 func (s *SavingsNode) SetNodePool(nodePool *string) {
 	s.NodePool = nodePool
 	s.require(savingsNodeFieldNodePool)
+}
+
+// SetNodeGroup sets the NodeGroup field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SavingsNode) SetNodeGroup(nodeGroup *string) {
+	s.NodeGroup = nodeGroup
+	s.require(savingsNodeFieldNodeGroup)
 }
 
 // SetInstanceType sets the InstanceType field and marks it as non-optional;
@@ -87235,6 +94492,13 @@ func (s *SavingsNode) SetNodeMonthlyCost(nodeMonthlyCost *float64) {
 func (s *SavingsNode) SetNodeMonthlyCostNet(nodeMonthlyCostNet *float64) {
 	s.NodeMonthlyCostNet = nodeMonthlyCostNet
 	s.require(savingsNodeFieldNodeMonthlyCostNet)
+}
+
+// SetNodes sets the Nodes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SavingsNode) SetNodes(nodes []string) {
+	s.Nodes = nodes
+	s.require(savingsNodeFieldNodes)
 }
 
 func (s *SavingsNode) UnmarshalJSON(data []byte) error {
@@ -87287,6 +94551,8 @@ var (
 	savingsNowFieldTotals         = big.NewInt(1 << 4)
 	savingsNowFieldMissing        = big.NewInt(1 << 5)
 	savingsNowFieldSections       = big.NewInt(1 << 6)
+	savingsNowFieldBillStatus     = big.NewInt(1 << 7)
+	savingsNowFieldBillExpectedBy = big.NewInt(1 << 8)
 )
 
 type SavingsNow struct {
@@ -87303,6 +94569,10 @@ type SavingsNow struct {
 	Missing *SavingsMissing `json:"missing" url:"missing"`
 	// rightsizing, scale_to_zero, nodes and volumes, in that order
 	Sections []*SavingsSection `json:"sections" url:"sections"`
+	// As the cluster's own read rules it (bill_status.bill_status), and fleet_bill_status for the fleet: whether the bill priced the window, or is on its way, or none comes (dashboard#1688)
+	BillStatus *SavingsNowBillStatus `json:"bill_status,omitempty" url:"bill_status,omitempty"`
+	// While awaiting_bill, the day the bill should price it
+	BillExpectedBy *time.Time `json:"bill_expected_by,omitempty" url:"bill_expected_by,omitempty" format:"date"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -87358,6 +94628,20 @@ func (s *SavingsNow) GetSections() []*SavingsSection {
 		return nil
 	}
 	return s.Sections
+}
+
+func (s *SavingsNow) GetBillStatus() *SavingsNowBillStatus {
+	if s == nil {
+		return nil
+	}
+	return s.BillStatus
+}
+
+func (s *SavingsNow) GetBillExpectedBy() *time.Time {
+	if s == nil {
+		return nil
+	}
+	return s.BillExpectedBy
 }
 
 func (s *SavingsNow) GetExtraProperties() map[string]interface{} {
@@ -87423,11 +94707,26 @@ func (s *SavingsNow) SetSections(sections []*SavingsSection) {
 	s.require(savingsNowFieldSections)
 }
 
+// SetBillStatus sets the BillStatus field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SavingsNow) SetBillStatus(billStatus *SavingsNowBillStatus) {
+	s.BillStatus = billStatus
+	s.require(savingsNowFieldBillStatus)
+}
+
+// SetBillExpectedBy sets the BillExpectedBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SavingsNow) SetBillExpectedBy(billExpectedBy *time.Time) {
+	s.BillExpectedBy = billExpectedBy
+	s.require(savingsNowFieldBillExpectedBy)
+}
+
 func (s *SavingsNow) UnmarshalJSON(data []byte) error {
 	type embed SavingsNow
 	var unmarshaler = struct {
 		embed
-		AsOf *internal.DateTime `json:"as_of,omitempty"`
+		AsOf           *internal.DateTime `json:"as_of,omitempty"`
+		BillExpectedBy *internal.Date     `json:"bill_expected_by,omitempty"`
 	}{
 		embed: embed(*s),
 	}
@@ -87436,6 +94735,7 @@ func (s *SavingsNow) UnmarshalJSON(data []byte) error {
 	}
 	*s = SavingsNow(unmarshaler.embed)
 	s.AsOf = unmarshaler.AsOf.TimePtr()
+	s.BillExpectedBy = unmarshaler.BillExpectedBy.TimePtr()
 	extraProperties, err := internal.ExtractExtraProperties(data, *s)
 	if err != nil {
 		return err
@@ -87449,10 +94749,12 @@ func (s *SavingsNow) MarshalJSON() ([]byte, error) {
 	type embed SavingsNow
 	var marshaler = struct {
 		embed
-		AsOf *internal.DateTime `json:"as_of,omitempty"`
+		AsOf           *internal.DateTime `json:"as_of,omitempty"`
+		BillExpectedBy *internal.Date     `json:"bill_expected_by,omitempty"`
 	}{
-		embed: embed(*s),
-		AsOf:  internal.NewOptionalDateTime(s.AsOf),
+		embed:          embed(*s),
+		AsOf:           internal.NewOptionalDateTime(s.AsOf),
+		BillExpectedBy: internal.NewOptionalDate(s.BillExpectedBy),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
 	return json.Marshal(explicitMarshaler)
@@ -87471,6 +94773,32 @@ func (s *SavingsNow) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", s)
+}
+
+// As the cluster's own read rules it (bill_status.bill_status), and fleet_bill_status for the fleet: whether the bill priced the window, or is on its way, or none comes (dashboard#1688)
+type SavingsNowBillStatus string
+
+const (
+	SavingsNowBillStatusPriced       SavingsNowBillStatus = "priced"
+	SavingsNowBillStatusAwaitingBill SavingsNowBillStatus = "awaiting_bill"
+	SavingsNowBillStatusNoAccount    SavingsNowBillStatus = "no_account"
+)
+
+func NewSavingsNowBillStatusFromString(s string) (SavingsNowBillStatus, error) {
+	switch s {
+	case "priced":
+		return SavingsNowBillStatusPriced, nil
+	case "awaiting_bill":
+		return SavingsNowBillStatusAwaitingBill, nil
+	case "no_account":
+		return SavingsNowBillStatusNoAccount, nil
+	}
+	var t SavingsNowBillStatus
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (s SavingsNowBillStatus) Ptr() *SavingsNowBillStatus {
+	return &s
 }
 
 type SavingsNowCostBaseCoversItem string
@@ -87714,9 +95042,11 @@ func (s *SavingsRequestMove) String() string {
 }
 
 var (
-	savingsSectionFieldKind   = big.NewInt(1 << 0)
-	savingsSectionFieldTotals = big.NewInt(1 << 1)
-	savingsSectionFieldItems  = big.NewInt(1 << 2)
+	savingsSectionFieldKind       = big.NewInt(1 << 0)
+	savingsSectionFieldTotals     = big.NewInt(1 << 1)
+	savingsSectionFieldItems      = big.NewInt(1 << 2)
+	savingsSectionFieldBasis      = big.NewInt(1 << 3)
+	savingsSectionFieldCollecting = big.NewInt(1 << 4)
 )
 
 type SavingsSection struct {
@@ -87724,6 +95054,10 @@ type SavingsSection struct {
 	Totals *SavingsTotals     `json:"totals" url:"totals"`
 	// Its items, the ones that save the most first, up to limit
 	Items []*SavingsItem `json:"items" url:"items"`
+	// nodes: what its NodePools and node groups rest on
+	Basis *SavingsBasis `json:"basis,omitempty" url:"basis,omitempty"`
+	// nodes: set while a cluster has fewer than 14 days of hourly checks; no NodePool or node group counts then, and the totals leave them out
+	Collecting *SavingsCollecting `json:"collecting,omitempty" url:"collecting,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -87751,6 +95085,20 @@ func (s *SavingsSection) GetItems() []*SavingsItem {
 		return nil
 	}
 	return s.Items
+}
+
+func (s *SavingsSection) GetBasis() *SavingsBasis {
+	if s == nil {
+		return nil
+	}
+	return s.Basis
+}
+
+func (s *SavingsSection) GetCollecting() *SavingsCollecting {
+	if s == nil {
+		return nil
+	}
+	return s.Collecting
 }
 
 func (s *SavingsSection) GetExtraProperties() map[string]interface{} {
@@ -87786,6 +95134,20 @@ func (s *SavingsSection) SetTotals(totals *SavingsTotals) {
 func (s *SavingsSection) SetItems(items []*SavingsItem) {
 	s.Items = items
 	s.require(savingsSectionFieldItems)
+}
+
+// SetBasis sets the Basis field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SavingsSection) SetBasis(basis *SavingsBasis) {
+	s.Basis = basis
+	s.require(savingsSectionFieldBasis)
+}
+
+// SetCollecting sets the Collecting field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SavingsSection) SetCollecting(collecting *SavingsCollecting) {
+	s.Collecting = collecting
+	s.require(savingsSectionFieldCollecting)
 }
 
 func (s *SavingsSection) UnmarshalJSON(data []byte) error {
@@ -89224,7 +96586,7 @@ var (
 )
 
 type SetWorkloadAutomationRequest struct {
-	// off takes the workload out of its namespace's rightsizing
+	// off takes the workload out of its namespace's automation
 	Mode SetWorkloadAutomationRequestMode `json:"mode" url:"mode"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -89304,7 +96666,7 @@ func (s *SetWorkloadAutomationRequest) String() string {
 	return fmt.Sprintf("%#v", s)
 }
 
-// off takes the workload out of its namespace's rightsizing
+// off takes the workload out of its namespace's automation
 type SetWorkloadAutomationRequestMode string
 
 const (
@@ -100636,6 +107998,7 @@ func (u UnmonitoredClusterSource) Ptr() *UnmonitoredClusterSource {
 var (
 	unpricedFindingsFieldCount       = big.NewInt(1 << 0)
 	unpricedFindingsFieldCountByKind = big.NewInt(1 << 1)
+	unpricedFindingsFieldReason      = big.NewInt(1 << 2)
 )
 
 type UnpricedFindings struct {
@@ -100643,10 +108006,11 @@ type UnpricedFindings struct {
 	Count int `json:"count" url:"count"`
 	// How many of each kind; they add up to count
 	CountByKind *OtherSavingsByKind `json:"count_by_kind" url:"count_by_kind"`
+	// not_on_bill: the bill names no line for the claim's volume while it prices the cluster's other claims, so the disk may be deleted under a claim still Bound, or billed to an account LevelFour does not read
+	Reason string `json:"reason" url:"reason"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
-	reason         string
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
@@ -100666,8 +108030,11 @@ func (u *UnpricedFindings) GetCountByKind() *OtherSavingsByKind {
 	return u.CountByKind
 }
 
-func (u *UnpricedFindings) Reason() string {
-	return u.reason
+func (u *UnpricedFindings) GetReason() string {
+	if u == nil {
+		return ""
+	}
+	return u.Reason
 }
 
 func (u *UnpricedFindings) GetExtraProperties() map[string]interface{} {
@@ -100698,23 +108065,21 @@ func (u *UnpricedFindings) SetCountByKind(countByKind *OtherSavingsByKind) {
 	u.require(unpricedFindingsFieldCountByKind)
 }
 
+// SetReason sets the Reason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UnpricedFindings) SetReason(reason string) {
+	u.Reason = reason
+	u.require(unpricedFindingsFieldReason)
+}
+
 func (u *UnpricedFindings) UnmarshalJSON(data []byte) error {
-	type embed UnpricedFindings
-	var unmarshaler = struct {
-		embed
-		Reason string `json:"reason"`
-	}{
-		embed: embed(*u),
-	}
-	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+	type unmarshaler UnpricedFindings
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
 		return err
 	}
-	*u = UnpricedFindings(unmarshaler.embed)
-	if unmarshaler.Reason != "not_on_bill" {
-		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", u, "not_on_bill", unmarshaler.Reason)
-	}
-	u.reason = unmarshaler.Reason
-	extraProperties, err := internal.ExtractExtraProperties(data, *u, "reason")
+	*u = UnpricedFindings(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *u)
 	if err != nil {
 		return err
 	}
@@ -100727,10 +108092,8 @@ func (u *UnpricedFindings) MarshalJSON() ([]byte, error) {
 	type embed UnpricedFindings
 	var marshaler = struct {
 		embed
-		Reason string `json:"reason"`
 	}{
-		embed:  embed(*u),
-		Reason: "not_on_bill",
+		embed: embed(*u),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
 	return json.Marshal(explicitMarshaler)
@@ -104744,6 +112107,13 @@ func (v *VolumeItem) GetCostUnknownReason() *VolumeItemCostUnknownReason {
 		return nil
 	}
 	return v.CostUnknownReason
+}
+
+func (v *VolumeItem) GetUnpricedReason() *string {
+	if v == nil {
+		return nil
+	}
+	return v.UnpricedReason
 }
 
 func (v *VolumeItem) GetLastBilledOn() *time.Time {
@@ -108798,7 +116168,7 @@ type WorkloadItem struct {
 	// The label_columns asked for, null where the row has no such label
 	LabelValues     map[string]*string          `json:"label_values" url:"label_values"`
 	Recommendations WorkloadItemRecommendations `json:"recommendations" url:"recommendations"`
-	// Why it has no published recommendation, the first that applies (levelfour-api#2201): published, one is on the savings list; namespace_system, a system namespace, never recommended; sized_by_other, another tool sizes its containers and would undo a recommendation (sized_by says which); in_review, the worker raised a candidate no operator published yet; namespace_off_by_label, the cluster's levelfour.ai/recommendations=disabled label on its namespace; namespace_off, its namespace's recommendations are off; workload_off, the label on the workload itself; learning, the worker has less than 7 days of its usage in the last 15 (learning_days_left); usage_above_request, every container's p95 over the window passes each request it has, so a cut is not the move; held, the rightsizing target holds it back (recommendation_held_reason); nothing_to_change, no request it holds is over-provisioned; none, none of these is known
+	// Why it has no published recommendation, the first that applies (levelfour-api#2201): published, one is on the savings list; namespace_system, a system namespace, never recommended; sized_by_other, another tool sizes its containers and would undo a recommendation (sized_by says which); in_review, the worker raised a candidate no operator published yet; namespace_off_by_label, the cluster's levelfour.ai/recommendations=disabled label on its namespace; namespace_not_reported, the agent sends no row for its namespace, so whether recommendations are on there is not known (dashboard#1688); namespace_off, its namespace's recommendations are off; workload_off, the label on the workload itself; usage_missing, the agent sends no usage for it at all, so the worker cannot size it, never learning (dashboard#1688); learning, the worker has less than 7 days of its usage in the last 15 (learning_days_left); usage_above_request, every container's p95 over the window passes each request it has, so a cut is not the move; held, the rightsizing target holds it back (recommendation_held_reason); nothing_to_change, no request it holds is over-provisioned; none, none of these is known
 	RecommendationState *WorkloadItemRecommendationState `json:"recommendation_state,omitempty" url:"recommendation_state,omitempty"`
 	// The whole days of usage the worker still needs, when recommendation_state is learning
 	LearningDaysLeft *int `json:"learning_days_left,omitempty" url:"learning_days_left,omitempty"`
@@ -109897,18 +117267,20 @@ func (w WorkloadItemRecommendationHeldReason) Ptr() *WorkloadItemRecommendationH
 type WorkloadItemRecommendationState string
 
 const (
-	WorkloadItemRecommendationStatePublished           WorkloadItemRecommendationState = "published"
-	WorkloadItemRecommendationStateNamespaceSystem     WorkloadItemRecommendationState = "namespace_system"
-	WorkloadItemRecommendationStateSizedByOther        WorkloadItemRecommendationState = "sized_by_other"
-	WorkloadItemRecommendationStateInReview            WorkloadItemRecommendationState = "in_review"
-	WorkloadItemRecommendationStateNamespaceOffByLabel WorkloadItemRecommendationState = "namespace_off_by_label"
-	WorkloadItemRecommendationStateNamespaceOff        WorkloadItemRecommendationState = "namespace_off"
-	WorkloadItemRecommendationStateWorkloadOff         WorkloadItemRecommendationState = "workload_off"
-	WorkloadItemRecommendationStateLearning            WorkloadItemRecommendationState = "learning"
-	WorkloadItemRecommendationStateUsageAboveRequest   WorkloadItemRecommendationState = "usage_above_request"
-	WorkloadItemRecommendationStateHeld                WorkloadItemRecommendationState = "held"
-	WorkloadItemRecommendationStateNothingToChange     WorkloadItemRecommendationState = "nothing_to_change"
-	WorkloadItemRecommendationStateNone                WorkloadItemRecommendationState = "none"
+	WorkloadItemRecommendationStatePublished            WorkloadItemRecommendationState = "published"
+	WorkloadItemRecommendationStateNamespaceSystem      WorkloadItemRecommendationState = "namespace_system"
+	WorkloadItemRecommendationStateSizedByOther         WorkloadItemRecommendationState = "sized_by_other"
+	WorkloadItemRecommendationStateInReview             WorkloadItemRecommendationState = "in_review"
+	WorkloadItemRecommendationStateNamespaceOffByLabel  WorkloadItemRecommendationState = "namespace_off_by_label"
+	WorkloadItemRecommendationStateNamespaceNotReported WorkloadItemRecommendationState = "namespace_not_reported"
+	WorkloadItemRecommendationStateNamespaceOff         WorkloadItemRecommendationState = "namespace_off"
+	WorkloadItemRecommendationStateWorkloadOff          WorkloadItemRecommendationState = "workload_off"
+	WorkloadItemRecommendationStateUsageMissing         WorkloadItemRecommendationState = "usage_missing"
+	WorkloadItemRecommendationStateLearning             WorkloadItemRecommendationState = "learning"
+	WorkloadItemRecommendationStateUsageAboveRequest    WorkloadItemRecommendationState = "usage_above_request"
+	WorkloadItemRecommendationStateHeld                 WorkloadItemRecommendationState = "held"
+	WorkloadItemRecommendationStateNothingToChange      WorkloadItemRecommendationState = "nothing_to_change"
+	WorkloadItemRecommendationStateNone                 WorkloadItemRecommendationState = "none"
 )
 
 func NewWorkloadItemRecommendationStateFromString(s string) (WorkloadItemRecommendationState, error) {
@@ -109923,10 +117295,14 @@ func NewWorkloadItemRecommendationStateFromString(s string) (WorkloadItemRecomme
 		return WorkloadItemRecommendationStateInReview, nil
 	case "namespace_off_by_label":
 		return WorkloadItemRecommendationStateNamespaceOffByLabel, nil
+	case "namespace_not_reported":
+		return WorkloadItemRecommendationStateNamespaceNotReported, nil
 	case "namespace_off":
 		return WorkloadItemRecommendationStateNamespaceOff, nil
 	case "workload_off":
 		return WorkloadItemRecommendationStateWorkloadOff, nil
+	case "usage_missing":
+		return WorkloadItemRecommendationStateUsageMissing, nil
 	case "learning":
 		return WorkloadItemRecommendationStateLearning, nil
 	case "usage_above_request":
@@ -110564,7 +117940,7 @@ type WorkloadListItem struct {
 	// The label_columns asked for, null where the row has no such label
 	LabelValues     map[string]*string              `json:"label_values" url:"label_values"`
 	Recommendations WorkloadListItemRecommendations `json:"recommendations" url:"recommendations"`
-	// Why it has no published recommendation, the first that applies (levelfour-api#2201): published, one is on the savings list; namespace_system, a system namespace, never recommended; sized_by_other, another tool sizes its containers and would undo a recommendation (sized_by says which); in_review, the worker raised a candidate no operator published yet; namespace_off_by_label, the cluster's levelfour.ai/recommendations=disabled label on its namespace; namespace_off, its namespace's recommendations are off; workload_off, the label on the workload itself; learning, the worker has less than 7 days of its usage in the last 15 (learning_days_left); usage_above_request, every container's p95 over the window passes each request it has, so a cut is not the move; held, the rightsizing target holds it back (recommendation_held_reason); nothing_to_change, no request it holds is over-provisioned; none, none of these is known
+	// Why it has no published recommendation, the first that applies (levelfour-api#2201): published, one is on the savings list; namespace_system, a system namespace, never recommended; sized_by_other, another tool sizes its containers and would undo a recommendation (sized_by says which); in_review, the worker raised a candidate no operator published yet; namespace_off_by_label, the cluster's levelfour.ai/recommendations=disabled label on its namespace; namespace_not_reported, the agent sends no row for its namespace, so whether recommendations are on there is not known (dashboard#1688); namespace_off, its namespace's recommendations are off; workload_off, the label on the workload itself; usage_missing, the agent sends no usage for it at all, so the worker cannot size it, never learning (dashboard#1688); learning, the worker has less than 7 days of its usage in the last 15 (learning_days_left); usage_above_request, every container's p95 over the window passes each request it has, so a cut is not the move; held, the rightsizing target holds it back (recommendation_held_reason); nothing_to_change, no request it holds is over-provisioned; none, none of these is known
 	RecommendationState *WorkloadListItemRecommendationState `json:"recommendation_state,omitempty" url:"recommendation_state,omitempty"`
 	// The whole days of usage the worker still needs, when recommendation_state is learning
 	LearningDaysLeft *int `json:"learning_days_left,omitempty" url:"learning_days_left,omitempty"`
@@ -111679,18 +119055,20 @@ func (w WorkloadListItemRecommendationHeldReason) Ptr() *WorkloadListItemRecomme
 type WorkloadListItemRecommendationState string
 
 const (
-	WorkloadListItemRecommendationStatePublished           WorkloadListItemRecommendationState = "published"
-	WorkloadListItemRecommendationStateNamespaceSystem     WorkloadListItemRecommendationState = "namespace_system"
-	WorkloadListItemRecommendationStateSizedByOther        WorkloadListItemRecommendationState = "sized_by_other"
-	WorkloadListItemRecommendationStateInReview            WorkloadListItemRecommendationState = "in_review"
-	WorkloadListItemRecommendationStateNamespaceOffByLabel WorkloadListItemRecommendationState = "namespace_off_by_label"
-	WorkloadListItemRecommendationStateNamespaceOff        WorkloadListItemRecommendationState = "namespace_off"
-	WorkloadListItemRecommendationStateWorkloadOff         WorkloadListItemRecommendationState = "workload_off"
-	WorkloadListItemRecommendationStateLearning            WorkloadListItemRecommendationState = "learning"
-	WorkloadListItemRecommendationStateUsageAboveRequest   WorkloadListItemRecommendationState = "usage_above_request"
-	WorkloadListItemRecommendationStateHeld                WorkloadListItemRecommendationState = "held"
-	WorkloadListItemRecommendationStateNothingToChange     WorkloadListItemRecommendationState = "nothing_to_change"
-	WorkloadListItemRecommendationStateNone                WorkloadListItemRecommendationState = "none"
+	WorkloadListItemRecommendationStatePublished            WorkloadListItemRecommendationState = "published"
+	WorkloadListItemRecommendationStateNamespaceSystem      WorkloadListItemRecommendationState = "namespace_system"
+	WorkloadListItemRecommendationStateSizedByOther         WorkloadListItemRecommendationState = "sized_by_other"
+	WorkloadListItemRecommendationStateInReview             WorkloadListItemRecommendationState = "in_review"
+	WorkloadListItemRecommendationStateNamespaceOffByLabel  WorkloadListItemRecommendationState = "namespace_off_by_label"
+	WorkloadListItemRecommendationStateNamespaceNotReported WorkloadListItemRecommendationState = "namespace_not_reported"
+	WorkloadListItemRecommendationStateNamespaceOff         WorkloadListItemRecommendationState = "namespace_off"
+	WorkloadListItemRecommendationStateWorkloadOff          WorkloadListItemRecommendationState = "workload_off"
+	WorkloadListItemRecommendationStateUsageMissing         WorkloadListItemRecommendationState = "usage_missing"
+	WorkloadListItemRecommendationStateLearning             WorkloadListItemRecommendationState = "learning"
+	WorkloadListItemRecommendationStateUsageAboveRequest    WorkloadListItemRecommendationState = "usage_above_request"
+	WorkloadListItemRecommendationStateHeld                 WorkloadListItemRecommendationState = "held"
+	WorkloadListItemRecommendationStateNothingToChange      WorkloadListItemRecommendationState = "nothing_to_change"
+	WorkloadListItemRecommendationStateNone                 WorkloadListItemRecommendationState = "none"
 )
 
 func NewWorkloadListItemRecommendationStateFromString(s string) (WorkloadListItemRecommendationState, error) {
@@ -111705,10 +119083,14 @@ func NewWorkloadListItemRecommendationStateFromString(s string) (WorkloadListIte
 		return WorkloadListItemRecommendationStateInReview, nil
 	case "namespace_off_by_label":
 		return WorkloadListItemRecommendationStateNamespaceOffByLabel, nil
+	case "namespace_not_reported":
+		return WorkloadListItemRecommendationStateNamespaceNotReported, nil
 	case "namespace_off":
 		return WorkloadListItemRecommendationStateNamespaceOff, nil
 	case "workload_off":
 		return WorkloadListItemRecommendationStateWorkloadOff, nil
+	case "usage_missing":
+		return WorkloadListItemRecommendationStateUsageMissing, nil
 	case "learning":
 		return WorkloadListItemRecommendationStateLearning, nil
 	case "usage_above_request":

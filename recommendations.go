@@ -136,14 +136,17 @@ func (s *SavingsDecisionRequest) MarshalJSON() ([]byte, error) {
 
 var (
 	getProviderOverviewRecommendationsRequestFieldService       = big.NewInt(1 << 0)
-	getProviderOverviewRecommendationsRequestFieldClusterID     = big.NewInt(1 << 1)
-	getProviderOverviewRecommendationsRequestFieldTargetKind    = big.NewInt(1 << 2)
-	getProviderOverviewRecommendationsRequestFieldTargetKindNot = big.NewInt(1 << 3)
+	getProviderOverviewRecommendationsRequestFieldServiceNot    = big.NewInt(1 << 1)
+	getProviderOverviewRecommendationsRequestFieldClusterID     = big.NewInt(1 << 2)
+	getProviderOverviewRecommendationsRequestFieldTargetKind    = big.NewInt(1 << 3)
+	getProviderOverviewRecommendationsRequestFieldTargetKindNot = big.NewInt(1 << 4)
 )
 
 type GetProviderOverviewRecommendationsRequest struct {
 	// Keep the savings of these services (e.g. Kubernetes). total_spend and the saved history stay the provider's
 	Service []string `json:"-" url:"service,omitempty"`
+	// Leave out the savings of these services, as the main Savings menu's cloud box leaves out Kubernetes, which its own box reads from /k8s/savings (dashboard#1696). total_spend and the saved history stay the provider's
+	ServiceNot []string `json:"-" url:"service_not,omitempty"`
 	// Keep the Kubernetes savings of these clusters, by k8s cluster id - can be repeated
 	ClusterID []string `json:"-" url:"cluster_id,omitempty"`
 	// Keep the Kubernetes savings that change one of these: container (a container's requests or limits), workload, NodePool, NodeGroup or PersistentVolumeClaim. A row that names a container counts as container - can be repeated
@@ -167,6 +170,13 @@ func (g *GetProviderOverviewRecommendationsRequest) require(field *big.Int) {
 func (g *GetProviderOverviewRecommendationsRequest) SetService(service []string) {
 	g.Service = service
 	g.require(getProviderOverviewRecommendationsRequestFieldService)
+}
+
+// SetServiceNot sets the ServiceNot field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetProviderOverviewRecommendationsRequest) SetServiceNot(serviceNot []string) {
+	g.ServiceNot = serviceNot
+	g.require(getProviderOverviewRecommendationsRequestFieldServiceNot)
 }
 
 // SetClusterID sets the ClusterID field and marks it as non-optional;
@@ -2992,30 +3002,31 @@ var (
 	providerBreakdownItemFieldClusterID              = big.NewInt(1 << 6)
 	providerBreakdownItemFieldClusterName            = big.NewInt(1 << 7)
 	providerBreakdownItemFieldMonthlySavings         = big.NewInt(1 << 8)
-	providerBreakdownItemFieldSavingsPercentage      = big.NewInt(1 << 9)
-	providerBreakdownItemFieldChildrenSavings        = big.NewInt(1 << 10)
-	providerBreakdownItemFieldPriceBasis             = big.NewInt(1 << 11)
-	providerBreakdownItemFieldPriceBasisNote         = big.NewInt(1 << 12)
-	providerBreakdownItemFieldStatus                 = big.NewInt(1 << 13)
-	providerBreakdownItemFieldDisplayStatus          = big.NewInt(1 << 14)
-	providerBreakdownItemFieldActions                = big.NewInt(1 << 15)
-	providerBreakdownItemFieldTermsAcceptedAt        = big.NewInt(1 << 16)
-	providerBreakdownItemFieldSavingAcceptedBy       = big.NewInt(1 << 17)
-	providerBreakdownItemFieldSavingAcceptance       = big.NewInt(1 << 18)
-	providerBreakdownItemFieldImplementationMethod   = big.NewInt(1 << 19)
-	providerBreakdownItemFieldImplementationStatus   = big.NewInt(1 << 20)
-	providerBreakdownItemFieldImplementationTags     = big.NewInt(1 << 21)
-	providerBreakdownItemFieldCreatedAt              = big.NewInt(1 << 22)
-	providerBreakdownItemFieldUpdatedAt              = big.NewInt(1 << 23)
-	providerBreakdownItemFieldGroupID                = big.NewInt(1 << 24)
-	providerBreakdownItemFieldGroupName              = big.NewInt(1 << 25)
-	providerBreakdownItemFieldLinkedTo               = big.NewInt(1 << 26)
-	providerBreakdownItemFieldExecutionRequestStatus = big.NewInt(1 << 27)
-	providerBreakdownItemFieldExecutionRequestBy     = big.NewInt(1 << 28)
-	providerBreakdownItemFieldExecutionRequestByName = big.NewInt(1 << 29)
-	providerBreakdownItemFieldExecutionRequestAt     = big.NewInt(1 << 30)
-	providerBreakdownItemFieldVirtualTags            = big.NewInt(1 << 31)
-	providerBreakdownItemFieldRiskAssessment         = big.NewInt(1 << 32)
+	providerBreakdownItemFieldMonthlySavingsNet      = big.NewInt(1 << 9)
+	providerBreakdownItemFieldSavingsPercentage      = big.NewInt(1 << 10)
+	providerBreakdownItemFieldChildrenSavings        = big.NewInt(1 << 11)
+	providerBreakdownItemFieldPriceBasis             = big.NewInt(1 << 12)
+	providerBreakdownItemFieldPriceBasisNote         = big.NewInt(1 << 13)
+	providerBreakdownItemFieldStatus                 = big.NewInt(1 << 14)
+	providerBreakdownItemFieldDisplayStatus          = big.NewInt(1 << 15)
+	providerBreakdownItemFieldActions                = big.NewInt(1 << 16)
+	providerBreakdownItemFieldTermsAcceptedAt        = big.NewInt(1 << 17)
+	providerBreakdownItemFieldSavingAcceptedBy       = big.NewInt(1 << 18)
+	providerBreakdownItemFieldSavingAcceptance       = big.NewInt(1 << 19)
+	providerBreakdownItemFieldImplementationMethod   = big.NewInt(1 << 20)
+	providerBreakdownItemFieldImplementationStatus   = big.NewInt(1 << 21)
+	providerBreakdownItemFieldImplementationTags     = big.NewInt(1 << 22)
+	providerBreakdownItemFieldCreatedAt              = big.NewInt(1 << 23)
+	providerBreakdownItemFieldUpdatedAt              = big.NewInt(1 << 24)
+	providerBreakdownItemFieldGroupID                = big.NewInt(1 << 25)
+	providerBreakdownItemFieldGroupName              = big.NewInt(1 << 26)
+	providerBreakdownItemFieldLinkedTo               = big.NewInt(1 << 27)
+	providerBreakdownItemFieldExecutionRequestStatus = big.NewInt(1 << 28)
+	providerBreakdownItemFieldExecutionRequestBy     = big.NewInt(1 << 29)
+	providerBreakdownItemFieldExecutionRequestByName = big.NewInt(1 << 30)
+	providerBreakdownItemFieldExecutionRequestAt     = big.NewInt(1 << 31)
+	providerBreakdownItemFieldVirtualTags            = big.NewInt(1 << 32)
+	providerBreakdownItemFieldRiskAssessment         = big.NewInt(1 << 33)
 )
 
 type ProviderBreakdownItem struct {
@@ -3037,6 +3048,8 @@ type ProviderBreakdownItem struct {
 	ClusterName *string `json:"cluster_name,omitempty" url:"cluster_name,omitempty"`
 	// Monthly savings amount
 	MonthlySavings float64 `json:"monthly_savings" url:"monthly_savings"`
+	// What the saving saves a month net of discounts: the worker's net for a Kubernetes saving, as GET /k8s/savings reads it, else monthly_savings. The one figure the row, the drawer and the Kubernetes tab show (dashboard#1696)
+	MonthlySavingsNet *float64 `json:"monthly_savings_net,omitempty" url:"monthly_savings_net,omitempty"`
 	// Savings as percentage of current spending
 	SavingsPercentage float64 `json:"savings_percentage" url:"savings_percentage"`
 	// What this batch parent's children save. Null on any other row
@@ -3153,6 +3166,13 @@ func (p *ProviderBreakdownItem) GetMonthlySavings() float64 {
 		return 0
 	}
 	return p.MonthlySavings
+}
+
+func (p *ProviderBreakdownItem) GetMonthlySavingsNet() *float64 {
+	if p == nil {
+		return nil
+	}
+	return p.MonthlySavingsNet
 }
 
 func (p *ProviderBreakdownItem) GetSavingsPercentage() float64 {
@@ -3398,6 +3418,13 @@ func (p *ProviderBreakdownItem) SetClusterName(clusterName *string) {
 func (p *ProviderBreakdownItem) SetMonthlySavings(monthlySavings float64) {
 	p.MonthlySavings = monthlySavings
 	p.require(providerBreakdownItemFieldMonthlySavings)
+}
+
+// SetMonthlySavingsNet sets the MonthlySavingsNet field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *ProviderBreakdownItem) SetMonthlySavingsNet(monthlySavingsNet *float64) {
+	p.MonthlySavingsNet = monthlySavingsNet
+	p.require(providerBreakdownItemFieldMonthlySavingsNet)
 }
 
 // SetSavingsPercentage sets the SavingsPercentage field and marks it as non-optional;
@@ -5280,37 +5307,40 @@ var (
 	recommendationDetailFieldTag                 = big.NewInt(1 << 6)
 	recommendationDetailFieldAnalysisPeriod      = big.NewInt(1 << 7)
 	recommendationDetailFieldMonthlySavings      = big.NewInt(1 << 8)
-	recommendationDetailFieldAnnualSavings       = big.NewInt(1 << 9)
-	recommendationDetailFieldCurrentSpending     = big.NewInt(1 << 10)
-	recommendationDetailFieldSavingsPercentage   = big.NewInt(1 << 11)
-	recommendationDetailFieldActions             = big.NewInt(1 << 12)
-	recommendationDetailFieldStatus              = big.NewInt(1 << 13)
-	recommendationDetailFieldDisplayStatus       = big.NewInt(1 << 14)
-	recommendationDetailFieldCreatedAt           = big.NewInt(1 << 15)
-	recommendationDetailFieldTags                = big.NewInt(1 << 16)
-	recommendationDetailFieldResourceConsoleURL  = big.NewInt(1 << 17)
-	recommendationDetailFieldImplementationTags  = big.NewInt(1 << 18)
-	recommendationDetailFieldComparisonData      = big.NewInt(1 << 19)
-	recommendationDetailFieldMetrics             = big.NewInt(1 << 20)
-	recommendationDetailFieldRiskAssessment      = big.NewInt(1 << 21)
-	recommendationDetailFieldImplementationSteps = big.NewInt(1 << 22)
-	recommendationDetailFieldAPIPricing          = big.NewInt(1 << 23)
-	recommendationDetailFieldIamRoleArn          = big.NewInt(1 << 24)
-	recommendationDetailFieldIamPolicy           = big.NewInt(1 << 25)
-	recommendationDetailFieldManualInstructions  = big.NewInt(1 << 26)
+	recommendationDetailFieldMonthlySavingsNet   = big.NewInt(1 << 9)
+	recommendationDetailFieldAnnualSavings       = big.NewInt(1 << 10)
+	recommendationDetailFieldCurrentSpending     = big.NewInt(1 << 11)
+	recommendationDetailFieldSavingsPercentage   = big.NewInt(1 << 12)
+	recommendationDetailFieldActions             = big.NewInt(1 << 13)
+	recommendationDetailFieldStatus              = big.NewInt(1 << 14)
+	recommendationDetailFieldDisplayStatus       = big.NewInt(1 << 15)
+	recommendationDetailFieldCreatedAt           = big.NewInt(1 << 16)
+	recommendationDetailFieldTags                = big.NewInt(1 << 17)
+	recommendationDetailFieldResourceConsoleURL  = big.NewInt(1 << 18)
+	recommendationDetailFieldImplementationTags  = big.NewInt(1 << 19)
+	recommendationDetailFieldComparisonData      = big.NewInt(1 << 20)
+	recommendationDetailFieldMetrics             = big.NewInt(1 << 21)
+	recommendationDetailFieldRiskAssessment      = big.NewInt(1 << 22)
+	recommendationDetailFieldImplementationSteps = big.NewInt(1 << 23)
+	recommendationDetailFieldAPIPricing          = big.NewInt(1 << 24)
+	recommendationDetailFieldIamRoleArn          = big.NewInt(1 << 25)
+	recommendationDetailFieldIamPolicy           = big.NewInt(1 << 26)
+	recommendationDetailFieldManualInstructions  = big.NewInt(1 << 27)
 )
 
 type RecommendationDetail struct {
 	// Unique business identifier for the recommendation
-	RecommendationID  string                 `json:"recommendation_id" url:"recommendation_id"`
-	Service           string                 `json:"service" url:"service"`
-	ResourceType      *string                `json:"resource_type,omitempty" url:"resource_type,omitempty"`
-	Account           *string                `json:"account,omitempty" url:"account,omitempty"`
-	Region            *string                `json:"region,omitempty" url:"region,omitempty"`
-	Environment       *string                `json:"environment,omitempty" url:"environment,omitempty"`
-	Tag               *string                `json:"tag,omitempty" url:"tag,omitempty"`
-	AnalysisPeriod    *string                `json:"analysis_period,omitempty" url:"analysis_period,omitempty"`
-	MonthlySavings    float64                `json:"monthly_savings" url:"monthly_savings"`
+	RecommendationID string  `json:"recommendation_id" url:"recommendation_id"`
+	Service          string  `json:"service" url:"service"`
+	ResourceType     *string `json:"resource_type,omitempty" url:"resource_type,omitempty"`
+	Account          *string `json:"account,omitempty" url:"account,omitempty"`
+	Region           *string `json:"region,omitempty" url:"region,omitempty"`
+	Environment      *string `json:"environment,omitempty" url:"environment,omitempty"`
+	Tag              *string `json:"tag,omitempty" url:"tag,omitempty"`
+	AnalysisPeriod   *string `json:"analysis_period,omitempty" url:"analysis_period,omitempty"`
+	MonthlySavings   float64 `json:"monthly_savings" url:"monthly_savings"`
+	// What the saving saves a month net of discounts: the worker's net for a Kubernetes saving, as GET /k8s/savings reads it, else monthly_savings. The one figure the row, the drawer and the Kubernetes tab show (dashboard#1696)
+	MonthlySavingsNet *float64               `json:"monthly_savings_net,omitempty" url:"monthly_savings_net,omitempty"`
 	AnnualSavings     float64                `json:"annual_savings" url:"annual_savings"`
 	CurrentSpending   float64                `json:"current_spending" url:"current_spending"`
 	SavingsPercentage float64                `json:"savings_percentage" url:"savings_percentage"`
@@ -5400,6 +5430,13 @@ func (r *RecommendationDetail) GetMonthlySavings() float64 {
 		return 0
 	}
 	return r.MonthlySavings
+}
+
+func (r *RecommendationDetail) GetMonthlySavingsNet() *float64 {
+	if r == nil {
+		return nil
+	}
+	return r.MonthlySavingsNet
 }
 
 func (r *RecommendationDetail) GetAnnualSavings() float64 {
@@ -5603,6 +5640,13 @@ func (r *RecommendationDetail) SetAnalysisPeriod(analysisPeriod *string) {
 func (r *RecommendationDetail) SetMonthlySavings(monthlySavings float64) {
 	r.MonthlySavings = monthlySavings
 	r.require(recommendationDetailFieldMonthlySavings)
+}
+
+// SetMonthlySavingsNet sets the MonthlySavingsNet field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RecommendationDetail) SetMonthlySavingsNet(monthlySavingsNet *float64) {
+	r.MonthlySavingsNet = monthlySavingsNet
+	r.require(recommendationDetailFieldMonthlySavingsNet)
 }
 
 // SetAnnualSavings sets the AnnualSavings field and marks it as non-optional;
