@@ -5587,9 +5587,9 @@ var (
 type BlockedNamespace struct {
 	ClusterID string `json:"cluster_id" url:"cluster_id"`
 	Namespace string `json:"namespace" url:"namespace"`
-	// Why a namespace set to Automated does not act: the cluster's reason (no_component, component_silent, cluster_off) or the namespace's (other_rightsizer, labelled_off, not_permitted, approver_left), as the namespaces lists' automation_blocked_by names it
+	// Why a namespace set to Automated does not act: the cluster's reason (no_component, component_silent, cluster_off) or the namespace's (other_rightsizer, labelled_off, not_permitted, approver_left). The namespaces lists give their own (levelfour-api#2288)
 	Code string `json:"code" url:"code"`
-	// With other_rightsizer, the tools that size the namespace's workloads and how many each sizes, so the reason can name the tool; empty otherwise
+	// With other_rightsizer, the tools that size the namespace's workloads and how many each sizes, so the reason can name the tool; empty otherwise, and for a takeover under way, which is refused as another tool's
 	OtherRightsizers []*OtherRightsizer `json:"other_rightsizers,omitempty" url:"other_rightsizers,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -11837,7 +11837,7 @@ var (
 )
 
 type ClusterLevers struct {
-	// On while the cluster's automation runs: its component reporting, and enabled and not paused, or turned on by the object that sets it; false otherwise, reporting telling a silent component from none. Yields the available container recommendations, the changes the automation makes; counts the namespaces it acts in of the ones it lists, and names the ones set to Automated that do not act (dashboard#1699)
+	// On while the cluster's automation runs: its component reporting, not paused, and either the switch the Overview shows or some namespace acting; false otherwise, reporting telling a silent component from none. Yields the available container recommendations, the changes the automation makes; counts the namespaces it acts in of the ones it lists, and names the ones set to Automated that do not act (dashboard#1699)
 	Rightsizing *RightsizingLever `json:"rightsizing" url:"rightsizing"`
 	// On when a Karpenter NodePool removes underused nodes (consolidationPolicy not WhenEmpty, consolidateAfter not Never) or Cluster Autoscaler runs, its scale-down on by default since the agent reports no flags; false when every NodePool keeps them and Cluster Autoscaler does not run; null with neither. Counts the held nodes that would go of the held nodes at the latest batch, as the cluster's Nodes tab counts them. Yields the window's average a month of what the held nodes that would go and no recommendation covers cost, over the hours ingest worked them out in, and counts the changes that free them, as GET /clusters/{cluster_id}/consolidation-changes lists and totals them
 	Consolidation *ConsolidationLever `json:"consolidation" url:"consolidation"`
@@ -12371,7 +12371,7 @@ type ClusterSummary struct {
 	Realized *KubernetesRealized `json:"realized,omitempty" url:"realized,omitempty"`
 	// The namespaces set to Automated, whether or not they act (dashboard#1699)
 	AutomationNamespacesSet *int `json:"automation_namespaces_set,omitempty" url:"automation_namespaces_set,omitempty"`
-	// Namespaces where the automation applies changes by itself: apply mode, not opted out by the levelfour.ai/automation=off label, in the Helm install's namespaces, recommendations on, sized by no other tool, not being taken over and not paused because the approver left; 0 while the cluster's automation is off or paused. Null when no cluster has the automation component
+	// Namespaces where the automation changes pods by itself: an object turns a workload on, or the dashboard's raises or its apply mode do with the cluster's switch on. Not opted out by the levelfour.ai/automation=off label, in the Helm install's namespaces, recommendations on, sized by no other tool and not being taken over. A stop halts the steps and not the raises; 0 while the component does not report or the cluster's automation is paused, when no new change is approved. Null when no cluster has the automation component
 	AutomationNamespacesActing *int `json:"automation_namespaces_acting,omitempty" url:"automation_namespaces_acting,omitempty"`
 	// The namespaces the Automation tab lists: the current ones, system namespaces left out. Null when no cluster has the automation component
 	AutomationNamespacesTotal *int `json:"automation_namespaces_total,omitempty" url:"automation_namespaces_total,omitempty"`
@@ -36469,59 +36469,62 @@ var (
 	fleetNamespaceFieldAutomationStatus           = big.NewInt(1 << 1)
 	fleetNamespaceFieldAutomationStep             = big.NewInt(1 << 2)
 	fleetNamespaceFieldAutomationBlockedBy        = big.NewInt(1 << 3)
-	fleetNamespaceFieldAvailableSavingsMonthly    = big.NewInt(1 << 4)
-	fleetNamespaceFieldAvailableSavingsMonthlyNet = big.NewInt(1 << 5)
-	fleetNamespaceFieldName                       = big.NewInt(1 << 6)
-	fleetNamespaceFieldKind                       = big.NewInt(1 << 7)
-	fleetNamespaceFieldRemoved                    = big.NewInt(1 << 8)
-	fleetNamespaceFieldUnreportedSince            = big.NewInt(1 << 9)
-	fleetNamespaceFieldCreatedAt                  = big.NewInt(1 << 10)
-	fleetNamespaceFieldCost                       = big.NewInt(1 << 11)
-	fleetNamespaceFieldCostUnknownReason          = big.NewInt(1 << 12)
-	fleetNamespaceFieldCostShare                  = big.NewInt(1 << 13)
-	fleetNamespaceFieldRequestShare               = big.NewInt(1 << 14)
-	fleetNamespaceFieldCostChangePct              = big.NewInt(1 << 15)
-	fleetNamespaceFieldCPUCost                    = big.NewInt(1 << 16)
-	fleetNamespaceFieldMemoryCost                 = big.NewInt(1 << 17)
-	fleetNamespaceFieldGpuCost                    = big.NewInt(1 << 18)
-	fleetNamespaceFieldStorageCost                = big.NewInt(1 << 19)
-	fleetNamespaceFieldNetworkCost                = big.NewInt(1 << 20)
-	fleetNamespaceFieldCostNet                    = big.NewInt(1 << 21)
-	fleetNamespaceFieldCPUCostNet                 = big.NewInt(1 << 22)
-	fleetNamespaceFieldMemoryCostNet              = big.NewInt(1 << 23)
-	fleetNamespaceFieldGpuCostNet                 = big.NewInt(1 << 24)
-	fleetNamespaceFieldStorageCostNet             = big.NewInt(1 << 25)
-	fleetNamespaceFieldNetworkCostNet             = big.NewInt(1 << 26)
-	fleetNamespaceFieldRequestsAvg                = big.NewInt(1 << 27)
-	fleetNamespaceFieldWaste                      = big.NewInt(1 << 28)
-	fleetNamespaceFieldNetwork                    = big.NewInt(1 << 29)
-	fleetNamespaceFieldReliability                = big.NewInt(1 << 30)
-	fleetNamespaceFieldLabelValues                = big.NewInt(1 << 31)
-	fleetNamespaceFieldStorageRequestBytes        = big.NewInt(1 << 32)
-	fleetNamespaceFieldCPURequestCores            = big.NewInt(1 << 33)
-	fleetNamespaceFieldCPUUsageCores              = big.NewInt(1 << 34)
-	fleetNamespaceFieldCPUEfficiency              = big.NewInt(1 << 35)
-	fleetNamespaceFieldMemoryRequestBytes         = big.NewInt(1 << 36)
-	fleetNamespaceFieldMemoryUsageBytes           = big.NewInt(1 << 37)
-	fleetNamespaceFieldMemoryEfficiency           = big.NewInt(1 << 38)
-	fleetNamespaceFieldWorkloadCount              = big.NewInt(1 << 39)
-	fleetNamespaceFieldRecommendations            = big.NewInt(1 << 40)
-	fleetNamespaceFieldRecommendationsSource      = big.NewInt(1 << 41)
-	fleetNamespaceFieldRecommendationsObject      = big.NewInt(1 << 42)
-	fleetNamespaceFieldClusterID                  = big.NewInt(1 << 43)
-	fleetNamespaceFieldClusterName                = big.NewInt(1 << 44)
-	fleetNamespaceFieldPotentialSavingsMonthly    = big.NewInt(1 << 45)
+	fleetNamespaceFieldAutomationBlockedObject    = big.NewInt(1 << 4)
+	fleetNamespaceFieldAvailableSavingsMonthly    = big.NewInt(1 << 5)
+	fleetNamespaceFieldAvailableSavingsMonthlyNet = big.NewInt(1 << 6)
+	fleetNamespaceFieldName                       = big.NewInt(1 << 7)
+	fleetNamespaceFieldKind                       = big.NewInt(1 << 8)
+	fleetNamespaceFieldRemoved                    = big.NewInt(1 << 9)
+	fleetNamespaceFieldUnreportedSince            = big.NewInt(1 << 10)
+	fleetNamespaceFieldCreatedAt                  = big.NewInt(1 << 11)
+	fleetNamespaceFieldCost                       = big.NewInt(1 << 12)
+	fleetNamespaceFieldCostUnknownReason          = big.NewInt(1 << 13)
+	fleetNamespaceFieldCostShare                  = big.NewInt(1 << 14)
+	fleetNamespaceFieldRequestShare               = big.NewInt(1 << 15)
+	fleetNamespaceFieldCostChangePct              = big.NewInt(1 << 16)
+	fleetNamespaceFieldCPUCost                    = big.NewInt(1 << 17)
+	fleetNamespaceFieldMemoryCost                 = big.NewInt(1 << 18)
+	fleetNamespaceFieldGpuCost                    = big.NewInt(1 << 19)
+	fleetNamespaceFieldStorageCost                = big.NewInt(1 << 20)
+	fleetNamespaceFieldNetworkCost                = big.NewInt(1 << 21)
+	fleetNamespaceFieldCostNet                    = big.NewInt(1 << 22)
+	fleetNamespaceFieldCPUCostNet                 = big.NewInt(1 << 23)
+	fleetNamespaceFieldMemoryCostNet              = big.NewInt(1 << 24)
+	fleetNamespaceFieldGpuCostNet                 = big.NewInt(1 << 25)
+	fleetNamespaceFieldStorageCostNet             = big.NewInt(1 << 26)
+	fleetNamespaceFieldNetworkCostNet             = big.NewInt(1 << 27)
+	fleetNamespaceFieldRequestsAvg                = big.NewInt(1 << 28)
+	fleetNamespaceFieldWaste                      = big.NewInt(1 << 29)
+	fleetNamespaceFieldNetwork                    = big.NewInt(1 << 30)
+	fleetNamespaceFieldReliability                = big.NewInt(1 << 31)
+	fleetNamespaceFieldLabelValues                = big.NewInt(1 << 32)
+	fleetNamespaceFieldStorageRequestBytes        = big.NewInt(1 << 33)
+	fleetNamespaceFieldCPURequestCores            = big.NewInt(1 << 34)
+	fleetNamespaceFieldCPUUsageCores              = big.NewInt(1 << 35)
+	fleetNamespaceFieldCPUEfficiency              = big.NewInt(1 << 36)
+	fleetNamespaceFieldMemoryRequestBytes         = big.NewInt(1 << 37)
+	fleetNamespaceFieldMemoryUsageBytes           = big.NewInt(1 << 38)
+	fleetNamespaceFieldMemoryEfficiency           = big.NewInt(1 << 39)
+	fleetNamespaceFieldWorkloadCount              = big.NewInt(1 << 40)
+	fleetNamespaceFieldRecommendations            = big.NewInt(1 << 41)
+	fleetNamespaceFieldRecommendationsSource      = big.NewInt(1 << 42)
+	fleetNamespaceFieldRecommendationsObject      = big.NewInt(1 << 43)
+	fleetNamespaceFieldClusterID                  = big.NewInt(1 << 44)
+	fleetNamespaceFieldClusterName                = big.NewInt(1 << 45)
+	fleetNamespaceFieldPotentialSavingsMonthly    = big.NewInt(1 << 46)
 )
 
 type FleetNamespace struct {
 	// bad when a workload is at risk, attention when its available recommendations would save something, good otherwise; null on __idle__ and __node__
 	State *FleetNamespaceState `json:"state,omitempty" url:"state,omitempty"`
-	// As the Automation tab reads it (namespaceStatusOf); none when the tab does not list the namespace; null on __idle__ and __node__
+	// By the reading the summaries count with: on where the automation is set and nothing keeps it from acting, blocked where something does, off where nothing is set or the objects keep every workload off, preview for a dry run, taking_over; none when the Automation tab does not list the namespace; null on __idle__ and __node__
 	AutomationStatus *FleetNamespaceAutomationStatus `json:"automation_status,omitempty" url:"automation_status,omitempty"`
-	// The namespace's step on the Automation column (dashboard#1521): not_analyzed while its recommendations are off, recommendations_only, dry_run (planned, nothing changes) or automated as its automation chooses, blocked where a chosen dry run or automation cannot act, system for a system namespace; null on __idle__, __node__ and a namespace only the bill names
+	// The namespace's step on the Automation column (dashboard#1521): not_analyzed while its recommendations are off, recommendations_only, dry_run (planned, nothing changes) or automated as its settings and the cluster's configuration objects choose, blocked where a chosen dry run or automation cannot act, system for a system namespace; null on __idle__, __node__ and a namespace only the bill names
 	AutomationStep *FleetNamespaceAutomationStep `json:"automation_step,omitempty" url:"automation_step,omitempty"`
-	// Why a blocked step cannot act: no automation component, a component that stopped reporting, the cluster's rightsizing off, another tool sizing the namespace, the levelfour.ai/automation=off label, the Helm install's namespaces leaving it out, or the approver gone; null unless blocked
+	// Why a blocked step cannot act: no automation component, a component that stopped reporting, the cluster's rightsizing off or paused (cluster_off), its steps stopped (cluster_stopped), the dashboard's switch off under what the dashboard turned on while a cluster object turns some kind on (dashboard_off), an object's settings that let no change through (settings_forbid), an automation object the component follows and LevelFour cannot read (unreadable_object), another tool sizing the namespace, the levelfour.ai/automation=off label, the Helm install's namespaces leaving it out, every workload turned on taken out, labelled off or resized by EKS Auto Mode (workload_excluded), the approver gone, or no workload there yet (no_workload); null unless blocked
 	AutomationBlockedBy *FleetNamespaceAutomationBlockedBy `json:"automation_blocked_by,omitempty" url:"automation_blocked_by,omitempty"`
+	// The object behind unreadable_object, {kind, namespace, name}: one the component reports ready and LevelFour cannot read (InvalidSpec). Null for every other reason
+	AutomationBlockedObject map[string]*string `json:"automation_blocked_object,omitempty" url:"automation_blocked_object,omitempty"`
 	// What the namespace can save now a month: the sum of GET /savings' own items in it, a stopped workload at what its item is (the NodePool or node group it alone held included, its pods on a node that would go left out), its published recommendations and its orphaned claims. The nodes two or more stopped workloads hold and a NodePool's or node group's saving are their cluster's alone, so the namespaces add up to their cluster's available_savings_monthly less the Savings tab's nodes section
 	AvailableSavingsMonthly *float64 `json:"available_savings_monthly,omitempty" url:"available_savings_monthly,omitempty"`
 	// The same, net of the enterprise discount: GET /savings' monthly_net of the namespace's items
@@ -36619,6 +36622,13 @@ func (f *FleetNamespace) GetAutomationBlockedBy() *FleetNamespaceAutomationBlock
 		return nil
 	}
 	return f.AutomationBlockedBy
+}
+
+func (f *FleetNamespace) GetAutomationBlockedObject() map[string]*string {
+	if f == nil {
+		return nil
+	}
+	return f.AutomationBlockedObject
 }
 
 func (f *FleetNamespace) GetAvailableSavingsMonthly() *float64 {
@@ -36955,6 +36965,13 @@ func (f *FleetNamespace) SetAutomationStep(automationStep *FleetNamespaceAutomat
 func (f *FleetNamespace) SetAutomationBlockedBy(automationBlockedBy *FleetNamespaceAutomationBlockedBy) {
 	f.AutomationBlockedBy = automationBlockedBy
 	f.require(fleetNamespaceFieldAutomationBlockedBy)
+}
+
+// SetAutomationBlockedObject sets the AutomationBlockedObject field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FleetNamespace) SetAutomationBlockedObject(automationBlockedObject map[string]*string) {
+	f.AutomationBlockedObject = automationBlockedObject
+	f.require(fleetNamespaceFieldAutomationBlockedObject)
 }
 
 // SetAvailableSavingsMonthly sets the AvailableSavingsMonthly field and marks it as non-optional;
@@ -37308,13 +37325,19 @@ func (f *FleetNamespace) String() string {
 type FleetNamespaceAutomationBlockedBy string
 
 const (
-	FleetNamespaceAutomationBlockedByNoComponent     FleetNamespaceAutomationBlockedBy = "no_component"
-	FleetNamespaceAutomationBlockedByComponentSilent FleetNamespaceAutomationBlockedBy = "component_silent"
-	FleetNamespaceAutomationBlockedByClusterOff      FleetNamespaceAutomationBlockedBy = "cluster_off"
-	FleetNamespaceAutomationBlockedByOtherRightsizer FleetNamespaceAutomationBlockedBy = "other_rightsizer"
-	FleetNamespaceAutomationBlockedByLabelledOff     FleetNamespaceAutomationBlockedBy = "labelled_off"
-	FleetNamespaceAutomationBlockedByNotPermitted    FleetNamespaceAutomationBlockedBy = "not_permitted"
-	FleetNamespaceAutomationBlockedByApproverLeft    FleetNamespaceAutomationBlockedBy = "approver_left"
+	FleetNamespaceAutomationBlockedByNoComponent      FleetNamespaceAutomationBlockedBy = "no_component"
+	FleetNamespaceAutomationBlockedByComponentSilent  FleetNamespaceAutomationBlockedBy = "component_silent"
+	FleetNamespaceAutomationBlockedByClusterOff       FleetNamespaceAutomationBlockedBy = "cluster_off"
+	FleetNamespaceAutomationBlockedByClusterStopped   FleetNamespaceAutomationBlockedBy = "cluster_stopped"
+	FleetNamespaceAutomationBlockedByUnreadableObject FleetNamespaceAutomationBlockedBy = "unreadable_object"
+	FleetNamespaceAutomationBlockedByDashboardOff     FleetNamespaceAutomationBlockedBy = "dashboard_off"
+	FleetNamespaceAutomationBlockedBySettingsForbid   FleetNamespaceAutomationBlockedBy = "settings_forbid"
+	FleetNamespaceAutomationBlockedByOtherRightsizer  FleetNamespaceAutomationBlockedBy = "other_rightsizer"
+	FleetNamespaceAutomationBlockedByLabelledOff      FleetNamespaceAutomationBlockedBy = "labelled_off"
+	FleetNamespaceAutomationBlockedByNotPermitted     FleetNamespaceAutomationBlockedBy = "not_permitted"
+	FleetNamespaceAutomationBlockedByWorkloadExcluded FleetNamespaceAutomationBlockedBy = "workload_excluded"
+	FleetNamespaceAutomationBlockedByApproverLeft     FleetNamespaceAutomationBlockedBy = "approver_left"
+	FleetNamespaceAutomationBlockedByNoWorkload       FleetNamespaceAutomationBlockedBy = "no_workload"
 )
 
 func NewFleetNamespaceAutomationBlockedByFromString(s string) (FleetNamespaceAutomationBlockedBy, error) {
@@ -37325,14 +37348,26 @@ func NewFleetNamespaceAutomationBlockedByFromString(s string) (FleetNamespaceAut
 		return FleetNamespaceAutomationBlockedByComponentSilent, nil
 	case "cluster_off":
 		return FleetNamespaceAutomationBlockedByClusterOff, nil
+	case "cluster_stopped":
+		return FleetNamespaceAutomationBlockedByClusterStopped, nil
+	case "unreadable_object":
+		return FleetNamespaceAutomationBlockedByUnreadableObject, nil
+	case "dashboard_off":
+		return FleetNamespaceAutomationBlockedByDashboardOff, nil
+	case "settings_forbid":
+		return FleetNamespaceAutomationBlockedBySettingsForbid, nil
 	case "other_rightsizer":
 		return FleetNamespaceAutomationBlockedByOtherRightsizer, nil
 	case "labelled_off":
 		return FleetNamespaceAutomationBlockedByLabelledOff, nil
 	case "not_permitted":
 		return FleetNamespaceAutomationBlockedByNotPermitted, nil
+	case "workload_excluded":
+		return FleetNamespaceAutomationBlockedByWorkloadExcluded, nil
 	case "approver_left":
 		return FleetNamespaceAutomationBlockedByApproverLeft, nil
+	case "no_workload":
+		return FleetNamespaceAutomationBlockedByNoWorkload, nil
 	}
 	var t FleetNamespaceAutomationBlockedBy
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -38930,7 +38965,7 @@ type FleetRightsizingLever struct {
 	Blocked []*BlockedNamespace `json:"blocked,omitempty" url:"blocked,omitempty"`
 	// The clusters whose automation component does not report
 	NotReporting *int `json:"not_reporting,omitempty" url:"not_reporting,omitempty"`
-	// The earliest last report among the clusters whose component does not report; null with none
+	// The latest last report among the clusters whose component does not report; null with none
 	LastSeenAt *time.Time `json:"last_seen_at,omitempty" url:"last_seen_at,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -39384,7 +39419,7 @@ type FleetSummary struct {
 	Realized *KubernetesRealized `json:"realized,omitempty" url:"realized,omitempty"`
 	// The namespaces set to Automated, whether or not they act (dashboard#1699)
 	AutomationNamespacesSet *int `json:"automation_namespaces_set,omitempty" url:"automation_namespaces_set,omitempty"`
-	// Namespaces where the automation applies changes by itself: apply mode, not opted out by the levelfour.ai/automation=off label, in the Helm install's namespaces, recommendations on, sized by no other tool, not being taken over and not paused because the approver left; 0 while the cluster's automation is off or paused. Null when no cluster has the automation component
+	// Namespaces where the automation changes pods by itself: an object turns a workload on, or the dashboard's raises or its apply mode do with the cluster's switch on. Not opted out by the levelfour.ai/automation=off label, in the Helm install's namespaces, recommendations on, sized by no other tool and not being taken over. A stop halts the steps and not the raises; 0 while the component does not report or the cluster's automation is paused, when no new change is approved. Null when no cluster has the automation component
 	AutomationNamespacesActing *int `json:"automation_namespaces_acting,omitempty" url:"automation_namespaces_acting,omitempty"`
 	// The namespaces the Automation tab lists: the current ones, system namespaces left out. Null when no cluster has the automation component
 	AutomationNamespacesTotal *int `json:"automation_namespaces_total,omitempty" url:"automation_namespaces_total,omitempty"`
@@ -44445,27 +44480,33 @@ func (h *HeldWindow) String() string {
 }
 
 var (
-	impactFieldRequests            = big.NewInt(1 << 0)
-	impactFieldWastePerDay         = big.NewInt(1 << 1)
-	impactFieldOom                 = big.NewInt(1 << 2)
-	impactFieldThrottled           = big.NewInt(1 << 3)
-	impactFieldEstimatedMonthlyUsd = big.NewInt(1 << 4)
-	impactFieldPricedThrough       = big.NewInt(1 << 5)
-	impactFieldFirstReportDay      = big.NewInt(1 << 6)
-	impactFieldMeasuring           = big.NewInt(1 << 7)
-	impactFieldState               = big.NewInt(1 << 8)
-	impactFieldScope               = big.NewInt(1 << 9)
-	impactFieldMeasuredThrough     = big.NewInt(1 << 10)
-	impactFieldAutomatedSince      = big.NewInt(1 << 11)
-	impactFieldChanges             = big.NewInt(1 << 12)
-	impactFieldWasteMonthlyPaceUsd = big.NewInt(1 << 13)
-	impactFieldSavedByPullRequest  = big.NewInt(1 << 14)
-	impactFieldAutomationSaved     = big.NewInt(1 << 15)
-	impactFieldSeries              = big.NewInt(1 << 16)
+	impactFieldFirstChangeOn       = big.NewInt(1 << 0)
+	impactFieldTemplateChangedOn   = big.NewInt(1 << 1)
+	impactFieldRequests            = big.NewInt(1 << 2)
+	impactFieldWastePerDay         = big.NewInt(1 << 3)
+	impactFieldOom                 = big.NewInt(1 << 4)
+	impactFieldThrottled           = big.NewInt(1 << 5)
+	impactFieldEstimatedMonthlyUsd = big.NewInt(1 << 6)
+	impactFieldPricedThrough       = big.NewInt(1 << 7)
+	impactFieldFirstReportDay      = big.NewInt(1 << 8)
+	impactFieldMeasuring           = big.NewInt(1 << 9)
+	impactFieldState               = big.NewInt(1 << 10)
+	impactFieldScope               = big.NewInt(1 << 11)
+	impactFieldMeasuredThrough     = big.NewInt(1 << 12)
+	impactFieldAutomatedSince      = big.NewInt(1 << 13)
+	impactFieldChanges             = big.NewInt(1 << 14)
+	impactFieldWasteMonthlyPaceUsd = big.NewInt(1 << 15)
+	impactFieldSavedByPullRequest  = big.NewInt(1 << 16)
+	impactFieldAutomationSaved     = big.NewInt(1 << 17)
+	impactFieldSeries              = big.NewInt(1 << 18)
 )
 
 type Impact struct {
-	Requests *ImpactRequests `json:"requests,omitempty" url:"requests,omitempty"`
+	// The UTC day the first change of each resource reached a pod, of the changed containers the figures count, since each container's template last changed; before the 90 days of the series too. Null per resource no change moved
+	FirstChangeOn *ImpactResourceDays `json:"first_change_on,omitempty" url:"first_change_on,omitempty"`
+	// For each resource, the UTC day a team last changed the template of a changed container after LevelFour's last change of that resource's request, from which the request is the team's again. A raise that moved only the limit is no such change. Null per resource where no team did
+	TemplateChangedOn *ImpactResourceDays `json:"template_changed_on,omitempty" url:"template_changed_on,omitempty"`
+	Requests          *ImpactRequests     `json:"requests,omitempty" url:"requests,omitempty"`
 	// Every container of these workloads, as on the Efficiency tab. The estimate counts only the containers LevelFour changed, so the two don't subtract
 	WastePerDay *ImpactWaste `json:"waste_per_day,omitempty" url:"waste_per_day,omitempty"`
 	Oom         *ImpactCount `json:"oom,omitempty" url:"oom,omitempty"`
@@ -44478,7 +44519,7 @@ type Impact struct {
 	// The first day a cluster counted was watched
 	FirstReportDay *time.Time       `json:"first_report_day,omitempty" url:"first_report_day,omitempty" format:"date"`
 	Measuring      *ImpactMeasuring `json:"measuring,omitempty" url:"measuring,omitempty"`
-	// acting once a change reached a pod, measuring while a workload is measured before its first one, off otherwise
+	// acting once a change reached a pod, measuring while a workload is measured before its first one and is not off, off otherwise
 	State           ImpactState            `json:"state" url:"state"`
 	Scope           *ImpactScope           `json:"scope" url:"scope"`
 	MeasuredThrough *ImpactMeasuredThrough `json:"measured_through,omitempty" url:"measured_through,omitempty"`
@@ -44499,6 +44540,20 @@ type Impact struct {
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
+}
+
+func (i *Impact) GetFirstChangeOn() *ImpactResourceDays {
+	if i == nil {
+		return nil
+	}
+	return i.FirstChangeOn
+}
+
+func (i *Impact) GetTemplateChangedOn() *ImpactResourceDays {
+	if i == nil {
+		return nil
+	}
+	return i.TemplateChangedOn
 }
 
 func (i *Impact) GetRequests() *ImpactRequests {
@@ -44632,6 +44687,20 @@ func (i *Impact) require(field *big.Int) {
 		i.explicitFields = big.NewInt(0)
 	}
 	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetFirstChangeOn sets the FirstChangeOn field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *Impact) SetFirstChangeOn(firstChangeOn *ImpactResourceDays) {
+	i.FirstChangeOn = firstChangeOn
+	i.require(impactFieldFirstChangeOn)
+}
+
+// SetTemplateChangedOn sets the TemplateChangedOn field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *Impact) SetTemplateChangedOn(templateChangedOn *ImpactResourceDays) {
+	i.TemplateChangedOn = templateChangedOn
+	i.require(impactFieldTemplateChangedOn)
 }
 
 // SetRequests sets the Requests field and marks it as non-optional;
@@ -46751,6 +46820,185 @@ func (i ImpactExcludedReason) Ptr() *ImpactExcludedReason {
 }
 
 var (
+	impactLastChangeFieldContainer = big.NewInt(1 << 0)
+	impactLastChangeFieldResource  = big.NewInt(1 << 1)
+	impactLastChangeFieldBefore    = big.NewInt(1 << 2)
+	impactLastChangeFieldAfter     = big.NewInt(1 << 3)
+	impactLastChangeFieldAt        = big.NewInt(1 << 4)
+)
+
+type ImpactLastChange struct {
+	Container string                   `json:"container" url:"container"`
+	Resource  ImpactLastChangeResource `json:"resource" url:"resource"`
+	Before    *int                     `json:"before,omitempty" url:"before,omitempty"`
+	After     *int                     `json:"after,omitempty" url:"after,omitempty"`
+	// When its first pod took it
+	At time.Time `json:"at" url:"at"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactLastChange) GetContainer() string {
+	if i == nil {
+		return ""
+	}
+	return i.Container
+}
+
+func (i *ImpactLastChange) GetResource() ImpactLastChangeResource {
+	if i == nil {
+		return ""
+	}
+	return i.Resource
+}
+
+func (i *ImpactLastChange) GetBefore() *int {
+	if i == nil {
+		return nil
+	}
+	return i.Before
+}
+
+func (i *ImpactLastChange) GetAfter() *int {
+	if i == nil {
+		return nil
+	}
+	return i.After
+}
+
+func (i *ImpactLastChange) GetAt() time.Time {
+	if i == nil {
+		return time.Time{}
+	}
+	return i.At
+}
+
+func (i *ImpactLastChange) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactLastChange) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetContainer sets the Container field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactLastChange) SetContainer(container string) {
+	i.Container = container
+	i.require(impactLastChangeFieldContainer)
+}
+
+// SetResource sets the Resource field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactLastChange) SetResource(resource ImpactLastChangeResource) {
+	i.Resource = resource
+	i.require(impactLastChangeFieldResource)
+}
+
+// SetBefore sets the Before field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactLastChange) SetBefore(before *int) {
+	i.Before = before
+	i.require(impactLastChangeFieldBefore)
+}
+
+// SetAfter sets the After field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactLastChange) SetAfter(after *int) {
+	i.After = after
+	i.require(impactLastChangeFieldAfter)
+}
+
+// SetAt sets the At field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactLastChange) SetAt(at time.Time) {
+	i.At = at
+	i.require(impactLastChangeFieldAt)
+}
+
+func (i *ImpactLastChange) UnmarshalJSON(data []byte) error {
+	type embed ImpactLastChange
+	var unmarshaler = struct {
+		embed
+		At *internal.DateTime `json:"at"`
+	}{
+		embed: embed(*i),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*i = ImpactLastChange(unmarshaler.embed)
+	i.At = unmarshaler.At.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactLastChange) MarshalJSON() ([]byte, error) {
+	type embed ImpactLastChange
+	var marshaler = struct {
+		embed
+		At *internal.DateTime `json:"at"`
+	}{
+		embed: embed(*i),
+		At:    internal.NewDateTime(i.At),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactLastChange) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+type ImpactLastChangeResource string
+
+const (
+	ImpactLastChangeResourceCPUMilli    ImpactLastChangeResource = "cpu_milli"
+	ImpactLastChangeResourceMemoryBytes ImpactLastChangeResource = "memory_bytes"
+)
+
+func NewImpactLastChangeResourceFromString(s string) (ImpactLastChangeResource, error) {
+	switch s {
+	case "cpu_milli":
+		return ImpactLastChangeResourceCPUMilli, nil
+	case "memory_bytes":
+		return ImpactLastChangeResourceMemoryBytes, nil
+	}
+	var t ImpactLastChangeResource
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (i ImpactLastChangeResource) Ptr() *ImpactLastChangeResource {
+	return &i
+}
+
+var (
 	impactMeasuredThroughFieldLast     = big.NewInt(1 << 0)
 	impactMeasuredThroughFieldEarliest = big.NewInt(1 << 1)
 )
@@ -46870,7 +47118,7 @@ var (
 )
 
 type ImpactMeasuring struct {
-	// The workloads whose usage is still being measured before a first change
+	// The workloads whose usage is still being measured before a first change, none of them off
 	Workloads int `json:"workloads" url:"workloads"`
 	// The earliest day one of them may be rightsized: its first usage plus the days its policy measures. A raise after an OOM kill can come sooner. Null with more than 50 containers measuring, or while none has reported usage
 	FirstChangePossibleOn *time.Time `json:"first_change_possible_on,omitempty" url:"first_change_possible_on,omitempty" format:"date"`
@@ -47403,6 +47651,299 @@ func (i *ImpactNamespaces) String() string {
 }
 
 var (
+	impactOffFieldReason = big.NewInt(1 << 0)
+	impactOffFieldBy     = big.NewInt(1 << 1)
+	impactOffFieldAt     = big.NewInt(1 << 2)
+	impactOffFieldObject = big.NewInt(1 << 3)
+)
+
+type ImpactOff struct {
+	// The first that applies: label, levelfour.ai/automation=off on the workload or on its namespace; taken_out, a person took it out of its namespace's automation; other_tool, another tool sizes its namespace's workloads; object, a configuration object's label selectors leave it out, or every container of it takes the object's automationMode Disabled; namespace, its namespace's automation changes nothing, raising in place included, and no object turns the workload itself on
+	Reason ImpactOffReason `json:"reason" url:"reason"`
+	// Who took it out or turned its namespace off, as LevelFour recorded them: an email, or an API key's id. Null where nobody's change was recorded
+	By *string `json:"by,omitempty" url:"by,omitempty"`
+	// When they did it
+	At *time.Time `json:"at,omitempty" url:"at,omitempty"`
+	// The object that keeps it off. Null for any other reason
+	Object *ImpactOffObject `json:"object,omitempty" url:"object,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactOff) GetReason() ImpactOffReason {
+	if i == nil {
+		return ""
+	}
+	return i.Reason
+}
+
+func (i *ImpactOff) GetBy() *string {
+	if i == nil {
+		return nil
+	}
+	return i.By
+}
+
+func (i *ImpactOff) GetAt() *time.Time {
+	if i == nil {
+		return nil
+	}
+	return i.At
+}
+
+func (i *ImpactOff) GetObject() *ImpactOffObject {
+	if i == nil {
+		return nil
+	}
+	return i.Object
+}
+
+func (i *ImpactOff) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactOff) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetReason sets the Reason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactOff) SetReason(reason ImpactOffReason) {
+	i.Reason = reason
+	i.require(impactOffFieldReason)
+}
+
+// SetBy sets the By field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactOff) SetBy(by *string) {
+	i.By = by
+	i.require(impactOffFieldBy)
+}
+
+// SetAt sets the At field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactOff) SetAt(at *time.Time) {
+	i.At = at
+	i.require(impactOffFieldAt)
+}
+
+// SetObject sets the Object field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactOff) SetObject(object *ImpactOffObject) {
+	i.Object = object
+	i.require(impactOffFieldObject)
+}
+
+func (i *ImpactOff) UnmarshalJSON(data []byte) error {
+	type embed ImpactOff
+	var unmarshaler = struct {
+		embed
+		At *internal.DateTime `json:"at,omitempty"`
+	}{
+		embed: embed(*i),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*i = ImpactOff(unmarshaler.embed)
+	i.At = unmarshaler.At.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactOff) MarshalJSON() ([]byte, error) {
+	type embed ImpactOff
+	var marshaler = struct {
+		embed
+		At *internal.DateTime `json:"at,omitempty"`
+	}{
+		embed: embed(*i),
+		At:    internal.NewOptionalDateTime(i.At),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactOff) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
+	impactOffObjectFieldKind      = big.NewInt(1 << 0)
+	impactOffObjectFieldNamespace = big.NewInt(1 << 1)
+	impactOffObjectFieldName      = big.NewInt(1 << 2)
+)
+
+type ImpactOffObject struct {
+	Kind string `json:"kind" url:"kind"`
+	// Empty for a cluster's object
+	Namespace string `json:"namespace" url:"namespace"`
+	Name      string `json:"name" url:"name"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactOffObject) GetKind() string {
+	if i == nil {
+		return ""
+	}
+	return i.Kind
+}
+
+func (i *ImpactOffObject) GetNamespace() string {
+	if i == nil {
+		return ""
+	}
+	return i.Namespace
+}
+
+func (i *ImpactOffObject) GetName() string {
+	if i == nil {
+		return ""
+	}
+	return i.Name
+}
+
+func (i *ImpactOffObject) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactOffObject) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetKind sets the Kind field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactOffObject) SetKind(kind string) {
+	i.Kind = kind
+	i.require(impactOffObjectFieldKind)
+}
+
+// SetNamespace sets the Namespace field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactOffObject) SetNamespace(namespace string) {
+	i.Namespace = namespace
+	i.require(impactOffObjectFieldNamespace)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactOffObject) SetName(name string) {
+	i.Name = name
+	i.require(impactOffObjectFieldName)
+}
+
+func (i *ImpactOffObject) UnmarshalJSON(data []byte) error {
+	type unmarshaler ImpactOffObject
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = ImpactOffObject(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactOffObject) MarshalJSON() ([]byte, error) {
+	type embed ImpactOffObject
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactOffObject) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+// The first that applies: label, levelfour.ai/automation=off on the workload or on its namespace; taken_out, a person took it out of its namespace's automation; other_tool, another tool sizes its namespace's workloads; object, a configuration object's label selectors leave it out, or every container of it takes the object's automationMode Disabled; namespace, its namespace's automation changes nothing, raising in place included, and no object turns the workload itself on
+type ImpactOffReason string
+
+const (
+	ImpactOffReasonLabel     ImpactOffReason = "label"
+	ImpactOffReasonTakenOut  ImpactOffReason = "taken_out"
+	ImpactOffReasonOtherTool ImpactOffReason = "other_tool"
+	ImpactOffReasonObject    ImpactOffReason = "object"
+	ImpactOffReasonNamespace ImpactOffReason = "namespace"
+)
+
+func NewImpactOffReasonFromString(s string) (ImpactOffReason, error) {
+	switch s {
+	case "label":
+		return ImpactOffReasonLabel, nil
+	case "taken_out":
+		return ImpactOffReasonTakenOut, nil
+	case "other_tool":
+		return ImpactOffReasonOtherTool, nil
+	case "object":
+		return ImpactOffReasonObject, nil
+	case "namespace":
+		return ImpactOffReasonNamespace, nil
+	}
+	var t ImpactOffReason
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (i ImpactOffReason) Ptr() *ImpactOffReason {
+	return &i
+}
+
+var (
 	impactPaceFieldUsd  = big.NewInt(1 << 0)
 	impactPaceFieldDays = big.NewInt(1 << 1)
 )
@@ -47516,7 +48057,9 @@ var (
 	impactPointFieldOomKills        = big.NewInt(1 << 8)
 	impactPointFieldSavedUsd        = big.NewInt(1 << 9)
 	impactPointFieldApplied         = big.NewInt(1 << 10)
-	impactPointFieldRolledBack      = big.NewInt(1 << 11)
+	impactPointFieldAppliedCPU      = big.NewInt(1 << 11)
+	impactPointFieldAppliedMemory   = big.NewInt(1 << 12)
+	impactPointFieldRolledBack      = big.NewInt(1 << 13)
 )
 
 type ImpactPoint struct {
@@ -47525,7 +48068,7 @@ type ImpactPoint struct {
 	Clusters int `json:"clusters" url:"clusters"`
 	// How many of them had reported by that day. With fewer counted, one did not report, and the day's figures are short of its
 	Expected int `json:"expected" url:"expected"`
-	// What the pods would have requested without the changes: what they requested until a container's first change, then its base. A container is on neither line before its template last changed
+	// What the pods would have requested without the changes: what they requested until a container's first change, then its base. Before a container's template last changed nobody knows its base, so there it is what the pods requested, and a change of LevelFour's from back then shows no difference
 	Original *int `json:"original,omitempty" url:"original,omitempty"`
 	// What the pods requested, null on a day no cluster was watched
 	Current *int `json:"current,omitempty" url:"current,omitempty"`
@@ -47536,9 +48079,13 @@ type ImpactPoint struct {
 	WasteWithoutUsd *float64 `json:"waste_without_usd,omitempty" url:"waste_without_usd,omitempty"`
 	OomKills        *int     `json:"oom_kills,omitempty" url:"oom_kills,omitempty"`
 	// What the verified pull requests saved that day. Null for a namespace or a workload
-	SavedUsd   *float64 `json:"saved_usd,omitempty" url:"saved_usd,omitempty"`
-	Applied    int      `json:"applied" url:"applied"`
-	RolledBack int      `json:"rolled_back" url:"rolled_back"`
+	SavedUsd *float64 `json:"saved_usd,omitempty" url:"saved_usd,omitempty"`
+	Applied  int      `json:"applied" url:"applied"`
+	// Of applied, the changes of CPU, as the change list names their resource. A raise after throttling can move the limit alone, so the request line may not move that day
+	AppliedCPU int `json:"applied_cpu" url:"applied_cpu"`
+	// Of applied, the changes of memory, as the change list names their resource. A raise after an OOM kill can move the limit alone, so the request line may not move that day
+	AppliedMemory int `json:"applied_memory" url:"applied_memory"`
+	RolledBack    int `json:"rolled_back" url:"rolled_back"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -47622,6 +48169,20 @@ func (i *ImpactPoint) GetApplied() int {
 		return 0
 	}
 	return i.Applied
+}
+
+func (i *ImpactPoint) GetAppliedCPU() int {
+	if i == nil {
+		return 0
+	}
+	return i.AppliedCPU
+}
+
+func (i *ImpactPoint) GetAppliedMemory() int {
+	if i == nil {
+		return 0
+	}
+	return i.AppliedMemory
 }
 
 func (i *ImpactPoint) GetRolledBack() int {
@@ -47720,6 +48281,20 @@ func (i *ImpactPoint) SetSavedUsd(savedUsd *float64) {
 func (i *ImpactPoint) SetApplied(applied int) {
 	i.Applied = applied
 	i.require(impactPointFieldApplied)
+}
+
+// SetAppliedCPU sets the AppliedCPU field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactPoint) SetAppliedCPU(appliedCPU int) {
+	i.AppliedCPU = appliedCPU
+	i.require(impactPointFieldAppliedCPU)
+}
+
+// SetAppliedMemory sets the AppliedMemory field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactPoint) SetAppliedMemory(appliedMemory int) {
+	i.AppliedMemory = appliedMemory
+	i.require(impactPointFieldAppliedMemory)
 }
 
 // SetRolledBack sets the RolledBack field and marks it as non-optional;
@@ -48003,6 +48578,118 @@ func (i *ImpactRequestsMoved) MarshalJSON() ([]byte, error) {
 }
 
 func (i *ImpactRequestsMoved) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
+	impactResourceDaysFieldCPU    = big.NewInt(1 << 0)
+	impactResourceDaysFieldMemory = big.NewInt(1 << 1)
+)
+
+type ImpactResourceDays struct {
+	CPU    *time.Time `json:"cpu,omitempty" url:"cpu,omitempty" format:"date"`
+	Memory *time.Time `json:"memory,omitempty" url:"memory,omitempty" format:"date"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactResourceDays) GetCPU() *time.Time {
+	if i == nil {
+		return nil
+	}
+	return i.CPU
+}
+
+func (i *ImpactResourceDays) GetMemory() *time.Time {
+	if i == nil {
+		return nil
+	}
+	return i.Memory
+}
+
+func (i *ImpactResourceDays) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactResourceDays) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetCPU sets the CPU field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactResourceDays) SetCPU(cpu *time.Time) {
+	i.CPU = cpu
+	i.require(impactResourceDaysFieldCPU)
+}
+
+// SetMemory sets the Memory field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactResourceDays) SetMemory(memory *time.Time) {
+	i.Memory = memory
+	i.require(impactResourceDaysFieldMemory)
+}
+
+func (i *ImpactResourceDays) UnmarshalJSON(data []byte) error {
+	type embed ImpactResourceDays
+	var unmarshaler = struct {
+		embed
+		CPU    *internal.Date `json:"cpu,omitempty"`
+		Memory *internal.Date `json:"memory,omitempty"`
+	}{
+		embed: embed(*i),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*i = ImpactResourceDays(unmarshaler.embed)
+	i.CPU = unmarshaler.CPU.TimePtr()
+	i.Memory = unmarshaler.Memory.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactResourceDays) MarshalJSON() ([]byte, error) {
+	type embed ImpactResourceDays
+	var marshaler = struct {
+		embed
+		CPU    *internal.Date `json:"cpu,omitempty"`
+		Memory *internal.Date `json:"memory,omitempty"`
+	}{
+		embed:  embed(*i),
+		CPU:    internal.NewOptionalDate(i.CPU),
+		Memory: internal.NewOptionalDate(i.Memory),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactResourceDays) String() string {
 	if i == nil {
 		return "<nil>"
 	}
@@ -48769,7 +49456,7 @@ func (i *ImpactSeriesResponse) String() string {
 	return fmt.Sprintf("%#v", i)
 }
 
-// acting once a change reached a pod, measuring while a workload is measured before its first one, off otherwise
+// acting once a change reached a pod, measuring while a workload is measured before its first one and is not off, off otherwise
 type ImpactState string
 
 const (
@@ -49370,31 +50057,40 @@ func (i *ImpactWaste) String() string {
 }
 
 var (
-	impactWorkloadFieldCPUMilli            = big.NewInt(1 << 0)
-	impactWorkloadFieldMemoryBytes         = big.NewInt(1 << 1)
-	impactWorkloadFieldWastePerDay         = big.NewInt(1 << 2)
-	impactWorkloadFieldOom                 = big.NewInt(1 << 3)
-	impactWorkloadFieldEstimatedMonthlyUsd = big.NewInt(1 << 4)
-	impactWorkloadFieldClusterID           = big.NewInt(1 << 5)
-	impactWorkloadFieldClusterName         = big.NewInt(1 << 6)
-	impactWorkloadFieldNamespace           = big.NewInt(1 << 7)
-	impactWorkloadFieldKind                = big.NewInt(1 << 8)
-	impactWorkloadFieldName                = big.NewInt(1 << 9)
-	impactWorkloadFieldResult              = big.NewInt(1 << 10)
+	impactWorkloadFieldOff                   = big.NewInt(1 << 0)
+	impactWorkloadFieldLastChange            = big.NewInt(1 << 1)
+	impactWorkloadFieldFirstChangePossibleOn = big.NewInt(1 << 2)
+	impactWorkloadFieldCPUMilli              = big.NewInt(1 << 3)
+	impactWorkloadFieldMemoryBytes           = big.NewInt(1 << 4)
+	impactWorkloadFieldWastePerDay           = big.NewInt(1 << 5)
+	impactWorkloadFieldOom                   = big.NewInt(1 << 6)
+	impactWorkloadFieldEstimatedMonthlyUsd   = big.NewInt(1 << 7)
+	impactWorkloadFieldClusterID             = big.NewInt(1 << 8)
+	impactWorkloadFieldClusterName           = big.NewInt(1 << 9)
+	impactWorkloadFieldNamespace             = big.NewInt(1 << 10)
+	impactWorkloadFieldKind                  = big.NewInt(1 << 11)
+	impactWorkloadFieldName                  = big.NewInt(1 << 12)
+	impactWorkloadFieldResult                = big.NewInt(1 << 13)
 )
 
 type ImpactWorkload struct {
-	CPUMilli            *ImpactBeforeNow   `json:"cpu_milli,omitempty" url:"cpu_milli,omitempty"`
-	MemoryBytes         *ImpactBeforeNow   `json:"memory_bytes,omitempty" url:"memory_bytes,omitempty"`
-	WastePerDay         *ImpactWasNowUsd   `json:"waste_per_day,omitempty" url:"waste_per_day,omitempty"`
-	Oom                 *ImpactWasNowCount `json:"oom,omitempty" url:"oom,omitempty"`
-	EstimatedMonthlyUsd *float64           `json:"estimated_monthly_usd,omitempty" url:"estimated_monthly_usd,omitempty"`
-	ClusterID           string             `json:"cluster_id" url:"cluster_id"`
-	ClusterName         string             `json:"cluster_name" url:"cluster_name"`
-	Namespace           string             `json:"namespace" url:"namespace"`
-	Kind                string             `json:"kind" url:"kind"`
-	Name                string             `json:"name" url:"name"`
-	// The first that applies: measuring; in_progress, its step under watch; rolled_back, its last change went back; too_early, 28 days on a side of its first change are not over; needs_review, more OOM kills or throttled hours after it; improved, none of those and less waste a day, fewer kills or fewer throttled hours; changed. Null without a namespace
+	// Set where LevelFour leaves the workload alone now, whatever its result says: it comes before every result. It takes the workload out of no figure
+	Off *ImpactOff `json:"off,omitempty" url:"off,omitempty"`
+	// The newest change that reached a pod of it. A way back is none
+	LastChange *ImpactLastChange `json:"last_change,omitempty" url:"last_change,omitempty"`
+	// While it is measured, the earliest day a change may come: a container's first usage plus the days its policy measures. Null once a change reached it, while it is off, and before it reports usage
+	FirstChangePossibleOn *time.Time         `json:"first_change_possible_on,omitempty" url:"first_change_possible_on,omitempty" format:"date"`
+	CPUMilli              *ImpactBeforeNow   `json:"cpu_milli,omitempty" url:"cpu_milli,omitempty"`
+	MemoryBytes           *ImpactBeforeNow   `json:"memory_bytes,omitempty" url:"memory_bytes,omitempty"`
+	WastePerDay           *ImpactWasNowUsd   `json:"waste_per_day,omitempty" url:"waste_per_day,omitempty"`
+	Oom                   *ImpactWasNowCount `json:"oom,omitempty" url:"oom,omitempty"`
+	EstimatedMonthlyUsd   *float64           `json:"estimated_monthly_usd,omitempty" url:"estimated_monthly_usd,omitempty"`
+	ClusterID             string             `json:"cluster_id" url:"cluster_id"`
+	ClusterName           string             `json:"cluster_name" url:"cluster_name"`
+	Namespace             string             `json:"namespace" url:"namespace"`
+	Kind                  string             `json:"kind" url:"kind"`
+	Name                  string             `json:"name" url:"name"`
+	// The first that applies: measuring; in_progress, its step under watch; rolled_back, its last change went back; too_early, 28 days on a side of its first change are not over; needs_review, more OOM kills or throttled hours after it; improved, none of those and less waste a day, fewer kills or fewer throttled hours; changed. Null without a namespace. off comes before all of them
 	Result *ImpactWorkloadResult `json:"result,omitempty" url:"result,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -49402,6 +50098,27 @@ type ImpactWorkload struct {
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
+}
+
+func (i *ImpactWorkload) GetOff() *ImpactOff {
+	if i == nil {
+		return nil
+	}
+	return i.Off
+}
+
+func (i *ImpactWorkload) GetLastChange() *ImpactLastChange {
+	if i == nil {
+		return nil
+	}
+	return i.LastChange
+}
+
+func (i *ImpactWorkload) GetFirstChangePossibleOn() *time.Time {
+	if i == nil {
+		return nil
+	}
+	return i.FirstChangePossibleOn
 }
 
 func (i *ImpactWorkload) GetCPUMilli() *ImpactBeforeNow {
@@ -49495,6 +50212,27 @@ func (i *ImpactWorkload) require(field *big.Int) {
 	i.explicitFields.Or(i.explicitFields, field)
 }
 
+// SetOff sets the Off field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkload) SetOff(off *ImpactOff) {
+	i.Off = off
+	i.require(impactWorkloadFieldOff)
+}
+
+// SetLastChange sets the LastChange field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkload) SetLastChange(lastChange *ImpactLastChange) {
+	i.LastChange = lastChange
+	i.require(impactWorkloadFieldLastChange)
+}
+
+// SetFirstChangePossibleOn sets the FirstChangePossibleOn field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkload) SetFirstChangePossibleOn(firstChangePossibleOn *time.Time) {
+	i.FirstChangePossibleOn = firstChangePossibleOn
+	i.require(impactWorkloadFieldFirstChangePossibleOn)
+}
+
 // SetCPUMilli sets the CPUMilli field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (i *ImpactWorkload) SetCPUMilli(cpuMilli *ImpactBeforeNow) {
@@ -49573,12 +50311,18 @@ func (i *ImpactWorkload) SetResult(result *ImpactWorkloadResult) {
 }
 
 func (i *ImpactWorkload) UnmarshalJSON(data []byte) error {
-	type unmarshaler ImpactWorkload
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
+	type embed ImpactWorkload
+	var unmarshaler = struct {
+		embed
+		FirstChangePossibleOn *internal.Date `json:"first_change_possible_on,omitempty"`
+	}{
+		embed: embed(*i),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
 		return err
 	}
-	*i = ImpactWorkload(value)
+	*i = ImpactWorkload(unmarshaler.embed)
+	i.FirstChangePossibleOn = unmarshaler.FirstChangePossibleOn.TimePtr()
 	extraProperties, err := internal.ExtractExtraProperties(data, *i)
 	if err != nil {
 		return err
@@ -49592,8 +50336,10 @@ func (i *ImpactWorkload) MarshalJSON() ([]byte, error) {
 	type embed ImpactWorkload
 	var marshaler = struct {
 		embed
+		FirstChangePossibleOn *internal.Date `json:"first_change_possible_on,omitempty"`
 	}{
-		embed: embed(*i),
+		embed:                 embed(*i),
+		FirstChangePossibleOn: internal.NewOptionalDate(i.FirstChangePossibleOn),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
 	return json.Marshal(explicitMarshaler)
@@ -49615,22 +50361,38 @@ func (i *ImpactWorkload) String() string {
 }
 
 var (
-	impactWorkloadDetailFieldRequests            = big.NewInt(1 << 0)
-	impactWorkloadDetailFieldWastePerDay         = big.NewInt(1 << 1)
-	impactWorkloadDetailFieldOom                 = big.NewInt(1 << 2)
-	impactWorkloadDetailFieldThrottled           = big.NewInt(1 << 3)
-	impactWorkloadDetailFieldEstimatedMonthlyUsd = big.NewInt(1 << 4)
-	impactWorkloadDetailFieldPricedThrough       = big.NewInt(1 << 5)
-	impactWorkloadDetailFieldFirstReportDay      = big.NewInt(1 << 6)
-	impactWorkloadDetailFieldMeasuring           = big.NewInt(1 << 7)
-	impactWorkloadDetailFieldResult              = big.NewInt(1 << 8)
-	impactWorkloadDetailFieldResultWindows       = big.NewInt(1 << 9)
-	impactWorkloadDetailFieldSeries              = big.NewInt(1 << 10)
-	impactWorkloadDetailFieldChanges             = big.NewInt(1 << 11)
+	impactWorkloadDetailFieldOff                   = big.NewInt(1 << 0)
+	impactWorkloadDetailFieldLastChange            = big.NewInt(1 << 1)
+	impactWorkloadDetailFieldFirstChangePossibleOn = big.NewInt(1 << 2)
+	impactWorkloadDetailFieldFirstChangeOn         = big.NewInt(1 << 3)
+	impactWorkloadDetailFieldTemplateChangedOn     = big.NewInt(1 << 4)
+	impactWorkloadDetailFieldRequests              = big.NewInt(1 << 5)
+	impactWorkloadDetailFieldWastePerDay           = big.NewInt(1 << 6)
+	impactWorkloadDetailFieldOom                   = big.NewInt(1 << 7)
+	impactWorkloadDetailFieldThrottled             = big.NewInt(1 << 8)
+	impactWorkloadDetailFieldEstimatedMonthlyUsd   = big.NewInt(1 << 9)
+	impactWorkloadDetailFieldPricedThrough         = big.NewInt(1 << 10)
+	impactWorkloadDetailFieldFirstReportDay        = big.NewInt(1 << 11)
+	impactWorkloadDetailFieldMeasuring             = big.NewInt(1 << 12)
+	impactWorkloadDetailFieldState                 = big.NewInt(1 << 13)
+	impactWorkloadDetailFieldResult                = big.NewInt(1 << 14)
+	impactWorkloadDetailFieldResultWindows         = big.NewInt(1 << 15)
+	impactWorkloadDetailFieldSeries                = big.NewInt(1 << 16)
+	impactWorkloadDetailFieldChanges               = big.NewInt(1 << 17)
 )
 
 type ImpactWorkloadDetail struct {
-	Requests *ImpactRequests `json:"requests,omitempty" url:"requests,omitempty"`
+	// Set where LevelFour leaves the workload alone now, whatever its result says: it comes before every result. It takes the workload out of no figure
+	Off *ImpactOff `json:"off,omitempty" url:"off,omitempty"`
+	// The newest change that reached a pod of it. A way back is none
+	LastChange *ImpactLastChange `json:"last_change,omitempty" url:"last_change,omitempty"`
+	// While it is measured, the earliest day a change may come: a container's first usage plus the days its policy measures. Null once a change reached it, while it is off, and before it reports usage
+	FirstChangePossibleOn *time.Time `json:"first_change_possible_on,omitempty" url:"first_change_possible_on,omitempty" format:"date"`
+	// The UTC day the first change of each resource reached a pod, of the changed containers the figures count, since each container's template last changed; before the 90 days of the series too. Null per resource no change moved
+	FirstChangeOn *ImpactResourceDays `json:"first_change_on,omitempty" url:"first_change_on,omitempty"`
+	// For each resource, the UTC day a team last changed the template of a changed container after LevelFour's last change of that resource's request, from which the request is the team's again. A raise that moved only the limit is no such change. Null per resource where no team did
+	TemplateChangedOn *ImpactResourceDays `json:"template_changed_on,omitempty" url:"template_changed_on,omitempty"`
+	Requests          *ImpactRequests     `json:"requests,omitempty" url:"requests,omitempty"`
 	// Every container of these workloads, as on the Efficiency tab. The estimate counts only the containers LevelFour changed, so the two don't subtract
 	WastePerDay *ImpactWaste `json:"waste_per_day,omitempty" url:"waste_per_day,omitempty"`
 	Oom         *ImpactCount `json:"oom,omitempty" url:"oom,omitempty"`
@@ -49641,9 +50403,11 @@ type ImpactWorkloadDetail struct {
 	// The last day the bill priced every cluster it prices now. A cluster whose bill is over 7 days behind the newest is none of them
 	PricedThrough *time.Time `json:"priced_through,omitempty" url:"priced_through,omitempty" format:"date"`
 	// The first day a cluster counted was watched
-	FirstReportDay *time.Time                 `json:"first_report_day,omitempty" url:"first_report_day,omitempty" format:"date"`
-	Measuring      *ImpactMeasuring           `json:"measuring,omitempty" url:"measuring,omitempty"`
-	Result         ImpactWorkloadDetailResult `json:"result" url:"result"`
+	FirstReportDay *time.Time       `json:"first_report_day,omitempty" url:"first_report_day,omitempty" format:"date"`
+	Measuring      *ImpactMeasuring `json:"measuring,omitempty" url:"measuring,omitempty"`
+	// The scope's state read for this workload alone: acting once a change reached a pod of a container it runs now, measuring while it is measured and not off, off otherwise
+	State  ImpactWorkloadDetailState  `json:"state" url:"state"`
+	Result ImpactWorkloadDetailResult `json:"result" url:"result"`
 	// The 28 days on each side of its first change the result is judged on
 	ResultWindows *ImpactResultWindows `json:"result_windows,omitempty" url:"result_windows,omitempty"`
 	Series        []*ImpactPoint       `json:"series" url:"series"`
@@ -49655,6 +50419,41 @@ type ImpactWorkloadDetail struct {
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
+}
+
+func (i *ImpactWorkloadDetail) GetOff() *ImpactOff {
+	if i == nil {
+		return nil
+	}
+	return i.Off
+}
+
+func (i *ImpactWorkloadDetail) GetLastChange() *ImpactLastChange {
+	if i == nil {
+		return nil
+	}
+	return i.LastChange
+}
+
+func (i *ImpactWorkloadDetail) GetFirstChangePossibleOn() *time.Time {
+	if i == nil {
+		return nil
+	}
+	return i.FirstChangePossibleOn
+}
+
+func (i *ImpactWorkloadDetail) GetFirstChangeOn() *ImpactResourceDays {
+	if i == nil {
+		return nil
+	}
+	return i.FirstChangeOn
+}
+
+func (i *ImpactWorkloadDetail) GetTemplateChangedOn() *ImpactResourceDays {
+	if i == nil {
+		return nil
+	}
+	return i.TemplateChangedOn
 }
 
 func (i *ImpactWorkloadDetail) GetRequests() *ImpactRequests {
@@ -49713,6 +50512,13 @@ func (i *ImpactWorkloadDetail) GetMeasuring() *ImpactMeasuring {
 	return i.Measuring
 }
 
+func (i *ImpactWorkloadDetail) GetState() ImpactWorkloadDetailState {
+	if i == nil {
+		return ""
+	}
+	return i.State
+}
+
 func (i *ImpactWorkloadDetail) GetResult() ImpactWorkloadDetailResult {
 	if i == nil {
 		return ""
@@ -49753,6 +50559,41 @@ func (i *ImpactWorkloadDetail) require(field *big.Int) {
 		i.explicitFields = big.NewInt(0)
 	}
 	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetOff sets the Off field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkloadDetail) SetOff(off *ImpactOff) {
+	i.Off = off
+	i.require(impactWorkloadDetailFieldOff)
+}
+
+// SetLastChange sets the LastChange field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkloadDetail) SetLastChange(lastChange *ImpactLastChange) {
+	i.LastChange = lastChange
+	i.require(impactWorkloadDetailFieldLastChange)
+}
+
+// SetFirstChangePossibleOn sets the FirstChangePossibleOn field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkloadDetail) SetFirstChangePossibleOn(firstChangePossibleOn *time.Time) {
+	i.FirstChangePossibleOn = firstChangePossibleOn
+	i.require(impactWorkloadDetailFieldFirstChangePossibleOn)
+}
+
+// SetFirstChangeOn sets the FirstChangeOn field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkloadDetail) SetFirstChangeOn(firstChangeOn *ImpactResourceDays) {
+	i.FirstChangeOn = firstChangeOn
+	i.require(impactWorkloadDetailFieldFirstChangeOn)
+}
+
+// SetTemplateChangedOn sets the TemplateChangedOn field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkloadDetail) SetTemplateChangedOn(templateChangedOn *ImpactResourceDays) {
+	i.TemplateChangedOn = templateChangedOn
+	i.require(impactWorkloadDetailFieldTemplateChangedOn)
 }
 
 // SetRequests sets the Requests field and marks it as non-optional;
@@ -49811,6 +50652,13 @@ func (i *ImpactWorkloadDetail) SetMeasuring(measuring *ImpactMeasuring) {
 	i.require(impactWorkloadDetailFieldMeasuring)
 }
 
+// SetState sets the State field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkloadDetail) SetState(state ImpactWorkloadDetailState) {
+	i.State = state
+	i.require(impactWorkloadDetailFieldState)
+}
+
 // SetResult sets the Result field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (i *ImpactWorkloadDetail) SetResult(result ImpactWorkloadDetailResult) {
@@ -49843,8 +50691,9 @@ func (i *ImpactWorkloadDetail) UnmarshalJSON(data []byte) error {
 	type embed ImpactWorkloadDetail
 	var unmarshaler = struct {
 		embed
-		PricedThrough  *internal.Date `json:"priced_through,omitempty"`
-		FirstReportDay *internal.Date `json:"first_report_day,omitempty"`
+		FirstChangePossibleOn *internal.Date `json:"first_change_possible_on,omitempty"`
+		PricedThrough         *internal.Date `json:"priced_through,omitempty"`
+		FirstReportDay        *internal.Date `json:"first_report_day,omitempty"`
 	}{
 		embed: embed(*i),
 	}
@@ -49852,6 +50701,7 @@ func (i *ImpactWorkloadDetail) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	*i = ImpactWorkloadDetail(unmarshaler.embed)
+	i.FirstChangePossibleOn = unmarshaler.FirstChangePossibleOn.TimePtr()
 	i.PricedThrough = unmarshaler.PricedThrough.TimePtr()
 	i.FirstReportDay = unmarshaler.FirstReportDay.TimePtr()
 	extraProperties, err := internal.ExtractExtraProperties(data, *i)
@@ -49867,12 +50717,14 @@ func (i *ImpactWorkloadDetail) MarshalJSON() ([]byte, error) {
 	type embed ImpactWorkloadDetail
 	var marshaler = struct {
 		embed
-		PricedThrough  *internal.Date `json:"priced_through,omitempty"`
-		FirstReportDay *internal.Date `json:"first_report_day,omitempty"`
+		FirstChangePossibleOn *internal.Date `json:"first_change_possible_on,omitempty"`
+		PricedThrough         *internal.Date `json:"priced_through,omitempty"`
+		FirstReportDay        *internal.Date `json:"first_report_day,omitempty"`
 	}{
-		embed:          embed(*i),
-		PricedThrough:  internal.NewOptionalDate(i.PricedThrough),
-		FirstReportDay: internal.NewOptionalDate(i.FirstReportDay),
+		embed:                 embed(*i),
+		FirstChangePossibleOn: internal.NewOptionalDate(i.FirstChangePossibleOn),
+		PricedThrough:         internal.NewOptionalDate(i.PricedThrough),
+		FirstReportDay:        internal.NewOptionalDate(i.FirstReportDay),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
 	return json.Marshal(explicitMarshaler)
@@ -49927,6 +50779,32 @@ func NewImpactWorkloadDetailResultFromString(s string) (ImpactWorkloadDetailResu
 }
 
 func (i ImpactWorkloadDetailResult) Ptr() *ImpactWorkloadDetailResult {
+	return &i
+}
+
+// The scope's state read for this workload alone: acting once a change reached a pod of a container it runs now, measuring while it is measured and not off, off otherwise
+type ImpactWorkloadDetailState string
+
+const (
+	ImpactWorkloadDetailStateOff       ImpactWorkloadDetailState = "off"
+	ImpactWorkloadDetailStateMeasuring ImpactWorkloadDetailState = "measuring"
+	ImpactWorkloadDetailStateActing    ImpactWorkloadDetailState = "acting"
+)
+
+func NewImpactWorkloadDetailStateFromString(s string) (ImpactWorkloadDetailState, error) {
+	switch s {
+	case "off":
+		return ImpactWorkloadDetailStateOff, nil
+	case "measuring":
+		return ImpactWorkloadDetailStateMeasuring, nil
+	case "acting":
+		return ImpactWorkloadDetailStateActing, nil
+	}
+	var t ImpactWorkloadDetailState
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (i ImpactWorkloadDetailState) Ptr() *ImpactWorkloadDetailState {
 	return &i
 }
 
@@ -62840,30 +63718,35 @@ func (n *NamedSpec) String() string {
 }
 
 var (
-	namespaceAutomationFieldNamespace          = big.NewInt(1 << 0)
-	namespaceAutomationFieldRecommendations    = big.NewInt(1 << 1)
-	namespaceAutomationFieldScopeSource        = big.NewInt(1 << 2)
-	namespaceAutomationFieldScopeObject        = big.NewInt(1 << 3)
-	namespaceAutomationFieldResizeEnabled      = big.NewInt(1 << 4)
-	namespaceAutomationFieldResizeEnabledBy    = big.NewInt(1 << 5)
-	namespaceAutomationFieldResizeInForce      = big.NewInt(1 << 6)
-	namespaceAutomationFieldAutomergeClasses   = big.NewInt(1 << 7)
-	namespaceAutomationFieldAutomergeEnabledBy = big.NewInt(1 << 8)
-	namespaceAutomationFieldMode               = big.NewInt(1 << 9)
-	namespaceAutomationFieldModeSetBy          = big.NewInt(1 << 10)
-	namespaceAutomationFieldModeSetAt          = big.NewInt(1 << 11)
-	namespaceAutomationFieldPausedReason       = big.NewInt(1 << 12)
-	namespaceAutomationFieldPermitted          = big.NewInt(1 << 13)
-	namespaceAutomationFieldVersion            = big.NewInt(1 << 14)
-	namespaceAutomationFieldTurnedOnAt         = big.NewInt(1 << 15)
-	namespaceAutomationFieldBlockedByLabel     = big.NewInt(1 << 16)
-	namespaceAutomationFieldOtherRightsizers   = big.NewInt(1 << 17)
-	namespaceAutomationFieldTakeover           = big.NewInt(1 << 18)
-	namespaceAutomationFieldTakeoverSetBy      = big.NewInt(1 << 19)
-	namespaceAutomationFieldTakeoverSetAt      = big.NewInt(1 << 20)
-	namespaceAutomationFieldTakeoverLabelOffAt = big.NewInt(1 << 21)
-	namespaceAutomationFieldTakeoverFrozenAt   = big.NewInt(1 << 22)
-	namespaceAutomationFieldTakeoverBlockers   = big.NewInt(1 << 23)
+	namespaceAutomationFieldNamespace               = big.NewInt(1 << 0)
+	namespaceAutomationFieldRecommendations         = big.NewInt(1 << 1)
+	namespaceAutomationFieldScopeSource             = big.NewInt(1 << 2)
+	namespaceAutomationFieldScopeObject             = big.NewInt(1 << 3)
+	namespaceAutomationFieldResizeEnabled           = big.NewInt(1 << 4)
+	namespaceAutomationFieldResizeEnabledBy         = big.NewInt(1 << 5)
+	namespaceAutomationFieldResizeInForce           = big.NewInt(1 << 6)
+	namespaceAutomationFieldResizeTurnedOnBy        = big.NewInt(1 << 7)
+	namespaceAutomationFieldAutomationStatus        = big.NewInt(1 << 8)
+	namespaceAutomationFieldAutomationStep          = big.NewInt(1 << 9)
+	namespaceAutomationFieldAutomationBlockedBy     = big.NewInt(1 << 10)
+	namespaceAutomationFieldAutomationBlockedObject = big.NewInt(1 << 11)
+	namespaceAutomationFieldAutomergeClasses        = big.NewInt(1 << 12)
+	namespaceAutomationFieldAutomergeEnabledBy      = big.NewInt(1 << 13)
+	namespaceAutomationFieldMode                    = big.NewInt(1 << 14)
+	namespaceAutomationFieldModeSetBy               = big.NewInt(1 << 15)
+	namespaceAutomationFieldModeSetAt               = big.NewInt(1 << 16)
+	namespaceAutomationFieldPausedReason            = big.NewInt(1 << 17)
+	namespaceAutomationFieldPermitted               = big.NewInt(1 << 18)
+	namespaceAutomationFieldVersion                 = big.NewInt(1 << 19)
+	namespaceAutomationFieldTurnedOnAt              = big.NewInt(1 << 20)
+	namespaceAutomationFieldBlockedByLabel          = big.NewInt(1 << 21)
+	namespaceAutomationFieldOtherRightsizers        = big.NewInt(1 << 22)
+	namespaceAutomationFieldTakeover                = big.NewInt(1 << 23)
+	namespaceAutomationFieldTakeoverSetBy           = big.NewInt(1 << 24)
+	namespaceAutomationFieldTakeoverSetAt           = big.NewInt(1 << 25)
+	namespaceAutomationFieldTakeoverLabelOffAt      = big.NewInt(1 << 26)
+	namespaceAutomationFieldTakeoverFrozenAt        = big.NewInt(1 << 27)
+	namespaceAutomationFieldTakeoverBlockers        = big.NewInt(1 << 28)
 )
 
 type NamespaceAutomation struct {
@@ -62877,8 +63760,18 @@ type NamespaceAutomation struct {
 	// The person who turned in-place resize on
 	ResizeEnabledBy *string `json:"resize_enabled_by,omitempty" url:"resize_enabled_by,omitempty"`
 	// Who turned in-place resize on in this namespace: object (a configuration object turned on a workload of it), dashboard, or off. Same rule as the answer to the component's sync, so it is off wherever the sync leaves the namespace out: automation paused, recommendations off, the levelfour.ai/automation=off label, another tool sizing it, or a takeover not finished. With the cluster's switch off, only an object counts. An object LevelFour can't read is left out, though the component still follows it. permitted says whether the component may act in the namespace. Null while the component is not reporting, and on every other route
-	ResizeInForce    *NamespaceAutomationResizeInForce         `json:"resize_in_force,omitempty" url:"resize_in_force,omitempty"`
-	AutomergeClasses []NamespaceAutomationAutomergeClassesItem `json:"automerge_classes" url:"automerge_classes"`
+	ResizeInForce *NamespaceAutomationResizeInForce `json:"resize_in_force,omitempty" url:"resize_in_force,omitempty"`
+	// The configuration objects that turn a workload of the namespace on, {kind, namespace, name}, in the order of the workloads they turn on: who resize_in_force object means. Empty unless resize_in_force is object, and on every other route
+	ResizeTurnedOnBy []map[string]string `json:"resize_turned_on_by,omitempty" url:"resize_turned_on_by,omitempty"`
+	// The namespace's status as the namespaces lists and the summaries count it (levelfour-api#2288). Null on every other route
+	AutomationStatus *NamespaceAutomationAutomationStatus `json:"automation_status,omitempty" url:"automation_status,omitempty"`
+	// Its step on the namespaces lists' Automation column. Null on every other route
+	AutomationStep *NamespaceAutomationAutomationStep `json:"automation_step,omitempty" url:"automation_step,omitempty"`
+	// Why it does not act, the reason the summaries give it; null unless blocked, and on every other route
+	AutomationBlockedBy *NamespaceAutomationAutomationBlockedBy `json:"automation_blocked_by,omitempty" url:"automation_blocked_by,omitempty"`
+	// The object behind unreadable_object, {kind, namespace, name}; null for every other reason
+	AutomationBlockedObject map[string]*string                        `json:"automation_blocked_object,omitempty" url:"automation_blocked_object,omitempty"`
+	AutomergeClasses        []NamespaceAutomationAutomergeClassesItem `json:"automerge_classes" url:"automerge_classes"`
 	// The person who turned auto-merge on
 	AutomergeEnabledBy *string `json:"automerge_enabled_by,omitempty" url:"automerge_enabled_by,omitempty"`
 	// Rightsizing: off, preview (show the steps) or apply (take them)
@@ -62965,6 +63858,41 @@ func (n *NamespaceAutomation) GetResizeInForce() *NamespaceAutomationResizeInFor
 		return nil
 	}
 	return n.ResizeInForce
+}
+
+func (n *NamespaceAutomation) GetResizeTurnedOnBy() []map[string]string {
+	if n == nil {
+		return nil
+	}
+	return n.ResizeTurnedOnBy
+}
+
+func (n *NamespaceAutomation) GetAutomationStatus() *NamespaceAutomationAutomationStatus {
+	if n == nil {
+		return nil
+	}
+	return n.AutomationStatus
+}
+
+func (n *NamespaceAutomation) GetAutomationStep() *NamespaceAutomationAutomationStep {
+	if n == nil {
+		return nil
+	}
+	return n.AutomationStep
+}
+
+func (n *NamespaceAutomation) GetAutomationBlockedBy() *NamespaceAutomationAutomationBlockedBy {
+	if n == nil {
+		return nil
+	}
+	return n.AutomationBlockedBy
+}
+
+func (n *NamespaceAutomation) GetAutomationBlockedObject() map[string]*string {
+	if n == nil {
+		return nil
+	}
+	return n.AutomationBlockedObject
 }
 
 func (n *NamespaceAutomation) GetAutomergeClasses() []NamespaceAutomationAutomergeClassesItem {
@@ -63147,6 +64075,41 @@ func (n *NamespaceAutomation) SetResizeEnabledBy(resizeEnabledBy *string) {
 func (n *NamespaceAutomation) SetResizeInForce(resizeInForce *NamespaceAutomationResizeInForce) {
 	n.ResizeInForce = resizeInForce
 	n.require(namespaceAutomationFieldResizeInForce)
+}
+
+// SetResizeTurnedOnBy sets the ResizeTurnedOnBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NamespaceAutomation) SetResizeTurnedOnBy(resizeTurnedOnBy []map[string]string) {
+	n.ResizeTurnedOnBy = resizeTurnedOnBy
+	n.require(namespaceAutomationFieldResizeTurnedOnBy)
+}
+
+// SetAutomationStatus sets the AutomationStatus field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NamespaceAutomation) SetAutomationStatus(automationStatus *NamespaceAutomationAutomationStatus) {
+	n.AutomationStatus = automationStatus
+	n.require(namespaceAutomationFieldAutomationStatus)
+}
+
+// SetAutomationStep sets the AutomationStep field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NamespaceAutomation) SetAutomationStep(automationStep *NamespaceAutomationAutomationStep) {
+	n.AutomationStep = automationStep
+	n.require(namespaceAutomationFieldAutomationStep)
+}
+
+// SetAutomationBlockedBy sets the AutomationBlockedBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NamespaceAutomation) SetAutomationBlockedBy(automationBlockedBy *NamespaceAutomationAutomationBlockedBy) {
+	n.AutomationBlockedBy = automationBlockedBy
+	n.require(namespaceAutomationFieldAutomationBlockedBy)
+}
+
+// SetAutomationBlockedObject sets the AutomationBlockedObject field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NamespaceAutomation) SetAutomationBlockedObject(automationBlockedObject map[string]*string) {
+	n.AutomationBlockedObject = automationBlockedObject
+	n.require(namespaceAutomationFieldAutomationBlockedObject)
 }
 
 // SetAutomergeClasses sets the AutomergeClasses field and marks it as non-optional;
@@ -63332,6 +64295,129 @@ func (n *NamespaceAutomation) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", n)
+}
+
+type NamespaceAutomationAutomationBlockedBy string
+
+const (
+	NamespaceAutomationAutomationBlockedByNoComponent      NamespaceAutomationAutomationBlockedBy = "no_component"
+	NamespaceAutomationAutomationBlockedByComponentSilent  NamespaceAutomationAutomationBlockedBy = "component_silent"
+	NamespaceAutomationAutomationBlockedByClusterOff       NamespaceAutomationAutomationBlockedBy = "cluster_off"
+	NamespaceAutomationAutomationBlockedByClusterStopped   NamespaceAutomationAutomationBlockedBy = "cluster_stopped"
+	NamespaceAutomationAutomationBlockedByUnreadableObject NamespaceAutomationAutomationBlockedBy = "unreadable_object"
+	NamespaceAutomationAutomationBlockedByDashboardOff     NamespaceAutomationAutomationBlockedBy = "dashboard_off"
+	NamespaceAutomationAutomationBlockedBySettingsForbid   NamespaceAutomationAutomationBlockedBy = "settings_forbid"
+	NamespaceAutomationAutomationBlockedByOtherRightsizer  NamespaceAutomationAutomationBlockedBy = "other_rightsizer"
+	NamespaceAutomationAutomationBlockedByLabelledOff      NamespaceAutomationAutomationBlockedBy = "labelled_off"
+	NamespaceAutomationAutomationBlockedByNotPermitted     NamespaceAutomationAutomationBlockedBy = "not_permitted"
+	NamespaceAutomationAutomationBlockedByWorkloadExcluded NamespaceAutomationAutomationBlockedBy = "workload_excluded"
+	NamespaceAutomationAutomationBlockedByApproverLeft     NamespaceAutomationAutomationBlockedBy = "approver_left"
+	NamespaceAutomationAutomationBlockedByNoWorkload       NamespaceAutomationAutomationBlockedBy = "no_workload"
+)
+
+func NewNamespaceAutomationAutomationBlockedByFromString(s string) (NamespaceAutomationAutomationBlockedBy, error) {
+	switch s {
+	case "no_component":
+		return NamespaceAutomationAutomationBlockedByNoComponent, nil
+	case "component_silent":
+		return NamespaceAutomationAutomationBlockedByComponentSilent, nil
+	case "cluster_off":
+		return NamespaceAutomationAutomationBlockedByClusterOff, nil
+	case "cluster_stopped":
+		return NamespaceAutomationAutomationBlockedByClusterStopped, nil
+	case "unreadable_object":
+		return NamespaceAutomationAutomationBlockedByUnreadableObject, nil
+	case "dashboard_off":
+		return NamespaceAutomationAutomationBlockedByDashboardOff, nil
+	case "settings_forbid":
+		return NamespaceAutomationAutomationBlockedBySettingsForbid, nil
+	case "other_rightsizer":
+		return NamespaceAutomationAutomationBlockedByOtherRightsizer, nil
+	case "labelled_off":
+		return NamespaceAutomationAutomationBlockedByLabelledOff, nil
+	case "not_permitted":
+		return NamespaceAutomationAutomationBlockedByNotPermitted, nil
+	case "workload_excluded":
+		return NamespaceAutomationAutomationBlockedByWorkloadExcluded, nil
+	case "approver_left":
+		return NamespaceAutomationAutomationBlockedByApproverLeft, nil
+	case "no_workload":
+		return NamespaceAutomationAutomationBlockedByNoWorkload, nil
+	}
+	var t NamespaceAutomationAutomationBlockedBy
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (n NamespaceAutomationAutomationBlockedBy) Ptr() *NamespaceAutomationAutomationBlockedBy {
+	return &n
+}
+
+type NamespaceAutomationAutomationStatus string
+
+const (
+	NamespaceAutomationAutomationStatusOn         NamespaceAutomationAutomationStatus = "on"
+	NamespaceAutomationAutomationStatusPreview    NamespaceAutomationAutomationStatus = "preview"
+	NamespaceAutomationAutomationStatusOff        NamespaceAutomationAutomationStatus = "off"
+	NamespaceAutomationAutomationStatusBlocked    NamespaceAutomationAutomationStatus = "blocked"
+	NamespaceAutomationAutomationStatusTakingOver NamespaceAutomationAutomationStatus = "taking_over"
+	NamespaceAutomationAutomationStatusNone       NamespaceAutomationAutomationStatus = "none"
+)
+
+func NewNamespaceAutomationAutomationStatusFromString(s string) (NamespaceAutomationAutomationStatus, error) {
+	switch s {
+	case "on":
+		return NamespaceAutomationAutomationStatusOn, nil
+	case "preview":
+		return NamespaceAutomationAutomationStatusPreview, nil
+	case "off":
+		return NamespaceAutomationAutomationStatusOff, nil
+	case "blocked":
+		return NamespaceAutomationAutomationStatusBlocked, nil
+	case "taking_over":
+		return NamespaceAutomationAutomationStatusTakingOver, nil
+	case "none":
+		return NamespaceAutomationAutomationStatusNone, nil
+	}
+	var t NamespaceAutomationAutomationStatus
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (n NamespaceAutomationAutomationStatus) Ptr() *NamespaceAutomationAutomationStatus {
+	return &n
+}
+
+type NamespaceAutomationAutomationStep string
+
+const (
+	NamespaceAutomationAutomationStepNotAnalyzed         NamespaceAutomationAutomationStep = "not_analyzed"
+	NamespaceAutomationAutomationStepRecommendationsOnly NamespaceAutomationAutomationStep = "recommendations_only"
+	NamespaceAutomationAutomationStepDryRun              NamespaceAutomationAutomationStep = "dry_run"
+	NamespaceAutomationAutomationStepAutomated           NamespaceAutomationAutomationStep = "automated"
+	NamespaceAutomationAutomationStepBlocked             NamespaceAutomationAutomationStep = "blocked"
+	NamespaceAutomationAutomationStepSystem              NamespaceAutomationAutomationStep = "system"
+)
+
+func NewNamespaceAutomationAutomationStepFromString(s string) (NamespaceAutomationAutomationStep, error) {
+	switch s {
+	case "not_analyzed":
+		return NamespaceAutomationAutomationStepNotAnalyzed, nil
+	case "recommendations_only":
+		return NamespaceAutomationAutomationStepRecommendationsOnly, nil
+	case "dry_run":
+		return NamespaceAutomationAutomationStepDryRun, nil
+	case "automated":
+		return NamespaceAutomationAutomationStepAutomated, nil
+	case "blocked":
+		return NamespaceAutomationAutomationStepBlocked, nil
+	case "system":
+		return NamespaceAutomationAutomationStepSystem, nil
+	}
+	var t NamespaceAutomationAutomationStep
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (n NamespaceAutomationAutomationStep) Ptr() *NamespaceAutomationAutomationStep {
+	return &n
 }
 
 type NamespaceAutomationAutomergeClassesItem string
@@ -64013,56 +65099,59 @@ var (
 	namespaceItemFieldAutomationStatus           = big.NewInt(1 << 1)
 	namespaceItemFieldAutomationStep             = big.NewInt(1 << 2)
 	namespaceItemFieldAutomationBlockedBy        = big.NewInt(1 << 3)
-	namespaceItemFieldAvailableSavingsMonthly    = big.NewInt(1 << 4)
-	namespaceItemFieldAvailableSavingsMonthlyNet = big.NewInt(1 << 5)
-	namespaceItemFieldName                       = big.NewInt(1 << 6)
-	namespaceItemFieldKind                       = big.NewInt(1 << 7)
-	namespaceItemFieldRemoved                    = big.NewInt(1 << 8)
-	namespaceItemFieldUnreportedSince            = big.NewInt(1 << 9)
-	namespaceItemFieldCreatedAt                  = big.NewInt(1 << 10)
-	namespaceItemFieldCost                       = big.NewInt(1 << 11)
-	namespaceItemFieldCostUnknownReason          = big.NewInt(1 << 12)
-	namespaceItemFieldCostShare                  = big.NewInt(1 << 13)
-	namespaceItemFieldRequestShare               = big.NewInt(1 << 14)
-	namespaceItemFieldCostChangePct              = big.NewInt(1 << 15)
-	namespaceItemFieldCPUCost                    = big.NewInt(1 << 16)
-	namespaceItemFieldMemoryCost                 = big.NewInt(1 << 17)
-	namespaceItemFieldGpuCost                    = big.NewInt(1 << 18)
-	namespaceItemFieldStorageCost                = big.NewInt(1 << 19)
-	namespaceItemFieldNetworkCost                = big.NewInt(1 << 20)
-	namespaceItemFieldCostNet                    = big.NewInt(1 << 21)
-	namespaceItemFieldCPUCostNet                 = big.NewInt(1 << 22)
-	namespaceItemFieldMemoryCostNet              = big.NewInt(1 << 23)
-	namespaceItemFieldGpuCostNet                 = big.NewInt(1 << 24)
-	namespaceItemFieldStorageCostNet             = big.NewInt(1 << 25)
-	namespaceItemFieldNetworkCostNet             = big.NewInt(1 << 26)
-	namespaceItemFieldRequestsAvg                = big.NewInt(1 << 27)
-	namespaceItemFieldWaste                      = big.NewInt(1 << 28)
-	namespaceItemFieldNetwork                    = big.NewInt(1 << 29)
-	namespaceItemFieldReliability                = big.NewInt(1 << 30)
-	namespaceItemFieldLabelValues                = big.NewInt(1 << 31)
-	namespaceItemFieldStorageRequestBytes        = big.NewInt(1 << 32)
-	namespaceItemFieldCPURequestCores            = big.NewInt(1 << 33)
-	namespaceItemFieldCPUUsageCores              = big.NewInt(1 << 34)
-	namespaceItemFieldCPUEfficiency              = big.NewInt(1 << 35)
-	namespaceItemFieldMemoryRequestBytes         = big.NewInt(1 << 36)
-	namespaceItemFieldMemoryUsageBytes           = big.NewInt(1 << 37)
-	namespaceItemFieldMemoryEfficiency           = big.NewInt(1 << 38)
-	namespaceItemFieldWorkloadCount              = big.NewInt(1 << 39)
-	namespaceItemFieldRecommendations            = big.NewInt(1 << 40)
-	namespaceItemFieldRecommendationsSource      = big.NewInt(1 << 41)
-	namespaceItemFieldRecommendationsObject      = big.NewInt(1 << 42)
+	namespaceItemFieldAutomationBlockedObject    = big.NewInt(1 << 4)
+	namespaceItemFieldAvailableSavingsMonthly    = big.NewInt(1 << 5)
+	namespaceItemFieldAvailableSavingsMonthlyNet = big.NewInt(1 << 6)
+	namespaceItemFieldName                       = big.NewInt(1 << 7)
+	namespaceItemFieldKind                       = big.NewInt(1 << 8)
+	namespaceItemFieldRemoved                    = big.NewInt(1 << 9)
+	namespaceItemFieldUnreportedSince            = big.NewInt(1 << 10)
+	namespaceItemFieldCreatedAt                  = big.NewInt(1 << 11)
+	namespaceItemFieldCost                       = big.NewInt(1 << 12)
+	namespaceItemFieldCostUnknownReason          = big.NewInt(1 << 13)
+	namespaceItemFieldCostShare                  = big.NewInt(1 << 14)
+	namespaceItemFieldRequestShare               = big.NewInt(1 << 15)
+	namespaceItemFieldCostChangePct              = big.NewInt(1 << 16)
+	namespaceItemFieldCPUCost                    = big.NewInt(1 << 17)
+	namespaceItemFieldMemoryCost                 = big.NewInt(1 << 18)
+	namespaceItemFieldGpuCost                    = big.NewInt(1 << 19)
+	namespaceItemFieldStorageCost                = big.NewInt(1 << 20)
+	namespaceItemFieldNetworkCost                = big.NewInt(1 << 21)
+	namespaceItemFieldCostNet                    = big.NewInt(1 << 22)
+	namespaceItemFieldCPUCostNet                 = big.NewInt(1 << 23)
+	namespaceItemFieldMemoryCostNet              = big.NewInt(1 << 24)
+	namespaceItemFieldGpuCostNet                 = big.NewInt(1 << 25)
+	namespaceItemFieldStorageCostNet             = big.NewInt(1 << 26)
+	namespaceItemFieldNetworkCostNet             = big.NewInt(1 << 27)
+	namespaceItemFieldRequestsAvg                = big.NewInt(1 << 28)
+	namespaceItemFieldWaste                      = big.NewInt(1 << 29)
+	namespaceItemFieldNetwork                    = big.NewInt(1 << 30)
+	namespaceItemFieldReliability                = big.NewInt(1 << 31)
+	namespaceItemFieldLabelValues                = big.NewInt(1 << 32)
+	namespaceItemFieldStorageRequestBytes        = big.NewInt(1 << 33)
+	namespaceItemFieldCPURequestCores            = big.NewInt(1 << 34)
+	namespaceItemFieldCPUUsageCores              = big.NewInt(1 << 35)
+	namespaceItemFieldCPUEfficiency              = big.NewInt(1 << 36)
+	namespaceItemFieldMemoryRequestBytes         = big.NewInt(1 << 37)
+	namespaceItemFieldMemoryUsageBytes           = big.NewInt(1 << 38)
+	namespaceItemFieldMemoryEfficiency           = big.NewInt(1 << 39)
+	namespaceItemFieldWorkloadCount              = big.NewInt(1 << 40)
+	namespaceItemFieldRecommendations            = big.NewInt(1 << 41)
+	namespaceItemFieldRecommendationsSource      = big.NewInt(1 << 42)
+	namespaceItemFieldRecommendationsObject      = big.NewInt(1 << 43)
 )
 
 type NamespaceItem struct {
 	// bad when a workload is at risk, attention when its available recommendations would save something, good otherwise; null on __idle__ and __node__
 	State *NamespaceItemState `json:"state,omitempty" url:"state,omitempty"`
-	// As the Automation tab reads it (namespaceStatusOf); none when the tab does not list the namespace; null on __idle__ and __node__
+	// By the reading the summaries count with: on where the automation is set and nothing keeps it from acting, blocked where something does, off where nothing is set or the objects keep every workload off, preview for a dry run, taking_over; none when the Automation tab does not list the namespace; null on __idle__ and __node__
 	AutomationStatus *NamespaceItemAutomationStatus `json:"automation_status,omitempty" url:"automation_status,omitempty"`
-	// The namespace's step on the Automation column (dashboard#1521): not_analyzed while its recommendations are off, recommendations_only, dry_run (planned, nothing changes) or automated as its automation chooses, blocked where a chosen dry run or automation cannot act, system for a system namespace; null on __idle__, __node__ and a namespace only the bill names
+	// The namespace's step on the Automation column (dashboard#1521): not_analyzed while its recommendations are off, recommendations_only, dry_run (planned, nothing changes) or automated as its settings and the cluster's configuration objects choose, blocked where a chosen dry run or automation cannot act, system for a system namespace; null on __idle__, __node__ and a namespace only the bill names
 	AutomationStep *NamespaceItemAutomationStep `json:"automation_step,omitempty" url:"automation_step,omitempty"`
-	// Why a blocked step cannot act: no automation component, a component that stopped reporting, the cluster's rightsizing off, another tool sizing the namespace, the levelfour.ai/automation=off label, the Helm install's namespaces leaving it out, or the approver gone; null unless blocked
+	// Why a blocked step cannot act: no automation component, a component that stopped reporting, the cluster's rightsizing off or paused (cluster_off), its steps stopped (cluster_stopped), the dashboard's switch off under what the dashboard turned on while a cluster object turns some kind on (dashboard_off), an object's settings that let no change through (settings_forbid), an automation object the component follows and LevelFour cannot read (unreadable_object), another tool sizing the namespace, the levelfour.ai/automation=off label, the Helm install's namespaces leaving it out, every workload turned on taken out, labelled off or resized by EKS Auto Mode (workload_excluded), the approver gone, or no workload there yet (no_workload); null unless blocked
 	AutomationBlockedBy *NamespaceItemAutomationBlockedBy `json:"automation_blocked_by,omitempty" url:"automation_blocked_by,omitempty"`
+	// The object behind unreadable_object, {kind, namespace, name}: one the component reports ready and LevelFour cannot read (InvalidSpec). Null for every other reason
+	AutomationBlockedObject map[string]*string `json:"automation_blocked_object,omitempty" url:"automation_blocked_object,omitempty"`
 	// What the namespace can save now a month: the sum of GET /savings' own items in it, a stopped workload at what its item is (the NodePool or node group it alone held included, its pods on a node that would go left out), its published recommendations and its orphaned claims. The nodes two or more stopped workloads hold and a NodePool's or node group's saving are their cluster's alone, so the namespaces add up to their cluster's available_savings_monthly less the Savings tab's nodes section
 	AvailableSavingsMonthly *float64 `json:"available_savings_monthly,omitempty" url:"available_savings_monthly,omitempty"`
 	// The same, net of the enterprise discount: GET /savings' monthly_net of the namespace's items
@@ -64156,6 +65245,13 @@ func (n *NamespaceItem) GetAutomationBlockedBy() *NamespaceItemAutomationBlocked
 		return nil
 	}
 	return n.AutomationBlockedBy
+}
+
+func (n *NamespaceItem) GetAutomationBlockedObject() map[string]*string {
+	if n == nil {
+		return nil
+	}
+	return n.AutomationBlockedObject
 }
 
 func (n *NamespaceItem) GetAvailableSavingsMonthly() *float64 {
@@ -64471,6 +65567,13 @@ func (n *NamespaceItem) SetAutomationStep(automationStep *NamespaceItemAutomatio
 func (n *NamespaceItem) SetAutomationBlockedBy(automationBlockedBy *NamespaceItemAutomationBlockedBy) {
 	n.AutomationBlockedBy = automationBlockedBy
 	n.require(namespaceItemFieldAutomationBlockedBy)
+}
+
+// SetAutomationBlockedObject sets the AutomationBlockedObject field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NamespaceItem) SetAutomationBlockedObject(automationBlockedObject map[string]*string) {
+	n.AutomationBlockedObject = automationBlockedObject
+	n.require(namespaceItemFieldAutomationBlockedObject)
 }
 
 // SetAvailableSavingsMonthly sets the AvailableSavingsMonthly field and marks it as non-optional;
@@ -64803,13 +65906,19 @@ func (n *NamespaceItem) String() string {
 type NamespaceItemAutomationBlockedBy string
 
 const (
-	NamespaceItemAutomationBlockedByNoComponent     NamespaceItemAutomationBlockedBy = "no_component"
-	NamespaceItemAutomationBlockedByComponentSilent NamespaceItemAutomationBlockedBy = "component_silent"
-	NamespaceItemAutomationBlockedByClusterOff      NamespaceItemAutomationBlockedBy = "cluster_off"
-	NamespaceItemAutomationBlockedByOtherRightsizer NamespaceItemAutomationBlockedBy = "other_rightsizer"
-	NamespaceItemAutomationBlockedByLabelledOff     NamespaceItemAutomationBlockedBy = "labelled_off"
-	NamespaceItemAutomationBlockedByNotPermitted    NamespaceItemAutomationBlockedBy = "not_permitted"
-	NamespaceItemAutomationBlockedByApproverLeft    NamespaceItemAutomationBlockedBy = "approver_left"
+	NamespaceItemAutomationBlockedByNoComponent      NamespaceItemAutomationBlockedBy = "no_component"
+	NamespaceItemAutomationBlockedByComponentSilent  NamespaceItemAutomationBlockedBy = "component_silent"
+	NamespaceItemAutomationBlockedByClusterOff       NamespaceItemAutomationBlockedBy = "cluster_off"
+	NamespaceItemAutomationBlockedByClusterStopped   NamespaceItemAutomationBlockedBy = "cluster_stopped"
+	NamespaceItemAutomationBlockedByUnreadableObject NamespaceItemAutomationBlockedBy = "unreadable_object"
+	NamespaceItemAutomationBlockedByDashboardOff     NamespaceItemAutomationBlockedBy = "dashboard_off"
+	NamespaceItemAutomationBlockedBySettingsForbid   NamespaceItemAutomationBlockedBy = "settings_forbid"
+	NamespaceItemAutomationBlockedByOtherRightsizer  NamespaceItemAutomationBlockedBy = "other_rightsizer"
+	NamespaceItemAutomationBlockedByLabelledOff      NamespaceItemAutomationBlockedBy = "labelled_off"
+	NamespaceItemAutomationBlockedByNotPermitted     NamespaceItemAutomationBlockedBy = "not_permitted"
+	NamespaceItemAutomationBlockedByWorkloadExcluded NamespaceItemAutomationBlockedBy = "workload_excluded"
+	NamespaceItemAutomationBlockedByApproverLeft     NamespaceItemAutomationBlockedBy = "approver_left"
+	NamespaceItemAutomationBlockedByNoWorkload       NamespaceItemAutomationBlockedBy = "no_workload"
 )
 
 func NewNamespaceItemAutomationBlockedByFromString(s string) (NamespaceItemAutomationBlockedBy, error) {
@@ -64820,14 +65929,26 @@ func NewNamespaceItemAutomationBlockedByFromString(s string) (NamespaceItemAutom
 		return NamespaceItemAutomationBlockedByComponentSilent, nil
 	case "cluster_off":
 		return NamespaceItemAutomationBlockedByClusterOff, nil
+	case "cluster_stopped":
+		return NamespaceItemAutomationBlockedByClusterStopped, nil
+	case "unreadable_object":
+		return NamespaceItemAutomationBlockedByUnreadableObject, nil
+	case "dashboard_off":
+		return NamespaceItemAutomationBlockedByDashboardOff, nil
+	case "settings_forbid":
+		return NamespaceItemAutomationBlockedBySettingsForbid, nil
 	case "other_rightsizer":
 		return NamespaceItemAutomationBlockedByOtherRightsizer, nil
 	case "labelled_off":
 		return NamespaceItemAutomationBlockedByLabelledOff, nil
 	case "not_permitted":
 		return NamespaceItemAutomationBlockedByNotPermitted, nil
+	case "workload_excluded":
+		return NamespaceItemAutomationBlockedByWorkloadExcluded, nil
 	case "approver_left":
 		return NamespaceItemAutomationBlockedByApproverLeft, nil
+	case "no_workload":
+		return NamespaceItemAutomationBlockedByNoWorkload, nil
 	}
 	var t NamespaceItemAutomationBlockedBy
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -90471,7 +91592,7 @@ type RightsizingLever struct {
 	Monthly *float64 `json:"monthly,omitempty" url:"monthly,omitempty"`
 	// Of what it can act on, how much it acts on now
 	Count *LeverCount `json:"count,omitempty" url:"count,omitempty"`
-	// The namespaces set to Automated (recommendations on, and turned on or taken over), whether or not they act; null with no automation component
+	// The namespaces set to Automated (recommendations on, and turned on, taken over or turned on by an object, those objects keep wholly off left out), whether or not they act; null with no automation component
 	Set *int `json:"set,omitempty" url:"set,omitempty"`
 	// Of the namespaces set to Automated, the ones that do not act, and why
 	Blocked []*BlockedNamespace `json:"blocked,omitempty" url:"blocked,omitempty"`
@@ -94095,9 +95216,9 @@ type SavingsMissing struct {
 	CandidatesInReview *int `json:"candidates_in_review,omitempty" url:"candidates_in_review,omitempty"`
 	// One cluster's agent version; null for the fleet
 	AgentVersion *string `json:"agent_version,omitempty" url:"agent_version,omitempty"`
-	// The agent version to upgrade to, when that cluster is behind
+	// The oldest agent version automation works with, when that cluster's agent is older or reports none. Never the newest chart, which latest_agent_version names and a release moves
 	AgentNeeds *string `json:"agent_needs,omitempty" url:"agent_needs,omitempty"`
-	// The clusters whose agent reports a version older than agent_needs would be; none without one
+	// The clusters whose agent reports a version older than the one automation works with
 	ClustersBehind *int `json:"clusters_behind,omitempty" url:"clusters_behind,omitempty"`
 	// The clusters no agent reports a version for: never counted as behind, and not counted here (dashboard#1688)
 	ClustersWithoutAgent *int `json:"clusters_without_agent,omitempty" url:"clusters_without_agent,omitempty"`
@@ -116172,7 +117293,7 @@ type WorkloadItem struct {
 	RecommendationState *WorkloadItemRecommendationState `json:"recommendation_state,omitempty" url:"recommendation_state,omitempty"`
 	// The whole days of usage the worker still needs, when recommendation_state is learning
 	LearningDaysLeft *int `json:"learning_days_left,omitempty" url:"learning_days_left,omitempty"`
-	// Why the rightsizing target holds it back, when recommendation_state is held: hpa_target, an HPA scales on the resource; vpa_managed, a VPA sets it; jvm_gc_threshold, the JVM's heap needs it; below_min_waste, the waste is under the automation's minimum
+	// Why the rightsizing target holds it back, when recommendation_state is held: hpa_target, an HPA scales on the resource; vpa_managed, a VPA sets it; jvm_gc_threshold, a JVM rule blocks a cut; below_min_waste, the waste is under the automation's minimum
 	RecommendationHeldReason *WorkloadItemRecommendationHeldReason `json:"recommendation_held_reason,omitempty" url:"recommendation_held_reason,omitempty"`
 	// serving.knative.dev/v1 for a KNative Service; otherwise the kind's built-in group
 	APIVersion *string `json:"api_version,omitempty" url:"api_version,omitempty"`
@@ -117944,7 +119065,7 @@ type WorkloadListItem struct {
 	RecommendationState *WorkloadListItemRecommendationState `json:"recommendation_state,omitempty" url:"recommendation_state,omitempty"`
 	// The whole days of usage the worker still needs, when recommendation_state is learning
 	LearningDaysLeft *int `json:"learning_days_left,omitempty" url:"learning_days_left,omitempty"`
-	// Why the rightsizing target holds it back, when recommendation_state is held: hpa_target, an HPA scales on the resource; vpa_managed, a VPA sets it; jvm_gc_threshold, the JVM's heap needs it; below_min_waste, the waste is under the automation's minimum
+	// Why the rightsizing target holds it back, when recommendation_state is held: hpa_target, an HPA scales on the resource; vpa_managed, a VPA sets it; jvm_gc_threshold, a JVM rule blocks a cut; below_min_waste, the waste is under the automation's minimum
 	RecommendationHeldReason *WorkloadListItemRecommendationHeldReason `json:"recommendation_held_reason,omitempty" url:"recommendation_held_reason,omitempty"`
 	// serving.knative.dev/v1 for a KNative Service; otherwise the kind's built-in group
 	APIVersion *string `json:"api_version,omitempty" url:"api_version,omitempty"`
