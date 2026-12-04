@@ -273,6 +273,7 @@ var (
 	createIntegrationRequestFieldMode       = big.NewInt(1 << 1)
 	createIntegrationRequestFieldTargetOuID = big.NewInt(1 << 2)
 	createIntegrationRequestFieldGitlabHost = big.NewInt(1 << 3)
+	createIntegrationRequestFieldPurpose    = big.NewInt(1 << 4)
 )
 
 type CreateIntegrationRequest struct {
@@ -284,6 +285,8 @@ type CreateIntegrationRequest struct {
 	TargetOuID *string `json:"target_ou_id,omitempty" url:"-"`
 	// Base URL of the GitLab instance for self-managed customers, e.g. https://gitlab.acme.com. Optional when provider='gitlab' (defaults to gitlab.com); ignored otherwise.
 	GitlabHost *string `json:"gitlab_host,omitempty" url:"-"`
+	// GitHub only: 'automation' installs the App for Automation's pull requests, with its cost recommendations off (PR-only). An installation already connected keeps its setting. Ignored otherwise.
+	Purpose *string `json:"purpose,omitempty" url:"-"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -322,6 +325,13 @@ func (c *CreateIntegrationRequest) SetTargetOuID(targetOuID *string) {
 func (c *CreateIntegrationRequest) SetGitlabHost(gitlabHost *string) {
 	c.GitlabHost = gitlabHost
 	c.require(createIntegrationRequestFieldGitlabHost)
+}
+
+// SetPurpose sets the Purpose field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateIntegrationRequest) SetPurpose(purpose *string) {
+	c.Purpose = purpose
+	c.require(createIntegrationRequestFieldPurpose)
 }
 
 func (c *CreateIntegrationRequest) UnmarshalJSON(data []byte) error {

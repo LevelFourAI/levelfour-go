@@ -117,6 +117,7 @@ func (r *RawClient) GetProviderTopSavers(
 func (r *RawClient) GetProviderCostDimensions(
 	ctx context.Context,
 	providerID string,
+	request *levelfour.GetProviderCostDimensionsAPIV1ProvidersProviderIDCostsDimensionsGetRequest,
 	opts ...option.RequestOption,
 ) (*core.Response[*levelfour.ProviderCostDimensionsResponse], error) {
 	options := core.NewRequestOptions(opts...)
@@ -129,6 +130,13 @@ func (r *RawClient) GetProviderCostDimensions(
 		baseURL+"/api/v1/providers/%v/costs/dimensions",
 		providerID,
 	)
+	queryParams, err := internal.QueryValues(request)
+	if err != nil {
+		return nil, err
+	}
+	if len(queryParams) > 0 {
+		endpointURL += "?" + queryParams.Encode()
+	}
 	headers := internal.MergeHeaders(
 		r.options.ToHeader(),
 		options.ToHeader(),

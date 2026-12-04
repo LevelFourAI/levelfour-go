@@ -22,6 +22,12 @@ type (
 	AccountItem                                                                        = rootpkg.AccountItem
 	AccountListData                                                                    = rootpkg.AccountListData
 	AccountListResponse                                                                = rootpkg.AccountListResponse
+	AccountSetting                                                                     = rootpkg.AccountSetting
+	AccountSettingOffReason                                                            = rootpkg.AccountSettingOffReason
+	AccountUpdate                                                                      = rootpkg.AccountUpdate
+	ActivityItem                                                                       = rootpkg.ActivityItem
+	ActivityItemOutcome                                                                = rootpkg.ActivityItemOutcome
+	ActivityPage                                                                       = rootpkg.ActivityPage
 	AddConfigTagsRequest                                                               = rootpkg.AddConfigTagsRequest
 	AddReactionRequest                                                                 = rootpkg.AddReactionRequest
 	AddReactionRequestContent                                                          = rootpkg.AddReactionRequestContent
@@ -192,6 +198,8 @@ type (
 	AutomatedSavingsResponse                                                           = rootpkg.AutomatedSavingsResponse
 	AutomationAction                                                                   = rootpkg.AutomationAction
 	AutomationActionKind                                                               = rootpkg.AutomationActionKind
+	AutomationActionKindVisitor                                                        = rootpkg.AutomationActionKindVisitor
+	AutomationActionKindZero                                                           = rootpkg.AutomationActionKindZero
 	AutomationActionRefusalReason                                                      = rootpkg.AutomationActionRefusalReason
 	AutomationActionStatus                                                             = rootpkg.AutomationActionStatus
 	AutomationCaps                                                                     = rootpkg.AutomationCaps
@@ -200,6 +208,7 @@ type (
 	AutomationEventCategory                                                            = rootpkg.AutomationEventCategory
 	AutomationEventList                                                                = rootpkg.AutomationEventList
 	AutomationEventListResponse                                                        = rootpkg.AutomationEventListResponse
+	AutomationOverview                                                                 = rootpkg.AutomationOverview
 	AutomationSettings                                                                 = rootpkg.AutomationSettings
 	AutomationSteps                                                                    = rootpkg.AutomationSteps
 	AutoscalerCounts                                                                   = rootpkg.AutoscalerCounts
@@ -419,6 +428,7 @@ type (
 	CommitmentDetailRecommendationConfidence                                           = rootpkg.CommitmentDetailRecommendationConfidence
 	CommitmentDetailRecommendationKind                                                 = rootpkg.CommitmentDetailRecommendationKind
 	CommitmentDetailResponse                                                           = rootpkg.CommitmentDetailResponse
+	CommitmentEffect                                                                   = rootpkg.CommitmentEffect
 	CommitmentExecutionData                                                            = rootpkg.CommitmentExecutionData
 	CommitmentExecutionDataStatus                                                      = rootpkg.CommitmentExecutionDataStatus
 	CommitmentExecutionResponse                                                        = rootpkg.CommitmentExecutionResponse
@@ -1070,6 +1080,7 @@ type (
 	GetOfferingsAPIV1CommitmentsOfferingsGetRequestTenancy                             = rootpkg.GetOfferingsAPIV1CommitmentsOfferingsGetRequestTenancy
 	GetOverviewAPIV1CommitmentsOverviewGetRequest                                      = rootpkg.GetOverviewAPIV1CommitmentsOverviewGetRequest
 	GetPortfolioAPIV1CommitmentsPortfolioGetRequest                                    = rootpkg.GetPortfolioAPIV1CommitmentsPortfolioGetRequest
+	GetProviderCostDimensionsAPIV1ProvidersProviderIDCostsDimensionsGetRequest         = rootpkg.GetProviderCostDimensionsAPIV1ProvidersProviderIDCostsDimensionsGetRequest
 	GetProviderFiltersCostsRequest                                                     = rootpkg.GetProviderFiltersCostsRequest
 	GetProviderFiltersCostsRequestAPIOperationMode                                     = rootpkg.GetProviderFiltersCostsRequestAPIOperationMode
 	GetProviderFiltersCostsRequestAccountIDMode                                        = rootpkg.GetProviderFiltersCostsRequestAccountIDMode
@@ -1078,6 +1089,7 @@ type (
 	GetProviderFiltersCostsRequestBillingEntityMode                                    = rootpkg.GetProviderFiltersCostsRequestBillingEntityMode
 	GetProviderFiltersCostsRequestBillingProfileMode                                   = rootpkg.GetProviderFiltersCostsRequestBillingProfileMode
 	GetProviderFiltersCostsRequestChargeTypeMode                                       = rootpkg.GetProviderFiltersCostsRequestChargeTypeMode
+	GetProviderFiltersCostsRequestClusterMode                                          = rootpkg.GetProviderFiltersCostsRequestClusterMode
 	GetProviderFiltersCostsRequestCostCategoryKeyMode                                  = rootpkg.GetProviderFiltersCostsRequestCostCategoryKeyMode
 	GetProviderFiltersCostsRequestCostCategoryValueMode                                = rootpkg.GetProviderFiltersCostsRequestCostCategoryValueMode
 	GetProviderFiltersCostsRequestDatabaseEngineMode                                   = rootpkg.GetProviderFiltersCostsRequestDatabaseEngineMode
@@ -1086,6 +1098,9 @@ type (
 	GetProviderFiltersCostsRequestLegalEntityMode                                      = rootpkg.GetProviderFiltersCostsRequestLegalEntityMode
 	GetProviderFiltersCostsRequestMeterNameMode                                        = rootpkg.GetProviderFiltersCostsRequestMeterNameMode
 	GetProviderFiltersCostsRequestMeterSubcategoryMode                                 = rootpkg.GetProviderFiltersCostsRequestMeterSubcategoryMode
+	GetProviderFiltersCostsRequestNamespaceMode                                        = rootpkg.GetProviderFiltersCostsRequestNamespaceMode
+	GetProviderFiltersCostsRequestNodeMode                                             = rootpkg.GetProviderFiltersCostsRequestNodeMode
+	GetProviderFiltersCostsRequestNodePoolMode                                         = rootpkg.GetProviderFiltersCostsRequestNodePoolMode
 	GetProviderFiltersCostsRequestPayerAccountMode                                     = rootpkg.GetProviderFiltersCostsRequestPayerAccountMode
 	GetProviderFiltersCostsRequestPlatformMode                                         = rootpkg.GetProviderFiltersCostsRequestPlatformMode
 	GetProviderFiltersCostsRequestProductMode                                          = rootpkg.GetProviderFiltersCostsRequestProductMode
@@ -1100,6 +1115,7 @@ type (
 	GetProviderFiltersCostsRequestTenancyMode                                          = rootpkg.GetProviderFiltersCostsRequestTenancyMode
 	GetProviderFiltersCostsRequestUsageTypeGroupMode                                   = rootpkg.GetProviderFiltersCostsRequestUsageTypeGroupMode
 	GetProviderFiltersCostsRequestUsageTypeMode                                        = rootpkg.GetProviderFiltersCostsRequestUsageTypeMode
+	GetProviderFiltersCostsRequestWorkloadMode                                         = rootpkg.GetProviderFiltersCostsRequestWorkloadMode
 	GetProviderInvoicesAPIV1ProvidersProviderIDCostsInvoicesGetRequest                 = rootpkg.GetProviderInvoicesAPIV1ProvidersProviderIDCostsInvoicesGetRequest
 	GetProviderInvoicesAPIV1ProvidersProviderIDCostsInvoicesGetRequestCredits          = rootpkg.GetProviderInvoicesAPIV1ProvidersProviderIDCostsInvoicesGetRequestCredits
 	GetProviderOverviewRecommendationsRequest                                          = rootpkg.GetProviderOverviewRecommendationsRequest
@@ -1151,6 +1167,7 @@ type (
 	GetUtilizationSeriesAPIV1ProvidersGcpUtilizationSeriesGetRequest                   = rootpkg.GetUtilizationSeriesAPIV1ProvidersGcpUtilizationSeriesGetRequest
 	GithubCompleteRequest                                                              = rootpkg.GithubCompleteRequest
 	GithubCompleteRequestSetupAction                                                   = rootpkg.GithubCompleteRequestSetupAction
+	GithubSetting                                                                      = rootpkg.GithubSetting
 	GitlabCompleteRequest                                                              = rootpkg.GitlabCompleteRequest
 	GitlabCompleteRequestScope                                                         = rootpkg.GitlabCompleteRequestScope
 	GitlabConnectData                                                                  = rootpkg.GitlabConnectData
@@ -1192,6 +1209,11 @@ type (
 	HistoryEvent                                                                       = rootpkg.HistoryEvent
 	HistoryEventActor                                                                  = rootpkg.HistoryEventActor
 	HistoryEventType                                                                   = rootpkg.HistoryEventType
+	HubChoice                                                                          = rootpkg.HubChoice
+	HubFailure                                                                         = rootpkg.HubFailure
+	HubInstallLinks                                                                    = rootpkg.HubInstallLinks
+	HubStatusOut                                                                       = rootpkg.HubStatusOut
+	HubStatusOutStatus                                                                 = rootpkg.HubStatusOutStatus
 	IdleCandidate                                                                      = rootpkg.IdleCandidate
 	Impact                                                                             = rootpkg.Impact
 	ImpactBeforeNow                                                                    = rootpkg.ImpactBeforeNow
@@ -1233,6 +1255,7 @@ type (
 	ImpactScope                                                                        = rootpkg.ImpactScope
 	ImpactSeries                                                                       = rootpkg.ImpactSeries
 	ImpactSeriesResponse                                                               = rootpkg.ImpactSeriesResponse
+	ImpactSettled                                                                      = rootpkg.ImpactSettled
 	ImpactState                                                                        = rootpkg.ImpactState
 	ImpactWasNowCount                                                                  = rootpkg.ImpactWasNowCount
 	ImpactWasNowUsd                                                                    = rootpkg.ImpactWasNowUsd
@@ -1354,6 +1377,11 @@ type (
 	JvmReaderNodeHealthState                                                           = rootpkg.JvmReaderNodeHealthState
 	JvmReaderReach                                                                     = rootpkg.JvmReaderReach
 	JvmReaderResponse                                                                  = rootpkg.JvmReaderResponse
+	K8SNodePoolDelegation                                                              = rootpkg.K8SNodePoolDelegation
+	K8SNodePoolDelegationOffReason                                                     = rootpkg.K8SNodePoolDelegationOffReason
+	K8SNodePoolDelegationReleasedValue                                                 = rootpkg.K8SNodePoolDelegationReleasedValue
+	K8SNodePoolDelegationRestoredValue                                                 = rootpkg.K8SNodePoolDelegationRestoredValue
+	K8SNodePoolDelegationState                                                         = rootpkg.K8SNodePoolDelegationState
 	Karpenter                                                                          = rootpkg.Karpenter
 	KarpenterMessage                                                                   = rootpkg.KarpenterMessage
 	KarpenterPool                                                                      = rootpkg.KarpenterPool
@@ -1413,6 +1441,7 @@ type (
 	ListByProviderCostsRequestBillingEntityMode                                        = rootpkg.ListByProviderCostsRequestBillingEntityMode
 	ListByProviderCostsRequestBillingProfileMode                                       = rootpkg.ListByProviderCostsRequestBillingProfileMode
 	ListByProviderCostsRequestChargeTypeMode                                           = rootpkg.ListByProviderCostsRequestChargeTypeMode
+	ListByProviderCostsRequestClusterMode                                              = rootpkg.ListByProviderCostsRequestClusterMode
 	ListByProviderCostsRequestCostCategoryKeyMode                                      = rootpkg.ListByProviderCostsRequestCostCategoryKeyMode
 	ListByProviderCostsRequestCostCategoryValueMode                                    = rootpkg.ListByProviderCostsRequestCostCategoryValueMode
 	ListByProviderCostsRequestCredits                                                  = rootpkg.ListByProviderCostsRequestCredits
@@ -1424,6 +1453,9 @@ type (
 	ListByProviderCostsRequestMeasure                                                  = rootpkg.ListByProviderCostsRequestMeasure
 	ListByProviderCostsRequestMeterNameMode                                            = rootpkg.ListByProviderCostsRequestMeterNameMode
 	ListByProviderCostsRequestMeterSubcategoryMode                                     = rootpkg.ListByProviderCostsRequestMeterSubcategoryMode
+	ListByProviderCostsRequestNamespaceMode                                            = rootpkg.ListByProviderCostsRequestNamespaceMode
+	ListByProviderCostsRequestNodeMode                                                 = rootpkg.ListByProviderCostsRequestNodeMode
+	ListByProviderCostsRequestNodePoolMode                                             = rootpkg.ListByProviderCostsRequestNodePoolMode
 	ListByProviderCostsRequestPayerAccountMode                                         = rootpkg.ListByProviderCostsRequestPayerAccountMode
 	ListByProviderCostsRequestPlatformMode                                             = rootpkg.ListByProviderCostsRequestPlatformMode
 	ListByProviderCostsRequestProductMode                                              = rootpkg.ListByProviderCostsRequestProductMode
@@ -1442,6 +1474,7 @@ type (
 	ListByProviderCostsRequestUsageTypeGroupMode                                       = rootpkg.ListByProviderCostsRequestUsageTypeGroupMode
 	ListByProviderCostsRequestUsageTypeMode                                            = rootpkg.ListByProviderCostsRequestUsageTypeMode
 	ListByProviderCostsRequestVirtualTagValueMode                                      = rootpkg.ListByProviderCostsRequestVirtualTagValueMode
+	ListByProviderCostsRequestWorkloadMode                                             = rootpkg.ListByProviderCostsRequestWorkloadMode
 	ListByProviderCostsResponse                                                        = rootpkg.ListByProviderCostsResponse
 	ListByProviderCostsResponseVisitor                                                 = rootpkg.ListByProviderCostsResponseVisitor
 	ListByProviderRecommendationsRequest                                               = rootpkg.ListByProviderRecommendationsRequest
@@ -1509,6 +1542,7 @@ type (
 	MessageFeedbackStateRating                                                         = rootpkg.MessageFeedbackStateRating
 	MetricsState                                                                       = rootpkg.MetricsState
 	MetricsStateStatus                                                                 = rootpkg.MetricsStateStatus
+	MissingPermission                                                                  = rootpkg.MissingPermission
 	ModuleSavingsBreakdown                                                             = rootpkg.ModuleSavingsBreakdown
 	MonthlySpendingData                                                                = rootpkg.MonthlySpendingData
 	MonthlySpendingDataPoint                                                           = rootpkg.MonthlySpendingDataPoint
@@ -1520,6 +1554,7 @@ type (
 	NamespaceAutomationAutomationStep                                                  = rootpkg.NamespaceAutomationAutomationStep
 	NamespaceAutomationAutomergeClassesItem                                            = rootpkg.NamespaceAutomationAutomergeClassesItem
 	NamespaceAutomationMode                                                            = rootpkg.NamespaceAutomationMode
+	NamespaceAutomationPdbWrite                                                        = rootpkg.NamespaceAutomationPdbWrite
 	NamespaceAutomationRecommendations                                                 = rootpkg.NamespaceAutomationRecommendations
 	NamespaceAutomationResizeInForce                                                   = rootpkg.NamespaceAutomationResizeInForce
 	NamespaceAutomationResponse                                                        = rootpkg.NamespaceAutomationResponse
@@ -1577,14 +1612,26 @@ type (
 	NodeMonthlyPricePricedBy                                                           = rootpkg.NodeMonthlyPricePricedBy
 	NodeNetworkDay                                                                     = rootpkg.NodeNetworkDay
 	NodePoolDay                                                                        = rootpkg.NodePoolDay
+	NodePoolDelegationList                                                             = rootpkg.NodePoolDelegationList
+	NodePoolDelegationListResponse                                                     = rootpkg.NodePoolDelegationListResponse
+	NodePoolDelegationResponse                                                         = rootpkg.NodePoolDelegationResponse
 	NodePoolDetail                                                                     = rootpkg.NodePoolDetail
 	NodePoolDetailKind                                                                 = rootpkg.NodePoolDetailKind
 	NodePoolDetailResponse                                                             = rootpkg.NodePoolDetailResponse
+	NodePoolLastChange                                                                 = rootpkg.NodePoolLastChange
+	NodePoolLastChangeRollback                                                         = rootpkg.NodePoolLastChangeRollback
 	NodePoolNode                                                                       = rootpkg.NodePoolNode
+	NodePoolPathOwners                                                                 = rootpkg.NodePoolPathOwners
+	NodePoolRefusal                                                                    = rootpkg.NodePoolRefusal
+	NodePoolRefusalCode                                                                = rootpkg.NodePoolRefusalCode
 	NodePoolReview                                                                     = rootpkg.NodePoolReview
+	NodePoolTaken                                                                      = rootpkg.NodePoolTaken
+	NodePoolTakenCause                                                                 = rootpkg.NodePoolTakenCause
 	NodePoolUsage                                                                      = rootpkg.NodePoolUsage
 	NodePoolUsageData                                                                  = rootpkg.NodePoolUsageData
 	NodePoolUsageResponse                                                              = rootpkg.NodePoolUsageResponse
+	NodePoolValues                                                                     = rootpkg.NodePoolValues
+	NodePoolValuesConsolidationPolicy                                                  = rootpkg.NodePoolValuesConsolidationPolicy
 	NodePrice                                                                          = rootpkg.NodePrice
 	NodePriceInput                                                                     = rootpkg.NodePriceInput
 	NodePriceInputHourlyUsd                                                            = rootpkg.NodePriceInputHourlyUsd
@@ -1642,6 +1689,9 @@ type (
 	PostPurchaseSimulationAPIV1CommitmentsPurchaseSimulationPostRequest                = rootpkg.PostPurchaseSimulationAPIV1CommitmentsPurchaseSimulationPostRequest
 	PostPurchaseSimulationAPIV1CommitmentsPurchaseSimulationPostRequestVisitor         = rootpkg.PostPurchaseSimulationAPIV1CommitmentsPurchaseSimulationPostRequestVisitor
 	PotentialSavings                                                                   = rootpkg.PotentialSavings
+	PresetSetting                                                                      = rootpkg.PresetSetting
+	PresetSettingRisk                                                                  = rootpkg.PresetSettingRisk
+	PresetUpdate                                                                       = rootpkg.PresetUpdate
 	PressureHours                                                                      = rootpkg.PressureHours
 	PreviewRequest                                                                     = rootpkg.PreviewRequest
 	PreviewResponse                                                                    = rootpkg.PreviewResponse
@@ -1924,6 +1974,13 @@ type (
 	ResourceTypeSummary                                                                = rootpkg.ResourceTypeSummary
 	ResourceTypeUtilization                                                            = rootpkg.ResourceTypeUtilization
 	RestoredToolPart                                                                   = rootpkg.RestoredToolPart
+	RevertPreviewAmounts                                                               = rootpkg.RevertPreviewAmounts
+	RevertPreviewContainer                                                             = rootpkg.RevertPreviewContainer
+	RevertPreviewContainerAtRolloutReason                                              = rootpkg.RevertPreviewContainerAtRolloutReason
+	RevertPreviewContainerToSource                                                     = rootpkg.RevertPreviewContainerToSource
+	RevertPreviewContainerWhen                                                         = rootpkg.RevertPreviewContainerWhen
+	RevertPreviewPods                                                                  = rootpkg.RevertPreviewPods
+	RevertPreviewValues                                                                = rootpkg.RevertPreviewValues
 	ReviewFinding                                                                      = rootpkg.ReviewFinding
 	ReviewFindingSeverity                                                              = rootpkg.ReviewFindingSeverity
 	RevisionContainer                                                                  = rootpkg.RevisionContainer
@@ -1931,6 +1988,7 @@ type (
 	RevokeAPIKeyResponse                                                               = rootpkg.RevokeAPIKeyResponse
 	RevokedInvitationData                                                              = rootpkg.RevokedInvitationData
 	RevokedInvitationResponse                                                          = rootpkg.RevokedInvitationResponse
+	RightSizedRule                                                                     = rootpkg.RightSizedRule
 	RightsizeGuardrails                                                                = rootpkg.RightsizeGuardrails
 	RightsizeGuardrailsChange                                                          = rootpkg.RightsizeGuardrailsChange
 	RightsizedContainer                                                                = rootpkg.RightsizedContainer
@@ -1949,6 +2007,8 @@ type (
 	RosterAsked                                                                        = rootpkg.RosterAsked
 	RosterAskedFormat                                                                  = rootpkg.RosterAskedFormat
 	RotateCredentialRequest                                                            = rootpkg.RotateCredentialRequest
+	RunStarted                                                                         = rootpkg.RunStarted
+	RunStartedStatus                                                                   = rootpkg.RunStartedStatus
 	SavedBreakdownData                                                                 = rootpkg.SavedBreakdownData
 	SavedBreakdownResponse                                                             = rootpkg.SavedBreakdownResponse
 	SavedByProviderBreakdownData                                                       = rootpkg.SavedByProviderBreakdownData
@@ -1991,7 +2051,10 @@ type (
 	SetNamespaceAutomationRequest                                                      = rootpkg.SetNamespaceAutomationRequest
 	SetNamespaceAutomationRequestAutomergeClassesItem                                  = rootpkg.SetNamespaceAutomationRequestAutomergeClassesItem
 	SetNamespaceAutomationRequestMode                                                  = rootpkg.SetNamespaceAutomationRequestMode
+	SetNamespaceAutomationRequestPdbWrite                                              = rootpkg.SetNamespaceAutomationRequestPdbWrite
 	SetNamespaceScopeRequest                                                           = rootpkg.SetNamespaceScopeRequest
+	SetNodePoolDelegationRequest                                                       = rootpkg.SetNodePoolDelegationRequest
+	SetNodePoolDelegationRequestState                                                  = rootpkg.SetNodePoolDelegationRequestState
 	SetNodePricesRequest                                                               = rootpkg.SetNodePricesRequest
 	SetSizingPolicyRequest                                                             = rootpkg.SetSizingPolicyRequest
 	SetSizingPolicyRequestCPUPolicy                                                    = rootpkg.SetSizingPolicyRequestCPUPolicy
@@ -2072,6 +2135,9 @@ type (
 	StatusCount                                                                        = rootpkg.StatusCount
 	StatusCountStatus                                                                  = rootpkg.StatusCountStatus
 	StepStartUIPart                                                                    = rootpkg.StepStartUIPart
+	StopAndRevertPreview                                                               = rootpkg.StopAndRevertPreview
+	StopAndRevertPreviewResponse                                                       = rootpkg.StopAndRevertPreviewResponse
+	StopAndRevertPreviewUnknownReason                                                  = rootpkg.StopAndRevertPreviewUnknownReason
 	StopAndRevertRequest                                                               = rootpkg.StopAndRevertRequest
 	StopAutomationRequest                                                              = rootpkg.StopAutomationRequest
 	StorageClassTotals                                                                 = rootpkg.StorageClassTotals
@@ -2170,6 +2236,7 @@ type (
 	ThreadSummary                                                                      = rootpkg.ThreadSummary
 	ThreadUpdatedResponse                                                              = rootpkg.ThreadUpdatedResponse
 	ThreadUpdatedState                                                                 = rootpkg.ThreadUpdatedState
+	ThresholdSetting                                                                   = rootpkg.ThresholdSetting
 	TimeFrame                                                                          = rootpkg.TimeFrame
 	TimelineAck                                                                        = rootpkg.TimelineAck
 	TimelineAckResponse                                                                = rootpkg.TimelineAckResponse
@@ -2411,6 +2478,8 @@ var (
 	MustParseDateTime                                                                        = rootpkg.MustParseDateTime
 	NewAccessCheckItemScopeTypeFromString                                                    = rootpkg.NewAccessCheckItemScopeTypeFromString
 	NewAccessCheckItemSourceFromString                                                       = rootpkg.NewAccessCheckItemSourceFromString
+	NewAccountSettingOffReasonFromString                                                     = rootpkg.NewAccountSettingOffReasonFromString
+	NewActivityItemOutcomeFromString                                                         = rootpkg.NewActivityItemOutcomeFromString
 	NewAddReactionRequestContentFromString                                                   = rootpkg.NewAddReactionRequestContentFromString
 	NewAiBreakdownDataGroupByFromString                                                      = rootpkg.NewAiBreakdownDataGroupByFromString
 	NewAiBreakdownDataMeasureFromString                                                      = rootpkg.NewAiBreakdownDataMeasureFromString
@@ -2441,7 +2510,7 @@ var (
 	NewAnomalyStatValueColorFromString                                                       = rootpkg.NewAnomalyStatValueColorFromString
 	NewAnthropicAdoptionPersonStatusFromString                                               = rootpkg.NewAnthropicAdoptionPersonStatusFromString
 	NewAutomatedSavingsInfoPermissionStatusFromString                                        = rootpkg.NewAutomatedSavingsInfoPermissionStatusFromString
-	NewAutomationActionKindFromString                                                        = rootpkg.NewAutomationActionKindFromString
+	NewAutomationActionKindZeroFromString                                                    = rootpkg.NewAutomationActionKindZeroFromString
 	NewAutomationActionRefusalReasonFromString                                               = rootpkg.NewAutomationActionRefusalReasonFromString
 	NewAutomationActionStatusFromString                                                      = rootpkg.NewAutomationActionStatusFromString
 	NewAutomationEventCategoryFromString                                                     = rootpkg.NewAutomationEventCategoryFromString
@@ -2673,6 +2742,7 @@ var (
 	NewGetProviderFiltersCostsRequestBillingEntityModeFromString                             = rootpkg.NewGetProviderFiltersCostsRequestBillingEntityModeFromString
 	NewGetProviderFiltersCostsRequestBillingProfileModeFromString                            = rootpkg.NewGetProviderFiltersCostsRequestBillingProfileModeFromString
 	NewGetProviderFiltersCostsRequestChargeTypeModeFromString                                = rootpkg.NewGetProviderFiltersCostsRequestChargeTypeModeFromString
+	NewGetProviderFiltersCostsRequestClusterModeFromString                                   = rootpkg.NewGetProviderFiltersCostsRequestClusterModeFromString
 	NewGetProviderFiltersCostsRequestCostCategoryKeyModeFromString                           = rootpkg.NewGetProviderFiltersCostsRequestCostCategoryKeyModeFromString
 	NewGetProviderFiltersCostsRequestCostCategoryValueModeFromString                         = rootpkg.NewGetProviderFiltersCostsRequestCostCategoryValueModeFromString
 	NewGetProviderFiltersCostsRequestDatabaseEngineModeFromString                            = rootpkg.NewGetProviderFiltersCostsRequestDatabaseEngineModeFromString
@@ -2681,6 +2751,9 @@ var (
 	NewGetProviderFiltersCostsRequestLegalEntityModeFromString                               = rootpkg.NewGetProviderFiltersCostsRequestLegalEntityModeFromString
 	NewGetProviderFiltersCostsRequestMeterNameModeFromString                                 = rootpkg.NewGetProviderFiltersCostsRequestMeterNameModeFromString
 	NewGetProviderFiltersCostsRequestMeterSubcategoryModeFromString                          = rootpkg.NewGetProviderFiltersCostsRequestMeterSubcategoryModeFromString
+	NewGetProviderFiltersCostsRequestNamespaceModeFromString                                 = rootpkg.NewGetProviderFiltersCostsRequestNamespaceModeFromString
+	NewGetProviderFiltersCostsRequestNodeModeFromString                                      = rootpkg.NewGetProviderFiltersCostsRequestNodeModeFromString
+	NewGetProviderFiltersCostsRequestNodePoolModeFromString                                  = rootpkg.NewGetProviderFiltersCostsRequestNodePoolModeFromString
 	NewGetProviderFiltersCostsRequestPayerAccountModeFromString                              = rootpkg.NewGetProviderFiltersCostsRequestPayerAccountModeFromString
 	NewGetProviderFiltersCostsRequestPlatformModeFromString                                  = rootpkg.NewGetProviderFiltersCostsRequestPlatformModeFromString
 	NewGetProviderFiltersCostsRequestProductModeFromString                                   = rootpkg.NewGetProviderFiltersCostsRequestProductModeFromString
@@ -2695,6 +2768,7 @@ var (
 	NewGetProviderFiltersCostsRequestTenancyModeFromString                                   = rootpkg.NewGetProviderFiltersCostsRequestTenancyModeFromString
 	NewGetProviderFiltersCostsRequestUsageTypeGroupModeFromString                            = rootpkg.NewGetProviderFiltersCostsRequestUsageTypeGroupModeFromString
 	NewGetProviderFiltersCostsRequestUsageTypeModeFromString                                 = rootpkg.NewGetProviderFiltersCostsRequestUsageTypeModeFromString
+	NewGetProviderFiltersCostsRequestWorkloadModeFromString                                  = rootpkg.NewGetProviderFiltersCostsRequestWorkloadModeFromString
 	NewGetProviderInvoicesAPIV1ProvidersProviderIDCostsInvoicesGetRequestCreditsFromString   = rootpkg.NewGetProviderInvoicesAPIV1ProvidersProviderIDCostsInvoicesGetRequestCreditsFromString
 	NewGetProviderSummaryCostsRequestCreditsFromString                                       = rootpkg.NewGetProviderSummaryCostsRequestCreditsFromString
 	NewGetPurchaseSimulationAPIV1CommitmentsPurchaseSimulationGetRequestPlanTypeFromString   = rootpkg.NewGetPurchaseSimulationAPIV1CommitmentsPurchaseSimulationGetRequestPlanTypeFromString
@@ -2730,6 +2804,7 @@ var (
 	NewHeldResourcesCPUSetByFromString                                                       = rootpkg.NewHeldResourcesCPUSetByFromString
 	NewHeldResourcesMemorySetByFromString                                                    = rootpkg.NewHeldResourcesMemorySetByFromString
 	NewHistoryEventTypeFromString                                                            = rootpkg.NewHistoryEventTypeFromString
+	NewHubStatusOutStatusFromString                                                          = rootpkg.NewHubStatusOutStatusFromString
 	NewImpactChangeResourceFromString                                                        = rootpkg.NewImpactChangeResourceFromString
 	NewImpactChangeResultFromString                                                          = rootpkg.NewImpactChangeResultFromString
 	NewImpactChangeWhatFromString                                                            = rootpkg.NewImpactChangeWhatFromString
@@ -2772,6 +2847,10 @@ var (
 	NewJvmFlagsRequestedCollectorFromString                                                  = rootpkg.NewJvmFlagsRequestedCollectorFromString
 	NewJvmMeasuredCollectorFromString                                                        = rootpkg.NewJvmMeasuredCollectorFromString
 	NewJvmReaderNodeHealthStateFromString                                                    = rootpkg.NewJvmReaderNodeHealthStateFromString
+	NewK8SNodePoolDelegationOffReasonFromString                                              = rootpkg.NewK8SNodePoolDelegationOffReasonFromString
+	NewK8SNodePoolDelegationReleasedValueFromString                                          = rootpkg.NewK8SNodePoolDelegationReleasedValueFromString
+	NewK8SNodePoolDelegationRestoredValueFromString                                          = rootpkg.NewK8SNodePoolDelegationRestoredValueFromString
+	NewK8SNodePoolDelegationStateFromString                                                  = rootpkg.NewK8SNodePoolDelegationStateFromString
 	NewKroBindingFieldFromString                                                             = rootpkg.NewKroBindingFieldFromString
 	NewKubernetesRequestInputMetricFromString                                                = rootpkg.NewKubernetesRequestInputMetricFromString
 	NewKubernetesRequestOutputMetricFromString                                               = rootpkg.NewKubernetesRequestOutputMetricFromString
@@ -2790,6 +2869,7 @@ var (
 	NewListByProviderCostsRequestBillingEntityModeFromString                                 = rootpkg.NewListByProviderCostsRequestBillingEntityModeFromString
 	NewListByProviderCostsRequestBillingProfileModeFromString                                = rootpkg.NewListByProviderCostsRequestBillingProfileModeFromString
 	NewListByProviderCostsRequestChargeTypeModeFromString                                    = rootpkg.NewListByProviderCostsRequestChargeTypeModeFromString
+	NewListByProviderCostsRequestClusterModeFromString                                       = rootpkg.NewListByProviderCostsRequestClusterModeFromString
 	NewListByProviderCostsRequestCostCategoryKeyModeFromString                               = rootpkg.NewListByProviderCostsRequestCostCategoryKeyModeFromString
 	NewListByProviderCostsRequestCostCategoryValueModeFromString                             = rootpkg.NewListByProviderCostsRequestCostCategoryValueModeFromString
 	NewListByProviderCostsRequestCreditsFromString                                           = rootpkg.NewListByProviderCostsRequestCreditsFromString
@@ -2801,6 +2881,9 @@ var (
 	NewListByProviderCostsRequestMeasureFromString                                           = rootpkg.NewListByProviderCostsRequestMeasureFromString
 	NewListByProviderCostsRequestMeterNameModeFromString                                     = rootpkg.NewListByProviderCostsRequestMeterNameModeFromString
 	NewListByProviderCostsRequestMeterSubcategoryModeFromString                              = rootpkg.NewListByProviderCostsRequestMeterSubcategoryModeFromString
+	NewListByProviderCostsRequestNamespaceModeFromString                                     = rootpkg.NewListByProviderCostsRequestNamespaceModeFromString
+	NewListByProviderCostsRequestNodeModeFromString                                          = rootpkg.NewListByProviderCostsRequestNodeModeFromString
+	NewListByProviderCostsRequestNodePoolModeFromString                                      = rootpkg.NewListByProviderCostsRequestNodePoolModeFromString
 	NewListByProviderCostsRequestPayerAccountModeFromString                                  = rootpkg.NewListByProviderCostsRequestPayerAccountModeFromString
 	NewListByProviderCostsRequestPlatformModeFromString                                      = rootpkg.NewListByProviderCostsRequestPlatformModeFromString
 	NewListByProviderCostsRequestProductModeFromString                                       = rootpkg.NewListByProviderCostsRequestProductModeFromString
@@ -2819,6 +2902,7 @@ var (
 	NewListByProviderCostsRequestUsageTypeGroupModeFromString                                = rootpkg.NewListByProviderCostsRequestUsageTypeGroupModeFromString
 	NewListByProviderCostsRequestUsageTypeModeFromString                                     = rootpkg.NewListByProviderCostsRequestUsageTypeModeFromString
 	NewListByProviderCostsRequestVirtualTagValueModeFromString                               = rootpkg.NewListByProviderCostsRequestVirtualTagValueModeFromString
+	NewListByProviderCostsRequestWorkloadModeFromString                                      = rootpkg.NewListByProviderCostsRequestWorkloadModeFromString
 	NewListByProviderRecommendationsRequestSortOrderFromString                               = rootpkg.NewListByProviderRecommendationsRequestSortOrderFromString
 	NewListCategoryCandidatesTagsRequestCategoryFromString                                   = rootpkg.NewListCategoryCandidatesTagsRequestCategoryFromString
 	NewListChangesAPIV1ProvidersDatadogChangesGetRequestOrderFromString                      = rootpkg.NewListChangesAPIV1ProvidersDatadogChangesGetRequestOrderFromString
@@ -2855,6 +2939,7 @@ var (
 	NewNamespaceAutomationAutomationStepFromString                                           = rootpkg.NewNamespaceAutomationAutomationStepFromString
 	NewNamespaceAutomationAutomergeClassesItemFromString                                     = rootpkg.NewNamespaceAutomationAutomergeClassesItemFromString
 	NewNamespaceAutomationModeFromString                                                     = rootpkg.NewNamespaceAutomationModeFromString
+	NewNamespaceAutomationPdbWriteFromString                                                 = rootpkg.NewNamespaceAutomationPdbWriteFromString
 	NewNamespaceAutomationRecommendationsFromString                                          = rootpkg.NewNamespaceAutomationRecommendationsFromString
 	NewNamespaceAutomationResizeInForceFromString                                            = rootpkg.NewNamespaceAutomationResizeInForceFromString
 	NewNamespaceAutomationScopeSourceFromString                                              = rootpkg.NewNamespaceAutomationScopeSourceFromString
@@ -2874,6 +2959,10 @@ var (
 	NewNodeItemPurchaseTypeFromString                                                        = rootpkg.NewNodeItemPurchaseTypeFromString
 	NewNodeMonthlyPricePricedByFromString                                                    = rootpkg.NewNodeMonthlyPricePricedByFromString
 	NewNodePoolDetailKindFromString                                                          = rootpkg.NewNodePoolDetailKindFromString
+	NewNodePoolLastChangeRollbackFromString                                                  = rootpkg.NewNodePoolLastChangeRollbackFromString
+	NewNodePoolRefusalCodeFromString                                                         = rootpkg.NewNodePoolRefusalCodeFromString
+	NewNodePoolTakenCauseFromString                                                          = rootpkg.NewNodePoolTakenCauseFromString
+	NewNodePoolValuesConsolidationPolicyFromString                                           = rootpkg.NewNodePoolValuesConsolidationPolicyFromString
 	NewOtherRightsizerKindFromString                                                         = rootpkg.NewOtherRightsizerKindFromString
 	NewPlanPurchasePaymentOptionFromString                                                   = rootpkg.NewPlanPurchasePaymentOptionFromString
 	NewPlanPurchasePlanTypeFromString                                                        = rootpkg.NewPlanPurchasePlanTypeFromString
@@ -2884,6 +2973,7 @@ var (
 	NewPodsOnNodePurchaseTypeFromString                                                      = rootpkg.NewPodsOnNodePurchaseTypeFromString
 	NewPoolBillEffectResourceFromString                                                      = rootpkg.NewPoolBillEffectResourceFromString
 	NewPoolFitPricedByFromString                                                             = rootpkg.NewPoolFitPricedByFromString
+	NewPresetSettingRiskFromString                                                           = rootpkg.NewPresetSettingRiskFromString
 	NewProcessingRecommendationItemImplementationMethodFromString                            = rootpkg.NewProcessingRecommendationItemImplementationMethodFromString
 	NewProcessingRecommendationItemStatusFromString                                          = rootpkg.NewProcessingRecommendationItemStatusFromString
 	NewProposalPurchaseRaisePlanTypeFromString                                               = rootpkg.NewProposalPurchaseRaisePlanTypeFromString
@@ -2956,6 +3046,9 @@ var (
 	NewReservationTargetTenancyFromString                                                    = rootpkg.NewReservationTargetTenancyFromString
 	NewResourceItemCostBasisFromString                                                       = rootpkg.NewResourceItemCostBasisFromString
 	NewResourceTotalsCostBasisFromString                                                     = rootpkg.NewResourceTotalsCostBasisFromString
+	NewRevertPreviewContainerAtRolloutReasonFromString                                       = rootpkg.NewRevertPreviewContainerAtRolloutReasonFromString
+	NewRevertPreviewContainerToSourceFromString                                              = rootpkg.NewRevertPreviewContainerToSourceFromString
+	NewRevertPreviewContainerWhenFromString                                                  = rootpkg.NewRevertPreviewContainerWhenFromString
 	NewReviewFindingSeverityFromString                                                       = rootpkg.NewReviewFindingSeverityFromString
 	NewRightsizedContainerExcludedReasonFromString                                           = rootpkg.NewRightsizedContainerExcludedReasonFromString
 	NewRightsizedContainerHeldByComponentFromString                                          = rootpkg.NewRightsizedContainerHeldByComponentFromString
@@ -2966,12 +3059,15 @@ var (
 	NewRightsizedContainerSizedByItemFromString                                              = rootpkg.NewRightsizedContainerSizedByItemFromString
 	NewRightsizedContainerUnpricedReasonFromString                                           = rootpkg.NewRightsizedContainerUnpricedReasonFromString
 	NewRosterAskedFormatFromString                                                           = rootpkg.NewRosterAskedFormatFromString
+	NewRunStartedStatusFromString                                                            = rootpkg.NewRunStartedStatusFromString
 	NewSavingsNowBillStatusFromString                                                        = rootpkg.NewSavingsNowBillStatusFromString
 	NewSavingsNowCostBaseCoversItemFromString                                                = rootpkg.NewSavingsNowCostBaseCoversItemFromString
 	NewSavingsSectionKindFromString                                                          = rootpkg.NewSavingsSectionKindFromString
 	NewScalingHourKindFromString                                                             = rootpkg.NewScalingHourKindFromString
 	NewSetNamespaceAutomationRequestAutomergeClassesItemFromString                           = rootpkg.NewSetNamespaceAutomationRequestAutomergeClassesItemFromString
 	NewSetNamespaceAutomationRequestModeFromString                                           = rootpkg.NewSetNamespaceAutomationRequestModeFromString
+	NewSetNamespaceAutomationRequestPdbWriteFromString                                       = rootpkg.NewSetNamespaceAutomationRequestPdbWriteFromString
+	NewSetNodePoolDelegationRequestStateFromString                                           = rootpkg.NewSetNodePoolDelegationRequestStateFromString
 	NewSetSizingPolicyRequestCPUPolicyFromString                                             = rootpkg.NewSetSizingPolicyRequestCPUPolicyFromString
 	NewSetSizingPolicyRequestMemoryPolicyFromString                                          = rootpkg.NewSetSizingPolicyRequestMemoryPolicyFromString
 	NewSetSizingPolicyRequestPolicyFromString                                                = rootpkg.NewSetSizingPolicyRequestPolicyFromString
@@ -2989,6 +3085,7 @@ var (
 	NewSpendingSummaryDataCreditsFromString                                                  = rootpkg.NewSpendingSummaryDataCreditsFromString
 	NewSpendingSummaryDataShowCostAsFromString                                               = rootpkg.NewSpendingSummaryDataShowCostAsFromString
 	NewStatusCountStatusFromString                                                           = rootpkg.NewStatusCountStatusFromString
+	NewStopAndRevertPreviewUnknownReasonFromString                                           = rootpkg.NewStopAndRevertPreviewUnknownReasonFromString
 	NewStoredProviderRequestMeasureFromString                                                = rootpkg.NewStoredProviderRequestMeasureFromString
 	NewSuggestionBaselineMaturityFromString                                                  = rootpkg.NewSuggestionBaselineMaturityFromString
 	NewTagConditionDimensionFromString                                                       = rootpkg.NewTagConditionDimensionFromString
