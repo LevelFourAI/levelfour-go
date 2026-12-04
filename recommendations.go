@@ -1035,6 +1035,235 @@ func (c *ChildrenSavings) String() string {
 	return fmt.Sprintf("%#v", c)
 }
 
+// A Reserved Instance or Savings Plan a change leaves with hours it keeps paying for.
+var (
+	commitmentEffectFieldCommitmentID  = big.NewInt(1 << 0)
+	commitmentEffectFieldName          = big.NewInt(1 << 1)
+	commitmentEffectFieldKind          = big.NewInt(1 << 2)
+	commitmentEffectFieldPlanType      = big.NewInt(1 << 3)
+	commitmentEffectFieldFamily        = big.NewInt(1 << 4)
+	commitmentEffectFieldRegion        = big.NewInt(1 << 5)
+	commitmentEffectFieldMonthlyFee    = big.NewInt(1 << 6)
+	commitmentEffectFieldMonthlyFeeNet = big.NewInt(1 << 7)
+	commitmentEffectFieldEndDate       = big.NewInt(1 << 8)
+)
+
+type CommitmentEffect struct {
+	CommitmentID string `json:"commitment_id" url:"commitment_id"`
+	// The reservation's name, else its id, as the Commitments inventory titles it
+	Name string `json:"name" url:"name"`
+	// reserved_instance or savings_plan
+	Kind string `json:"kind" url:"kind"`
+	// A Savings Plan's type, Compute or EC2Instance; null for an RI
+	PlanType *string `json:"plan_type,omitempty" url:"plan_type,omitempty"`
+	// The instance family a family-bound plan covers
+	Family *string `json:"family,omitempty" url:"family,omitempty"`
+	// The region a regional plan covers
+	Region *string `json:"region,omitempty" url:"region,omitempty"`
+	// What the plan charges a month, amortized
+	MonthlyFee float64 `json:"monthly_fee" url:"monthly_fee"`
+	// The same after the enterprise discount
+	MonthlyFeeNet *float64 `json:"monthly_fee_net,omitempty" url:"monthly_fee_net,omitempty"`
+	// The day the plan ends, and its fee with it
+	EndDate time.Time `json:"end_date" url:"end_date" format:"date"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CommitmentEffect) GetCommitmentID() string {
+	if c == nil {
+		return ""
+	}
+	return c.CommitmentID
+}
+
+func (c *CommitmentEffect) GetName() string {
+	if c == nil {
+		return ""
+	}
+	return c.Name
+}
+
+func (c *CommitmentEffect) GetKind() string {
+	if c == nil {
+		return ""
+	}
+	return c.Kind
+}
+
+func (c *CommitmentEffect) GetPlanType() *string {
+	if c == nil {
+		return nil
+	}
+	return c.PlanType
+}
+
+func (c *CommitmentEffect) GetFamily() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Family
+}
+
+func (c *CommitmentEffect) GetRegion() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Region
+}
+
+func (c *CommitmentEffect) GetMonthlyFee() float64 {
+	if c == nil {
+		return 0
+	}
+	return c.MonthlyFee
+}
+
+func (c *CommitmentEffect) GetMonthlyFeeNet() *float64 {
+	if c == nil {
+		return nil
+	}
+	return c.MonthlyFeeNet
+}
+
+func (c *CommitmentEffect) GetEndDate() time.Time {
+	if c == nil {
+		return time.Time{}
+	}
+	return c.EndDate
+}
+
+func (c *CommitmentEffect) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CommitmentEffect) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetCommitmentID sets the CommitmentID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CommitmentEffect) SetCommitmentID(commitmentID string) {
+	c.CommitmentID = commitmentID
+	c.require(commitmentEffectFieldCommitmentID)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CommitmentEffect) SetName(name string) {
+	c.Name = name
+	c.require(commitmentEffectFieldName)
+}
+
+// SetKind sets the Kind field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CommitmentEffect) SetKind(kind string) {
+	c.Kind = kind
+	c.require(commitmentEffectFieldKind)
+}
+
+// SetPlanType sets the PlanType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CommitmentEffect) SetPlanType(planType *string) {
+	c.PlanType = planType
+	c.require(commitmentEffectFieldPlanType)
+}
+
+// SetFamily sets the Family field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CommitmentEffect) SetFamily(family *string) {
+	c.Family = family
+	c.require(commitmentEffectFieldFamily)
+}
+
+// SetRegion sets the Region field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CommitmentEffect) SetRegion(region *string) {
+	c.Region = region
+	c.require(commitmentEffectFieldRegion)
+}
+
+// SetMonthlyFee sets the MonthlyFee field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CommitmentEffect) SetMonthlyFee(monthlyFee float64) {
+	c.MonthlyFee = monthlyFee
+	c.require(commitmentEffectFieldMonthlyFee)
+}
+
+// SetMonthlyFeeNet sets the MonthlyFeeNet field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CommitmentEffect) SetMonthlyFeeNet(monthlyFeeNet *float64) {
+	c.MonthlyFeeNet = monthlyFeeNet
+	c.require(commitmentEffectFieldMonthlyFeeNet)
+}
+
+// SetEndDate sets the EndDate field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CommitmentEffect) SetEndDate(endDate time.Time) {
+	c.EndDate = endDate
+	c.require(commitmentEffectFieldEndDate)
+}
+
+func (c *CommitmentEffect) UnmarshalJSON(data []byte) error {
+	type embed CommitmentEffect
+	var unmarshaler = struct {
+		embed
+		EndDate *internal.Date `json:"end_date"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = CommitmentEffect(unmarshaler.embed)
+	c.EndDate = unmarshaler.EndDate.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CommitmentEffect) MarshalJSON() ([]byte, error) {
+	type embed CommitmentEffect
+	var marshaler = struct {
+		embed
+		EndDate *internal.Date `json:"end_date"`
+	}{
+		embed:   embed(*c),
+		EndDate: internal.NewDate(c.EndDate),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CommitmentEffect) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
 // State of an execution-approval (maker-checker) transition.
 var (
 	executionApprovalDataFieldRecommendationID       = big.NewInt(1 << 0)
@@ -3003,30 +3232,31 @@ var (
 	providerBreakdownItemFieldClusterName            = big.NewInt(1 << 7)
 	providerBreakdownItemFieldMonthlySavings         = big.NewInt(1 << 8)
 	providerBreakdownItemFieldMonthlySavingsNet      = big.NewInt(1 << 9)
-	providerBreakdownItemFieldSavingsPercentage      = big.NewInt(1 << 10)
-	providerBreakdownItemFieldChildrenSavings        = big.NewInt(1 << 11)
-	providerBreakdownItemFieldPriceBasis             = big.NewInt(1 << 12)
-	providerBreakdownItemFieldPriceBasisNote         = big.NewInt(1 << 13)
-	providerBreakdownItemFieldStatus                 = big.NewInt(1 << 14)
-	providerBreakdownItemFieldDisplayStatus          = big.NewInt(1 << 15)
-	providerBreakdownItemFieldActions                = big.NewInt(1 << 16)
-	providerBreakdownItemFieldTermsAcceptedAt        = big.NewInt(1 << 17)
-	providerBreakdownItemFieldSavingAcceptedBy       = big.NewInt(1 << 18)
-	providerBreakdownItemFieldSavingAcceptance       = big.NewInt(1 << 19)
-	providerBreakdownItemFieldImplementationMethod   = big.NewInt(1 << 20)
-	providerBreakdownItemFieldImplementationStatus   = big.NewInt(1 << 21)
-	providerBreakdownItemFieldImplementationTags     = big.NewInt(1 << 22)
-	providerBreakdownItemFieldCreatedAt              = big.NewInt(1 << 23)
-	providerBreakdownItemFieldUpdatedAt              = big.NewInt(1 << 24)
-	providerBreakdownItemFieldGroupID                = big.NewInt(1 << 25)
-	providerBreakdownItemFieldGroupName              = big.NewInt(1 << 26)
-	providerBreakdownItemFieldLinkedTo               = big.NewInt(1 << 27)
-	providerBreakdownItemFieldExecutionRequestStatus = big.NewInt(1 << 28)
-	providerBreakdownItemFieldExecutionRequestBy     = big.NewInt(1 << 29)
-	providerBreakdownItemFieldExecutionRequestByName = big.NewInt(1 << 30)
-	providerBreakdownItemFieldExecutionRequestAt     = big.NewInt(1 << 31)
-	providerBreakdownItemFieldVirtualTags            = big.NewInt(1 << 32)
-	providerBreakdownItemFieldRiskAssessment         = big.NewInt(1 << 33)
+	providerBreakdownItemFieldCommitmentEffects      = big.NewInt(1 << 10)
+	providerBreakdownItemFieldSavingsPercentage      = big.NewInt(1 << 11)
+	providerBreakdownItemFieldChildrenSavings        = big.NewInt(1 << 12)
+	providerBreakdownItemFieldPriceBasis             = big.NewInt(1 << 13)
+	providerBreakdownItemFieldPriceBasisNote         = big.NewInt(1 << 14)
+	providerBreakdownItemFieldStatus                 = big.NewInt(1 << 15)
+	providerBreakdownItemFieldDisplayStatus          = big.NewInt(1 << 16)
+	providerBreakdownItemFieldActions                = big.NewInt(1 << 17)
+	providerBreakdownItemFieldTermsAcceptedAt        = big.NewInt(1 << 18)
+	providerBreakdownItemFieldSavingAcceptedBy       = big.NewInt(1 << 19)
+	providerBreakdownItemFieldSavingAcceptance       = big.NewInt(1 << 20)
+	providerBreakdownItemFieldImplementationMethod   = big.NewInt(1 << 21)
+	providerBreakdownItemFieldImplementationStatus   = big.NewInt(1 << 22)
+	providerBreakdownItemFieldImplementationTags     = big.NewInt(1 << 23)
+	providerBreakdownItemFieldCreatedAt              = big.NewInt(1 << 24)
+	providerBreakdownItemFieldUpdatedAt              = big.NewInt(1 << 25)
+	providerBreakdownItemFieldGroupID                = big.NewInt(1 << 26)
+	providerBreakdownItemFieldGroupName              = big.NewInt(1 << 27)
+	providerBreakdownItemFieldLinkedTo               = big.NewInt(1 << 28)
+	providerBreakdownItemFieldExecutionRequestStatus = big.NewInt(1 << 29)
+	providerBreakdownItemFieldExecutionRequestBy     = big.NewInt(1 << 30)
+	providerBreakdownItemFieldExecutionRequestByName = big.NewInt(1 << 31)
+	providerBreakdownItemFieldExecutionRequestAt     = big.NewInt(1 << 32)
+	providerBreakdownItemFieldVirtualTags            = big.NewInt(1 << 33)
+	providerBreakdownItemFieldRiskAssessment         = big.NewInt(1 << 34)
 )
 
 type ProviderBreakdownItem struct {
@@ -3050,6 +3280,8 @@ type ProviderBreakdownItem struct {
 	MonthlySavings float64 `json:"monthly_savings" url:"monthly_savings"`
 	// What the saving saves a month net of discounts: the worker's net for a Kubernetes saving, as GET /k8s/savings reads it, else monthly_savings. The one figure the row, the drawer and the Kubernetes tab show (dashboard#1696)
 	MonthlySavingsNet *float64 `json:"monthly_savings_net,omitempty" url:"monthly_savings_net,omitempty"`
+	// The Reserved Instances and Savings Plans a Kubernetes NodePool or node group change leaves with idle hours, each with its fee and end date; its saving already counts their covered hours as worth nothing (levelfour-k8s-recommendations#103). Null on any other saving
+	CommitmentEffects []*CommitmentEffect `json:"commitment_effects,omitempty" url:"commitment_effects,omitempty"`
 	// Savings as percentage of current spending
 	SavingsPercentage float64 `json:"savings_percentage" url:"savings_percentage"`
 	// What this batch parent's children save. Null on any other row
@@ -3173,6 +3405,13 @@ func (p *ProviderBreakdownItem) GetMonthlySavingsNet() *float64 {
 		return nil
 	}
 	return p.MonthlySavingsNet
+}
+
+func (p *ProviderBreakdownItem) GetCommitmentEffects() []*CommitmentEffect {
+	if p == nil {
+		return nil
+	}
+	return p.CommitmentEffects
 }
 
 func (p *ProviderBreakdownItem) GetSavingsPercentage() float64 {
@@ -3425,6 +3664,13 @@ func (p *ProviderBreakdownItem) SetMonthlySavings(monthlySavings float64) {
 func (p *ProviderBreakdownItem) SetMonthlySavingsNet(monthlySavingsNet *float64) {
 	p.MonthlySavingsNet = monthlySavingsNet
 	p.require(providerBreakdownItemFieldMonthlySavingsNet)
+}
+
+// SetCommitmentEffects sets the CommitmentEffects field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *ProviderBreakdownItem) SetCommitmentEffects(commitmentEffects []*CommitmentEffect) {
+	p.CommitmentEffects = commitmentEffects
+	p.require(providerBreakdownItemFieldCommitmentEffects)
 }
 
 // SetSavingsPercentage sets the SavingsPercentage field and marks it as non-optional;
@@ -5308,24 +5554,25 @@ var (
 	recommendationDetailFieldAnalysisPeriod      = big.NewInt(1 << 7)
 	recommendationDetailFieldMonthlySavings      = big.NewInt(1 << 8)
 	recommendationDetailFieldMonthlySavingsNet   = big.NewInt(1 << 9)
-	recommendationDetailFieldAnnualSavings       = big.NewInt(1 << 10)
-	recommendationDetailFieldCurrentSpending     = big.NewInt(1 << 11)
-	recommendationDetailFieldSavingsPercentage   = big.NewInt(1 << 12)
-	recommendationDetailFieldActions             = big.NewInt(1 << 13)
-	recommendationDetailFieldStatus              = big.NewInt(1 << 14)
-	recommendationDetailFieldDisplayStatus       = big.NewInt(1 << 15)
-	recommendationDetailFieldCreatedAt           = big.NewInt(1 << 16)
-	recommendationDetailFieldTags                = big.NewInt(1 << 17)
-	recommendationDetailFieldResourceConsoleURL  = big.NewInt(1 << 18)
-	recommendationDetailFieldImplementationTags  = big.NewInt(1 << 19)
-	recommendationDetailFieldComparisonData      = big.NewInt(1 << 20)
-	recommendationDetailFieldMetrics             = big.NewInt(1 << 21)
-	recommendationDetailFieldRiskAssessment      = big.NewInt(1 << 22)
-	recommendationDetailFieldImplementationSteps = big.NewInt(1 << 23)
-	recommendationDetailFieldAPIPricing          = big.NewInt(1 << 24)
-	recommendationDetailFieldIamRoleArn          = big.NewInt(1 << 25)
-	recommendationDetailFieldIamPolicy           = big.NewInt(1 << 26)
-	recommendationDetailFieldManualInstructions  = big.NewInt(1 << 27)
+	recommendationDetailFieldCommitmentEffects   = big.NewInt(1 << 10)
+	recommendationDetailFieldAnnualSavings       = big.NewInt(1 << 11)
+	recommendationDetailFieldCurrentSpending     = big.NewInt(1 << 12)
+	recommendationDetailFieldSavingsPercentage   = big.NewInt(1 << 13)
+	recommendationDetailFieldActions             = big.NewInt(1 << 14)
+	recommendationDetailFieldStatus              = big.NewInt(1 << 15)
+	recommendationDetailFieldDisplayStatus       = big.NewInt(1 << 16)
+	recommendationDetailFieldCreatedAt           = big.NewInt(1 << 17)
+	recommendationDetailFieldTags                = big.NewInt(1 << 18)
+	recommendationDetailFieldResourceConsoleURL  = big.NewInt(1 << 19)
+	recommendationDetailFieldImplementationTags  = big.NewInt(1 << 20)
+	recommendationDetailFieldComparisonData      = big.NewInt(1 << 21)
+	recommendationDetailFieldMetrics             = big.NewInt(1 << 22)
+	recommendationDetailFieldRiskAssessment      = big.NewInt(1 << 23)
+	recommendationDetailFieldImplementationSteps = big.NewInt(1 << 24)
+	recommendationDetailFieldAPIPricing          = big.NewInt(1 << 25)
+	recommendationDetailFieldIamRoleArn          = big.NewInt(1 << 26)
+	recommendationDetailFieldIamPolicy           = big.NewInt(1 << 27)
+	recommendationDetailFieldManualInstructions  = big.NewInt(1 << 28)
 )
 
 type RecommendationDetail struct {
@@ -5340,7 +5587,9 @@ type RecommendationDetail struct {
 	AnalysisPeriod   *string `json:"analysis_period,omitempty" url:"analysis_period,omitempty"`
 	MonthlySavings   float64 `json:"monthly_savings" url:"monthly_savings"`
 	// What the saving saves a month net of discounts: the worker's net for a Kubernetes saving, as GET /k8s/savings reads it, else monthly_savings. The one figure the row, the drawer and the Kubernetes tab show (dashboard#1696)
-	MonthlySavingsNet *float64               `json:"monthly_savings_net,omitempty" url:"monthly_savings_net,omitempty"`
+	MonthlySavingsNet *float64 `json:"monthly_savings_net,omitempty" url:"monthly_savings_net,omitempty"`
+	// The Reserved Instances and Savings Plans a Kubernetes NodePool or node group change leaves with idle hours, each with its fee and end date; its saving already counts their covered hours as worth nothing (levelfour-k8s-recommendations#103). Null on any other saving
+	CommitmentEffects []*CommitmentEffect    `json:"commitment_effects,omitempty" url:"commitment_effects,omitempty"`
 	AnnualSavings     float64                `json:"annual_savings" url:"annual_savings"`
 	CurrentSpending   float64                `json:"current_spending" url:"current_spending"`
 	SavingsPercentage float64                `json:"savings_percentage" url:"savings_percentage"`
@@ -5437,6 +5686,13 @@ func (r *RecommendationDetail) GetMonthlySavingsNet() *float64 {
 		return nil
 	}
 	return r.MonthlySavingsNet
+}
+
+func (r *RecommendationDetail) GetCommitmentEffects() []*CommitmentEffect {
+	if r == nil {
+		return nil
+	}
+	return r.CommitmentEffects
 }
 
 func (r *RecommendationDetail) GetAnnualSavings() float64 {
@@ -5647,6 +5903,13 @@ func (r *RecommendationDetail) SetMonthlySavings(monthlySavings float64) {
 func (r *RecommendationDetail) SetMonthlySavingsNet(monthlySavingsNet *float64) {
 	r.MonthlySavingsNet = monthlySavingsNet
 	r.require(recommendationDetailFieldMonthlySavingsNet)
+}
+
+// SetCommitmentEffects sets the CommitmentEffects field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RecommendationDetail) SetCommitmentEffects(commitmentEffects []*CommitmentEffect) {
+	r.CommitmentEffects = commitmentEffects
+	r.require(recommendationDetailFieldCommitmentEffects)
 }
 
 // SetAnnualSavings sets the AnnualSavings field and marks it as non-optional;

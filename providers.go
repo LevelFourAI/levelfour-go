@@ -11,6 +11,32 @@ import (
 )
 
 var (
+	getProviderCostDimensionsAPIV1ProvidersProviderIDCostsDimensionsGetRequestFieldClusterID = big.NewInt(1 << 0)
+)
+
+type GetProviderCostDimensionsAPIV1ProvidersProviderIDCostsDimensionsGetRequest struct {
+	// Kubernetes (k8s): one connected cluster, as its Costs tab reads it. Across every connected cluster without it
+	ClusterID *string `json:"-" url:"cluster_id,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (g *GetProviderCostDimensionsAPIV1ProvidersProviderIDCostsDimensionsGetRequest) require(field *big.Int) {
+	if g.explicitFields == nil {
+		g.explicitFields = big.NewInt(0)
+	}
+	g.explicitFields.Or(g.explicitFields, field)
+}
+
+// SetClusterID sets the ClusterID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetProviderCostDimensionsAPIV1ProvidersProviderIDCostsDimensionsGetRequest) SetClusterID(clusterID *string) {
+	g.ClusterID = clusterID
+	g.require(getProviderCostDimensionsAPIV1ProvidersProviderIDCostsDimensionsGetRequestFieldClusterID)
+}
+
+var (
 	getProviderInvoicesAPIV1ProvidersProviderIDCostsInvoicesGetRequestFieldMonths  = big.NewInt(1 << 0)
 	getProviderInvoicesAPIV1ProvidersProviderIDCostsInvoicesGetRequestFieldCredits = big.NewInt(1 << 1)
 )

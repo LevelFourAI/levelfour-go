@@ -67,11 +67,13 @@ func (c *Client) GetProviderTopSavers(
 func (c *Client) GetProviderCostDimensions(
 	ctx context.Context,
 	providerID string,
+	request *levelfour.GetProviderCostDimensionsAPIV1ProvidersProviderIDCostsDimensionsGetRequest,
 	opts ...option.RequestOption,
 ) (*levelfour.ProviderCostDimensionsResponse, error) {
 	response, err := c.WithRawResponse.GetProviderCostDimensions(
 		ctx,
 		providerID,
+		request,
 		opts...,
 	)
 	if err != nil {

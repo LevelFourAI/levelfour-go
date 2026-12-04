@@ -635,6 +635,17 @@ var (
 	getProviderFiltersCostsRequestFieldBillingProfileMode    = big.NewInt(1 << 60)
 	getProviderFiltersCostsRequestFieldInvoiceSection        = big.NewInt(1 << 61)
 	getProviderFiltersCostsRequestFieldInvoiceSectionMode    = big.NewInt(1 << 62)
+	getProviderFiltersCostsRequestFieldClusterID             = big.NewInt(0).Lsh(big.NewInt(1), 63)
+	getProviderFiltersCostsRequestFieldCluster               = big.NewInt(0).Lsh(big.NewInt(1), 64)
+	getProviderFiltersCostsRequestFieldClusterMode           = big.NewInt(0).Lsh(big.NewInt(1), 65)
+	getProviderFiltersCostsRequestFieldNamespace             = big.NewInt(0).Lsh(big.NewInt(1), 66)
+	getProviderFiltersCostsRequestFieldNamespaceMode         = big.NewInt(0).Lsh(big.NewInt(1), 67)
+	getProviderFiltersCostsRequestFieldWorkload              = big.NewInt(0).Lsh(big.NewInt(1), 68)
+	getProviderFiltersCostsRequestFieldWorkloadMode          = big.NewInt(0).Lsh(big.NewInt(1), 69)
+	getProviderFiltersCostsRequestFieldNodePool              = big.NewInt(0).Lsh(big.NewInt(1), 70)
+	getProviderFiltersCostsRequestFieldNodePoolMode          = big.NewInt(0).Lsh(big.NewInt(1), 71)
+	getProviderFiltersCostsRequestFieldNode                  = big.NewInt(0).Lsh(big.NewInt(1), 72)
+	getProviderFiltersCostsRequestFieldNodeMode              = big.NewInt(0).Lsh(big.NewInt(1), 73)
 )
 
 type GetProviderFiltersCostsRequest struct {
@@ -714,6 +725,23 @@ type GetProviderFiltersCostsRequest struct {
 	// Azure: filter by invoice section
 	InvoiceSection     []string                                          `json:"-" url:"invoice_section,omitempty"`
 	InvoiceSectionMode *GetProviderFiltersCostsRequestInvoiceSectionMode `json:"-" url:"invoice_section_mode,omitempty"`
+	// Kubernetes (k8s): one connected cluster, as its Costs tab reads it. Across every connected cluster without it
+	ClusterID *string `json:"-" url:"cluster_id,omitempty"`
+	// Kubernetes (k8s): filter by cluster name(s)
+	Cluster     []string                                   `json:"-" url:"cluster,omitempty"`
+	ClusterMode *GetProviderFiltersCostsRequestClusterMode `json:"-" url:"cluster_mode,omitempty"`
+	// Kubernetes (k8s): filter by namespace(s)
+	Namespace     []string                                     `json:"-" url:"namespace,omitempty"`
+	NamespaceMode *GetProviderFiltersCostsRequestNamespaceMode `json:"-" url:"namespace_mode,omitempty"`
+	// Kubernetes (k8s): filter by workload(s), each as namespace/kind/name
+	Workload     []string                                    `json:"-" url:"workload,omitempty"`
+	WorkloadMode *GetProviderFiltersCostsRequestWorkloadMode `json:"-" url:"workload_mode,omitempty"`
+	// Kubernetes (k8s): filter by node pool(s)
+	NodePool     []string                                    `json:"-" url:"node_pool,omitempty"`
+	NodePoolMode *GetProviderFiltersCostsRequestNodePoolMode `json:"-" url:"node_pool_mode,omitempty"`
+	// Kubernetes (k8s): filter by node name(s)
+	Node     []string                                `json:"-" url:"node,omitempty"`
+	NodeMode *GetProviderFiltersCostsRequestNodeMode `json:"-" url:"node_mode,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -1167,6 +1195,83 @@ func (g *GetProviderFiltersCostsRequest) SetInvoiceSectionMode(invoiceSectionMod
 	g.require(getProviderFiltersCostsRequestFieldInvoiceSectionMode)
 }
 
+// SetClusterID sets the ClusterID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetProviderFiltersCostsRequest) SetClusterID(clusterID *string) {
+	g.ClusterID = clusterID
+	g.require(getProviderFiltersCostsRequestFieldClusterID)
+}
+
+// SetCluster sets the Cluster field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetProviderFiltersCostsRequest) SetCluster(cluster []string) {
+	g.Cluster = cluster
+	g.require(getProviderFiltersCostsRequestFieldCluster)
+}
+
+// SetClusterMode sets the ClusterMode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetProviderFiltersCostsRequest) SetClusterMode(clusterMode *GetProviderFiltersCostsRequestClusterMode) {
+	g.ClusterMode = clusterMode
+	g.require(getProviderFiltersCostsRequestFieldClusterMode)
+}
+
+// SetNamespace sets the Namespace field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetProviderFiltersCostsRequest) SetNamespace(namespace []string) {
+	g.Namespace = namespace
+	g.require(getProviderFiltersCostsRequestFieldNamespace)
+}
+
+// SetNamespaceMode sets the NamespaceMode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetProviderFiltersCostsRequest) SetNamespaceMode(namespaceMode *GetProviderFiltersCostsRequestNamespaceMode) {
+	g.NamespaceMode = namespaceMode
+	g.require(getProviderFiltersCostsRequestFieldNamespaceMode)
+}
+
+// SetWorkload sets the Workload field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetProviderFiltersCostsRequest) SetWorkload(workload []string) {
+	g.Workload = workload
+	g.require(getProviderFiltersCostsRequestFieldWorkload)
+}
+
+// SetWorkloadMode sets the WorkloadMode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetProviderFiltersCostsRequest) SetWorkloadMode(workloadMode *GetProviderFiltersCostsRequestWorkloadMode) {
+	g.WorkloadMode = workloadMode
+	g.require(getProviderFiltersCostsRequestFieldWorkloadMode)
+}
+
+// SetNodePool sets the NodePool field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetProviderFiltersCostsRequest) SetNodePool(nodePool []string) {
+	g.NodePool = nodePool
+	g.require(getProviderFiltersCostsRequestFieldNodePool)
+}
+
+// SetNodePoolMode sets the NodePoolMode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetProviderFiltersCostsRequest) SetNodePoolMode(nodePoolMode *GetProviderFiltersCostsRequestNodePoolMode) {
+	g.NodePoolMode = nodePoolMode
+	g.require(getProviderFiltersCostsRequestFieldNodePoolMode)
+}
+
+// SetNode sets the Node field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetProviderFiltersCostsRequest) SetNode(node []string) {
+	g.Node = node
+	g.require(getProviderFiltersCostsRequestFieldNode)
+}
+
+// SetNodeMode sets the NodeMode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetProviderFiltersCostsRequest) SetNodeMode(nodeMode *GetProviderFiltersCostsRequestNodeMode) {
+	g.NodeMode = nodeMode
+	g.require(getProviderFiltersCostsRequestFieldNodeMode)
+}
+
 var (
 	getProviderSummaryCostsRequestFieldCredits = big.NewInt(1 << 0)
 )
@@ -1497,6 +1602,17 @@ var (
 	listByProviderCostsRequestFieldBillingProfileMode    = big.NewInt(0).Lsh(big.NewInt(1), 82)
 	listByProviderCostsRequestFieldInvoiceSection        = big.NewInt(0).Lsh(big.NewInt(1), 83)
 	listByProviderCostsRequestFieldInvoiceSectionMode    = big.NewInt(0).Lsh(big.NewInt(1), 84)
+	listByProviderCostsRequestFieldClusterID             = big.NewInt(0).Lsh(big.NewInt(1), 85)
+	listByProviderCostsRequestFieldCluster               = big.NewInt(0).Lsh(big.NewInt(1), 86)
+	listByProviderCostsRequestFieldClusterMode           = big.NewInt(0).Lsh(big.NewInt(1), 87)
+	listByProviderCostsRequestFieldNamespace             = big.NewInt(0).Lsh(big.NewInt(1), 88)
+	listByProviderCostsRequestFieldNamespaceMode         = big.NewInt(0).Lsh(big.NewInt(1), 89)
+	listByProviderCostsRequestFieldWorkload              = big.NewInt(0).Lsh(big.NewInt(1), 90)
+	listByProviderCostsRequestFieldWorkloadMode          = big.NewInt(0).Lsh(big.NewInt(1), 91)
+	listByProviderCostsRequestFieldNodePool              = big.NewInt(0).Lsh(big.NewInt(1), 92)
+	listByProviderCostsRequestFieldNodePoolMode          = big.NewInt(0).Lsh(big.NewInt(1), 93)
+	listByProviderCostsRequestFieldNode                  = big.NewInt(0).Lsh(big.NewInt(1), 94)
+	listByProviderCostsRequestFieldNodeMode              = big.NewInt(0).Lsh(big.NewInt(1), 95)
 )
 
 type ListByProviderCostsRequest struct {
@@ -1638,6 +1754,23 @@ type ListByProviderCostsRequest struct {
 	// Azure: filter by invoice section
 	InvoiceSection     []string                                      `json:"-" url:"invoice_section,omitempty"`
 	InvoiceSectionMode *ListByProviderCostsRequestInvoiceSectionMode `json:"-" url:"invoice_section_mode,omitempty"`
+	// Kubernetes (k8s): one connected cluster, as its Costs tab reads it. Across every connected cluster without it
+	ClusterID *string `json:"-" url:"cluster_id,omitempty"`
+	// Kubernetes (k8s): filter by cluster name(s)
+	Cluster     []string                               `json:"-" url:"cluster,omitempty"`
+	ClusterMode *ListByProviderCostsRequestClusterMode `json:"-" url:"cluster_mode,omitempty"`
+	// Kubernetes (k8s): filter by namespace(s)
+	Namespace     []string                                 `json:"-" url:"namespace,omitempty"`
+	NamespaceMode *ListByProviderCostsRequestNamespaceMode `json:"-" url:"namespace_mode,omitempty"`
+	// Kubernetes (k8s): filter by workload(s), each as namespace/kind/name
+	Workload     []string                                `json:"-" url:"workload,omitempty"`
+	WorkloadMode *ListByProviderCostsRequestWorkloadMode `json:"-" url:"workload_mode,omitempty"`
+	// Kubernetes (k8s): filter by node pool(s)
+	NodePool     []string                                `json:"-" url:"node_pool,omitempty"`
+	NodePoolMode *ListByProviderCostsRequestNodePoolMode `json:"-" url:"node_pool_mode,omitempty"`
+	// Kubernetes (k8s): filter by node name(s)
+	Node     []string                            `json:"-" url:"node,omitempty"`
+	NodeMode *ListByProviderCostsRequestNodeMode `json:"-" url:"node_mode,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -2243,6 +2376,83 @@ func (l *ListByProviderCostsRequest) SetInvoiceSection(invoiceSection []string) 
 func (l *ListByProviderCostsRequest) SetInvoiceSectionMode(invoiceSectionMode *ListByProviderCostsRequestInvoiceSectionMode) {
 	l.InvoiceSectionMode = invoiceSectionMode
 	l.require(listByProviderCostsRequestFieldInvoiceSectionMode)
+}
+
+// SetClusterID sets the ClusterID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListByProviderCostsRequest) SetClusterID(clusterID *string) {
+	l.ClusterID = clusterID
+	l.require(listByProviderCostsRequestFieldClusterID)
+}
+
+// SetCluster sets the Cluster field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListByProviderCostsRequest) SetCluster(cluster []string) {
+	l.Cluster = cluster
+	l.require(listByProviderCostsRequestFieldCluster)
+}
+
+// SetClusterMode sets the ClusterMode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListByProviderCostsRequest) SetClusterMode(clusterMode *ListByProviderCostsRequestClusterMode) {
+	l.ClusterMode = clusterMode
+	l.require(listByProviderCostsRequestFieldClusterMode)
+}
+
+// SetNamespace sets the Namespace field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListByProviderCostsRequest) SetNamespace(namespace []string) {
+	l.Namespace = namespace
+	l.require(listByProviderCostsRequestFieldNamespace)
+}
+
+// SetNamespaceMode sets the NamespaceMode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListByProviderCostsRequest) SetNamespaceMode(namespaceMode *ListByProviderCostsRequestNamespaceMode) {
+	l.NamespaceMode = namespaceMode
+	l.require(listByProviderCostsRequestFieldNamespaceMode)
+}
+
+// SetWorkload sets the Workload field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListByProviderCostsRequest) SetWorkload(workload []string) {
+	l.Workload = workload
+	l.require(listByProviderCostsRequestFieldWorkload)
+}
+
+// SetWorkloadMode sets the WorkloadMode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListByProviderCostsRequest) SetWorkloadMode(workloadMode *ListByProviderCostsRequestWorkloadMode) {
+	l.WorkloadMode = workloadMode
+	l.require(listByProviderCostsRequestFieldWorkloadMode)
+}
+
+// SetNodePool sets the NodePool field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListByProviderCostsRequest) SetNodePool(nodePool []string) {
+	l.NodePool = nodePool
+	l.require(listByProviderCostsRequestFieldNodePool)
+}
+
+// SetNodePoolMode sets the NodePoolMode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListByProviderCostsRequest) SetNodePoolMode(nodePoolMode *ListByProviderCostsRequestNodePoolMode) {
+	l.NodePoolMode = nodePoolMode
+	l.require(listByProviderCostsRequestFieldNodePoolMode)
+}
+
+// SetNode sets the Node field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListByProviderCostsRequest) SetNode(node []string) {
+	l.Node = node
+	l.require(listByProviderCostsRequestFieldNode)
+}
+
+// SetNodeMode sets the NodeMode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListByProviderCostsRequest) SetNodeMode(nodeMode *ListByProviderCostsRequestNodeMode) {
+	l.NodeMode = nodeMode
+	l.require(listByProviderCostsRequestFieldNodeMode)
 }
 
 var (
@@ -6523,20 +6733,25 @@ var (
 	providerFilterOptionsDataFieldAvailabilityZones  = big.NewInt(1 << 21)
 	providerFilterOptionsDataFieldPlatforms          = big.NewInt(1 << 22)
 	providerFilterOptionsDataFieldPurchaseOptions    = big.NewInt(1 << 23)
-	providerFilterOptionsDataFieldTenancies          = big.NewInt(1 << 24)
-	providerFilterOptionsDataFieldDatabaseEngines    = big.NewInt(1 << 25)
-	providerFilterOptionsDataFieldLegalEntities      = big.NewInt(1 << 26)
-	providerFilterOptionsDataFieldBillingEntities    = big.NewInt(1 << 27)
-	providerFilterOptionsDataFieldAPIOperations      = big.NewInt(1 << 28)
-	providerFilterOptionsDataFieldResources          = big.NewInt(1 << 29)
-	providerFilterOptionsDataFieldCostCategoryKeys   = big.NewInt(1 << 30)
-	providerFilterOptionsDataFieldCostCategoryValues = big.NewInt(1 << 31)
-	providerFilterOptionsDataFieldPayerAccounts      = big.NewInt(1 << 32)
-	providerFilterOptionsDataFieldVirtualTagKeys     = big.NewInt(1 << 33)
-	providerFilterOptionsDataFieldVirtualTagValues   = big.NewInt(1 << 34)
-	providerFilterOptionsDataFieldUnits              = big.NewInt(1 << 35)
-	providerFilterOptionsDataFieldUsageTypeUnits     = big.NewInt(1 << 36)
-	providerFilterOptionsDataFieldTruncated          = big.NewInt(1 << 37)
+	providerFilterOptionsDataFieldClusters           = big.NewInt(1 << 24)
+	providerFilterOptionsDataFieldNamespaces         = big.NewInt(1 << 25)
+	providerFilterOptionsDataFieldWorkloads          = big.NewInt(1 << 26)
+	providerFilterOptionsDataFieldNodePools          = big.NewInt(1 << 27)
+	providerFilterOptionsDataFieldNodes              = big.NewInt(1 << 28)
+	providerFilterOptionsDataFieldTenancies          = big.NewInt(1 << 29)
+	providerFilterOptionsDataFieldDatabaseEngines    = big.NewInt(1 << 30)
+	providerFilterOptionsDataFieldLegalEntities      = big.NewInt(1 << 31)
+	providerFilterOptionsDataFieldBillingEntities    = big.NewInt(1 << 32)
+	providerFilterOptionsDataFieldAPIOperations      = big.NewInt(1 << 33)
+	providerFilterOptionsDataFieldResources          = big.NewInt(1 << 34)
+	providerFilterOptionsDataFieldCostCategoryKeys   = big.NewInt(1 << 35)
+	providerFilterOptionsDataFieldCostCategoryValues = big.NewInt(1 << 36)
+	providerFilterOptionsDataFieldPayerAccounts      = big.NewInt(1 << 37)
+	providerFilterOptionsDataFieldVirtualTagKeys     = big.NewInt(1 << 38)
+	providerFilterOptionsDataFieldVirtualTagValues   = big.NewInt(1 << 39)
+	providerFilterOptionsDataFieldUnits              = big.NewInt(1 << 40)
+	providerFilterOptionsDataFieldUsageTypeUnits     = big.NewInt(1 << 41)
+	providerFilterOptionsDataFieldTruncated          = big.NewInt(1 << 42)
 )
 
 type ProviderFilterOptionsData struct {
@@ -6580,11 +6795,21 @@ type ProviderFilterOptionsData struct {
 	AvailabilityZones []string `json:"availability_zones,omitempty" url:"availability_zones,omitempty"`
 	Platforms         []string `json:"platforms,omitempty" url:"platforms,omitempty"`
 	PurchaseOptions   []string `json:"purchase_options,omitempty" url:"purchase_options,omitempty"`
-	Tenancies         []string `json:"tenancies,omitempty" url:"tenancies,omitempty"`
-	DatabaseEngines   []string `json:"database_engines,omitempty" url:"database_engines,omitempty"`
-	LegalEntities     []string `json:"legal_entities,omitempty" url:"legal_entities,omitempty"`
-	BillingEntities   []string `json:"billing_entities,omitempty" url:"billing_entities,omitempty"`
-	APIOperations     []string `json:"api_operations,omitempty" url:"api_operations,omitempty"`
+	// Kubernetes (k8s): cluster names in the window
+	Clusters []string `json:"clusters,omitempty" url:"clusters,omitempty"`
+	// Kubernetes (k8s): namespaces in the window
+	Namespaces []string `json:"namespaces,omitempty" url:"namespaces,omitempty"`
+	// Kubernetes (k8s): workloads in the window, each as namespace/kind/name
+	Workloads []string `json:"workloads,omitempty" url:"workloads,omitempty"`
+	// Kubernetes (k8s): node pools in the window
+	NodePools []string `json:"node_pools,omitempty" url:"node_pools,omitempty"`
+	// Kubernetes (k8s): node names in the window
+	Nodes           []string `json:"nodes,omitempty" url:"nodes,omitempty"`
+	Tenancies       []string `json:"tenancies,omitempty" url:"tenancies,omitempty"`
+	DatabaseEngines []string `json:"database_engines,omitempty" url:"database_engines,omitempty"`
+	LegalEntities   []string `json:"legal_entities,omitempty" url:"legal_entities,omitempty"`
+	BillingEntities []string `json:"billing_entities,omitempty" url:"billing_entities,omitempty"`
+	APIOperations   []string `json:"api_operations,omitempty" url:"api_operations,omitempty"`
 	// Resource ids in the window. On AWS, once the resource rollups cover the window, the resources that cost at least 1 in a month of it come first, costliest first, and the rest follow in id order
 	Resources        []string `json:"resources,omitempty" url:"resources,omitempty"`
 	CostCategoryKeys []string `json:"cost_category_keys,omitempty" url:"cost_category_keys,omitempty"`
@@ -6775,6 +7000,41 @@ func (p *ProviderFilterOptionsData) GetPurchaseOptions() []string {
 		return nil
 	}
 	return p.PurchaseOptions
+}
+
+func (p *ProviderFilterOptionsData) GetClusters() []string {
+	if p == nil {
+		return nil
+	}
+	return p.Clusters
+}
+
+func (p *ProviderFilterOptionsData) GetNamespaces() []string {
+	if p == nil {
+		return nil
+	}
+	return p.Namespaces
+}
+
+func (p *ProviderFilterOptionsData) GetWorkloads() []string {
+	if p == nil {
+		return nil
+	}
+	return p.Workloads
+}
+
+func (p *ProviderFilterOptionsData) GetNodePools() []string {
+	if p == nil {
+		return nil
+	}
+	return p.NodePools
+}
+
+func (p *ProviderFilterOptionsData) GetNodes() []string {
+	if p == nil {
+		return nil
+	}
+	return p.Nodes
 }
 
 func (p *ProviderFilterOptionsData) GetTenancies() []string {
@@ -7055,6 +7315,41 @@ func (p *ProviderFilterOptionsData) SetPlatforms(platforms []string) {
 func (p *ProviderFilterOptionsData) SetPurchaseOptions(purchaseOptions []string) {
 	p.PurchaseOptions = purchaseOptions
 	p.require(providerFilterOptionsDataFieldPurchaseOptions)
+}
+
+// SetClusters sets the Clusters field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *ProviderFilterOptionsData) SetClusters(clusters []string) {
+	p.Clusters = clusters
+	p.require(providerFilterOptionsDataFieldClusters)
+}
+
+// SetNamespaces sets the Namespaces field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *ProviderFilterOptionsData) SetNamespaces(namespaces []string) {
+	p.Namespaces = namespaces
+	p.require(providerFilterOptionsDataFieldNamespaces)
+}
+
+// SetWorkloads sets the Workloads field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *ProviderFilterOptionsData) SetWorkloads(workloads []string) {
+	p.Workloads = workloads
+	p.require(providerFilterOptionsDataFieldWorkloads)
+}
+
+// SetNodePools sets the NodePools field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *ProviderFilterOptionsData) SetNodePools(nodePools []string) {
+	p.NodePools = nodePools
+	p.require(providerFilterOptionsDataFieldNodePools)
+}
+
+// SetNodes sets the Nodes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *ProviderFilterOptionsData) SetNodes(nodes []string) {
+	p.Nodes = nodes
+	p.require(providerFilterOptionsDataFieldNodes)
 }
 
 // SetTenancies sets the Tenancies field and marks it as non-optional;
@@ -12729,6 +13024,28 @@ func (g GetProviderFiltersCostsRequestChargeTypeMode) Ptr() *GetProviderFiltersC
 	return &g
 }
 
+type GetProviderFiltersCostsRequestClusterMode string
+
+const (
+	GetProviderFiltersCostsRequestClusterModeInclude GetProviderFiltersCostsRequestClusterMode = "include"
+	GetProviderFiltersCostsRequestClusterModeExclude GetProviderFiltersCostsRequestClusterMode = "exclude"
+)
+
+func NewGetProviderFiltersCostsRequestClusterModeFromString(s string) (GetProviderFiltersCostsRequestClusterMode, error) {
+	switch s {
+	case "include":
+		return GetProviderFiltersCostsRequestClusterModeInclude, nil
+	case "exclude":
+		return GetProviderFiltersCostsRequestClusterModeExclude, nil
+	}
+	var t GetProviderFiltersCostsRequestClusterMode
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (g GetProviderFiltersCostsRequestClusterMode) Ptr() *GetProviderFiltersCostsRequestClusterMode {
+	return &g
+}
+
 type GetProviderFiltersCostsRequestCostCategoryKeyMode string
 
 const (
@@ -12902,6 +13219,72 @@ func NewGetProviderFiltersCostsRequestMeterSubcategoryModeFromString(s string) (
 }
 
 func (g GetProviderFiltersCostsRequestMeterSubcategoryMode) Ptr() *GetProviderFiltersCostsRequestMeterSubcategoryMode {
+	return &g
+}
+
+type GetProviderFiltersCostsRequestNamespaceMode string
+
+const (
+	GetProviderFiltersCostsRequestNamespaceModeInclude GetProviderFiltersCostsRequestNamespaceMode = "include"
+	GetProviderFiltersCostsRequestNamespaceModeExclude GetProviderFiltersCostsRequestNamespaceMode = "exclude"
+)
+
+func NewGetProviderFiltersCostsRequestNamespaceModeFromString(s string) (GetProviderFiltersCostsRequestNamespaceMode, error) {
+	switch s {
+	case "include":
+		return GetProviderFiltersCostsRequestNamespaceModeInclude, nil
+	case "exclude":
+		return GetProviderFiltersCostsRequestNamespaceModeExclude, nil
+	}
+	var t GetProviderFiltersCostsRequestNamespaceMode
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (g GetProviderFiltersCostsRequestNamespaceMode) Ptr() *GetProviderFiltersCostsRequestNamespaceMode {
+	return &g
+}
+
+type GetProviderFiltersCostsRequestNodeMode string
+
+const (
+	GetProviderFiltersCostsRequestNodeModeInclude GetProviderFiltersCostsRequestNodeMode = "include"
+	GetProviderFiltersCostsRequestNodeModeExclude GetProviderFiltersCostsRequestNodeMode = "exclude"
+)
+
+func NewGetProviderFiltersCostsRequestNodeModeFromString(s string) (GetProviderFiltersCostsRequestNodeMode, error) {
+	switch s {
+	case "include":
+		return GetProviderFiltersCostsRequestNodeModeInclude, nil
+	case "exclude":
+		return GetProviderFiltersCostsRequestNodeModeExclude, nil
+	}
+	var t GetProviderFiltersCostsRequestNodeMode
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (g GetProviderFiltersCostsRequestNodeMode) Ptr() *GetProviderFiltersCostsRequestNodeMode {
+	return &g
+}
+
+type GetProviderFiltersCostsRequestNodePoolMode string
+
+const (
+	GetProviderFiltersCostsRequestNodePoolModeInclude GetProviderFiltersCostsRequestNodePoolMode = "include"
+	GetProviderFiltersCostsRequestNodePoolModeExclude GetProviderFiltersCostsRequestNodePoolMode = "exclude"
+)
+
+func NewGetProviderFiltersCostsRequestNodePoolModeFromString(s string) (GetProviderFiltersCostsRequestNodePoolMode, error) {
+	switch s {
+	case "include":
+		return GetProviderFiltersCostsRequestNodePoolModeInclude, nil
+	case "exclude":
+		return GetProviderFiltersCostsRequestNodePoolModeExclude, nil
+	}
+	var t GetProviderFiltersCostsRequestNodePoolMode
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (g GetProviderFiltersCostsRequestNodePoolMode) Ptr() *GetProviderFiltersCostsRequestNodePoolMode {
 	return &g
 }
 
@@ -13210,6 +13593,28 @@ func NewGetProviderFiltersCostsRequestUsageTypeModeFromString(s string) (GetProv
 }
 
 func (g GetProviderFiltersCostsRequestUsageTypeMode) Ptr() *GetProviderFiltersCostsRequestUsageTypeMode {
+	return &g
+}
+
+type GetProviderFiltersCostsRequestWorkloadMode string
+
+const (
+	GetProviderFiltersCostsRequestWorkloadModeInclude GetProviderFiltersCostsRequestWorkloadMode = "include"
+	GetProviderFiltersCostsRequestWorkloadModeExclude GetProviderFiltersCostsRequestWorkloadMode = "exclude"
+)
+
+func NewGetProviderFiltersCostsRequestWorkloadModeFromString(s string) (GetProviderFiltersCostsRequestWorkloadMode, error) {
+	switch s {
+	case "include":
+		return GetProviderFiltersCostsRequestWorkloadModeInclude, nil
+	case "exclude":
+		return GetProviderFiltersCostsRequestWorkloadModeExclude, nil
+	}
+	var t GetProviderFiltersCostsRequestWorkloadMode
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (g GetProviderFiltersCostsRequestWorkloadMode) Ptr() *GetProviderFiltersCostsRequestWorkloadMode {
 	return &g
 }
 
@@ -13565,6 +13970,28 @@ func (l ListByProviderCostsRequestChargeTypeMode) Ptr() *ListByProviderCostsRequ
 	return &l
 }
 
+type ListByProviderCostsRequestClusterMode string
+
+const (
+	ListByProviderCostsRequestClusterModeInclude ListByProviderCostsRequestClusterMode = "include"
+	ListByProviderCostsRequestClusterModeExclude ListByProviderCostsRequestClusterMode = "exclude"
+)
+
+func NewListByProviderCostsRequestClusterModeFromString(s string) (ListByProviderCostsRequestClusterMode, error) {
+	switch s {
+	case "include":
+		return ListByProviderCostsRequestClusterModeInclude, nil
+	case "exclude":
+		return ListByProviderCostsRequestClusterModeExclude, nil
+	}
+	var t ListByProviderCostsRequestClusterMode
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (l ListByProviderCostsRequestClusterMode) Ptr() *ListByProviderCostsRequestClusterMode {
+	return &l
+}
+
 type ListByProviderCostsRequestCostCategoryKeyMode string
 
 const (
@@ -13806,6 +14233,72 @@ func NewListByProviderCostsRequestMeterSubcategoryModeFromString(s string) (List
 }
 
 func (l ListByProviderCostsRequestMeterSubcategoryMode) Ptr() *ListByProviderCostsRequestMeterSubcategoryMode {
+	return &l
+}
+
+type ListByProviderCostsRequestNamespaceMode string
+
+const (
+	ListByProviderCostsRequestNamespaceModeInclude ListByProviderCostsRequestNamespaceMode = "include"
+	ListByProviderCostsRequestNamespaceModeExclude ListByProviderCostsRequestNamespaceMode = "exclude"
+)
+
+func NewListByProviderCostsRequestNamespaceModeFromString(s string) (ListByProviderCostsRequestNamespaceMode, error) {
+	switch s {
+	case "include":
+		return ListByProviderCostsRequestNamespaceModeInclude, nil
+	case "exclude":
+		return ListByProviderCostsRequestNamespaceModeExclude, nil
+	}
+	var t ListByProviderCostsRequestNamespaceMode
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (l ListByProviderCostsRequestNamespaceMode) Ptr() *ListByProviderCostsRequestNamespaceMode {
+	return &l
+}
+
+type ListByProviderCostsRequestNodeMode string
+
+const (
+	ListByProviderCostsRequestNodeModeInclude ListByProviderCostsRequestNodeMode = "include"
+	ListByProviderCostsRequestNodeModeExclude ListByProviderCostsRequestNodeMode = "exclude"
+)
+
+func NewListByProviderCostsRequestNodeModeFromString(s string) (ListByProviderCostsRequestNodeMode, error) {
+	switch s {
+	case "include":
+		return ListByProviderCostsRequestNodeModeInclude, nil
+	case "exclude":
+		return ListByProviderCostsRequestNodeModeExclude, nil
+	}
+	var t ListByProviderCostsRequestNodeMode
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (l ListByProviderCostsRequestNodeMode) Ptr() *ListByProviderCostsRequestNodeMode {
+	return &l
+}
+
+type ListByProviderCostsRequestNodePoolMode string
+
+const (
+	ListByProviderCostsRequestNodePoolModeInclude ListByProviderCostsRequestNodePoolMode = "include"
+	ListByProviderCostsRequestNodePoolModeExclude ListByProviderCostsRequestNodePoolMode = "exclude"
+)
+
+func NewListByProviderCostsRequestNodePoolModeFromString(s string) (ListByProviderCostsRequestNodePoolMode, error) {
+	switch s {
+	case "include":
+		return ListByProviderCostsRequestNodePoolModeInclude, nil
+	case "exclude":
+		return ListByProviderCostsRequestNodePoolModeExclude, nil
+	}
+	var t ListByProviderCostsRequestNodePoolMode
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (l ListByProviderCostsRequestNodePoolMode) Ptr() *ListByProviderCostsRequestNodePoolMode {
 	return &l
 }
 
@@ -14203,6 +14696,28 @@ func NewListByProviderCostsRequestVirtualTagValueModeFromString(s string) (ListB
 }
 
 func (l ListByProviderCostsRequestVirtualTagValueMode) Ptr() *ListByProviderCostsRequestVirtualTagValueMode {
+	return &l
+}
+
+type ListByProviderCostsRequestWorkloadMode string
+
+const (
+	ListByProviderCostsRequestWorkloadModeInclude ListByProviderCostsRequestWorkloadMode = "include"
+	ListByProviderCostsRequestWorkloadModeExclude ListByProviderCostsRequestWorkloadMode = "exclude"
+)
+
+func NewListByProviderCostsRequestWorkloadModeFromString(s string) (ListByProviderCostsRequestWorkloadMode, error) {
+	switch s {
+	case "include":
+		return ListByProviderCostsRequestWorkloadModeInclude, nil
+	case "exclude":
+		return ListByProviderCostsRequestWorkloadModeExclude, nil
+	}
+	var t ListByProviderCostsRequestWorkloadMode
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (l ListByProviderCostsRequestWorkloadMode) Ptr() *ListByProviderCostsRequestWorkloadMode {
 	return &l
 }
 
