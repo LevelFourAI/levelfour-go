@@ -556,6 +556,22 @@ func TestSettersRepoTarget(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetMergedAt", func(t *testing.T) {
+		obj := &RepoTarget{}
+		var fernTestValueMergedAt *time.Time
+		obj.SetMergedAt(fernTestValueMergedAt)
+		assert.Equal(t, fernTestValueMergedAt, obj.MergedAt)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetMergeCommitSha", func(t *testing.T) {
+		obj := &RepoTarget{}
+		var fernTestValueMergeCommitSha *string
+		obj.SetMergeCommitSha(fernTestValueMergeCommitSha)
+		assert.Equal(t, fernTestValueMergeCommitSha, obj.MergeCommitSha)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetErrorMessage", func(t *testing.T) {
 		obj := &RepoTarget{}
 		var fernTestValueErrorMessage *string
@@ -743,6 +759,72 @@ func TestGettersRepoTarget(t *testing.T) {
 			}
 		}()
 		_ = obj.GetOpenedAt() // Should return zero value
+	})
+
+	t.Run("GetMergedAt", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &RepoTarget{}
+		var expected *time.Time
+		obj.MergedAt = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetMergedAt(), "getter should return the property value")
+	})
+
+	t.Run("GetMergedAt_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &RepoTarget{}
+		obj.MergedAt = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetMergedAt(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetMergedAt_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *RepoTarget
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetMergedAt() // Should return zero value
+	})
+
+	t.Run("GetMergeCommitSha", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &RepoTarget{}
+		var expected *string
+		obj.MergeCommitSha = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetMergeCommitSha(), "getter should return the property value")
+	})
+
+	t.Run("GetMergeCommitSha_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &RepoTarget{}
+		obj.MergeCommitSha = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetMergeCommitSha(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetMergeCommitSha_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *RepoTarget
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetMergeCommitSha() // Should return zero value
 	})
 
 	t.Run("GetErrorMessage", func(t *testing.T) {
@@ -944,6 +1026,68 @@ func TestSettersMarkExplicitRepoTarget(t *testing.T) {
 
 		// Act
 		obj.SetOpenedAt(fernTestValueOpenedAt)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetMergedAt_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &RepoTarget{}
+		var fernTestValueMergedAt *time.Time
+
+		// Act
+		obj.SetMergedAt(fernTestValueMergedAt)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetMergeCommitSha_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &RepoTarget{}
+		var fernTestValueMergeCommitSha *string
+
+		// Act
+		obj.SetMergeCommitSha(fernTestValueMergeCommitSha)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)

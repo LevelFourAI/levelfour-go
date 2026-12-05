@@ -3455,6 +3455,303 @@ type AuthenticationError = *ErrorResponse
 type AuthorizationError = *ErrorResponse
 
 var (
+	automationAccountFieldAccountID             = big.NewInt(1 << 0)
+	automationAccountFieldAccountName           = big.NewInt(1 << 1)
+	automationAccountFieldAutomatedSavingsReady = big.NewInt(1 << 2)
+	automationAccountFieldSkippedSavings        = big.NewInt(1 << 3)
+	automationAccountFieldSkippedMonthlySavings = big.NewInt(1 << 4)
+	automationAccountFieldFailedRunsThisWeek    = big.NewInt(1 << 5)
+	automationAccountFieldAutomations           = big.NewInt(1 << 6)
+)
+
+type AutomationAccount struct {
+	AccountID   string  `json:"account_id" url:"account_id"`
+	AccountName *string `json:"account_name,omitempty" url:"account_name,omitempty"`
+	// The last access check could use the account's Spoke role.
+	AutomatedSavingsReady bool                      `json:"automated_savings_ready" url:"automated_savings_ready"`
+	SkippedSavings        int                       `json:"skipped_savings" url:"skipped_savings"`
+	SkippedMonthlySavings *float64                  `json:"skipped_monthly_savings,omitempty" url:"skipped_monthly_savings,omitempty"`
+	FailedRunsThisWeek    int                       `json:"failed_runs_this_week" url:"failed_runs_this_week"`
+	Automations           []*AutomationAccountReach `json:"automations" url:"automations"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *AutomationAccount) GetAccountID() string {
+	if a == nil {
+		return ""
+	}
+	return a.AccountID
+}
+
+func (a *AutomationAccount) GetAccountName() *string {
+	if a == nil {
+		return nil
+	}
+	return a.AccountName
+}
+
+func (a *AutomationAccount) GetAutomatedSavingsReady() bool {
+	if a == nil {
+		return false
+	}
+	return a.AutomatedSavingsReady
+}
+
+func (a *AutomationAccount) GetSkippedSavings() int {
+	if a == nil {
+		return 0
+	}
+	return a.SkippedSavings
+}
+
+func (a *AutomationAccount) GetSkippedMonthlySavings() *float64 {
+	if a == nil {
+		return nil
+	}
+	return a.SkippedMonthlySavings
+}
+
+func (a *AutomationAccount) GetFailedRunsThisWeek() int {
+	if a == nil {
+		return 0
+	}
+	return a.FailedRunsThisWeek
+}
+
+func (a *AutomationAccount) GetAutomations() []*AutomationAccountReach {
+	if a == nil {
+		return nil
+	}
+	return a.Automations
+}
+
+func (a *AutomationAccount) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *AutomationAccount) require(field *big.Int) {
+	if a.explicitFields == nil {
+		a.explicitFields = big.NewInt(0)
+	}
+	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetAccountID sets the AccountID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationAccount) SetAccountID(accountID string) {
+	a.AccountID = accountID
+	a.require(automationAccountFieldAccountID)
+}
+
+// SetAccountName sets the AccountName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationAccount) SetAccountName(accountName *string) {
+	a.AccountName = accountName
+	a.require(automationAccountFieldAccountName)
+}
+
+// SetAutomatedSavingsReady sets the AutomatedSavingsReady field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationAccount) SetAutomatedSavingsReady(automatedSavingsReady bool) {
+	a.AutomatedSavingsReady = automatedSavingsReady
+	a.require(automationAccountFieldAutomatedSavingsReady)
+}
+
+// SetSkippedSavings sets the SkippedSavings field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationAccount) SetSkippedSavings(skippedSavings int) {
+	a.SkippedSavings = skippedSavings
+	a.require(automationAccountFieldSkippedSavings)
+}
+
+// SetSkippedMonthlySavings sets the SkippedMonthlySavings field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationAccount) SetSkippedMonthlySavings(skippedMonthlySavings *float64) {
+	a.SkippedMonthlySavings = skippedMonthlySavings
+	a.require(automationAccountFieldSkippedMonthlySavings)
+}
+
+// SetFailedRunsThisWeek sets the FailedRunsThisWeek field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationAccount) SetFailedRunsThisWeek(failedRunsThisWeek int) {
+	a.FailedRunsThisWeek = failedRunsThisWeek
+	a.require(automationAccountFieldFailedRunsThisWeek)
+}
+
+// SetAutomations sets the Automations field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationAccount) SetAutomations(automations []*AutomationAccountReach) {
+	a.Automations = automations
+	a.require(automationAccountFieldAutomations)
+}
+
+func (a *AutomationAccount) UnmarshalJSON(data []byte) error {
+	type unmarshaler AutomationAccount
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*a = AutomationAccount(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *AutomationAccount) MarshalJSON() ([]byte, error) {
+	type embed AutomationAccount
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *AutomationAccount) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+var (
+	automationAccountReachFieldAutomationID   = big.NewInt(1 << 0)
+	automationAccountReachFieldResourcesCount = big.NewInt(1 << 1)
+	automationAccountReachFieldMonthlySavings = big.NewInt(1 << 2)
+)
+
+type AutomationAccountReach struct {
+	AutomationID   string   `json:"automation_id" url:"automation_id"`
+	ResourcesCount int      `json:"resources_count" url:"resources_count"`
+	MonthlySavings *float64 `json:"monthly_savings,omitempty" url:"monthly_savings,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *AutomationAccountReach) GetAutomationID() string {
+	if a == nil {
+		return ""
+	}
+	return a.AutomationID
+}
+
+func (a *AutomationAccountReach) GetResourcesCount() int {
+	if a == nil {
+		return 0
+	}
+	return a.ResourcesCount
+}
+
+func (a *AutomationAccountReach) GetMonthlySavings() *float64 {
+	if a == nil {
+		return nil
+	}
+	return a.MonthlySavings
+}
+
+func (a *AutomationAccountReach) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *AutomationAccountReach) require(field *big.Int) {
+	if a.explicitFields == nil {
+		a.explicitFields = big.NewInt(0)
+	}
+	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetAutomationID sets the AutomationID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationAccountReach) SetAutomationID(automationID string) {
+	a.AutomationID = automationID
+	a.require(automationAccountReachFieldAutomationID)
+}
+
+// SetResourcesCount sets the ResourcesCount field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationAccountReach) SetResourcesCount(resourcesCount int) {
+	a.ResourcesCount = resourcesCount
+	a.require(automationAccountReachFieldResourcesCount)
+}
+
+// SetMonthlySavings sets the MonthlySavings field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationAccountReach) SetMonthlySavings(monthlySavings *float64) {
+	a.MonthlySavings = monthlySavings
+	a.require(automationAccountReachFieldMonthlySavings)
+}
+
+func (a *AutomationAccountReach) UnmarshalJSON(data []byte) error {
+	type unmarshaler AutomationAccountReach
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*a = AutomationAccountReach(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *AutomationAccountReach) MarshalJSON() ([]byte, error) {
+	type embed AutomationAccountReach
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *AutomationAccountReach) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+var (
 	automationActionFieldID                 = big.NewInt(1 << 0)
 	automationActionFieldKind               = big.NewInt(1 << 1)
 	automationActionFieldPdbName            = big.NewInt(1 << 2)
@@ -3993,6 +4290,7 @@ const (
 	AutomationActionRefusalReasonTooSoon              AutomationActionRefusalReason = "too_soon"
 	AutomationActionRefusalReasonRolloutInProgress    AutomationActionRefusalReason = "rollout_in_progress"
 	AutomationActionRefusalReasonOtherRightsizer      AutomationActionRefusalReason = "other_rightsizer"
+	AutomationActionRefusalReasonSizerNotKnown        AutomationActionRefusalReason = "sizer_not_known"
 	AutomationActionRefusalReasonPdbWriteOff          AutomationActionRefusalReason = "pdb_write_off"
 	AutomationActionRefusalReasonPdbNotCandidate      AutomationActionRefusalReason = "pdb_not_candidate"
 	AutomationActionRefusalReasonPdbCap               AutomationActionRefusalReason = "pdb_cap"
@@ -4068,6 +4366,8 @@ func NewAutomationActionRefusalReasonFromString(s string) (AutomationActionRefus
 		return AutomationActionRefusalReasonRolloutInProgress, nil
 	case "other_rightsizer":
 		return AutomationActionRefusalReasonOtherRightsizer, nil
+	case "sizer_not_known":
+		return AutomationActionRefusalReasonSizerNotKnown, nil
 	case "pdb_write_off":
 		return AutomationActionRefusalReasonPdbWriteOff, nil
 	case "pdb_not_candidate":
@@ -4168,6 +4468,374 @@ func NewAutomationActionStatusFromString(s string) (AutomationActionStatus, erro
 
 func (a AutomationActionStatus) Ptr() *AutomationActionStatus {
 	return &a
+}
+
+var (
+	automationBuilderOptionsFieldPresets          = big.NewInt(1 << 0)
+	automationBuilderOptionsFieldAccounts         = big.NewInt(1 << 1)
+	automationBuilderOptionsFieldHubs             = big.NewInt(1 << 2)
+	automationBuilderOptionsFieldEnvironments     = big.NewInt(1 << 3)
+	automationBuilderOptionsFieldRegions          = big.NewInt(1 << 4)
+	automationBuilderOptionsFieldDefaultRegions   = big.NewInt(1 << 5)
+	automationBuilderOptionsFieldRepositories     = big.NewInt(1 << 6)
+	automationBuilderOptionsFieldGithubApp        = big.NewInt(1 << 7)
+	automationBuilderOptionsFieldSlackChannel     = big.NewInt(1 << 8)
+	automationBuilderOptionsFieldMaxChangesPerRun = big.NewInt(1 << 9)
+	automationBuilderOptionsFieldUndoDays         = big.NewInt(1 << 10)
+)
+
+type AutomationBuilderOptions struct {
+	Presets          []*AutomationPreset  `json:"presets" url:"presets"`
+	Accounts         []*BuilderAccount    `json:"accounts" url:"accounts"`
+	Hubs             []*AutomationHub     `json:"hubs" url:"hubs"`
+	Environments     []string             `json:"environments" url:"environments"`
+	Regions          []string             `json:"regions" url:"regions"`
+	DefaultRegions   []string             `json:"default_regions" url:"default_regions"`
+	Repositories     []*BuilderRepository `json:"repositories" url:"repositories"`
+	GithubApp        *GithubApp           `json:"github_app,omitempty" url:"github_app,omitempty"`
+	SlackChannel     *string              `json:"slack_channel,omitempty" url:"slack_channel,omitempty"`
+	MaxChangesPerRun int                  `json:"max_changes_per_run" url:"max_changes_per_run"`
+	UndoDays         int                  `json:"undo_days" url:"undo_days"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *AutomationBuilderOptions) GetPresets() []*AutomationPreset {
+	if a == nil {
+		return nil
+	}
+	return a.Presets
+}
+
+func (a *AutomationBuilderOptions) GetAccounts() []*BuilderAccount {
+	if a == nil {
+		return nil
+	}
+	return a.Accounts
+}
+
+func (a *AutomationBuilderOptions) GetHubs() []*AutomationHub {
+	if a == nil {
+		return nil
+	}
+	return a.Hubs
+}
+
+func (a *AutomationBuilderOptions) GetEnvironments() []string {
+	if a == nil {
+		return nil
+	}
+	return a.Environments
+}
+
+func (a *AutomationBuilderOptions) GetRegions() []string {
+	if a == nil {
+		return nil
+	}
+	return a.Regions
+}
+
+func (a *AutomationBuilderOptions) GetDefaultRegions() []string {
+	if a == nil {
+		return nil
+	}
+	return a.DefaultRegions
+}
+
+func (a *AutomationBuilderOptions) GetRepositories() []*BuilderRepository {
+	if a == nil {
+		return nil
+	}
+	return a.Repositories
+}
+
+func (a *AutomationBuilderOptions) GetGithubApp() *GithubApp {
+	if a == nil {
+		return nil
+	}
+	return a.GithubApp
+}
+
+func (a *AutomationBuilderOptions) GetSlackChannel() *string {
+	if a == nil {
+		return nil
+	}
+	return a.SlackChannel
+}
+
+func (a *AutomationBuilderOptions) GetMaxChangesPerRun() int {
+	if a == nil {
+		return 0
+	}
+	return a.MaxChangesPerRun
+}
+
+func (a *AutomationBuilderOptions) GetUndoDays() int {
+	if a == nil {
+		return 0
+	}
+	return a.UndoDays
+}
+
+func (a *AutomationBuilderOptions) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *AutomationBuilderOptions) require(field *big.Int) {
+	if a.explicitFields == nil {
+		a.explicitFields = big.NewInt(0)
+	}
+	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetPresets sets the Presets field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationBuilderOptions) SetPresets(presets []*AutomationPreset) {
+	a.Presets = presets
+	a.require(automationBuilderOptionsFieldPresets)
+}
+
+// SetAccounts sets the Accounts field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationBuilderOptions) SetAccounts(accounts []*BuilderAccount) {
+	a.Accounts = accounts
+	a.require(automationBuilderOptionsFieldAccounts)
+}
+
+// SetHubs sets the Hubs field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationBuilderOptions) SetHubs(hubs []*AutomationHub) {
+	a.Hubs = hubs
+	a.require(automationBuilderOptionsFieldHubs)
+}
+
+// SetEnvironments sets the Environments field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationBuilderOptions) SetEnvironments(environments []string) {
+	a.Environments = environments
+	a.require(automationBuilderOptionsFieldEnvironments)
+}
+
+// SetRegions sets the Regions field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationBuilderOptions) SetRegions(regions []string) {
+	a.Regions = regions
+	a.require(automationBuilderOptionsFieldRegions)
+}
+
+// SetDefaultRegions sets the DefaultRegions field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationBuilderOptions) SetDefaultRegions(defaultRegions []string) {
+	a.DefaultRegions = defaultRegions
+	a.require(automationBuilderOptionsFieldDefaultRegions)
+}
+
+// SetRepositories sets the Repositories field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationBuilderOptions) SetRepositories(repositories []*BuilderRepository) {
+	a.Repositories = repositories
+	a.require(automationBuilderOptionsFieldRepositories)
+}
+
+// SetGithubApp sets the GithubApp field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationBuilderOptions) SetGithubApp(githubApp *GithubApp) {
+	a.GithubApp = githubApp
+	a.require(automationBuilderOptionsFieldGithubApp)
+}
+
+// SetSlackChannel sets the SlackChannel field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationBuilderOptions) SetSlackChannel(slackChannel *string) {
+	a.SlackChannel = slackChannel
+	a.require(automationBuilderOptionsFieldSlackChannel)
+}
+
+// SetMaxChangesPerRun sets the MaxChangesPerRun field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationBuilderOptions) SetMaxChangesPerRun(maxChangesPerRun int) {
+	a.MaxChangesPerRun = maxChangesPerRun
+	a.require(automationBuilderOptionsFieldMaxChangesPerRun)
+}
+
+// SetUndoDays sets the UndoDays field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationBuilderOptions) SetUndoDays(undoDays int) {
+	a.UndoDays = undoDays
+	a.require(automationBuilderOptionsFieldUndoDays)
+}
+
+func (a *AutomationBuilderOptions) UnmarshalJSON(data []byte) error {
+	type unmarshaler AutomationBuilderOptions
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*a = AutomationBuilderOptions(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *AutomationBuilderOptions) MarshalJSON() ([]byte, error) {
+	type embed AutomationBuilderOptions
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *AutomationBuilderOptions) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+var (
+	automationBuilderOptionsEnvelopeFieldSuccess   = big.NewInt(1 << 0)
+	automationBuilderOptionsEnvelopeFieldData      = big.NewInt(1 << 1)
+	automationBuilderOptionsEnvelopeFieldTimestamp = big.NewInt(1 << 2)
+)
+
+type AutomationBuilderOptionsEnvelope struct {
+	Success   *bool                     `json:"success,omitempty" url:"success,omitempty"`
+	Data      *AutomationBuilderOptions `json:"data" url:"data"`
+	Timestamp *time.Time                `json:"timestamp,omitempty" url:"timestamp,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *AutomationBuilderOptionsEnvelope) GetSuccess() *bool {
+	if a == nil {
+		return nil
+	}
+	return a.Success
+}
+
+func (a *AutomationBuilderOptionsEnvelope) GetData() *AutomationBuilderOptions {
+	if a == nil {
+		return nil
+	}
+	return a.Data
+}
+
+func (a *AutomationBuilderOptionsEnvelope) GetTimestamp() *time.Time {
+	if a == nil {
+		return nil
+	}
+	return a.Timestamp
+}
+
+func (a *AutomationBuilderOptionsEnvelope) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *AutomationBuilderOptionsEnvelope) require(field *big.Int) {
+	if a.explicitFields == nil {
+		a.explicitFields = big.NewInt(0)
+	}
+	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetSuccess sets the Success field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationBuilderOptionsEnvelope) SetSuccess(success *bool) {
+	a.Success = success
+	a.require(automationBuilderOptionsEnvelopeFieldSuccess)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationBuilderOptionsEnvelope) SetData(data *AutomationBuilderOptions) {
+	a.Data = data
+	a.require(automationBuilderOptionsEnvelopeFieldData)
+}
+
+// SetTimestamp sets the Timestamp field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationBuilderOptionsEnvelope) SetTimestamp(timestamp *time.Time) {
+	a.Timestamp = timestamp
+	a.require(automationBuilderOptionsEnvelopeFieldTimestamp)
+}
+
+func (a *AutomationBuilderOptionsEnvelope) UnmarshalJSON(data []byte) error {
+	type embed AutomationBuilderOptionsEnvelope
+	var unmarshaler = struct {
+		embed
+		Timestamp *internal.DateTime `json:"timestamp,omitempty"`
+	}{
+		embed: embed(*a),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*a = AutomationBuilderOptionsEnvelope(unmarshaler.embed)
+	a.Timestamp = unmarshaler.Timestamp.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *AutomationBuilderOptionsEnvelope) MarshalJSON() ([]byte, error) {
+	type embed AutomationBuilderOptionsEnvelope
+	var marshaler = struct {
+		embed
+		Timestamp *internal.DateTime `json:"timestamp,omitempty"`
+	}{
+		embed:     embed(*a),
+		Timestamp: internal.NewOptionalDateTime(a.Timestamp),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *AutomationBuilderOptionsEnvelope) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
 }
 
 var (
@@ -4285,6 +4953,7 @@ var (
 	automationComponentFieldBlockedNamespaces       = big.NewInt(1 << 9)
 	automationComponentFieldExcludedNamespaces      = big.NewInt(1 << 10)
 	automationComponentFieldConnected               = big.NewInt(1 << 11)
+	automationComponentFieldKedaWakeEnabled         = big.NewInt(1 << 12)
 )
 
 type AutomationComponent struct {
@@ -4309,6 +4978,8 @@ type AutomationComponent struct {
 	ExcludedNamespaces []string `json:"excluded_namespaces,omitempty" url:"excluded_namespaces,omitempty"`
 	// It synced in the last five minutes
 	Connected bool `json:"connected" url:"connected"`
+	// Its install turns waking a KEDA workload on: its latest sync named "keda-wake" among its writes; null when it never reported its writes
+	KedaWakeEnabled *bool `json:"keda_wake_enabled,omitempty" url:"keda_wake_enabled,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -4399,6 +5070,13 @@ func (a *AutomationComponent) GetConnected() bool {
 		return false
 	}
 	return a.Connected
+}
+
+func (a *AutomationComponent) GetKedaWakeEnabled() *bool {
+	if a == nil {
+		return nil
+	}
+	return a.KedaWakeEnabled
 }
 
 func (a *AutomationComponent) GetExtraProperties() map[string]interface{} {
@@ -4499,6 +5177,13 @@ func (a *AutomationComponent) SetConnected(connected bool) {
 	a.require(automationComponentFieldConnected)
 }
 
+// SetKedaWakeEnabled sets the KedaWakeEnabled field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationComponent) SetKedaWakeEnabled(kedaWakeEnabled *bool) {
+	a.KedaWakeEnabled = kedaWakeEnabled
+	a.require(automationComponentFieldKedaWakeEnabled)
+}
+
 func (a *AutomationComponent) UnmarshalJSON(data []byte) error {
 	type embed AutomationComponent
 	var unmarshaler = struct {
@@ -4550,6 +5235,132 @@ func (a *AutomationComponent) String() string {
 }
 
 var (
+	automationDryRunFieldReadAt   = big.NewInt(1 << 0)
+	automationDryRunFieldNow      = big.NewInt(1 << 1)
+	automationDryRunFieldUpcoming = big.NewInt(1 << 2)
+)
+
+type AutomationDryRun struct {
+	ReadAt time.Time `json:"read_at" url:"read_at"`
+	// What the automation would change if it ran now.
+	Now []*DryRunChange `json:"now" url:"now"`
+	// What matches every rule but the age condition, with the day each crosses it. Empty for templates without an age condition, and for Fast Snapshot Restore, whose age is read with the resource.
+	Upcoming []*DryRunUpcoming `json:"upcoming" url:"upcoming"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *AutomationDryRun) GetReadAt() time.Time {
+	if a == nil {
+		return time.Time{}
+	}
+	return a.ReadAt
+}
+
+func (a *AutomationDryRun) GetNow() []*DryRunChange {
+	if a == nil {
+		return nil
+	}
+	return a.Now
+}
+
+func (a *AutomationDryRun) GetUpcoming() []*DryRunUpcoming {
+	if a == nil {
+		return nil
+	}
+	return a.Upcoming
+}
+
+func (a *AutomationDryRun) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *AutomationDryRun) require(field *big.Int) {
+	if a.explicitFields == nil {
+		a.explicitFields = big.NewInt(0)
+	}
+	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetReadAt sets the ReadAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationDryRun) SetReadAt(readAt time.Time) {
+	a.ReadAt = readAt
+	a.require(automationDryRunFieldReadAt)
+}
+
+// SetNow sets the Now field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationDryRun) SetNow(now []*DryRunChange) {
+	a.Now = now
+	a.require(automationDryRunFieldNow)
+}
+
+// SetUpcoming sets the Upcoming field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationDryRun) SetUpcoming(upcoming []*DryRunUpcoming) {
+	a.Upcoming = upcoming
+	a.require(automationDryRunFieldUpcoming)
+}
+
+func (a *AutomationDryRun) UnmarshalJSON(data []byte) error {
+	type embed AutomationDryRun
+	var unmarshaler = struct {
+		embed
+		ReadAt *internal.DateTime `json:"read_at"`
+	}{
+		embed: embed(*a),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*a = AutomationDryRun(unmarshaler.embed)
+	a.ReadAt = unmarshaler.ReadAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *AutomationDryRun) MarshalJSON() ([]byte, error) {
+	type embed AutomationDryRun
+	var marshaler = struct {
+		embed
+		ReadAt *internal.DateTime `json:"read_at"`
+	}{
+		embed:  embed(*a),
+		ReadAt: internal.NewDateTime(a.ReadAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *AutomationDryRun) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+var (
 	automationEventFieldEventID      = big.NewInt(1 << 0)
 	automationEventFieldType         = big.NewInt(1 << 1)
 	automationEventFieldCategory     = big.NewInt(1 << 2)
@@ -4566,6 +5377,7 @@ var (
 	automationEventFieldAfter        = big.NewInt(1 << 13)
 	automationEventFieldReason       = big.NewInt(1 << 14)
 	automationEventFieldSummary      = big.NewInt(1 << 15)
+	automationEventFieldSizerCause   = big.NewInt(1 << 16)
 )
 
 type AutomationEvent struct {
@@ -4592,6 +5404,8 @@ type AutomationEvent struct {
 	Reason *string `json:"reason,omitempty" url:"reason,omitempty"`
 	// One plain sentence for the PDB write's events (pdb_policy_set, pdb_policy_refused, pdb_policy_released, pdb_policy_taken, pdb_policy_removed_by_deploy), with no dollar figure: the node it frees already counts as the stopped workload's; and for a delegated NodePool's (nodepool_delegation_updated and the component's nodepool_ events), also with no dollar figure. Null for every other event
 	Summary *string `json:"summary,omitempty" url:"summary,omitempty"`
+	// With the refusal reason sizer_not_known, why nobody knows whether another tool sizes the namespace: remembered, a live batch before the latest one showed a tool there and nothing cleared it since; list_unread, no batch has read the cluster's workloads list for more than a day. Null for every other event
+	SizerCause *AutomationEventSizerCause `json:"sizer_cause,omitempty" url:"sizer_cause,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -4710,6 +5524,13 @@ func (a *AutomationEvent) GetSummary() *string {
 		return nil
 	}
 	return a.Summary
+}
+
+func (a *AutomationEvent) GetSizerCause() *AutomationEventSizerCause {
+	if a == nil {
+		return nil
+	}
+	return a.SizerCause
 }
 
 func (a *AutomationEvent) GetExtraProperties() map[string]interface{} {
@@ -4836,6 +5657,13 @@ func (a *AutomationEvent) SetReason(reason *string) {
 func (a *AutomationEvent) SetSummary(summary *string) {
 	a.Summary = summary
 	a.require(automationEventFieldSummary)
+}
+
+// SetSizerCause sets the SizerCause field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationEvent) SetSizerCause(sizerCause *AutomationEventSizerCause) {
+	a.SizerCause = sizerCause
+	a.require(automationEventFieldSizerCause)
 }
 
 func (a *AutomationEvent) UnmarshalJSON(data []byte) error {
@@ -5157,6 +5985,677 @@ func (a *AutomationEventListResponse) String() string {
 	return fmt.Sprintf("%#v", a)
 }
 
+type AutomationEventSizerCause string
+
+const (
+	AutomationEventSizerCauseRemembered AutomationEventSizerCause = "remembered"
+	AutomationEventSizerCauseListUnread AutomationEventSizerCause = "list_unread"
+)
+
+func NewAutomationEventSizerCauseFromString(s string) (AutomationEventSizerCause, error) {
+	switch s {
+	case "remembered":
+		return AutomationEventSizerCauseRemembered, nil
+	case "list_unread":
+		return AutomationEventSizerCauseListUnread, nil
+	}
+	var t AutomationEventSizerCause
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (a AutomationEventSizerCause) Ptr() *AutomationEventSizerCause {
+	return &a
+}
+
+var (
+	automationGuardrailsFieldDryRun           = big.NewInt(1 << 0)
+	automationGuardrailsFieldMaxChangesPerRun = big.NewInt(1 << 1)
+	automationGuardrailsFieldUndoDays         = big.NewInt(1 << 2)
+	automationGuardrailsFieldSlackChannel     = big.NewInt(1 << 3)
+)
+
+type AutomationGuardrails struct {
+	// A new automation lists what it would change and changes nothing.
+	DryRun           *bool   `json:"dry_run,omitempty" url:"dry_run,omitempty"`
+	MaxChangesPerRun *int    `json:"max_changes_per_run,omitempty" url:"max_changes_per_run,omitempty"`
+	UndoDays         *int    `json:"undo_days,omitempty" url:"undo_days,omitempty"`
+	SlackChannel     *string `json:"slack_channel,omitempty" url:"slack_channel,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *AutomationGuardrails) GetDryRun() *bool {
+	if a == nil {
+		return nil
+	}
+	return a.DryRun
+}
+
+func (a *AutomationGuardrails) GetMaxChangesPerRun() *int {
+	if a == nil {
+		return nil
+	}
+	return a.MaxChangesPerRun
+}
+
+func (a *AutomationGuardrails) GetUndoDays() *int {
+	if a == nil {
+		return nil
+	}
+	return a.UndoDays
+}
+
+func (a *AutomationGuardrails) GetSlackChannel() *string {
+	if a == nil {
+		return nil
+	}
+	return a.SlackChannel
+}
+
+func (a *AutomationGuardrails) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *AutomationGuardrails) require(field *big.Int) {
+	if a.explicitFields == nil {
+		a.explicitFields = big.NewInt(0)
+	}
+	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetDryRun sets the DryRun field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationGuardrails) SetDryRun(dryRun *bool) {
+	a.DryRun = dryRun
+	a.require(automationGuardrailsFieldDryRun)
+}
+
+// SetMaxChangesPerRun sets the MaxChangesPerRun field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationGuardrails) SetMaxChangesPerRun(maxChangesPerRun *int) {
+	a.MaxChangesPerRun = maxChangesPerRun
+	a.require(automationGuardrailsFieldMaxChangesPerRun)
+}
+
+// SetUndoDays sets the UndoDays field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationGuardrails) SetUndoDays(undoDays *int) {
+	a.UndoDays = undoDays
+	a.require(automationGuardrailsFieldUndoDays)
+}
+
+// SetSlackChannel sets the SlackChannel field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationGuardrails) SetSlackChannel(slackChannel *string) {
+	a.SlackChannel = slackChannel
+	a.require(automationGuardrailsFieldSlackChannel)
+}
+
+func (a *AutomationGuardrails) UnmarshalJSON(data []byte) error {
+	type unmarshaler AutomationGuardrails
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*a = AutomationGuardrails(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *AutomationGuardrails) MarshalJSON() ([]byte, error) {
+	type embed AutomationGuardrails
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *AutomationGuardrails) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+var (
+	automationHistoryFieldPutInPlace         = big.NewInt(1 << 0)
+	automationHistoryFieldPreviousPutInPlace = big.NewInt(1 << 1)
+	automationHistoryFieldRuns               = big.NewInt(1 << 2)
+)
+
+type AutomationHistory struct {
+	PutInPlace         []*AutomationPutInPlaceDay  `json:"put_in_place" url:"put_in_place"`
+	PreviousPutInPlace *AutomationPutInPlaceTotals `json:"previous_put_in_place" url:"previous_put_in_place"`
+	Runs               []*AutomationRunsDay        `json:"runs" url:"runs"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *AutomationHistory) GetPutInPlace() []*AutomationPutInPlaceDay {
+	if a == nil {
+		return nil
+	}
+	return a.PutInPlace
+}
+
+func (a *AutomationHistory) GetPreviousPutInPlace() *AutomationPutInPlaceTotals {
+	if a == nil {
+		return nil
+	}
+	return a.PreviousPutInPlace
+}
+
+func (a *AutomationHistory) GetRuns() []*AutomationRunsDay {
+	if a == nil {
+		return nil
+	}
+	return a.Runs
+}
+
+func (a *AutomationHistory) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *AutomationHistory) require(field *big.Int) {
+	if a.explicitFields == nil {
+		a.explicitFields = big.NewInt(0)
+	}
+	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetPutInPlace sets the PutInPlace field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationHistory) SetPutInPlace(putInPlace []*AutomationPutInPlaceDay) {
+	a.PutInPlace = putInPlace
+	a.require(automationHistoryFieldPutInPlace)
+}
+
+// SetPreviousPutInPlace sets the PreviousPutInPlace field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationHistory) SetPreviousPutInPlace(previousPutInPlace *AutomationPutInPlaceTotals) {
+	a.PreviousPutInPlace = previousPutInPlace
+	a.require(automationHistoryFieldPreviousPutInPlace)
+}
+
+// SetRuns sets the Runs field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationHistory) SetRuns(runs []*AutomationRunsDay) {
+	a.Runs = runs
+	a.require(automationHistoryFieldRuns)
+}
+
+func (a *AutomationHistory) UnmarshalJSON(data []byte) error {
+	type unmarshaler AutomationHistory
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*a = AutomationHistory(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *AutomationHistory) MarshalJSON() ([]byte, error) {
+	type embed AutomationHistory
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *AutomationHistory) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+var (
+	automationHistoryEnvelopeFieldSuccess   = big.NewInt(1 << 0)
+	automationHistoryEnvelopeFieldData      = big.NewInt(1 << 1)
+	automationHistoryEnvelopeFieldTimestamp = big.NewInt(1 << 2)
+)
+
+type AutomationHistoryEnvelope struct {
+	Success   *bool              `json:"success,omitempty" url:"success,omitempty"`
+	Data      *AutomationHistory `json:"data" url:"data"`
+	Timestamp *time.Time         `json:"timestamp,omitempty" url:"timestamp,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *AutomationHistoryEnvelope) GetSuccess() *bool {
+	if a == nil {
+		return nil
+	}
+	return a.Success
+}
+
+func (a *AutomationHistoryEnvelope) GetData() *AutomationHistory {
+	if a == nil {
+		return nil
+	}
+	return a.Data
+}
+
+func (a *AutomationHistoryEnvelope) GetTimestamp() *time.Time {
+	if a == nil {
+		return nil
+	}
+	return a.Timestamp
+}
+
+func (a *AutomationHistoryEnvelope) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *AutomationHistoryEnvelope) require(field *big.Int) {
+	if a.explicitFields == nil {
+		a.explicitFields = big.NewInt(0)
+	}
+	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetSuccess sets the Success field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationHistoryEnvelope) SetSuccess(success *bool) {
+	a.Success = success
+	a.require(automationHistoryEnvelopeFieldSuccess)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationHistoryEnvelope) SetData(data *AutomationHistory) {
+	a.Data = data
+	a.require(automationHistoryEnvelopeFieldData)
+}
+
+// SetTimestamp sets the Timestamp field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationHistoryEnvelope) SetTimestamp(timestamp *time.Time) {
+	a.Timestamp = timestamp
+	a.require(automationHistoryEnvelopeFieldTimestamp)
+}
+
+func (a *AutomationHistoryEnvelope) UnmarshalJSON(data []byte) error {
+	type embed AutomationHistoryEnvelope
+	var unmarshaler = struct {
+		embed
+		Timestamp *internal.DateTime `json:"timestamp,omitempty"`
+	}{
+		embed: embed(*a),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*a = AutomationHistoryEnvelope(unmarshaler.embed)
+	a.Timestamp = unmarshaler.Timestamp.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *AutomationHistoryEnvelope) MarshalJSON() ([]byte, error) {
+	type embed AutomationHistoryEnvelope
+	var marshaler = struct {
+		embed
+		Timestamp *internal.DateTime `json:"timestamp,omitempty"`
+	}{
+		embed:     embed(*a),
+		Timestamp: internal.NewOptionalDateTime(a.Timestamp),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *AutomationHistoryEnvelope) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+var (
+	automationHubFieldOrganizationID = big.NewInt(1 << 0)
+	automationHubFieldAccountID      = big.NewInt(1 << 1)
+	automationHubFieldStatus         = big.NewInt(1 << 2)
+	automationHubFieldInstall        = big.NewInt(1 << 3)
+)
+
+type AutomationHub struct {
+	OrganizationID string `json:"organization_id" url:"organization_id"`
+	// The hub account; null while none is picked.
+	AccountID *string             `json:"account_id,omitempty" url:"account_id,omitempty"`
+	Status    AutomationHubStatus `json:"status" url:"status"`
+	// How to install or update the hub; null when it needs nothing or no hub account is picked.
+	Install *HubInstallLinks `json:"install,omitempty" url:"install,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *AutomationHub) GetOrganizationID() string {
+	if a == nil {
+		return ""
+	}
+	return a.OrganizationID
+}
+
+func (a *AutomationHub) GetAccountID() *string {
+	if a == nil {
+		return nil
+	}
+	return a.AccountID
+}
+
+func (a *AutomationHub) GetStatus() AutomationHubStatus {
+	if a == nil {
+		return ""
+	}
+	return a.Status
+}
+
+func (a *AutomationHub) GetInstall() *HubInstallLinks {
+	if a == nil {
+		return nil
+	}
+	return a.Install
+}
+
+func (a *AutomationHub) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *AutomationHub) require(field *big.Int) {
+	if a.explicitFields == nil {
+		a.explicitFields = big.NewInt(0)
+	}
+	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetOrganizationID sets the OrganizationID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationHub) SetOrganizationID(organizationID string) {
+	a.OrganizationID = organizationID
+	a.require(automationHubFieldOrganizationID)
+}
+
+// SetAccountID sets the AccountID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationHub) SetAccountID(accountID *string) {
+	a.AccountID = accountID
+	a.require(automationHubFieldAccountID)
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationHub) SetStatus(status AutomationHubStatus) {
+	a.Status = status
+	a.require(automationHubFieldStatus)
+}
+
+// SetInstall sets the Install field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationHub) SetInstall(install *HubInstallLinks) {
+	a.Install = install
+	a.require(automationHubFieldInstall)
+}
+
+func (a *AutomationHub) UnmarshalJSON(data []byte) error {
+	type unmarshaler AutomationHub
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*a = AutomationHub(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *AutomationHub) MarshalJSON() ([]byte, error) {
+	type embed AutomationHub
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *AutomationHub) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+type AutomationHubStatus string
+
+const (
+	AutomationHubStatusUp                 AutomationHubStatus = "up"
+	AutomationHubStatusNotAnswering       AutomationHubStatus = "not_answering"
+	AutomationHubStatusMissingPermissions AutomationHubStatus = "missing_permissions"
+	AutomationHubStatusOldVersion         AutomationHubStatus = "old_version"
+	AutomationHubStatusOffByCustomer      AutomationHubStatus = "off_by_customer"
+	AutomationHubStatusNotInstalled       AutomationHubStatus = "not_installed"
+)
+
+func NewAutomationHubStatusFromString(s string) (AutomationHubStatus, error) {
+	switch s {
+	case "up":
+		return AutomationHubStatusUp, nil
+	case "not_answering":
+		return AutomationHubStatusNotAnswering, nil
+	case "missing_permissions":
+		return AutomationHubStatusMissingPermissions, nil
+	case "old_version":
+		return AutomationHubStatusOldVersion, nil
+	case "off_by_customer":
+		return AutomationHubStatusOffByCustomer, nil
+	case "not_installed":
+		return AutomationHubStatusNotInstalled, nil
+	}
+	var t AutomationHubStatus
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (a AutomationHubStatus) Ptr() *AutomationHubStatus {
+	return &a
+}
+
+var (
+	automationLastRunFieldAt      = big.NewInt(1 << 0)
+	automationLastRunFieldChanges = big.NewInt(1 << 1)
+)
+
+type AutomationLastRun struct {
+	At      time.Time `json:"at" url:"at"`
+	Changes int       `json:"changes" url:"changes"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *AutomationLastRun) GetAt() time.Time {
+	if a == nil {
+		return time.Time{}
+	}
+	return a.At
+}
+
+func (a *AutomationLastRun) GetChanges() int {
+	if a == nil {
+		return 0
+	}
+	return a.Changes
+}
+
+func (a *AutomationLastRun) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *AutomationLastRun) require(field *big.Int) {
+	if a.explicitFields == nil {
+		a.explicitFields = big.NewInt(0)
+	}
+	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetAt sets the At field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationLastRun) SetAt(at time.Time) {
+	a.At = at
+	a.require(automationLastRunFieldAt)
+}
+
+// SetChanges sets the Changes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationLastRun) SetChanges(changes int) {
+	a.Changes = changes
+	a.require(automationLastRunFieldChanges)
+}
+
+func (a *AutomationLastRun) UnmarshalJSON(data []byte) error {
+	type embed AutomationLastRun
+	var unmarshaler = struct {
+		embed
+		At *internal.DateTime `json:"at"`
+	}{
+		embed: embed(*a),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*a = AutomationLastRun(unmarshaler.embed)
+	a.At = unmarshaler.At.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *AutomationLastRun) MarshalJSON() ([]byte, error) {
+	type embed AutomationLastRun
+	var marshaler = struct {
+		embed
+		At *internal.DateTime `json:"at"`
+	}{
+		embed: embed(*a),
+		At:    internal.NewDateTime(a.At),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *AutomationLastRun) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
 var (
 	automationOverviewFieldPresets  = big.NewInt(1 << 0)
 	automationOverviewFieldAccounts = big.NewInt(1 << 1)
@@ -5290,6 +6789,1753 @@ func (a *AutomationOverview) String() string {
 }
 
 var (
+	automationPolicyFieldPaused       = big.NewInt(1 << 0)
+	automationPolicyFieldPausedReason = big.NewInt(1 << 1)
+	automationPolicyFieldPausedBy     = big.NewInt(1 << 2)
+	automationPolicyFieldPausedAt     = big.NewInt(1 << 3)
+	automationPolicyFieldAccounts     = big.NewInt(1 << 4)
+	automationPolicyFieldVersion      = big.NewInt(1 << 5)
+	automationPolicyFieldUpdatedBy    = big.NewInt(1 << 6)
+	automationPolicyFieldUpdatedAt    = big.NewInt(1 << 7)
+)
+
+type AutomationPolicy struct {
+	Paused       bool                          `json:"paused" url:"paused"`
+	PausedReason *AutomationPolicyPausedReason `json:"paused_reason,omitempty" url:"paused_reason,omitempty"`
+	PausedBy     *string                       `json:"paused_by,omitempty" url:"paused_by,omitempty"`
+	PausedAt     *time.Time                    `json:"paused_at,omitempty" url:"paused_at,omitempty"`
+	Accounts     []*AutomationAccount          `json:"accounts" url:"accounts"`
+	Version      int                           `json:"version" url:"version"`
+	UpdatedBy    *string                       `json:"updated_by,omitempty" url:"updated_by,omitempty"`
+	UpdatedAt    *time.Time                    `json:"updated_at,omitempty" url:"updated_at,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *AutomationPolicy) GetPaused() bool {
+	if a == nil {
+		return false
+	}
+	return a.Paused
+}
+
+func (a *AutomationPolicy) GetPausedReason() *AutomationPolicyPausedReason {
+	if a == nil {
+		return nil
+	}
+	return a.PausedReason
+}
+
+func (a *AutomationPolicy) GetPausedBy() *string {
+	if a == nil {
+		return nil
+	}
+	return a.PausedBy
+}
+
+func (a *AutomationPolicy) GetPausedAt() *time.Time {
+	if a == nil {
+		return nil
+	}
+	return a.PausedAt
+}
+
+func (a *AutomationPolicy) GetAccounts() []*AutomationAccount {
+	if a == nil {
+		return nil
+	}
+	return a.Accounts
+}
+
+func (a *AutomationPolicy) GetVersion() int {
+	if a == nil {
+		return 0
+	}
+	return a.Version
+}
+
+func (a *AutomationPolicy) GetUpdatedBy() *string {
+	if a == nil {
+		return nil
+	}
+	return a.UpdatedBy
+}
+
+func (a *AutomationPolicy) GetUpdatedAt() *time.Time {
+	if a == nil {
+		return nil
+	}
+	return a.UpdatedAt
+}
+
+func (a *AutomationPolicy) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *AutomationPolicy) require(field *big.Int) {
+	if a.explicitFields == nil {
+		a.explicitFields = big.NewInt(0)
+	}
+	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetPaused sets the Paused field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPolicy) SetPaused(paused bool) {
+	a.Paused = paused
+	a.require(automationPolicyFieldPaused)
+}
+
+// SetPausedReason sets the PausedReason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPolicy) SetPausedReason(pausedReason *AutomationPolicyPausedReason) {
+	a.PausedReason = pausedReason
+	a.require(automationPolicyFieldPausedReason)
+}
+
+// SetPausedBy sets the PausedBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPolicy) SetPausedBy(pausedBy *string) {
+	a.PausedBy = pausedBy
+	a.require(automationPolicyFieldPausedBy)
+}
+
+// SetPausedAt sets the PausedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPolicy) SetPausedAt(pausedAt *time.Time) {
+	a.PausedAt = pausedAt
+	a.require(automationPolicyFieldPausedAt)
+}
+
+// SetAccounts sets the Accounts field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPolicy) SetAccounts(accounts []*AutomationAccount) {
+	a.Accounts = accounts
+	a.require(automationPolicyFieldAccounts)
+}
+
+// SetVersion sets the Version field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPolicy) SetVersion(version int) {
+	a.Version = version
+	a.require(automationPolicyFieldVersion)
+}
+
+// SetUpdatedBy sets the UpdatedBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPolicy) SetUpdatedBy(updatedBy *string) {
+	a.UpdatedBy = updatedBy
+	a.require(automationPolicyFieldUpdatedBy)
+}
+
+// SetUpdatedAt sets the UpdatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPolicy) SetUpdatedAt(updatedAt *time.Time) {
+	a.UpdatedAt = updatedAt
+	a.require(automationPolicyFieldUpdatedAt)
+}
+
+func (a *AutomationPolicy) UnmarshalJSON(data []byte) error {
+	type embed AutomationPolicy
+	var unmarshaler = struct {
+		embed
+		PausedAt  *internal.DateTime `json:"paused_at,omitempty"`
+		UpdatedAt *internal.DateTime `json:"updated_at,omitempty"`
+	}{
+		embed: embed(*a),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*a = AutomationPolicy(unmarshaler.embed)
+	a.PausedAt = unmarshaler.PausedAt.TimePtr()
+	a.UpdatedAt = unmarshaler.UpdatedAt.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *AutomationPolicy) MarshalJSON() ([]byte, error) {
+	type embed AutomationPolicy
+	var marshaler = struct {
+		embed
+		PausedAt  *internal.DateTime `json:"paused_at,omitempty"`
+		UpdatedAt *internal.DateTime `json:"updated_at,omitempty"`
+	}{
+		embed:     embed(*a),
+		PausedAt:  internal.NewOptionalDateTime(a.PausedAt),
+		UpdatedAt: internal.NewOptionalDateTime(a.UpdatedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *AutomationPolicy) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+var (
+	automationPolicyEnvelopeFieldSuccess   = big.NewInt(1 << 0)
+	automationPolicyEnvelopeFieldData      = big.NewInt(1 << 1)
+	automationPolicyEnvelopeFieldTimestamp = big.NewInt(1 << 2)
+)
+
+type AutomationPolicyEnvelope struct {
+	Success   *bool             `json:"success,omitempty" url:"success,omitempty"`
+	Data      *AutomationPolicy `json:"data" url:"data"`
+	Timestamp *time.Time        `json:"timestamp,omitempty" url:"timestamp,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *AutomationPolicyEnvelope) GetSuccess() *bool {
+	if a == nil {
+		return nil
+	}
+	return a.Success
+}
+
+func (a *AutomationPolicyEnvelope) GetData() *AutomationPolicy {
+	if a == nil {
+		return nil
+	}
+	return a.Data
+}
+
+func (a *AutomationPolicyEnvelope) GetTimestamp() *time.Time {
+	if a == nil {
+		return nil
+	}
+	return a.Timestamp
+}
+
+func (a *AutomationPolicyEnvelope) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *AutomationPolicyEnvelope) require(field *big.Int) {
+	if a.explicitFields == nil {
+		a.explicitFields = big.NewInt(0)
+	}
+	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetSuccess sets the Success field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPolicyEnvelope) SetSuccess(success *bool) {
+	a.Success = success
+	a.require(automationPolicyEnvelopeFieldSuccess)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPolicyEnvelope) SetData(data *AutomationPolicy) {
+	a.Data = data
+	a.require(automationPolicyEnvelopeFieldData)
+}
+
+// SetTimestamp sets the Timestamp field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPolicyEnvelope) SetTimestamp(timestamp *time.Time) {
+	a.Timestamp = timestamp
+	a.require(automationPolicyEnvelopeFieldTimestamp)
+}
+
+func (a *AutomationPolicyEnvelope) UnmarshalJSON(data []byte) error {
+	type embed AutomationPolicyEnvelope
+	var unmarshaler = struct {
+		embed
+		Timestamp *internal.DateTime `json:"timestamp,omitempty"`
+	}{
+		embed: embed(*a),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*a = AutomationPolicyEnvelope(unmarshaler.embed)
+	a.Timestamp = unmarshaler.Timestamp.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *AutomationPolicyEnvelope) MarshalJSON() ([]byte, error) {
+	type embed AutomationPolicyEnvelope
+	var marshaler = struct {
+		embed
+		Timestamp *internal.DateTime `json:"timestamp,omitempty"`
+	}{
+		embed:     embed(*a),
+		Timestamp: internal.NewOptionalDateTime(a.Timestamp),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *AutomationPolicyEnvelope) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+type AutomationPolicyPausedReason string
+
+const (
+	AutomationPolicyPausedReasonManual     AutomationPolicyPausedReason = "manual"
+	AutomationPolicyPausedReasonNoReaction AutomationPolicyPausedReason = "no_reaction"
+)
+
+func NewAutomationPolicyPausedReasonFromString(s string) (AutomationPolicyPausedReason, error) {
+	switch s {
+	case "manual":
+		return AutomationPolicyPausedReasonManual, nil
+	case "no_reaction":
+		return AutomationPolicyPausedReasonNoReaction, nil
+	}
+	var t AutomationPolicyPausedReason
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (a AutomationPolicyPausedReason) Ptr() *AutomationPolicyPausedReason {
+	return &a
+}
+
+var (
+	automationPresetFieldPresetID            = big.NewInt(1 << 0)
+	automationPresetFieldName                = big.NewInt(1 << 1)
+	automationPresetFieldSummary             = big.NewInt(1 << 2)
+	automationPresetFieldResourceTypes       = big.NewInt(1 << 3)
+	automationPresetFieldActions             = big.NewInt(1 << 4)
+	automationPresetFieldDefaultMethod       = big.NewInt(1 << 5)
+	automationPresetFieldDefaultEnvironments = big.NewInt(1 << 6)
+	automationPresetFieldPermissions         = big.NewInt(1 << 7)
+	automationPresetFieldDefaultRules        = big.NewInt(1 << 8)
+	automationPresetFieldSchedule            = big.NewInt(1 << 9)
+	automationPresetFieldKind                = big.NewInt(1 << 10)
+	automationPresetFieldRisk                = big.NewInt(1 << 11)
+	automationPresetFieldStarter             = big.NewInt(1 << 12)
+	automationPresetFieldConditions          = big.NewInt(1 << 13)
+	automationPresetFieldActionParameters    = big.NewInt(1 << 14)
+	automationPresetFieldPreview             = big.NewInt(1 << 15)
+)
+
+type AutomationPreset struct {
+	PresetID AutomationPresetPresetID `json:"preset_id" url:"preset_id"`
+	Name     string                   `json:"name" url:"name"`
+	// What the actuator does to each resource, in plain English.
+	Summary       string                        `json:"summary" url:"summary"`
+	ResourceTypes []string                      `json:"resource_types" url:"resource_types"`
+	Actions       []string                      `json:"actions" url:"actions"`
+	DefaultMethod AutomationPresetDefaultMethod `json:"default_method" url:"default_method"`
+	// Empty: every environment.
+	DefaultEnvironments []string `json:"default_environments" url:"default_environments"`
+	// The IAM actions the Spoke role holds for this template.
+	Permissions  []string             `json:"permissions" url:"permissions"`
+	DefaultRules *RuleGroupOutput     `json:"default_rules" url:"default_rules"`
+	Schedule     *AutomationSchedule  `json:"schedule,omitempty" url:"schedule,omitempty"`
+	Kind         AutomationPresetKind `json:"kind" url:"kind"`
+	Risk         AutomationPresetRisk `json:"risk" url:"risk"`
+	Starter      bool                 `json:"starter" url:"starter"`
+	// The age condition the template reads, if any.
+	Conditions []*TemplateCondition `json:"conditions" url:"conditions"`
+	// The settings action_settings takes for this template, with their defaults and floors.
+	ActionParameters []*TemplateParameter `json:"action_parameters" url:"action_parameters"`
+	Preview          *PresetPreview       `json:"preview" url:"preview"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *AutomationPreset) GetPresetID() AutomationPresetPresetID {
+	if a == nil {
+		return ""
+	}
+	return a.PresetID
+}
+
+func (a *AutomationPreset) GetName() string {
+	if a == nil {
+		return ""
+	}
+	return a.Name
+}
+
+func (a *AutomationPreset) GetSummary() string {
+	if a == nil {
+		return ""
+	}
+	return a.Summary
+}
+
+func (a *AutomationPreset) GetResourceTypes() []string {
+	if a == nil {
+		return nil
+	}
+	return a.ResourceTypes
+}
+
+func (a *AutomationPreset) GetActions() []string {
+	if a == nil {
+		return nil
+	}
+	return a.Actions
+}
+
+func (a *AutomationPreset) GetDefaultMethod() AutomationPresetDefaultMethod {
+	if a == nil {
+		return ""
+	}
+	return a.DefaultMethod
+}
+
+func (a *AutomationPreset) GetDefaultEnvironments() []string {
+	if a == nil {
+		return nil
+	}
+	return a.DefaultEnvironments
+}
+
+func (a *AutomationPreset) GetPermissions() []string {
+	if a == nil {
+		return nil
+	}
+	return a.Permissions
+}
+
+func (a *AutomationPreset) GetDefaultRules() *RuleGroupOutput {
+	if a == nil {
+		return nil
+	}
+	return a.DefaultRules
+}
+
+func (a *AutomationPreset) GetSchedule() *AutomationSchedule {
+	if a == nil {
+		return nil
+	}
+	return a.Schedule
+}
+
+func (a *AutomationPreset) GetKind() AutomationPresetKind {
+	if a == nil {
+		return ""
+	}
+	return a.Kind
+}
+
+func (a *AutomationPreset) GetRisk() AutomationPresetRisk {
+	if a == nil {
+		return ""
+	}
+	return a.Risk
+}
+
+func (a *AutomationPreset) GetStarter() bool {
+	if a == nil {
+		return false
+	}
+	return a.Starter
+}
+
+func (a *AutomationPreset) GetConditions() []*TemplateCondition {
+	if a == nil {
+		return nil
+	}
+	return a.Conditions
+}
+
+func (a *AutomationPreset) GetActionParameters() []*TemplateParameter {
+	if a == nil {
+		return nil
+	}
+	return a.ActionParameters
+}
+
+func (a *AutomationPreset) GetPreview() *PresetPreview {
+	if a == nil {
+		return nil
+	}
+	return a.Preview
+}
+
+func (a *AutomationPreset) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *AutomationPreset) require(field *big.Int) {
+	if a.explicitFields == nil {
+		a.explicitFields = big.NewInt(0)
+	}
+	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetPresetID sets the PresetID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPreset) SetPresetID(presetID AutomationPresetPresetID) {
+	a.PresetID = presetID
+	a.require(automationPresetFieldPresetID)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPreset) SetName(name string) {
+	a.Name = name
+	a.require(automationPresetFieldName)
+}
+
+// SetSummary sets the Summary field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPreset) SetSummary(summary string) {
+	a.Summary = summary
+	a.require(automationPresetFieldSummary)
+}
+
+// SetResourceTypes sets the ResourceTypes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPreset) SetResourceTypes(resourceTypes []string) {
+	a.ResourceTypes = resourceTypes
+	a.require(automationPresetFieldResourceTypes)
+}
+
+// SetActions sets the Actions field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPreset) SetActions(actions []string) {
+	a.Actions = actions
+	a.require(automationPresetFieldActions)
+}
+
+// SetDefaultMethod sets the DefaultMethod field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPreset) SetDefaultMethod(defaultMethod AutomationPresetDefaultMethod) {
+	a.DefaultMethod = defaultMethod
+	a.require(automationPresetFieldDefaultMethod)
+}
+
+// SetDefaultEnvironments sets the DefaultEnvironments field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPreset) SetDefaultEnvironments(defaultEnvironments []string) {
+	a.DefaultEnvironments = defaultEnvironments
+	a.require(automationPresetFieldDefaultEnvironments)
+}
+
+// SetPermissions sets the Permissions field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPreset) SetPermissions(permissions []string) {
+	a.Permissions = permissions
+	a.require(automationPresetFieldPermissions)
+}
+
+// SetDefaultRules sets the DefaultRules field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPreset) SetDefaultRules(defaultRules *RuleGroupOutput) {
+	a.DefaultRules = defaultRules
+	a.require(automationPresetFieldDefaultRules)
+}
+
+// SetSchedule sets the Schedule field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPreset) SetSchedule(schedule *AutomationSchedule) {
+	a.Schedule = schedule
+	a.require(automationPresetFieldSchedule)
+}
+
+// SetKind sets the Kind field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPreset) SetKind(kind AutomationPresetKind) {
+	a.Kind = kind
+	a.require(automationPresetFieldKind)
+}
+
+// SetRisk sets the Risk field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPreset) SetRisk(risk AutomationPresetRisk) {
+	a.Risk = risk
+	a.require(automationPresetFieldRisk)
+}
+
+// SetStarter sets the Starter field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPreset) SetStarter(starter bool) {
+	a.Starter = starter
+	a.require(automationPresetFieldStarter)
+}
+
+// SetConditions sets the Conditions field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPreset) SetConditions(conditions []*TemplateCondition) {
+	a.Conditions = conditions
+	a.require(automationPresetFieldConditions)
+}
+
+// SetActionParameters sets the ActionParameters field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPreset) SetActionParameters(actionParameters []*TemplateParameter) {
+	a.ActionParameters = actionParameters
+	a.require(automationPresetFieldActionParameters)
+}
+
+// SetPreview sets the Preview field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPreset) SetPreview(preview *PresetPreview) {
+	a.Preview = preview
+	a.require(automationPresetFieldPreview)
+}
+
+func (a *AutomationPreset) UnmarshalJSON(data []byte) error {
+	type unmarshaler AutomationPreset
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*a = AutomationPreset(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *AutomationPreset) MarshalJSON() ([]byte, error) {
+	type embed AutomationPreset
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *AutomationPreset) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+type AutomationPresetDefaultMethod string
+
+const (
+	AutomationPresetDefaultMethodDirect      AutomationPresetDefaultMethod = "direct"
+	AutomationPresetDefaultMethodPullRequest AutomationPresetDefaultMethod = "pull_request"
+)
+
+func NewAutomationPresetDefaultMethodFromString(s string) (AutomationPresetDefaultMethod, error) {
+	switch s {
+	case "direct":
+		return AutomationPresetDefaultMethodDirect, nil
+	case "pull_request":
+		return AutomationPresetDefaultMethodPullRequest, nil
+	}
+	var t AutomationPresetDefaultMethod
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (a AutomationPresetDefaultMethod) Ptr() *AutomationPresetDefaultMethod {
+	return &a
+}
+
+type AutomationPresetKind string
+
+const (
+	AutomationPresetKindCleanUp     AutomationPresetKind = "clean_up"
+	AutomationPresetKindOffHours    AutomationPresetKind = "off_hours"
+	AutomationPresetKindRightsize   AutomationPresetKind = "rightsize"
+	AutomationPresetKindCheaperType AutomationPresetKind = "cheaper_type"
+	AutomationPresetKindStorageTier AutomationPresetKind = "storage_tier"
+)
+
+func NewAutomationPresetKindFromString(s string) (AutomationPresetKind, error) {
+	switch s {
+	case "clean_up":
+		return AutomationPresetKindCleanUp, nil
+	case "off_hours":
+		return AutomationPresetKindOffHours, nil
+	case "rightsize":
+		return AutomationPresetKindRightsize, nil
+	case "cheaper_type":
+		return AutomationPresetKindCheaperType, nil
+	case "storage_tier":
+		return AutomationPresetKindStorageTier, nil
+	}
+	var t AutomationPresetKind
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (a AutomationPresetKind) Ptr() *AutomationPresetKind {
+	return &a
+}
+
+type AutomationPresetPresetID string
+
+const (
+	AutomationPresetPresetIDEbs                       AutomationPresetPresetID = "ebs"
+	AutomationPresetPresetIDEipRelease                AutomationPresetPresetID = "eip_release"
+	AutomationPresetPresetIDEbsUnattachedVolumes      AutomationPresetPresetID = "ebs_unattached_volumes"
+	AutomationPresetPresetIDEbsOldSnapshots           AutomationPresetPresetID = "ebs_old_snapshots"
+	AutomationPresetPresetIDUnusedAmis                AutomationPresetPresetID = "unused_amis"
+	AutomationPresetPresetIDEcrImageLifecycle         AutomationPresetPresetID = "ecr_image_lifecycle"
+	AutomationPresetPresetIDEbsFastSnapshotRestoreOff AutomationPresetPresetID = "ebs_fast_snapshot_restore_off"
+)
+
+func NewAutomationPresetPresetIDFromString(s string) (AutomationPresetPresetID, error) {
+	switch s {
+	case "ebs":
+		return AutomationPresetPresetIDEbs, nil
+	case "eip_release":
+		return AutomationPresetPresetIDEipRelease, nil
+	case "ebs_unattached_volumes":
+		return AutomationPresetPresetIDEbsUnattachedVolumes, nil
+	case "ebs_old_snapshots":
+		return AutomationPresetPresetIDEbsOldSnapshots, nil
+	case "unused_amis":
+		return AutomationPresetPresetIDUnusedAmis, nil
+	case "ecr_image_lifecycle":
+		return AutomationPresetPresetIDEcrImageLifecycle, nil
+	case "ebs_fast_snapshot_restore_off":
+		return AutomationPresetPresetIDEbsFastSnapshotRestoreOff, nil
+	}
+	var t AutomationPresetPresetID
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (a AutomationPresetPresetID) Ptr() *AutomationPresetPresetID {
+	return &a
+}
+
+type AutomationPresetRisk string
+
+const (
+	AutomationPresetRiskLow      AutomationPresetRisk = "LOW"
+	AutomationPresetRiskModerate AutomationPresetRisk = "MODERATE"
+	AutomationPresetRiskHigh     AutomationPresetRisk = "HIGH"
+)
+
+func NewAutomationPresetRiskFromString(s string) (AutomationPresetRisk, error) {
+	switch s {
+	case "LOW":
+		return AutomationPresetRiskLow, nil
+	case "MODERATE":
+		return AutomationPresetRiskModerate, nil
+	case "HIGH":
+		return AutomationPresetRiskHigh, nil
+	}
+	var t AutomationPresetRisk
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (a AutomationPresetRisk) Ptr() *AutomationPresetRisk {
+	return &a
+}
+
+var (
+	automationPreviewFieldResourcesCount  = big.NewInt(1 << 0)
+	automationPreviewFieldMonthlySavings  = big.NewInt(1 << 1)
+	automationPreviewFieldResourceIDs     = big.NewInt(1 << 2)
+	automationPreviewFieldSkippedAccounts = big.NewInt(1 << 3)
+)
+
+type AutomationPreview struct {
+	ResourcesCount  int               `json:"resources_count" url:"resources_count"`
+	MonthlySavings  *float64          `json:"monthly_savings,omitempty" url:"monthly_savings,omitempty"`
+	ResourceIDs     []string          `json:"resource_ids" url:"resource_ids"`
+	SkippedAccounts []*SkippedAccount `json:"skipped_accounts" url:"skipped_accounts"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *AutomationPreview) GetResourcesCount() int {
+	if a == nil {
+		return 0
+	}
+	return a.ResourcesCount
+}
+
+func (a *AutomationPreview) GetMonthlySavings() *float64 {
+	if a == nil {
+		return nil
+	}
+	return a.MonthlySavings
+}
+
+func (a *AutomationPreview) GetResourceIDs() []string {
+	if a == nil {
+		return nil
+	}
+	return a.ResourceIDs
+}
+
+func (a *AutomationPreview) GetSkippedAccounts() []*SkippedAccount {
+	if a == nil {
+		return nil
+	}
+	return a.SkippedAccounts
+}
+
+func (a *AutomationPreview) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *AutomationPreview) require(field *big.Int) {
+	if a.explicitFields == nil {
+		a.explicitFields = big.NewInt(0)
+	}
+	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetResourcesCount sets the ResourcesCount field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPreview) SetResourcesCount(resourcesCount int) {
+	a.ResourcesCount = resourcesCount
+	a.require(automationPreviewFieldResourcesCount)
+}
+
+// SetMonthlySavings sets the MonthlySavings field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPreview) SetMonthlySavings(monthlySavings *float64) {
+	a.MonthlySavings = monthlySavings
+	a.require(automationPreviewFieldMonthlySavings)
+}
+
+// SetResourceIDs sets the ResourceIDs field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPreview) SetResourceIDs(resourceIDs []string) {
+	a.ResourceIDs = resourceIDs
+	a.require(automationPreviewFieldResourceIDs)
+}
+
+// SetSkippedAccounts sets the SkippedAccounts field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPreview) SetSkippedAccounts(skippedAccounts []*SkippedAccount) {
+	a.SkippedAccounts = skippedAccounts
+	a.require(automationPreviewFieldSkippedAccounts)
+}
+
+func (a *AutomationPreview) UnmarshalJSON(data []byte) error {
+	type unmarshaler AutomationPreview
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*a = AutomationPreview(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *AutomationPreview) MarshalJSON() ([]byte, error) {
+	type embed AutomationPreview
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *AutomationPreview) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+var (
+	automationPutInPlaceDayFieldDay       = big.NewInt(1 << 0)
+	automationPutInPlaceDayFieldAutomated = big.NewInt(1 << 1)
+	automationPutInPlaceDayFieldManual    = big.NewInt(1 << 2)
+)
+
+type AutomationPutInPlaceDay struct {
+	Day       time.Time `json:"day" url:"day" format:"date"`
+	Automated float64   `json:"automated" url:"automated"`
+	Manual    float64   `json:"manual" url:"manual"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *AutomationPutInPlaceDay) GetDay() time.Time {
+	if a == nil {
+		return time.Time{}
+	}
+	return a.Day
+}
+
+func (a *AutomationPutInPlaceDay) GetAutomated() float64 {
+	if a == nil {
+		return 0
+	}
+	return a.Automated
+}
+
+func (a *AutomationPutInPlaceDay) GetManual() float64 {
+	if a == nil {
+		return 0
+	}
+	return a.Manual
+}
+
+func (a *AutomationPutInPlaceDay) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *AutomationPutInPlaceDay) require(field *big.Int) {
+	if a.explicitFields == nil {
+		a.explicitFields = big.NewInt(0)
+	}
+	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetDay sets the Day field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPutInPlaceDay) SetDay(day time.Time) {
+	a.Day = day
+	a.require(automationPutInPlaceDayFieldDay)
+}
+
+// SetAutomated sets the Automated field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPutInPlaceDay) SetAutomated(automated float64) {
+	a.Automated = automated
+	a.require(automationPutInPlaceDayFieldAutomated)
+}
+
+// SetManual sets the Manual field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPutInPlaceDay) SetManual(manual float64) {
+	a.Manual = manual
+	a.require(automationPutInPlaceDayFieldManual)
+}
+
+func (a *AutomationPutInPlaceDay) UnmarshalJSON(data []byte) error {
+	type embed AutomationPutInPlaceDay
+	var unmarshaler = struct {
+		embed
+		Day *internal.Date `json:"day"`
+	}{
+		embed: embed(*a),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*a = AutomationPutInPlaceDay(unmarshaler.embed)
+	a.Day = unmarshaler.Day.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *AutomationPutInPlaceDay) MarshalJSON() ([]byte, error) {
+	type embed AutomationPutInPlaceDay
+	var marshaler = struct {
+		embed
+		Day *internal.Date `json:"day"`
+	}{
+		embed: embed(*a),
+		Day:   internal.NewDate(a.Day),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *AutomationPutInPlaceDay) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+var (
+	automationPutInPlaceTotalsFieldAutomated = big.NewInt(1 << 0)
+	automationPutInPlaceTotalsFieldManual    = big.NewInt(1 << 1)
+)
+
+type AutomationPutInPlaceTotals struct {
+	Automated float64 `json:"automated" url:"automated"`
+	Manual    float64 `json:"manual" url:"manual"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *AutomationPutInPlaceTotals) GetAutomated() float64 {
+	if a == nil {
+		return 0
+	}
+	return a.Automated
+}
+
+func (a *AutomationPutInPlaceTotals) GetManual() float64 {
+	if a == nil {
+		return 0
+	}
+	return a.Manual
+}
+
+func (a *AutomationPutInPlaceTotals) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *AutomationPutInPlaceTotals) require(field *big.Int) {
+	if a.explicitFields == nil {
+		a.explicitFields = big.NewInt(0)
+	}
+	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetAutomated sets the Automated field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPutInPlaceTotals) SetAutomated(automated float64) {
+	a.Automated = automated
+	a.require(automationPutInPlaceTotalsFieldAutomated)
+}
+
+// SetManual sets the Manual field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationPutInPlaceTotals) SetManual(manual float64) {
+	a.Manual = manual
+	a.require(automationPutInPlaceTotalsFieldManual)
+}
+
+func (a *AutomationPutInPlaceTotals) UnmarshalJSON(data []byte) error {
+	type unmarshaler AutomationPutInPlaceTotals
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*a = AutomationPutInPlaceTotals(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *AutomationPutInPlaceTotals) MarshalJSON() ([]byte, error) {
+	type embed AutomationPutInPlaceTotals
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *AutomationPutInPlaceTotals) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+var (
+	automationRepositoryFieldInstallationID = big.NewInt(1 << 0)
+	automationRepositoryFieldRepoFullName   = big.NewInt(1 << 1)
+)
+
+type AutomationRepository struct {
+	InstallationID int    `json:"installation_id" url:"installation_id"`
+	RepoFullName   string `json:"repo_full_name" url:"repo_full_name"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *AutomationRepository) GetInstallationID() int {
+	if a == nil {
+		return 0
+	}
+	return a.InstallationID
+}
+
+func (a *AutomationRepository) GetRepoFullName() string {
+	if a == nil {
+		return ""
+	}
+	return a.RepoFullName
+}
+
+func (a *AutomationRepository) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *AutomationRepository) require(field *big.Int) {
+	if a.explicitFields == nil {
+		a.explicitFields = big.NewInt(0)
+	}
+	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetInstallationID sets the InstallationID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationRepository) SetInstallationID(installationID int) {
+	a.InstallationID = installationID
+	a.require(automationRepositoryFieldInstallationID)
+}
+
+// SetRepoFullName sets the RepoFullName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationRepository) SetRepoFullName(repoFullName string) {
+	a.RepoFullName = repoFullName
+	a.require(automationRepositoryFieldRepoFullName)
+}
+
+func (a *AutomationRepository) UnmarshalJSON(data []byte) error {
+	type unmarshaler AutomationRepository
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*a = AutomationRepository(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *AutomationRepository) MarshalJSON() ([]byte, error) {
+	type embed AutomationRepository
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *AutomationRepository) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+var (
+	automationRunFieldRunID          = big.NewInt(1 << 0)
+	automationRunFieldStartedAt      = big.NewInt(1 << 1)
+	automationRunFieldStatus         = big.NewInt(1 << 2)
+	automationRunFieldResourcesCount = big.NewInt(1 << 3)
+	automationRunFieldMonthlySavings = big.NewInt(1 << 4)
+	automationRunFieldResourceIDs    = big.NewInt(1 << 5)
+	automationRunFieldUndoUntil      = big.NewInt(1 << 6)
+)
+
+type AutomationRun struct {
+	RunID          string              `json:"run_id" url:"run_id"`
+	StartedAt      time.Time           `json:"started_at" url:"started_at"`
+	Status         AutomationRunStatus `json:"status" url:"status"`
+	ResourcesCount int                 `json:"resources_count" url:"resources_count"`
+	MonthlySavings *float64            `json:"monthly_savings,omitempty" url:"monthly_savings,omitempty"`
+	ResourceIDs    []string            `json:"resource_ids" url:"resource_ids"`
+	UndoUntil      *time.Time          `json:"undo_until,omitempty" url:"undo_until,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *AutomationRun) GetRunID() string {
+	if a == nil {
+		return ""
+	}
+	return a.RunID
+}
+
+func (a *AutomationRun) GetStartedAt() time.Time {
+	if a == nil {
+		return time.Time{}
+	}
+	return a.StartedAt
+}
+
+func (a *AutomationRun) GetStatus() AutomationRunStatus {
+	if a == nil {
+		return ""
+	}
+	return a.Status
+}
+
+func (a *AutomationRun) GetResourcesCount() int {
+	if a == nil {
+		return 0
+	}
+	return a.ResourcesCount
+}
+
+func (a *AutomationRun) GetMonthlySavings() *float64 {
+	if a == nil {
+		return nil
+	}
+	return a.MonthlySavings
+}
+
+func (a *AutomationRun) GetResourceIDs() []string {
+	if a == nil {
+		return nil
+	}
+	return a.ResourceIDs
+}
+
+func (a *AutomationRun) GetUndoUntil() *time.Time {
+	if a == nil {
+		return nil
+	}
+	return a.UndoUntil
+}
+
+func (a *AutomationRun) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *AutomationRun) require(field *big.Int) {
+	if a.explicitFields == nil {
+		a.explicitFields = big.NewInt(0)
+	}
+	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetRunID sets the RunID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationRun) SetRunID(runID string) {
+	a.RunID = runID
+	a.require(automationRunFieldRunID)
+}
+
+// SetStartedAt sets the StartedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationRun) SetStartedAt(startedAt time.Time) {
+	a.StartedAt = startedAt
+	a.require(automationRunFieldStartedAt)
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationRun) SetStatus(status AutomationRunStatus) {
+	a.Status = status
+	a.require(automationRunFieldStatus)
+}
+
+// SetResourcesCount sets the ResourcesCount field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationRun) SetResourcesCount(resourcesCount int) {
+	a.ResourcesCount = resourcesCount
+	a.require(automationRunFieldResourcesCount)
+}
+
+// SetMonthlySavings sets the MonthlySavings field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationRun) SetMonthlySavings(monthlySavings *float64) {
+	a.MonthlySavings = monthlySavings
+	a.require(automationRunFieldMonthlySavings)
+}
+
+// SetResourceIDs sets the ResourceIDs field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationRun) SetResourceIDs(resourceIDs []string) {
+	a.ResourceIDs = resourceIDs
+	a.require(automationRunFieldResourceIDs)
+}
+
+// SetUndoUntil sets the UndoUntil field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationRun) SetUndoUntil(undoUntil *time.Time) {
+	a.UndoUntil = undoUntil
+	a.require(automationRunFieldUndoUntil)
+}
+
+func (a *AutomationRun) UnmarshalJSON(data []byte) error {
+	type embed AutomationRun
+	var unmarshaler = struct {
+		embed
+		StartedAt *internal.DateTime `json:"started_at"`
+		UndoUntil *internal.DateTime `json:"undo_until,omitempty"`
+	}{
+		embed: embed(*a),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*a = AutomationRun(unmarshaler.embed)
+	a.StartedAt = unmarshaler.StartedAt.Time()
+	a.UndoUntil = unmarshaler.UndoUntil.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *AutomationRun) MarshalJSON() ([]byte, error) {
+	type embed AutomationRun
+	var marshaler = struct {
+		embed
+		StartedAt *internal.DateTime `json:"started_at"`
+		UndoUntil *internal.DateTime `json:"undo_until,omitempty"`
+	}{
+		embed:     embed(*a),
+		StartedAt: internal.NewDateTime(a.StartedAt),
+		UndoUntil: internal.NewOptionalDateTime(a.UndoUntil),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *AutomationRun) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+type AutomationRunStatus string
+
+const (
+	AutomationRunStatusPreviewed AutomationRunStatus = "previewed"
+	AutomationRunStatusCompleted AutomationRunStatus = "completed"
+	AutomationRunStatusFailed    AutomationRunStatus = "failed"
+	AutomationRunStatusUndone    AutomationRunStatus = "undone"
+)
+
+func NewAutomationRunStatusFromString(s string) (AutomationRunStatus, error) {
+	switch s {
+	case "previewed":
+		return AutomationRunStatusPreviewed, nil
+	case "completed":
+		return AutomationRunStatusCompleted, nil
+	case "failed":
+		return AutomationRunStatusFailed, nil
+	case "undone":
+		return AutomationRunStatusUndone, nil
+	}
+	var t AutomationRunStatus
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (a AutomationRunStatus) Ptr() *AutomationRunStatus {
+	return &a
+}
+
+var (
+	automationRunsDayFieldDay       = big.NewInt(1 << 0)
+	automationRunsDayFieldCompleted = big.NewInt(1 << 1)
+	automationRunsDayFieldFailed    = big.NewInt(1 << 2)
+	automationRunsDayFieldUndone    = big.NewInt(1 << 3)
+)
+
+type AutomationRunsDay struct {
+	Day       time.Time `json:"day" url:"day" format:"date"`
+	Completed int       `json:"completed" url:"completed"`
+	Failed    int       `json:"failed" url:"failed"`
+	Undone    int       `json:"undone" url:"undone"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *AutomationRunsDay) GetDay() time.Time {
+	if a == nil {
+		return time.Time{}
+	}
+	return a.Day
+}
+
+func (a *AutomationRunsDay) GetCompleted() int {
+	if a == nil {
+		return 0
+	}
+	return a.Completed
+}
+
+func (a *AutomationRunsDay) GetFailed() int {
+	if a == nil {
+		return 0
+	}
+	return a.Failed
+}
+
+func (a *AutomationRunsDay) GetUndone() int {
+	if a == nil {
+		return 0
+	}
+	return a.Undone
+}
+
+func (a *AutomationRunsDay) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *AutomationRunsDay) require(field *big.Int) {
+	if a.explicitFields == nil {
+		a.explicitFields = big.NewInt(0)
+	}
+	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetDay sets the Day field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationRunsDay) SetDay(day time.Time) {
+	a.Day = day
+	a.require(automationRunsDayFieldDay)
+}
+
+// SetCompleted sets the Completed field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationRunsDay) SetCompleted(completed int) {
+	a.Completed = completed
+	a.require(automationRunsDayFieldCompleted)
+}
+
+// SetFailed sets the Failed field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationRunsDay) SetFailed(failed int) {
+	a.Failed = failed
+	a.require(automationRunsDayFieldFailed)
+}
+
+// SetUndone sets the Undone field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationRunsDay) SetUndone(undone int) {
+	a.Undone = undone
+	a.require(automationRunsDayFieldUndone)
+}
+
+func (a *AutomationRunsDay) UnmarshalJSON(data []byte) error {
+	type embed AutomationRunsDay
+	var unmarshaler = struct {
+		embed
+		Day *internal.Date `json:"day"`
+	}{
+		embed: embed(*a),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*a = AutomationRunsDay(unmarshaler.embed)
+	a.Day = unmarshaler.Day.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *AutomationRunsDay) MarshalJSON() ([]byte, error) {
+	type embed AutomationRunsDay
+	var marshaler = struct {
+		embed
+		Day *internal.Date `json:"day"`
+	}{
+		embed: embed(*a),
+		Day:   internal.NewDate(a.Day),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *AutomationRunsDay) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+var (
+	automationScheduleFieldWeekdays  = big.NewInt(1 << 0)
+	automationScheduleFieldStartHour = big.NewInt(1 << 1)
+	automationScheduleFieldEndHour   = big.NewInt(1 << 2)
+	automationScheduleFieldTimezone  = big.NewInt(1 << 3)
+)
+
+type AutomationSchedule struct {
+	// 0 is Monday.
+	Weekdays  []int  `json:"weekdays" url:"weekdays"`
+	StartHour int    `json:"start_hour" url:"start_hour"`
+	EndHour   int    `json:"end_hour" url:"end_hour"`
+	Timezone  string `json:"timezone" url:"timezone"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *AutomationSchedule) GetWeekdays() []int {
+	if a == nil {
+		return nil
+	}
+	return a.Weekdays
+}
+
+func (a *AutomationSchedule) GetStartHour() int {
+	if a == nil {
+		return 0
+	}
+	return a.StartHour
+}
+
+func (a *AutomationSchedule) GetEndHour() int {
+	if a == nil {
+		return 0
+	}
+	return a.EndHour
+}
+
+func (a *AutomationSchedule) GetTimezone() string {
+	if a == nil {
+		return ""
+	}
+	return a.Timezone
+}
+
+func (a *AutomationSchedule) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *AutomationSchedule) require(field *big.Int) {
+	if a.explicitFields == nil {
+		a.explicitFields = big.NewInt(0)
+	}
+	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetWeekdays sets the Weekdays field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSchedule) SetWeekdays(weekdays []int) {
+	a.Weekdays = weekdays
+	a.require(automationScheduleFieldWeekdays)
+}
+
+// SetStartHour sets the StartHour field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSchedule) SetStartHour(startHour int) {
+	a.StartHour = startHour
+	a.require(automationScheduleFieldStartHour)
+}
+
+// SetEndHour sets the EndHour field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSchedule) SetEndHour(endHour int) {
+	a.EndHour = endHour
+	a.require(automationScheduleFieldEndHour)
+}
+
+// SetTimezone sets the Timezone field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSchedule) SetTimezone(timezone string) {
+	a.Timezone = timezone
+	a.require(automationScheduleFieldTimezone)
+}
+
+func (a *AutomationSchedule) UnmarshalJSON(data []byte) error {
+	type unmarshaler AutomationSchedule
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*a = AutomationSchedule(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *AutomationSchedule) MarshalJSON() ([]byte, error) {
+	type embed AutomationSchedule
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *AutomationSchedule) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+var (
 	automationSettingsFieldEnabled           = big.NewInt(1 << 0)
 	automationSettingsFieldPaused            = big.NewInt(1 << 1)
 	automationSettingsFieldPausedBy          = big.NewInt(1 << 2)
@@ -5304,9 +8550,10 @@ var (
 	automationSettingsFieldRightsize         = big.NewInt(1 << 11)
 	automationSettingsFieldCaps              = big.NewInt(1 << 12)
 	automationSettingsFieldSteps             = big.NewInt(1 << 13)
-	automationSettingsFieldVersion           = big.NewInt(1 << 14)
-	automationSettingsFieldUpdatedBy         = big.NewInt(1 << 15)
-	automationSettingsFieldUpdatedAt         = big.NewInt(1 << 16)
+	automationSettingsFieldPullRequests      = big.NewInt(1 << 14)
+	automationSettingsFieldVersion           = big.NewInt(1 << 15)
+	automationSettingsFieldUpdatedBy         = big.NewInt(1 << 16)
+	automationSettingsFieldUpdatedAt         = big.NewInt(1 << 17)
 )
 
 type AutomationSettings struct {
@@ -5332,6 +8579,8 @@ type AutomationSettings struct {
 	Caps *AutomationCaps `json:"caps" url:"caps"`
 	// The largest raise in one change, read only, for dashboards from before the configuration objects
 	Steps *AutomationSteps `json:"steps" url:"steps"`
+	// What the Kubernetes pull request generator does for this cluster and its caps, read only for now
+	PullRequests *PullRequestSettings `json:"pull_requests" url:"pull_requests"`
 	// Send it back to change the settings; 0 before they were first saved
 	Version   int        `json:"version" url:"version"`
 	UpdatedBy *string    `json:"updated_by,omitempty" url:"updated_by,omitempty"`
@@ -5440,6 +8689,13 @@ func (a *AutomationSettings) GetSteps() *AutomationSteps {
 		return nil
 	}
 	return a.Steps
+}
+
+func (a *AutomationSettings) GetPullRequests() *PullRequestSettings {
+	if a == nil {
+		return nil
+	}
+	return a.PullRequests
 }
 
 func (a *AutomationSettings) GetVersion() int {
@@ -5573,6 +8829,13 @@ func (a *AutomationSettings) SetCaps(caps *AutomationCaps) {
 func (a *AutomationSettings) SetSteps(steps *AutomationSteps) {
 	a.Steps = steps
 	a.require(automationSettingsFieldSteps)
+}
+
+// SetPullRequests sets the PullRequests field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSettings) SetPullRequests(pullRequests *PullRequestSettings) {
+	a.PullRequests = pullRequests
+	a.require(automationSettingsFieldPullRequests)
 }
 
 // SetVersion sets the Version field and marks it as non-optional;
@@ -5754,6 +9017,838 @@ func (a *AutomationSteps) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", a)
+}
+
+var (
+	automationSummaryFieldAutomationID           = big.NewInt(1 << 0)
+	automationSummaryFieldName                   = big.NewInt(1 << 1)
+	automationSummaryFieldPresetID               = big.NewInt(1 << 2)
+	automationSummaryFieldStatus                 = big.NewInt(1 << 3)
+	automationSummaryFieldAccountID              = big.NewInt(1 << 4)
+	automationSummaryFieldAccountName            = big.NewInt(1 << 5)
+	automationSummaryFieldRoleName               = big.NewInt(1 << 6)
+	automationSummaryFieldMissingPermissions     = big.NewInt(1 << 7)
+	automationSummaryFieldMethod                 = big.NewInt(1 << 8)
+	automationSummaryFieldMethods                = big.NewInt(1 << 9)
+	automationSummaryFieldEnvironments           = big.NewInt(1 << 10)
+	automationSummaryFieldRegions                = big.NewInt(1 << 11)
+	automationSummaryFieldResourceTypes          = big.NewInt(1 << 12)
+	automationSummaryFieldGuardrails             = big.NewInt(1 << 13)
+	automationSummaryFieldVersion                = big.NewInt(1 << 14)
+	automationSummaryFieldPreview                = big.NewInt(1 << 15)
+	automationSummaryFieldResourcesInScope       = big.NewInt(1 << 16)
+	automationSummaryFieldRealizedMonthlySavings = big.NewInt(1 << 17)
+	automationSummaryFieldMonthlyCapUsed         = big.NewInt(1 << 18)
+	automationSummaryFieldLastRunAt              = big.NewInt(1 << 19)
+	automationSummaryFieldNextRunAt              = big.NewInt(1 << 20)
+	automationSummaryFieldRecentRuns             = big.NewInt(1 << 21)
+	automationSummaryFieldActions                = big.NewInt(1 << 22)
+)
+
+type AutomationSummary struct {
+	AutomationID       string                         `json:"automation_id" url:"automation_id"`
+	Name               string                         `json:"name" url:"name"`
+	PresetID           AutomationSummaryPresetID      `json:"preset_id" url:"preset_id"`
+	Status             AutomationSummaryStatus        `json:"status" url:"status"`
+	AccountID          string                         `json:"account_id" url:"account_id"`
+	AccountName        string                         `json:"account_name" url:"account_name"`
+	RoleName           string                         `json:"role_name" url:"role_name"`
+	MissingPermissions []string                       `json:"missing_permissions" url:"missing_permissions"`
+	Method             AutomationSummaryMethod        `json:"method" url:"method"`
+	Methods            []AutomationSummaryMethodsItem `json:"methods" url:"methods"`
+	Environments       []string                       `json:"environments" url:"environments"`
+	Regions            []string                       `json:"regions" url:"regions"`
+	ResourceTypes      []string                       `json:"resource_types" url:"resource_types"`
+	Guardrails         *AutomationSummaryGuardrails   `json:"guardrails" url:"guardrails"`
+	Version            int                            `json:"version" url:"version"`
+	Preview            *AutomationPreview             `json:"preview" url:"preview"`
+	ResourcesInScope   int                            `json:"resources_in_scope" url:"resources_in_scope"`
+	// USD a month the bill confirms was saved. Null: nothing compares the bill after a change yet.
+	RealizedMonthlySavings *float64                  `json:"realized_monthly_savings,omitempty" url:"realized_monthly_savings,omitempty"`
+	MonthlyCapUsed         float64                   `json:"monthly_cap_used" url:"monthly_cap_used"`
+	LastRunAt              *time.Time                `json:"last_run_at,omitempty" url:"last_run_at,omitempty"`
+	NextRunAt              *time.Time                `json:"next_run_at,omitempty" url:"next_run_at,omitempty"`
+	RecentRuns             []*AutomationRun          `json:"recent_runs" url:"recent_runs"`
+	Actions                []*CustomAutomationAction `json:"actions" url:"actions"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *AutomationSummary) GetAutomationID() string {
+	if a == nil {
+		return ""
+	}
+	return a.AutomationID
+}
+
+func (a *AutomationSummary) GetName() string {
+	if a == nil {
+		return ""
+	}
+	return a.Name
+}
+
+func (a *AutomationSummary) GetPresetID() AutomationSummaryPresetID {
+	if a == nil {
+		return ""
+	}
+	return a.PresetID
+}
+
+func (a *AutomationSummary) GetStatus() AutomationSummaryStatus {
+	if a == nil {
+		return ""
+	}
+	return a.Status
+}
+
+func (a *AutomationSummary) GetAccountID() string {
+	if a == nil {
+		return ""
+	}
+	return a.AccountID
+}
+
+func (a *AutomationSummary) GetAccountName() string {
+	if a == nil {
+		return ""
+	}
+	return a.AccountName
+}
+
+func (a *AutomationSummary) GetRoleName() string {
+	if a == nil {
+		return ""
+	}
+	return a.RoleName
+}
+
+func (a *AutomationSummary) GetMissingPermissions() []string {
+	if a == nil {
+		return nil
+	}
+	return a.MissingPermissions
+}
+
+func (a *AutomationSummary) GetMethod() AutomationSummaryMethod {
+	if a == nil {
+		return ""
+	}
+	return a.Method
+}
+
+func (a *AutomationSummary) GetMethods() []AutomationSummaryMethodsItem {
+	if a == nil {
+		return nil
+	}
+	return a.Methods
+}
+
+func (a *AutomationSummary) GetEnvironments() []string {
+	if a == nil {
+		return nil
+	}
+	return a.Environments
+}
+
+func (a *AutomationSummary) GetRegions() []string {
+	if a == nil {
+		return nil
+	}
+	return a.Regions
+}
+
+func (a *AutomationSummary) GetResourceTypes() []string {
+	if a == nil {
+		return nil
+	}
+	return a.ResourceTypes
+}
+
+func (a *AutomationSummary) GetGuardrails() *AutomationSummaryGuardrails {
+	if a == nil {
+		return nil
+	}
+	return a.Guardrails
+}
+
+func (a *AutomationSummary) GetVersion() int {
+	if a == nil {
+		return 0
+	}
+	return a.Version
+}
+
+func (a *AutomationSummary) GetPreview() *AutomationPreview {
+	if a == nil {
+		return nil
+	}
+	return a.Preview
+}
+
+func (a *AutomationSummary) GetResourcesInScope() int {
+	if a == nil {
+		return 0
+	}
+	return a.ResourcesInScope
+}
+
+func (a *AutomationSummary) GetRealizedMonthlySavings() *float64 {
+	if a == nil {
+		return nil
+	}
+	return a.RealizedMonthlySavings
+}
+
+func (a *AutomationSummary) GetMonthlyCapUsed() float64 {
+	if a == nil {
+		return 0
+	}
+	return a.MonthlyCapUsed
+}
+
+func (a *AutomationSummary) GetLastRunAt() *time.Time {
+	if a == nil {
+		return nil
+	}
+	return a.LastRunAt
+}
+
+func (a *AutomationSummary) GetNextRunAt() *time.Time {
+	if a == nil {
+		return nil
+	}
+	return a.NextRunAt
+}
+
+func (a *AutomationSummary) GetRecentRuns() []*AutomationRun {
+	if a == nil {
+		return nil
+	}
+	return a.RecentRuns
+}
+
+func (a *AutomationSummary) GetActions() []*CustomAutomationAction {
+	if a == nil {
+		return nil
+	}
+	return a.Actions
+}
+
+func (a *AutomationSummary) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *AutomationSummary) require(field *big.Int) {
+	if a.explicitFields == nil {
+		a.explicitFields = big.NewInt(0)
+	}
+	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetAutomationID sets the AutomationID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSummary) SetAutomationID(automationID string) {
+	a.AutomationID = automationID
+	a.require(automationSummaryFieldAutomationID)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSummary) SetName(name string) {
+	a.Name = name
+	a.require(automationSummaryFieldName)
+}
+
+// SetPresetID sets the PresetID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSummary) SetPresetID(presetID AutomationSummaryPresetID) {
+	a.PresetID = presetID
+	a.require(automationSummaryFieldPresetID)
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSummary) SetStatus(status AutomationSummaryStatus) {
+	a.Status = status
+	a.require(automationSummaryFieldStatus)
+}
+
+// SetAccountID sets the AccountID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSummary) SetAccountID(accountID string) {
+	a.AccountID = accountID
+	a.require(automationSummaryFieldAccountID)
+}
+
+// SetAccountName sets the AccountName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSummary) SetAccountName(accountName string) {
+	a.AccountName = accountName
+	a.require(automationSummaryFieldAccountName)
+}
+
+// SetRoleName sets the RoleName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSummary) SetRoleName(roleName string) {
+	a.RoleName = roleName
+	a.require(automationSummaryFieldRoleName)
+}
+
+// SetMissingPermissions sets the MissingPermissions field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSummary) SetMissingPermissions(missingPermissions []string) {
+	a.MissingPermissions = missingPermissions
+	a.require(automationSummaryFieldMissingPermissions)
+}
+
+// SetMethod sets the Method field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSummary) SetMethod(method AutomationSummaryMethod) {
+	a.Method = method
+	a.require(automationSummaryFieldMethod)
+}
+
+// SetMethods sets the Methods field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSummary) SetMethods(methods []AutomationSummaryMethodsItem) {
+	a.Methods = methods
+	a.require(automationSummaryFieldMethods)
+}
+
+// SetEnvironments sets the Environments field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSummary) SetEnvironments(environments []string) {
+	a.Environments = environments
+	a.require(automationSummaryFieldEnvironments)
+}
+
+// SetRegions sets the Regions field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSummary) SetRegions(regions []string) {
+	a.Regions = regions
+	a.require(automationSummaryFieldRegions)
+}
+
+// SetResourceTypes sets the ResourceTypes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSummary) SetResourceTypes(resourceTypes []string) {
+	a.ResourceTypes = resourceTypes
+	a.require(automationSummaryFieldResourceTypes)
+}
+
+// SetGuardrails sets the Guardrails field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSummary) SetGuardrails(guardrails *AutomationSummaryGuardrails) {
+	a.Guardrails = guardrails
+	a.require(automationSummaryFieldGuardrails)
+}
+
+// SetVersion sets the Version field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSummary) SetVersion(version int) {
+	a.Version = version
+	a.require(automationSummaryFieldVersion)
+}
+
+// SetPreview sets the Preview field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSummary) SetPreview(preview *AutomationPreview) {
+	a.Preview = preview
+	a.require(automationSummaryFieldPreview)
+}
+
+// SetResourcesInScope sets the ResourcesInScope field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSummary) SetResourcesInScope(resourcesInScope int) {
+	a.ResourcesInScope = resourcesInScope
+	a.require(automationSummaryFieldResourcesInScope)
+}
+
+// SetRealizedMonthlySavings sets the RealizedMonthlySavings field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSummary) SetRealizedMonthlySavings(realizedMonthlySavings *float64) {
+	a.RealizedMonthlySavings = realizedMonthlySavings
+	a.require(automationSummaryFieldRealizedMonthlySavings)
+}
+
+// SetMonthlyCapUsed sets the MonthlyCapUsed field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSummary) SetMonthlyCapUsed(monthlyCapUsed float64) {
+	a.MonthlyCapUsed = monthlyCapUsed
+	a.require(automationSummaryFieldMonthlyCapUsed)
+}
+
+// SetLastRunAt sets the LastRunAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSummary) SetLastRunAt(lastRunAt *time.Time) {
+	a.LastRunAt = lastRunAt
+	a.require(automationSummaryFieldLastRunAt)
+}
+
+// SetNextRunAt sets the NextRunAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSummary) SetNextRunAt(nextRunAt *time.Time) {
+	a.NextRunAt = nextRunAt
+	a.require(automationSummaryFieldNextRunAt)
+}
+
+// SetRecentRuns sets the RecentRuns field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSummary) SetRecentRuns(recentRuns []*AutomationRun) {
+	a.RecentRuns = recentRuns
+	a.require(automationSummaryFieldRecentRuns)
+}
+
+// SetActions sets the Actions field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSummary) SetActions(actions []*CustomAutomationAction) {
+	a.Actions = actions
+	a.require(automationSummaryFieldActions)
+}
+
+func (a *AutomationSummary) UnmarshalJSON(data []byte) error {
+	type embed AutomationSummary
+	var unmarshaler = struct {
+		embed
+		LastRunAt *internal.DateTime `json:"last_run_at,omitempty"`
+		NextRunAt *internal.DateTime `json:"next_run_at,omitempty"`
+	}{
+		embed: embed(*a),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*a = AutomationSummary(unmarshaler.embed)
+	a.LastRunAt = unmarshaler.LastRunAt.TimePtr()
+	a.NextRunAt = unmarshaler.NextRunAt.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *AutomationSummary) MarshalJSON() ([]byte, error) {
+	type embed AutomationSummary
+	var marshaler = struct {
+		embed
+		LastRunAt *internal.DateTime `json:"last_run_at,omitempty"`
+		NextRunAt *internal.DateTime `json:"next_run_at,omitempty"`
+	}{
+		embed:     embed(*a),
+		LastRunAt: internal.NewOptionalDateTime(a.LastRunAt),
+		NextRunAt: internal.NewOptionalDateTime(a.NextRunAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *AutomationSummary) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+var (
+	automationSummaryGuardrailsFieldDryRun           = big.NewInt(1 << 0)
+	automationSummaryGuardrailsFieldMaxChangesPerRun = big.NewInt(1 << 1)
+	automationSummaryGuardrailsFieldUndoDays         = big.NewInt(1 << 2)
+	automationSummaryGuardrailsFieldSlackChannel     = big.NewInt(1 << 3)
+	automationSummaryGuardrailsFieldMonthlyCap       = big.NewInt(1 << 4)
+)
+
+type AutomationSummaryGuardrails struct {
+	// A new automation lists what it would change and changes nothing.
+	DryRun           *bool   `json:"dry_run,omitempty" url:"dry_run,omitempty"`
+	MaxChangesPerRun *int    `json:"max_changes_per_run,omitempty" url:"max_changes_per_run,omitempty"`
+	UndoDays         *int    `json:"undo_days,omitempty" url:"undo_days,omitempty"`
+	SlackChannel     *string `json:"slack_channel,omitempty" url:"slack_channel,omitempty"`
+	// USD a month it may act on; null is no cap.
+	MonthlyCap *float64 `json:"monthly_cap,omitempty" url:"monthly_cap,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *AutomationSummaryGuardrails) GetDryRun() *bool {
+	if a == nil {
+		return nil
+	}
+	return a.DryRun
+}
+
+func (a *AutomationSummaryGuardrails) GetMaxChangesPerRun() *int {
+	if a == nil {
+		return nil
+	}
+	return a.MaxChangesPerRun
+}
+
+func (a *AutomationSummaryGuardrails) GetUndoDays() *int {
+	if a == nil {
+		return nil
+	}
+	return a.UndoDays
+}
+
+func (a *AutomationSummaryGuardrails) GetSlackChannel() *string {
+	if a == nil {
+		return nil
+	}
+	return a.SlackChannel
+}
+
+func (a *AutomationSummaryGuardrails) GetMonthlyCap() *float64 {
+	if a == nil {
+		return nil
+	}
+	return a.MonthlyCap
+}
+
+func (a *AutomationSummaryGuardrails) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *AutomationSummaryGuardrails) require(field *big.Int) {
+	if a.explicitFields == nil {
+		a.explicitFields = big.NewInt(0)
+	}
+	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetDryRun sets the DryRun field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSummaryGuardrails) SetDryRun(dryRun *bool) {
+	a.DryRun = dryRun
+	a.require(automationSummaryGuardrailsFieldDryRun)
+}
+
+// SetMaxChangesPerRun sets the MaxChangesPerRun field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSummaryGuardrails) SetMaxChangesPerRun(maxChangesPerRun *int) {
+	a.MaxChangesPerRun = maxChangesPerRun
+	a.require(automationSummaryGuardrailsFieldMaxChangesPerRun)
+}
+
+// SetUndoDays sets the UndoDays field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSummaryGuardrails) SetUndoDays(undoDays *int) {
+	a.UndoDays = undoDays
+	a.require(automationSummaryGuardrailsFieldUndoDays)
+}
+
+// SetSlackChannel sets the SlackChannel field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSummaryGuardrails) SetSlackChannel(slackChannel *string) {
+	a.SlackChannel = slackChannel
+	a.require(automationSummaryGuardrailsFieldSlackChannel)
+}
+
+// SetMonthlyCap sets the MonthlyCap field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSummaryGuardrails) SetMonthlyCap(monthlyCap *float64) {
+	a.MonthlyCap = monthlyCap
+	a.require(automationSummaryGuardrailsFieldMonthlyCap)
+}
+
+func (a *AutomationSummaryGuardrails) UnmarshalJSON(data []byte) error {
+	type unmarshaler AutomationSummaryGuardrails
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*a = AutomationSummaryGuardrails(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *AutomationSummaryGuardrails) MarshalJSON() ([]byte, error) {
+	type embed AutomationSummaryGuardrails
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *AutomationSummaryGuardrails) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+var (
+	automationSummaryListEnvelopeFieldSuccess   = big.NewInt(1 << 0)
+	automationSummaryListEnvelopeFieldData      = big.NewInt(1 << 1)
+	automationSummaryListEnvelopeFieldTimestamp = big.NewInt(1 << 2)
+)
+
+type AutomationSummaryListEnvelope struct {
+	Success   *bool                `json:"success,omitempty" url:"success,omitempty"`
+	Data      []*AutomationSummary `json:"data" url:"data"`
+	Timestamp *time.Time           `json:"timestamp,omitempty" url:"timestamp,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *AutomationSummaryListEnvelope) GetSuccess() *bool {
+	if a == nil {
+		return nil
+	}
+	return a.Success
+}
+
+func (a *AutomationSummaryListEnvelope) GetData() []*AutomationSummary {
+	if a == nil {
+		return nil
+	}
+	return a.Data
+}
+
+func (a *AutomationSummaryListEnvelope) GetTimestamp() *time.Time {
+	if a == nil {
+		return nil
+	}
+	return a.Timestamp
+}
+
+func (a *AutomationSummaryListEnvelope) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *AutomationSummaryListEnvelope) require(field *big.Int) {
+	if a.explicitFields == nil {
+		a.explicitFields = big.NewInt(0)
+	}
+	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetSuccess sets the Success field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSummaryListEnvelope) SetSuccess(success *bool) {
+	a.Success = success
+	a.require(automationSummaryListEnvelopeFieldSuccess)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSummaryListEnvelope) SetData(data []*AutomationSummary) {
+	a.Data = data
+	a.require(automationSummaryListEnvelopeFieldData)
+}
+
+// SetTimestamp sets the Timestamp field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSummaryListEnvelope) SetTimestamp(timestamp *time.Time) {
+	a.Timestamp = timestamp
+	a.require(automationSummaryListEnvelopeFieldTimestamp)
+}
+
+func (a *AutomationSummaryListEnvelope) UnmarshalJSON(data []byte) error {
+	type embed AutomationSummaryListEnvelope
+	var unmarshaler = struct {
+		embed
+		Timestamp *internal.DateTime `json:"timestamp,omitempty"`
+	}{
+		embed: embed(*a),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*a = AutomationSummaryListEnvelope(unmarshaler.embed)
+	a.Timestamp = unmarshaler.Timestamp.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *AutomationSummaryListEnvelope) MarshalJSON() ([]byte, error) {
+	type embed AutomationSummaryListEnvelope
+	var marshaler = struct {
+		embed
+		Timestamp *internal.DateTime `json:"timestamp,omitempty"`
+	}{
+		embed:     embed(*a),
+		Timestamp: internal.NewOptionalDateTime(a.Timestamp),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *AutomationSummaryListEnvelope) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+type AutomationSummaryMethod string
+
+const (
+	AutomationSummaryMethodDirect      AutomationSummaryMethod = "direct"
+	AutomationSummaryMethodPullRequest AutomationSummaryMethod = "pull_request"
+)
+
+func NewAutomationSummaryMethodFromString(s string) (AutomationSummaryMethod, error) {
+	switch s {
+	case "direct":
+		return AutomationSummaryMethodDirect, nil
+	case "pull_request":
+		return AutomationSummaryMethodPullRequest, nil
+	}
+	var t AutomationSummaryMethod
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (a AutomationSummaryMethod) Ptr() *AutomationSummaryMethod {
+	return &a
+}
+
+type AutomationSummaryMethodsItem string
+
+const (
+	AutomationSummaryMethodsItemDirect      AutomationSummaryMethodsItem = "direct"
+	AutomationSummaryMethodsItemPullRequest AutomationSummaryMethodsItem = "pull_request"
+)
+
+func NewAutomationSummaryMethodsItemFromString(s string) (AutomationSummaryMethodsItem, error) {
+	switch s {
+	case "direct":
+		return AutomationSummaryMethodsItemDirect, nil
+	case "pull_request":
+		return AutomationSummaryMethodsItemPullRequest, nil
+	}
+	var t AutomationSummaryMethodsItem
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (a AutomationSummaryMethodsItem) Ptr() *AutomationSummaryMethodsItem {
+	return &a
+}
+
+type AutomationSummaryPresetID string
+
+const (
+	AutomationSummaryPresetIDEbs                       AutomationSummaryPresetID = "ebs"
+	AutomationSummaryPresetIDEipRelease                AutomationSummaryPresetID = "eip_release"
+	AutomationSummaryPresetIDEbsUnattachedVolumes      AutomationSummaryPresetID = "ebs_unattached_volumes"
+	AutomationSummaryPresetIDEbsOldSnapshots           AutomationSummaryPresetID = "ebs_old_snapshots"
+	AutomationSummaryPresetIDUnusedAmis                AutomationSummaryPresetID = "unused_amis"
+	AutomationSummaryPresetIDEcrImageLifecycle         AutomationSummaryPresetID = "ecr_image_lifecycle"
+	AutomationSummaryPresetIDEbsFastSnapshotRestoreOff AutomationSummaryPresetID = "ebs_fast_snapshot_restore_off"
+)
+
+func NewAutomationSummaryPresetIDFromString(s string) (AutomationSummaryPresetID, error) {
+	switch s {
+	case "ebs":
+		return AutomationSummaryPresetIDEbs, nil
+	case "eip_release":
+		return AutomationSummaryPresetIDEipRelease, nil
+	case "ebs_unattached_volumes":
+		return AutomationSummaryPresetIDEbsUnattachedVolumes, nil
+	case "ebs_old_snapshots":
+		return AutomationSummaryPresetIDEbsOldSnapshots, nil
+	case "unused_amis":
+		return AutomationSummaryPresetIDUnusedAmis, nil
+	case "ecr_image_lifecycle":
+		return AutomationSummaryPresetIDEcrImageLifecycle, nil
+	case "ebs_fast_snapshot_restore_off":
+		return AutomationSummaryPresetIDEbsFastSnapshotRestoreOff, nil
+	}
+	var t AutomationSummaryPresetID
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (a AutomationSummaryPresetID) Ptr() *AutomationSummaryPresetID {
+	return &a
+}
+
+type AutomationSummaryStatus string
+
+const (
+	AutomationSummaryStatusRunning     AutomationSummaryStatus = "running"
+	AutomationSummaryStatusDryRun      AutomationSummaryStatus = "dry_run"
+	AutomationSummaryStatusPaused      AutomationSummaryStatus = "paused"
+	AutomationSummaryStatusNeedsAccess AutomationSummaryStatus = "needs_access"
+)
+
+func NewAutomationSummaryStatusFromString(s string) (AutomationSummaryStatus, error) {
+	switch s {
+	case "running":
+		return AutomationSummaryStatusRunning, nil
+	case "dry_run":
+		return AutomationSummaryStatusDryRun, nil
+	case "paused":
+		return AutomationSummaryStatusPaused, nil
+	case "needs_access":
+		return AutomationSummaryStatusNeedsAccess, nil
+	}
+	var t AutomationSummaryStatus
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (a AutomationSummaryStatus) Ptr() *AutomationSummaryStatus {
+	return &a
 }
 
 var (
@@ -6704,9 +10799,9 @@ var (
 type BlockedNamespace struct {
 	ClusterID string `json:"cluster_id" url:"cluster_id"`
 	Namespace string `json:"namespace" url:"namespace"`
-	// Why a namespace set to Automated does not act: the cluster's reason (no_component, component_silent, cluster_off) or the namespace's (other_rightsizer, labelled_off, not_permitted, approver_left). The namespaces lists give their own (levelfour-api#2288)
+	// Why a namespace set to Automated does not act: the cluster's reason (no_component, component_silent, cluster_off) or the namespace's (other_rightsizer, sizer_not_known, labelled_off, not_permitted, approver_left). other_rightsizer: the latest batch shows another tool sizing a workload there; sizer_not_known: only a live batch before it did, or no batch has read the cluster's workloads list for more than a day, so nobody knows whether one does. The namespaces lists give their own (levelfour-api#2288)
 	Code string `json:"code" url:"code"`
-	// With other_rightsizer, the tools that size the namespace's workloads and how many each sizes, so the reason can name the tool; empty otherwise, and for a takeover under way, which is refused as another tool's
+	// With other_rightsizer or sizer_not_known, the tools that size the namespace's workloads, now or as a live batch last showed them, and how many each sizes, so the reason can name the tool; empty otherwise, for a takeover under way, which is refused as another tool's, and for sizer_not_known with the workloads list unread and no tool remembered there
 	OtherRightsizers []*OtherRightsizer `json:"other_rightsizers,omitempty" url:"other_rightsizers,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -6826,6 +10921,440 @@ func (b *BlockedNamespace) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", b)
+}
+
+// What LevelFour did, or would do, to the PodDisruptionBudget that keeps a pod on its node (dashboard#1797).
+var (
+	blockerPdbPolicyFieldPdb               = big.NewInt(1 << 0)
+	blockerPdbPolicyFieldNamespace         = big.NewInt(1 << 1)
+	blockerPdbPolicyFieldMode              = big.NewInt(1 << 2)
+	blockerPdbPolicyFieldState             = big.NewInt(1 << 3)
+	blockerPdbPolicyFieldAt                = big.NewInt(1 << 4)
+	blockerPdbPolicyFieldCode              = big.NewInt(1 << 5)
+	blockerPdbPolicyFieldReason            = big.NewInt(1 << 6)
+	blockerPdbPolicyFieldBy                = big.NewInt(1 << 7)
+	blockerPdbPolicyFieldClusterAutomation = big.NewInt(1 << 8)
+)
+
+type BlockerPdbPolicy struct {
+	Pdb       string `json:"pdb" url:"pdb"`
+	Namespace string `json:"namespace" url:"namespace"`
+	// The namespace's PDB write now; off for a namespace nobody set
+	Mode BlockerPdbPolicyMode `json:"mode" url:"mode"`
+	// candidate: the rule allows the PDB, and only the namespace's write or the cluster's automation keeps LevelFour from setting it. set: LevelFour set unhealthyPodEvictionPolicy: AlwaysAllow on it. refused: the component's last attempt was refused, by code. released: LevelFour took the field back, by reason. taken: another manager owns the field, so LevelFour never writes it again. removed_by_deploy: a deploy dropped the field
+	State BlockerPdbPolicyState `json:"state" url:"state"`
+	// When the event behind the state happened; for a candidate in a dry run, the component's last report of what it would set, and null for any other candidate
+	At *time.Time `json:"at,omitempty" url:"at,omitempty"`
+	// Why the attempt was refused; set only when refused
+	Code *BlockerPdbPolicyCode `json:"code,omitempty" url:"code,omitempty"`
+	// Why LevelFour took the field back; set only when released
+	Reason *BlockerPdbPolicyReason `json:"reason,omitempty" url:"reason,omitempty"`
+	// taken: the managers that own the field. removed_by_deploy: the deploy tool, such as kapp. refused: the manager or signal behind the refusal, when the code names one. Null otherwise
+	By []string `json:"by,omitempty" url:"by,omitempty"`
+	// The cluster's automation now: stopped, paused, off (its switch is off) or on. Nothing is written unless it is on
+	ClusterAutomation BlockerPdbPolicyClusterAutomation `json:"cluster_automation" url:"cluster_automation"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (b *BlockerPdbPolicy) GetPdb() string {
+	if b == nil {
+		return ""
+	}
+	return b.Pdb
+}
+
+func (b *BlockerPdbPolicy) GetNamespace() string {
+	if b == nil {
+		return ""
+	}
+	return b.Namespace
+}
+
+func (b *BlockerPdbPolicy) GetMode() BlockerPdbPolicyMode {
+	if b == nil {
+		return ""
+	}
+	return b.Mode
+}
+
+func (b *BlockerPdbPolicy) GetState() BlockerPdbPolicyState {
+	if b == nil {
+		return ""
+	}
+	return b.State
+}
+
+func (b *BlockerPdbPolicy) GetAt() *time.Time {
+	if b == nil {
+		return nil
+	}
+	return b.At
+}
+
+func (b *BlockerPdbPolicy) GetCode() *BlockerPdbPolicyCode {
+	if b == nil {
+		return nil
+	}
+	return b.Code
+}
+
+func (b *BlockerPdbPolicy) GetReason() *BlockerPdbPolicyReason {
+	if b == nil {
+		return nil
+	}
+	return b.Reason
+}
+
+func (b *BlockerPdbPolicy) GetBy() []string {
+	if b == nil {
+		return nil
+	}
+	return b.By
+}
+
+func (b *BlockerPdbPolicy) GetClusterAutomation() BlockerPdbPolicyClusterAutomation {
+	if b == nil {
+		return ""
+	}
+	return b.ClusterAutomation
+}
+
+func (b *BlockerPdbPolicy) GetExtraProperties() map[string]interface{} {
+	if b == nil {
+		return nil
+	}
+	return b.extraProperties
+}
+
+func (b *BlockerPdbPolicy) require(field *big.Int) {
+	if b.explicitFields == nil {
+		b.explicitFields = big.NewInt(0)
+	}
+	b.explicitFields.Or(b.explicitFields, field)
+}
+
+// SetPdb sets the Pdb field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BlockerPdbPolicy) SetPdb(pdb string) {
+	b.Pdb = pdb
+	b.require(blockerPdbPolicyFieldPdb)
+}
+
+// SetNamespace sets the Namespace field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BlockerPdbPolicy) SetNamespace(namespace string) {
+	b.Namespace = namespace
+	b.require(blockerPdbPolicyFieldNamespace)
+}
+
+// SetMode sets the Mode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BlockerPdbPolicy) SetMode(mode BlockerPdbPolicyMode) {
+	b.Mode = mode
+	b.require(blockerPdbPolicyFieldMode)
+}
+
+// SetState sets the State field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BlockerPdbPolicy) SetState(state BlockerPdbPolicyState) {
+	b.State = state
+	b.require(blockerPdbPolicyFieldState)
+}
+
+// SetAt sets the At field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BlockerPdbPolicy) SetAt(at *time.Time) {
+	b.At = at
+	b.require(blockerPdbPolicyFieldAt)
+}
+
+// SetCode sets the Code field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BlockerPdbPolicy) SetCode(code *BlockerPdbPolicyCode) {
+	b.Code = code
+	b.require(blockerPdbPolicyFieldCode)
+}
+
+// SetReason sets the Reason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BlockerPdbPolicy) SetReason(reason *BlockerPdbPolicyReason) {
+	b.Reason = reason
+	b.require(blockerPdbPolicyFieldReason)
+}
+
+// SetBy sets the By field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BlockerPdbPolicy) SetBy(by []string) {
+	b.By = by
+	b.require(blockerPdbPolicyFieldBy)
+}
+
+// SetClusterAutomation sets the ClusterAutomation field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BlockerPdbPolicy) SetClusterAutomation(clusterAutomation BlockerPdbPolicyClusterAutomation) {
+	b.ClusterAutomation = clusterAutomation
+	b.require(blockerPdbPolicyFieldClusterAutomation)
+}
+
+func (b *BlockerPdbPolicy) UnmarshalJSON(data []byte) error {
+	type embed BlockerPdbPolicy
+	var unmarshaler = struct {
+		embed
+		At *internal.DateTime `json:"at,omitempty"`
+	}{
+		embed: embed(*b),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*b = BlockerPdbPolicy(unmarshaler.embed)
+	b.At = unmarshaler.At.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *b)
+	if err != nil {
+		return err
+	}
+	b.extraProperties = extraProperties
+	b.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (b *BlockerPdbPolicy) MarshalJSON() ([]byte, error) {
+	type embed BlockerPdbPolicy
+	var marshaler = struct {
+		embed
+		At *internal.DateTime `json:"at,omitempty"`
+	}{
+		embed: embed(*b),
+		At:    internal.NewOptionalDateTime(b.At),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, b.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (b *BlockerPdbPolicy) String() string {
+	if b == nil {
+		return "<nil>"
+	}
+	if len(b.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(b.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(b); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", b)
+}
+
+// The cluster's automation now: stopped, paused, off (its switch is off) or on. Nothing is written unless it is on
+type BlockerPdbPolicyClusterAutomation string
+
+const (
+	BlockerPdbPolicyClusterAutomationOn      BlockerPdbPolicyClusterAutomation = "on"
+	BlockerPdbPolicyClusterAutomationOff     BlockerPdbPolicyClusterAutomation = "off"
+	BlockerPdbPolicyClusterAutomationPaused  BlockerPdbPolicyClusterAutomation = "paused"
+	BlockerPdbPolicyClusterAutomationStopped BlockerPdbPolicyClusterAutomation = "stopped"
+)
+
+func NewBlockerPdbPolicyClusterAutomationFromString(s string) (BlockerPdbPolicyClusterAutomation, error) {
+	switch s {
+	case "on":
+		return BlockerPdbPolicyClusterAutomationOn, nil
+	case "off":
+		return BlockerPdbPolicyClusterAutomationOff, nil
+	case "paused":
+		return BlockerPdbPolicyClusterAutomationPaused, nil
+	case "stopped":
+		return BlockerPdbPolicyClusterAutomationStopped, nil
+	}
+	var t BlockerPdbPolicyClusterAutomation
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (b BlockerPdbPolicyClusterAutomation) Ptr() *BlockerPdbPolicyClusterAutomation {
+	return &b
+}
+
+type BlockerPdbPolicyCode string
+
+const (
+	BlockerPdbPolicyCodeOtherOwner        BlockerPdbPolicyCode = "other_owner"
+	BlockerPdbPolicyCodeLastApplied       BlockerPdbPolicyCode = "last_applied"
+	BlockerPdbPolicyCodeExistingValue     BlockerPdbPolicyCode = "existing_value"
+	BlockerPdbPolicyCodeWipingApplier     BlockerPdbPolicyCode = "wiping_applier"
+	BlockerPdbPolicyCodeNonForcingApplier BlockerPdbPolicyCode = "non_forcing_applier"
+	BlockerPdbPolicyCodeDryRunConflict    BlockerPdbPolicyCode = "dry_run_conflict"
+	BlockerPdbPolicyCodeChanged           BlockerPdbPolicyCode = "changed"
+	BlockerPdbPolicyCodeNotPersisted      BlockerPdbPolicyCode = "not_persisted"
+	BlockerPdbPolicyCodeUIDChanged        BlockerPdbPolicyCode = "uid_changed"
+	BlockerPdbPolicyCodeNotFound          BlockerPdbPolicyCode = "not_found"
+	BlockerPdbPolicyCodePolicyMissing     BlockerPdbPolicyCode = "policy_missing"
+	BlockerPdbPolicyCodePodsReady         BlockerPdbPolicyCode = "pods_ready"
+	BlockerPdbPolicyCodeSelectorShared    BlockerPdbPolicyCode = "selector_shared"
+	BlockerPdbPolicyCodeTwoPdbs           BlockerPdbPolicyCode = "two_pdbs"
+	BlockerPdbPolicyCodeFieldSet          BlockerPdbPolicyCode = "field_set"
+	BlockerPdbPolicyCodeVolume            BlockerPdbPolicyCode = "volume"
+	BlockerPdbPolicyCodePolicyDenied      BlockerPdbPolicyCode = "policy_denied"
+	BlockerPdbPolicyCodeNoPods            BlockerPdbPolicyCode = "no_pods"
+	BlockerPdbPolicyCodeWorkloadKind      BlockerPdbPolicyCode = "workload_kind"
+	BlockerPdbPolicyCodePodsStarting      BlockerPdbPolicyCode = "pods_starting"
+	BlockerPdbPolicyCodeWorkloadDisabled  BlockerPdbPolicyCode = "workload_disabled"
+	BlockerPdbPolicyCodeRolloutInProgress BlockerPdbPolicyCode = "rollout_in_progress"
+	BlockerPdbPolicyCodeOutsideWindow     BlockerPdbPolicyCode = "outside_window"
+)
+
+func NewBlockerPdbPolicyCodeFromString(s string) (BlockerPdbPolicyCode, error) {
+	switch s {
+	case "other_owner":
+		return BlockerPdbPolicyCodeOtherOwner, nil
+	case "last_applied":
+		return BlockerPdbPolicyCodeLastApplied, nil
+	case "existing_value":
+		return BlockerPdbPolicyCodeExistingValue, nil
+	case "wiping_applier":
+		return BlockerPdbPolicyCodeWipingApplier, nil
+	case "non_forcing_applier":
+		return BlockerPdbPolicyCodeNonForcingApplier, nil
+	case "dry_run_conflict":
+		return BlockerPdbPolicyCodeDryRunConflict, nil
+	case "changed":
+		return BlockerPdbPolicyCodeChanged, nil
+	case "not_persisted":
+		return BlockerPdbPolicyCodeNotPersisted, nil
+	case "uid_changed":
+		return BlockerPdbPolicyCodeUIDChanged, nil
+	case "not_found":
+		return BlockerPdbPolicyCodeNotFound, nil
+	case "policy_missing":
+		return BlockerPdbPolicyCodePolicyMissing, nil
+	case "pods_ready":
+		return BlockerPdbPolicyCodePodsReady, nil
+	case "selector_shared":
+		return BlockerPdbPolicyCodeSelectorShared, nil
+	case "two_pdbs":
+		return BlockerPdbPolicyCodeTwoPdbs, nil
+	case "field_set":
+		return BlockerPdbPolicyCodeFieldSet, nil
+	case "volume":
+		return BlockerPdbPolicyCodeVolume, nil
+	case "policy_denied":
+		return BlockerPdbPolicyCodePolicyDenied, nil
+	case "no_pods":
+		return BlockerPdbPolicyCodeNoPods, nil
+	case "workload_kind":
+		return BlockerPdbPolicyCodeWorkloadKind, nil
+	case "pods_starting":
+		return BlockerPdbPolicyCodePodsStarting, nil
+	case "workload_disabled":
+		return BlockerPdbPolicyCodeWorkloadDisabled, nil
+	case "rollout_in_progress":
+		return BlockerPdbPolicyCodeRolloutInProgress, nil
+	case "outside_window":
+		return BlockerPdbPolicyCodeOutsideWindow, nil
+	}
+	var t BlockerPdbPolicyCode
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (b BlockerPdbPolicyCode) Ptr() *BlockerPdbPolicyCode {
+	return &b
+}
+
+// The namespace's PDB write now; off for a namespace nobody set
+type BlockerPdbPolicyMode string
+
+const (
+	BlockerPdbPolicyModeOff     BlockerPdbPolicyMode = "off"
+	BlockerPdbPolicyModeDryRun  BlockerPdbPolicyMode = "dry_run"
+	BlockerPdbPolicyModeEnabled BlockerPdbPolicyMode = "enabled"
+)
+
+func NewBlockerPdbPolicyModeFromString(s string) (BlockerPdbPolicyMode, error) {
+	switch s {
+	case "off":
+		return BlockerPdbPolicyModeOff, nil
+	case "dry_run":
+		return BlockerPdbPolicyModeDryRun, nil
+	case "enabled":
+		return BlockerPdbPolicyModeEnabled, nil
+	}
+	var t BlockerPdbPolicyMode
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (b BlockerPdbPolicyMode) Ptr() *BlockerPdbPolicyMode {
+	return &b
+}
+
+type BlockerPdbPolicyReason string
+
+const (
+	BlockerPdbPolicyReasonReady24H     BlockerPdbPolicyReason = "ready_24h"
+	BlockerPdbPolicyReasonNamespaceOff BlockerPdbPolicyReason = "namespace_off"
+	BlockerPdbPolicyReasonStopped      BlockerPdbPolicyReason = "stopped"
+	BlockerPdbPolicyReasonWorkloadGone BlockerPdbPolicyReason = "workload_gone"
+	BlockerPdbPolicyReasonPdbGone      BlockerPdbPolicyReason = "pdb_gone"
+)
+
+func NewBlockerPdbPolicyReasonFromString(s string) (BlockerPdbPolicyReason, error) {
+	switch s {
+	case "ready_24h":
+		return BlockerPdbPolicyReasonReady24H, nil
+	case "namespace_off":
+		return BlockerPdbPolicyReasonNamespaceOff, nil
+	case "stopped":
+		return BlockerPdbPolicyReasonStopped, nil
+	case "workload_gone":
+		return BlockerPdbPolicyReasonWorkloadGone, nil
+	case "pdb_gone":
+		return BlockerPdbPolicyReasonPdbGone, nil
+	}
+	var t BlockerPdbPolicyReason
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (b BlockerPdbPolicyReason) Ptr() *BlockerPdbPolicyReason {
+	return &b
+}
+
+// candidate: the rule allows the PDB, and only the namespace's write or the cluster's automation keeps LevelFour from setting it. set: LevelFour set unhealthyPodEvictionPolicy: AlwaysAllow on it. refused: the component's last attempt was refused, by code. released: LevelFour took the field back, by reason. taken: another manager owns the field, so LevelFour never writes it again. removed_by_deploy: a deploy dropped the field
+type BlockerPdbPolicyState string
+
+const (
+	BlockerPdbPolicyStateCandidate       BlockerPdbPolicyState = "candidate"
+	BlockerPdbPolicyStateSet             BlockerPdbPolicyState = "set"
+	BlockerPdbPolicyStateRefused         BlockerPdbPolicyState = "refused"
+	BlockerPdbPolicyStateReleased        BlockerPdbPolicyState = "released"
+	BlockerPdbPolicyStateTaken           BlockerPdbPolicyState = "taken"
+	BlockerPdbPolicyStateRemovedByDeploy BlockerPdbPolicyState = "removed_by_deploy"
+)
+
+func NewBlockerPdbPolicyStateFromString(s string) (BlockerPdbPolicyState, error) {
+	switch s {
+	case "candidate":
+		return BlockerPdbPolicyStateCandidate, nil
+	case "set":
+		return BlockerPdbPolicyStateSet, nil
+	case "refused":
+		return BlockerPdbPolicyStateRefused, nil
+	case "released":
+		return BlockerPdbPolicyStateReleased, nil
+	case "taken":
+		return BlockerPdbPolicyStateTaken, nil
+	case "removed_by_deploy":
+		return BlockerPdbPolicyStateRemovedByDeploy, nil
+	}
+	var t BlockerPdbPolicyState
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (b BlockerPdbPolicyState) Ptr() *BlockerPdbPolicyState {
+	return &b
 }
 
 var (
@@ -8401,6 +12930,506 @@ func (b *BothBasesTotals) MarshalJSON() ([]byte, error) {
 }
 
 func (b *BothBasesTotals) String() string {
+	if b == nil {
+		return "<nil>"
+	}
+	if len(b.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(b.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(b); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", b)
+}
+
+var (
+	builderAccountFieldAccountID         = big.NewInt(1 << 0)
+	builderAccountFieldAccountName       = big.NewInt(1 << 1)
+	builderAccountFieldAccountNumber     = big.NewInt(1 << 2)
+	builderAccountFieldOrganizationID    = big.NewInt(1 << 3)
+	builderAccountFieldEnvironment       = big.NewInt(1 << 4)
+	builderAccountFieldRoleName          = big.NewInt(1 << 5)
+	builderAccountFieldExternalID        = big.NewInt(1 << 6)
+	builderAccountFieldCloudformationURL = big.NewInt(1 << 7)
+	builderAccountFieldGranted           = big.NewInt(1 << 8)
+	builderAccountFieldCheckedAt         = big.NewInt(1 << 9)
+)
+
+type BuilderAccount struct {
+	AccountID   string `json:"account_id" url:"account_id"`
+	AccountName string `json:"account_name" url:"account_name"`
+	// The account id in groups of four, as the AWS console shows it.
+	AccountNumber string `json:"account_number" url:"account_number"`
+	// The AWS Organization the account belongs to, or the account's own id when it belongs to none.
+	OrganizationID string `json:"organization_id" url:"organization_id"`
+	// From the organization's environment rules; null when none matches.
+	Environment *string `json:"environment,omitempty" url:"environment,omitempty"`
+	// The role the actuator assumes in the account.
+	RoleName string `json:"role_name" url:"role_name"`
+	// The organization's hub ExternalId, the one LevelFour invokes the hub with; null until a hub is picked.
+	ExternalID *string `json:"external_id,omitempty" url:"external_id,omitempty"`
+	// The hub stack's quick-create link while the hub needs installing or updating; null otherwise.
+	CloudformationURL *string `json:"cloudformation_url,omitempty" url:"cloudformation_url,omitempty"`
+	// The IAM actions the last access check found the Spoke role holds.
+	Granted []string `json:"granted" url:"granted"`
+	// When the account's access was last checked.
+	CheckedAt *time.Time `json:"checked_at,omitempty" url:"checked_at,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (b *BuilderAccount) GetAccountID() string {
+	if b == nil {
+		return ""
+	}
+	return b.AccountID
+}
+
+func (b *BuilderAccount) GetAccountName() string {
+	if b == nil {
+		return ""
+	}
+	return b.AccountName
+}
+
+func (b *BuilderAccount) GetAccountNumber() string {
+	if b == nil {
+		return ""
+	}
+	return b.AccountNumber
+}
+
+func (b *BuilderAccount) GetOrganizationID() string {
+	if b == nil {
+		return ""
+	}
+	return b.OrganizationID
+}
+
+func (b *BuilderAccount) GetEnvironment() *string {
+	if b == nil {
+		return nil
+	}
+	return b.Environment
+}
+
+func (b *BuilderAccount) GetRoleName() string {
+	if b == nil {
+		return ""
+	}
+	return b.RoleName
+}
+
+func (b *BuilderAccount) GetExternalID() *string {
+	if b == nil {
+		return nil
+	}
+	return b.ExternalID
+}
+
+func (b *BuilderAccount) GetCloudformationURL() *string {
+	if b == nil {
+		return nil
+	}
+	return b.CloudformationURL
+}
+
+func (b *BuilderAccount) GetGranted() []string {
+	if b == nil {
+		return nil
+	}
+	return b.Granted
+}
+
+func (b *BuilderAccount) GetCheckedAt() *time.Time {
+	if b == nil {
+		return nil
+	}
+	return b.CheckedAt
+}
+
+func (b *BuilderAccount) GetExtraProperties() map[string]interface{} {
+	if b == nil {
+		return nil
+	}
+	return b.extraProperties
+}
+
+func (b *BuilderAccount) require(field *big.Int) {
+	if b.explicitFields == nil {
+		b.explicitFields = big.NewInt(0)
+	}
+	b.explicitFields.Or(b.explicitFields, field)
+}
+
+// SetAccountID sets the AccountID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BuilderAccount) SetAccountID(accountID string) {
+	b.AccountID = accountID
+	b.require(builderAccountFieldAccountID)
+}
+
+// SetAccountName sets the AccountName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BuilderAccount) SetAccountName(accountName string) {
+	b.AccountName = accountName
+	b.require(builderAccountFieldAccountName)
+}
+
+// SetAccountNumber sets the AccountNumber field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BuilderAccount) SetAccountNumber(accountNumber string) {
+	b.AccountNumber = accountNumber
+	b.require(builderAccountFieldAccountNumber)
+}
+
+// SetOrganizationID sets the OrganizationID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BuilderAccount) SetOrganizationID(organizationID string) {
+	b.OrganizationID = organizationID
+	b.require(builderAccountFieldOrganizationID)
+}
+
+// SetEnvironment sets the Environment field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BuilderAccount) SetEnvironment(environment *string) {
+	b.Environment = environment
+	b.require(builderAccountFieldEnvironment)
+}
+
+// SetRoleName sets the RoleName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BuilderAccount) SetRoleName(roleName string) {
+	b.RoleName = roleName
+	b.require(builderAccountFieldRoleName)
+}
+
+// SetExternalID sets the ExternalID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BuilderAccount) SetExternalID(externalID *string) {
+	b.ExternalID = externalID
+	b.require(builderAccountFieldExternalID)
+}
+
+// SetCloudformationURL sets the CloudformationURL field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BuilderAccount) SetCloudformationURL(cloudformationURL *string) {
+	b.CloudformationURL = cloudformationURL
+	b.require(builderAccountFieldCloudformationURL)
+}
+
+// SetGranted sets the Granted field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BuilderAccount) SetGranted(granted []string) {
+	b.Granted = granted
+	b.require(builderAccountFieldGranted)
+}
+
+// SetCheckedAt sets the CheckedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BuilderAccount) SetCheckedAt(checkedAt *time.Time) {
+	b.CheckedAt = checkedAt
+	b.require(builderAccountFieldCheckedAt)
+}
+
+func (b *BuilderAccount) UnmarshalJSON(data []byte) error {
+	type embed BuilderAccount
+	var unmarshaler = struct {
+		embed
+		CheckedAt *internal.DateTime `json:"checked_at,omitempty"`
+	}{
+		embed: embed(*b),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*b = BuilderAccount(unmarshaler.embed)
+	b.CheckedAt = unmarshaler.CheckedAt.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *b)
+	if err != nil {
+		return err
+	}
+	b.extraProperties = extraProperties
+	b.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (b *BuilderAccount) MarshalJSON() ([]byte, error) {
+	type embed BuilderAccount
+	var marshaler = struct {
+		embed
+		CheckedAt *internal.DateTime `json:"checked_at,omitempty"`
+	}{
+		embed:     embed(*b),
+		CheckedAt: internal.NewOptionalDateTime(b.CheckedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, b.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (b *BuilderAccount) String() string {
+	if b == nil {
+		return "<nil>"
+	}
+	if len(b.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(b.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(b); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", b)
+}
+
+var (
+	builderAccountEnvelopeFieldSuccess   = big.NewInt(1 << 0)
+	builderAccountEnvelopeFieldData      = big.NewInt(1 << 1)
+	builderAccountEnvelopeFieldTimestamp = big.NewInt(1 << 2)
+)
+
+type BuilderAccountEnvelope struct {
+	Success   *bool           `json:"success,omitempty" url:"success,omitempty"`
+	Data      *BuilderAccount `json:"data" url:"data"`
+	Timestamp *time.Time      `json:"timestamp,omitempty" url:"timestamp,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (b *BuilderAccountEnvelope) GetSuccess() *bool {
+	if b == nil {
+		return nil
+	}
+	return b.Success
+}
+
+func (b *BuilderAccountEnvelope) GetData() *BuilderAccount {
+	if b == nil {
+		return nil
+	}
+	return b.Data
+}
+
+func (b *BuilderAccountEnvelope) GetTimestamp() *time.Time {
+	if b == nil {
+		return nil
+	}
+	return b.Timestamp
+}
+
+func (b *BuilderAccountEnvelope) GetExtraProperties() map[string]interface{} {
+	if b == nil {
+		return nil
+	}
+	return b.extraProperties
+}
+
+func (b *BuilderAccountEnvelope) require(field *big.Int) {
+	if b.explicitFields == nil {
+		b.explicitFields = big.NewInt(0)
+	}
+	b.explicitFields.Or(b.explicitFields, field)
+}
+
+// SetSuccess sets the Success field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BuilderAccountEnvelope) SetSuccess(success *bool) {
+	b.Success = success
+	b.require(builderAccountEnvelopeFieldSuccess)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BuilderAccountEnvelope) SetData(data *BuilderAccount) {
+	b.Data = data
+	b.require(builderAccountEnvelopeFieldData)
+}
+
+// SetTimestamp sets the Timestamp field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BuilderAccountEnvelope) SetTimestamp(timestamp *time.Time) {
+	b.Timestamp = timestamp
+	b.require(builderAccountEnvelopeFieldTimestamp)
+}
+
+func (b *BuilderAccountEnvelope) UnmarshalJSON(data []byte) error {
+	type embed BuilderAccountEnvelope
+	var unmarshaler = struct {
+		embed
+		Timestamp *internal.DateTime `json:"timestamp,omitempty"`
+	}{
+		embed: embed(*b),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*b = BuilderAccountEnvelope(unmarshaler.embed)
+	b.Timestamp = unmarshaler.Timestamp.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *b)
+	if err != nil {
+		return err
+	}
+	b.extraProperties = extraProperties
+	b.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (b *BuilderAccountEnvelope) MarshalJSON() ([]byte, error) {
+	type embed BuilderAccountEnvelope
+	var marshaler = struct {
+		embed
+		Timestamp *internal.DateTime `json:"timestamp,omitempty"`
+	}{
+		embed:     embed(*b),
+		Timestamp: internal.NewOptionalDateTime(b.Timestamp),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, b.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (b *BuilderAccountEnvelope) String() string {
+	if b == nil {
+		return "<nil>"
+	}
+	if len(b.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(b.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(b); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", b)
+}
+
+var (
+	builderRepositoryFieldName    = big.NewInt(1 << 0)
+	builderRepositoryFieldTool    = big.NewInt(1 << 1)
+	builderRepositoryFieldPath    = big.NewInt(1 << 2)
+	builderRepositoryFieldMatched = big.NewInt(1 << 3)
+)
+
+type BuilderRepository struct {
+	Name    string           `json:"name" url:"name"`
+	Tool    string           `json:"tool" url:"tool"`
+	Path    string           `json:"path" url:"path"`
+	Matched *RepositoryMatch `json:"matched,omitempty" url:"matched,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (b *BuilderRepository) GetName() string {
+	if b == nil {
+		return ""
+	}
+	return b.Name
+}
+
+func (b *BuilderRepository) GetTool() string {
+	if b == nil {
+		return ""
+	}
+	return b.Tool
+}
+
+func (b *BuilderRepository) GetPath() string {
+	if b == nil {
+		return ""
+	}
+	return b.Path
+}
+
+func (b *BuilderRepository) GetMatched() *RepositoryMatch {
+	if b == nil {
+		return nil
+	}
+	return b.Matched
+}
+
+func (b *BuilderRepository) GetExtraProperties() map[string]interface{} {
+	if b == nil {
+		return nil
+	}
+	return b.extraProperties
+}
+
+func (b *BuilderRepository) require(field *big.Int) {
+	if b.explicitFields == nil {
+		b.explicitFields = big.NewInt(0)
+	}
+	b.explicitFields.Or(b.explicitFields, field)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BuilderRepository) SetName(name string) {
+	b.Name = name
+	b.require(builderRepositoryFieldName)
+}
+
+// SetTool sets the Tool field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BuilderRepository) SetTool(tool string) {
+	b.Tool = tool
+	b.require(builderRepositoryFieldTool)
+}
+
+// SetPath sets the Path field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BuilderRepository) SetPath(path string) {
+	b.Path = path
+	b.require(builderRepositoryFieldPath)
+}
+
+// SetMatched sets the Matched field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BuilderRepository) SetMatched(matched *RepositoryMatch) {
+	b.Matched = matched
+	b.require(builderRepositoryFieldMatched)
+}
+
+func (b *BuilderRepository) UnmarshalJSON(data []byte) error {
+	type unmarshaler BuilderRepository
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*b = BuilderRepository(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *b)
+	if err != nil {
+		return err
+	}
+	b.extraProperties = extraProperties
+	b.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (b *BuilderRepository) MarshalJSON() ([]byte, error) {
+	type embed BuilderRepository
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*b),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, b.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (b *BuilderRepository) String() string {
 	if b == nil {
 		return "<nil>"
 	}
@@ -10039,12 +15068,13 @@ func (c *ClaudeTeamAreasSavedResponse) String() string {
 }
 
 var (
-	clusterAutomationFieldSettings        = big.NewInt(1 << 0)
-	clusterAutomationFieldComponent       = big.NewInt(1 << 1)
-	clusterAutomationFieldNamespaces      = big.NewInt(1 << 2)
-	clusterAutomationFieldConfig          = big.NewInt(1 << 3)
-	clusterAutomationFieldKubelets        = big.NewInt(1 << 4)
-	clusterAutomationFieldRaisesReverting = big.NewInt(1 << 5)
+	clusterAutomationFieldSettings           = big.NewInt(1 << 0)
+	clusterAutomationFieldComponent          = big.NewInt(1 << 1)
+	clusterAutomationFieldNamespaces         = big.NewInt(1 << 2)
+	clusterAutomationFieldSizerNotKnownSince = big.NewInt(1 << 3)
+	clusterAutomationFieldConfig             = big.NewInt(1 << 4)
+	clusterAutomationFieldKubelets           = big.NewInt(1 << 5)
+	clusterAutomationFieldRaisesReverting    = big.NewInt(1 << 6)
 )
 
 type ClusterAutomation struct {
@@ -10053,8 +15083,10 @@ type ClusterAutomation struct {
 	Component *AutomationComponent `json:"component,omitempty" url:"component,omitempty"`
 	// Every current namespace but the system ones
 	Namespaces []*NamespaceAutomation `json:"namespaces" url:"namespaces"`
-	Config     *ClusterConfig         `json:"config" url:"config"`
-	Kubelets   *KubeletResize         `json:"kubelets" url:"kubelets"`
+	// While no batch has read the cluster's workloads list for more than a day, counted to now (the agent sent it as null, or its batches stopped while it heartbeats), the last batch that read it: nobody knows whether another tool sizes the workloads, so every namespace no tool refuses reads sizer_not_known and is frozen: the sync moves no walk and forgets none, hands out no step, and approves a raise only on a container LevelFour serves below its spec, until a batch reads the list again. Only while the automation component synced in the last day; null while the list is known
+	SizerNotKnownSince *time.Time     `json:"sizer_not_known_since,omitempty" url:"sizer_not_known_since,omitempty"`
+	Config             *ClusterConfig `json:"config" url:"config"`
+	Kubelets           *KubeletResize `json:"kubelets" url:"kubelets"`
 	// The raises made after OOM kills and CPU throttling still going back, which the component's stop waits for before it confirms (levelfour-api#2286)
 	RaisesReverting *int `json:"raises_reverting,omitempty" url:"raises_reverting,omitempty"`
 
@@ -10084,6 +15116,13 @@ func (c *ClusterAutomation) GetNamespaces() []*NamespaceAutomation {
 		return nil
 	}
 	return c.Namespaces
+}
+
+func (c *ClusterAutomation) GetSizerNotKnownSince() *time.Time {
+	if c == nil {
+		return nil
+	}
+	return c.SizerNotKnownSince
 }
 
 func (c *ClusterAutomation) GetConfig() *ClusterConfig {
@@ -10142,6 +15181,13 @@ func (c *ClusterAutomation) SetNamespaces(namespaces []*NamespaceAutomation) {
 	c.require(clusterAutomationFieldNamespaces)
 }
 
+// SetSizerNotKnownSince sets the SizerNotKnownSince field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClusterAutomation) SetSizerNotKnownSince(sizerNotKnownSince *time.Time) {
+	c.SizerNotKnownSince = sizerNotKnownSince
+	c.require(clusterAutomationFieldSizerNotKnownSince)
+}
+
 // SetConfig sets the Config field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (c *ClusterAutomation) SetConfig(config *ClusterConfig) {
@@ -10164,12 +15210,18 @@ func (c *ClusterAutomation) SetRaisesReverting(raisesReverting *int) {
 }
 
 func (c *ClusterAutomation) UnmarshalJSON(data []byte) error {
-	type unmarshaler ClusterAutomation
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
+	type embed ClusterAutomation
+	var unmarshaler = struct {
+		embed
+		SizerNotKnownSince *internal.DateTime `json:"sizer_not_known_since,omitempty"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
 		return err
 	}
-	*c = ClusterAutomation(value)
+	*c = ClusterAutomation(unmarshaler.embed)
+	c.SizerNotKnownSince = unmarshaler.SizerNotKnownSince.TimePtr()
 	extraProperties, err := internal.ExtractExtraProperties(data, *c)
 	if err != nil {
 		return err
@@ -10183,8 +15235,10 @@ func (c *ClusterAutomation) MarshalJSON() ([]byte, error) {
 	type embed ClusterAutomation
 	var marshaler = struct {
 		embed
+		SizerNotKnownSince *internal.DateTime `json:"sizer_not_known_since,omitempty"`
 	}{
-		embed: embed(*c),
+		embed:              embed(*c),
+		SizerNotKnownSince: internal.NewOptionalDateTime(c.SizerNotKnownSince),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
 	return json.Marshal(explicitMarshaler)
@@ -16641,6 +21695,567 @@ func (c ConfigTargetKind) Ptr() *ConfigTargetKind {
 	return &c
 }
 
+var (
+	confirmSourceRequestFieldInstallationID = big.NewInt(1 << 0)
+	confirmSourceRequestFieldRepository     = big.NewInt(1 << 1)
+	confirmSourceRequestFieldPathPrefix     = big.NewInt(1 << 2)
+	confirmSourceRequestFieldBaseBranch     = big.NewInt(1 << 3)
+)
+
+type ConfirmSourceRequest struct {
+	// The installation, as GET /api/v1/repo-binding/installations lists them
+	InstallationID int `json:"installation_id" url:"installation_id"`
+	// owner/name, reachable by the installation
+	Repository string `json:"repository" url:"repository"`
+	// A directory of the repository, such as deploy/stg/ (deploy/stg/** reads the same); / for all
+	PathPrefix string `json:"path_prefix" url:"path_prefix"`
+	// Leave out for the repository's default
+	BaseBranch *string `json:"base_branch,omitempty" url:"base_branch,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ConfirmSourceRequest) GetInstallationID() int {
+	if c == nil {
+		return 0
+	}
+	return c.InstallationID
+}
+
+func (c *ConfirmSourceRequest) GetRepository() string {
+	if c == nil {
+		return ""
+	}
+	return c.Repository
+}
+
+func (c *ConfirmSourceRequest) GetPathPrefix() string {
+	if c == nil {
+		return ""
+	}
+	return c.PathPrefix
+}
+
+func (c *ConfirmSourceRequest) GetBaseBranch() *string {
+	if c == nil {
+		return nil
+	}
+	return c.BaseBranch
+}
+
+func (c *ConfirmSourceRequest) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ConfirmSourceRequest) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetInstallationID sets the InstallationID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConfirmSourceRequest) SetInstallationID(installationID int) {
+	c.InstallationID = installationID
+	c.require(confirmSourceRequestFieldInstallationID)
+}
+
+// SetRepository sets the Repository field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConfirmSourceRequest) SetRepository(repository string) {
+	c.Repository = repository
+	c.require(confirmSourceRequestFieldRepository)
+}
+
+// SetPathPrefix sets the PathPrefix field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConfirmSourceRequest) SetPathPrefix(pathPrefix string) {
+	c.PathPrefix = pathPrefix
+	c.require(confirmSourceRequestFieldPathPrefix)
+}
+
+// SetBaseBranch sets the BaseBranch field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConfirmSourceRequest) SetBaseBranch(baseBranch *string) {
+	c.BaseBranch = baseBranch
+	c.require(confirmSourceRequestFieldBaseBranch)
+}
+
+func (c *ConfirmSourceRequest) UnmarshalJSON(data []byte) error {
+	type unmarshaler ConfirmSourceRequest
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ConfirmSourceRequest(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ConfirmSourceRequest) MarshalJSON() ([]byte, error) {
+	type embed ConfirmSourceRequest
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ConfirmSourceRequest) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	confirmedSourceFieldID             = big.NewInt(1 << 0)
+	confirmedSourceFieldInstallationID = big.NewInt(1 << 1)
+	confirmedSourceFieldRepository     = big.NewInt(1 << 2)
+	confirmedSourceFieldPathPrefix     = big.NewInt(1 << 3)
+	confirmedSourceFieldBaseBranch     = big.NewInt(1 << 4)
+	confirmedSourceFieldConfirmedBy    = big.NewInt(1 << 5)
+	confirmedSourceFieldConfirmedAt    = big.NewInt(1 << 6)
+)
+
+type ConfirmedSource struct {
+	ID int `json:"id" url:"id"`
+	// The LevelFour GitHub App installation that reaches the repository
+	InstallationID int `json:"installation_id" url:"installation_id"`
+	// owner/name
+	Repository string `json:"repository" url:"repository"`
+	// The directory whose manifests deploy to the cluster, ending in /; ” is all
+	PathPrefix string `json:"path_prefix" url:"path_prefix"`
+	// The branch pull requests target; null for the repository's default
+	BaseBranch *string `json:"base_branch,omitempty" url:"base_branch,omitempty"`
+	// The email of the person who confirmed it
+	ConfirmedBy string    `json:"confirmed_by" url:"confirmed_by"`
+	ConfirmedAt time.Time `json:"confirmed_at" url:"confirmed_at"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ConfirmedSource) GetID() int {
+	if c == nil {
+		return 0
+	}
+	return c.ID
+}
+
+func (c *ConfirmedSource) GetInstallationID() int {
+	if c == nil {
+		return 0
+	}
+	return c.InstallationID
+}
+
+func (c *ConfirmedSource) GetRepository() string {
+	if c == nil {
+		return ""
+	}
+	return c.Repository
+}
+
+func (c *ConfirmedSource) GetPathPrefix() string {
+	if c == nil {
+		return ""
+	}
+	return c.PathPrefix
+}
+
+func (c *ConfirmedSource) GetBaseBranch() *string {
+	if c == nil {
+		return nil
+	}
+	return c.BaseBranch
+}
+
+func (c *ConfirmedSource) GetConfirmedBy() string {
+	if c == nil {
+		return ""
+	}
+	return c.ConfirmedBy
+}
+
+func (c *ConfirmedSource) GetConfirmedAt() time.Time {
+	if c == nil {
+		return time.Time{}
+	}
+	return c.ConfirmedAt
+}
+
+func (c *ConfirmedSource) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ConfirmedSource) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConfirmedSource) SetID(id int) {
+	c.ID = id
+	c.require(confirmedSourceFieldID)
+}
+
+// SetInstallationID sets the InstallationID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConfirmedSource) SetInstallationID(installationID int) {
+	c.InstallationID = installationID
+	c.require(confirmedSourceFieldInstallationID)
+}
+
+// SetRepository sets the Repository field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConfirmedSource) SetRepository(repository string) {
+	c.Repository = repository
+	c.require(confirmedSourceFieldRepository)
+}
+
+// SetPathPrefix sets the PathPrefix field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConfirmedSource) SetPathPrefix(pathPrefix string) {
+	c.PathPrefix = pathPrefix
+	c.require(confirmedSourceFieldPathPrefix)
+}
+
+// SetBaseBranch sets the BaseBranch field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConfirmedSource) SetBaseBranch(baseBranch *string) {
+	c.BaseBranch = baseBranch
+	c.require(confirmedSourceFieldBaseBranch)
+}
+
+// SetConfirmedBy sets the ConfirmedBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConfirmedSource) SetConfirmedBy(confirmedBy string) {
+	c.ConfirmedBy = confirmedBy
+	c.require(confirmedSourceFieldConfirmedBy)
+}
+
+// SetConfirmedAt sets the ConfirmedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConfirmedSource) SetConfirmedAt(confirmedAt time.Time) {
+	c.ConfirmedAt = confirmedAt
+	c.require(confirmedSourceFieldConfirmedAt)
+}
+
+func (c *ConfirmedSource) UnmarshalJSON(data []byte) error {
+	type embed ConfirmedSource
+	var unmarshaler = struct {
+		embed
+		ConfirmedAt *internal.DateTime `json:"confirmed_at"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ConfirmedSource(unmarshaler.embed)
+	c.ConfirmedAt = unmarshaler.ConfirmedAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ConfirmedSource) MarshalJSON() ([]byte, error) {
+	type embed ConfirmedSource
+	var marshaler = struct {
+		embed
+		ConfirmedAt *internal.DateTime `json:"confirmed_at"`
+	}{
+		embed:       embed(*c),
+		ConfirmedAt: internal.NewDateTime(c.ConfirmedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ConfirmedSource) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	confirmedSourceResponseFieldSuccess   = big.NewInt(1 << 0)
+	confirmedSourceResponseFieldData      = big.NewInt(1 << 1)
+	confirmedSourceResponseFieldTimestamp = big.NewInt(1 << 2)
+)
+
+type ConfirmedSourceResponse struct {
+	Success   *bool            `json:"success,omitempty" url:"success,omitempty"`
+	Data      *ConfirmedSource `json:"data" url:"data"`
+	Timestamp string           `json:"timestamp" url:"timestamp"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ConfirmedSourceResponse) GetSuccess() *bool {
+	if c == nil {
+		return nil
+	}
+	return c.Success
+}
+
+func (c *ConfirmedSourceResponse) GetData() *ConfirmedSource {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ConfirmedSourceResponse) GetTimestamp() string {
+	if c == nil {
+		return ""
+	}
+	return c.Timestamp
+}
+
+func (c *ConfirmedSourceResponse) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ConfirmedSourceResponse) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetSuccess sets the Success field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConfirmedSourceResponse) SetSuccess(success *bool) {
+	c.Success = success
+	c.require(confirmedSourceResponseFieldSuccess)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConfirmedSourceResponse) SetData(data *ConfirmedSource) {
+	c.Data = data
+	c.require(confirmedSourceResponseFieldData)
+}
+
+// SetTimestamp sets the Timestamp field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConfirmedSourceResponse) SetTimestamp(timestamp string) {
+	c.Timestamp = timestamp
+	c.require(confirmedSourceResponseFieldTimestamp)
+}
+
+func (c *ConfirmedSourceResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler ConfirmedSourceResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ConfirmedSourceResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ConfirmedSourceResponse) MarshalJSON() ([]byte, error) {
+	type embed ConfirmedSourceResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ConfirmedSourceResponse) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	confirmedSourcesResponseFieldSuccess   = big.NewInt(1 << 0)
+	confirmedSourcesResponseFieldData      = big.NewInt(1 << 1)
+	confirmedSourcesResponseFieldTimestamp = big.NewInt(1 << 2)
+)
+
+type ConfirmedSourcesResponse struct {
+	Success   *bool              `json:"success,omitempty" url:"success,omitempty"`
+	Data      []*ConfirmedSource `json:"data" url:"data"`
+	Timestamp string             `json:"timestamp" url:"timestamp"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ConfirmedSourcesResponse) GetSuccess() *bool {
+	if c == nil {
+		return nil
+	}
+	return c.Success
+}
+
+func (c *ConfirmedSourcesResponse) GetData() []*ConfirmedSource {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ConfirmedSourcesResponse) GetTimestamp() string {
+	if c == nil {
+		return ""
+	}
+	return c.Timestamp
+}
+
+func (c *ConfirmedSourcesResponse) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ConfirmedSourcesResponse) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetSuccess sets the Success field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConfirmedSourcesResponse) SetSuccess(success *bool) {
+	c.Success = success
+	c.require(confirmedSourcesResponseFieldSuccess)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConfirmedSourcesResponse) SetData(data []*ConfirmedSource) {
+	c.Data = data
+	c.require(confirmedSourcesResponseFieldData)
+}
+
+// SetTimestamp sets the Timestamp field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConfirmedSourcesResponse) SetTimestamp(timestamp string) {
+	c.Timestamp = timestamp
+	c.require(confirmedSourcesResponseFieldTimestamp)
+}
+
+func (c *ConfirmedSourcesResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler ConfirmedSourcesResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ConfirmedSourcesResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ConfirmedSourcesResponse) MarshalJSON() ([]byte, error) {
+	type embed ConfirmedSourcesResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ConfirmedSourcesResponse) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
 type Conflict = *ErrorResponse
 
 var (
@@ -18976,6 +24591,7 @@ var (
 	consolidationBlockerFieldNodeKeptReason             = big.NewInt(1 << 25)
 	consolidationBlockerFieldNodeNotKnownReason         = big.NewInt(1 << 26)
 	consolidationBlockerFieldHasPublishedRecommendation = big.NewInt(1 << 27)
+	consolidationBlockerFieldPdbPolicy                  = big.NewInt(1 << 28)
 )
 
 type ConsolidationBlocker struct {
@@ -19028,6 +24644,8 @@ type ConsolidationBlocker struct {
 	NodeNotKnownReason *ConsolidationBlockerNodeNotKnownReason `json:"node_not_known_reason,omitempty" url:"node_not_known_reason,omitempty"`
 	// Whether a pod now on its node belongs to a workload with a recommendation published and not yet saved (available, awaiting approval or rolling out). Freeing such a node is already counted in that saving
 	HasPublishedRecommendation *bool `json:"has_published_recommendation,omitempty" url:"has_published_recommendation,omitempty"`
+	// What LevelFour did, or would do, to the PDB behind a pdb reason, so the node drawer can say what turning its namespace's PDB write on would do. Null when no PDB keeps the pod, or when its PDB fails the rule (a volume claim, a second PDB, not a Deployment, kube-system) and LevelFour never wrote it
+	PdbPolicy *BlockerPdbPolicy `json:"pdb_policy,omitempty" url:"pdb_policy,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -19230,6 +24848,13 @@ func (c *ConsolidationBlocker) GetHasPublishedRecommendation() *bool {
 		return nil
 	}
 	return c.HasPublishedRecommendation
+}
+
+func (c *ConsolidationBlocker) GetPdbPolicy() *BlockerPdbPolicy {
+	if c == nil {
+		return nil
+	}
+	return c.PdbPolicy
 }
 
 func (c *ConsolidationBlocker) GetExtraProperties() map[string]interface{} {
@@ -19440,6 +25065,13 @@ func (c *ConsolidationBlocker) SetNodeNotKnownReason(nodeNotKnownReason *Consoli
 func (c *ConsolidationBlocker) SetHasPublishedRecommendation(hasPublishedRecommendation *bool) {
 	c.HasPublishedRecommendation = hasPublishedRecommendation
 	c.require(consolidationBlockerFieldHasPublishedRecommendation)
+}
+
+// SetPdbPolicy sets the PdbPolicy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationBlocker) SetPdbPolicy(pdbPolicy *BlockerPdbPolicy) {
+	c.PdbPolicy = pdbPolicy
+	c.require(consolidationBlockerFieldPdbPolicy)
 }
 
 func (c *ConsolidationBlocker) UnmarshalJSON(data []byte) error {
@@ -25626,6 +31258,366 @@ func (c *CreateAPIKeyResponse) String() string {
 }
 
 var (
+	createAutomationRequestFieldName           = big.NewInt(1 << 0)
+	createAutomationRequestFieldPresetID       = big.NewInt(1 << 1)
+	createAutomationRequestFieldAccountID      = big.NewInt(1 << 2)
+	createAutomationRequestFieldEnvironments   = big.NewInt(1 << 3)
+	createAutomationRequestFieldRegions        = big.NewInt(1 << 4)
+	createAutomationRequestFieldResourceTypes  = big.NewInt(1 << 5)
+	createAutomationRequestFieldRepositories   = big.NewInt(1 << 6)
+	createAutomationRequestFieldRules          = big.NewInt(1 << 7)
+	createAutomationRequestFieldResourceNames  = big.NewInt(1 << 8)
+	createAutomationRequestFieldSchedule       = big.NewInt(1 << 9)
+	createAutomationRequestFieldActions        = big.NewInt(1 << 10)
+	createAutomationRequestFieldMethods        = big.NewInt(1 << 11)
+	createAutomationRequestFieldGuardrails     = big.NewInt(1 << 12)
+	createAutomationRequestFieldActionSettings = big.NewInt(1 << 13)
+)
+
+type CreateAutomationRequest struct {
+	// Unique in the organization, in any case.
+	Name      string                          `json:"name" url:"name"`
+	PresetID  CreateAutomationRequestPresetID `json:"preset_id" url:"preset_id"`
+	AccountID string                          `json:"account_id" url:"account_id"`
+	// Empty: every environment.
+	Environments []string `json:"environments,omitempty" url:"environments,omitempty"`
+	// Empty: every region.
+	Regions []string `json:"regions,omitempty" url:"regions,omitempty"`
+	// Empty: the template's own.
+	ResourceTypes []string `json:"resource_types,omitempty" url:"resource_types,omitempty"`
+	// Where pull requests open: required with the pull_request method, refused without it.
+	Repositories []*AutomationRepository `json:"repositories,omitempty" url:"repositories,omitempty"`
+	// Null: the template's default rules. Groups nest at most 4 levels deep, counting the top one, with at most 50 items in each.
+	Rules *RuleGroupInput `json:"rules,omitempty" url:"rules,omitempty"`
+	// The resources it may act on, by name, at most 1000; null is every one the rules match.
+	ResourceNames []string            `json:"resource_names,omitempty" url:"resource_names,omitempty"`
+	Schedule      *AutomationSchedule `json:"schedule,omitempty" url:"schedule,omitempty"`
+	// Empty: the template's own.
+	Actions    []string                             `json:"actions,omitempty" url:"actions,omitempty"`
+	Methods    []CreateAutomationRequestMethodsItem `json:"methods" url:"methods"`
+	Guardrails *AutomationGuardrails                `json:"guardrails,omitempty" url:"guardrails,omitempty"`
+	// Action parameters by name; one left out takes its default.
+	ActionSettings map[string]int `json:"action_settings,omitempty" url:"action_settings,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CreateAutomationRequest) GetName() string {
+	if c == nil {
+		return ""
+	}
+	return c.Name
+}
+
+func (c *CreateAutomationRequest) GetPresetID() CreateAutomationRequestPresetID {
+	if c == nil {
+		return ""
+	}
+	return c.PresetID
+}
+
+func (c *CreateAutomationRequest) GetAccountID() string {
+	if c == nil {
+		return ""
+	}
+	return c.AccountID
+}
+
+func (c *CreateAutomationRequest) GetEnvironments() []string {
+	if c == nil {
+		return nil
+	}
+	return c.Environments
+}
+
+func (c *CreateAutomationRequest) GetRegions() []string {
+	if c == nil {
+		return nil
+	}
+	return c.Regions
+}
+
+func (c *CreateAutomationRequest) GetResourceTypes() []string {
+	if c == nil {
+		return nil
+	}
+	return c.ResourceTypes
+}
+
+func (c *CreateAutomationRequest) GetRepositories() []*AutomationRepository {
+	if c == nil {
+		return nil
+	}
+	return c.Repositories
+}
+
+func (c *CreateAutomationRequest) GetRules() *RuleGroupInput {
+	if c == nil {
+		return nil
+	}
+	return c.Rules
+}
+
+func (c *CreateAutomationRequest) GetResourceNames() []string {
+	if c == nil {
+		return nil
+	}
+	return c.ResourceNames
+}
+
+func (c *CreateAutomationRequest) GetSchedule() *AutomationSchedule {
+	if c == nil {
+		return nil
+	}
+	return c.Schedule
+}
+
+func (c *CreateAutomationRequest) GetActions() []string {
+	if c == nil {
+		return nil
+	}
+	return c.Actions
+}
+
+func (c *CreateAutomationRequest) GetMethods() []CreateAutomationRequestMethodsItem {
+	if c == nil {
+		return nil
+	}
+	return c.Methods
+}
+
+func (c *CreateAutomationRequest) GetGuardrails() *AutomationGuardrails {
+	if c == nil {
+		return nil
+	}
+	return c.Guardrails
+}
+
+func (c *CreateAutomationRequest) GetActionSettings() map[string]int {
+	if c == nil {
+		return nil
+	}
+	return c.ActionSettings
+}
+
+func (c *CreateAutomationRequest) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CreateAutomationRequest) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateAutomationRequest) SetName(name string) {
+	c.Name = name
+	c.require(createAutomationRequestFieldName)
+}
+
+// SetPresetID sets the PresetID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateAutomationRequest) SetPresetID(presetID CreateAutomationRequestPresetID) {
+	c.PresetID = presetID
+	c.require(createAutomationRequestFieldPresetID)
+}
+
+// SetAccountID sets the AccountID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateAutomationRequest) SetAccountID(accountID string) {
+	c.AccountID = accountID
+	c.require(createAutomationRequestFieldAccountID)
+}
+
+// SetEnvironments sets the Environments field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateAutomationRequest) SetEnvironments(environments []string) {
+	c.Environments = environments
+	c.require(createAutomationRequestFieldEnvironments)
+}
+
+// SetRegions sets the Regions field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateAutomationRequest) SetRegions(regions []string) {
+	c.Regions = regions
+	c.require(createAutomationRequestFieldRegions)
+}
+
+// SetResourceTypes sets the ResourceTypes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateAutomationRequest) SetResourceTypes(resourceTypes []string) {
+	c.ResourceTypes = resourceTypes
+	c.require(createAutomationRequestFieldResourceTypes)
+}
+
+// SetRepositories sets the Repositories field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateAutomationRequest) SetRepositories(repositories []*AutomationRepository) {
+	c.Repositories = repositories
+	c.require(createAutomationRequestFieldRepositories)
+}
+
+// SetRules sets the Rules field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateAutomationRequest) SetRules(rules *RuleGroupInput) {
+	c.Rules = rules
+	c.require(createAutomationRequestFieldRules)
+}
+
+// SetResourceNames sets the ResourceNames field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateAutomationRequest) SetResourceNames(resourceNames []string) {
+	c.ResourceNames = resourceNames
+	c.require(createAutomationRequestFieldResourceNames)
+}
+
+// SetSchedule sets the Schedule field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateAutomationRequest) SetSchedule(schedule *AutomationSchedule) {
+	c.Schedule = schedule
+	c.require(createAutomationRequestFieldSchedule)
+}
+
+// SetActions sets the Actions field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateAutomationRequest) SetActions(actions []string) {
+	c.Actions = actions
+	c.require(createAutomationRequestFieldActions)
+}
+
+// SetMethods sets the Methods field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateAutomationRequest) SetMethods(methods []CreateAutomationRequestMethodsItem) {
+	c.Methods = methods
+	c.require(createAutomationRequestFieldMethods)
+}
+
+// SetGuardrails sets the Guardrails field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateAutomationRequest) SetGuardrails(guardrails *AutomationGuardrails) {
+	c.Guardrails = guardrails
+	c.require(createAutomationRequestFieldGuardrails)
+}
+
+// SetActionSettings sets the ActionSettings field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CreateAutomationRequest) SetActionSettings(actionSettings map[string]int) {
+	c.ActionSettings = actionSettings
+	c.require(createAutomationRequestFieldActionSettings)
+}
+
+func (c *CreateAutomationRequest) UnmarshalJSON(data []byte) error {
+	type unmarshaler CreateAutomationRequest
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CreateAutomationRequest(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CreateAutomationRequest) MarshalJSON() ([]byte, error) {
+	type embed CreateAutomationRequest
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CreateAutomationRequest) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+type CreateAutomationRequestMethodsItem string
+
+const (
+	CreateAutomationRequestMethodsItemDirect      CreateAutomationRequestMethodsItem = "direct"
+	CreateAutomationRequestMethodsItemPullRequest CreateAutomationRequestMethodsItem = "pull_request"
+)
+
+func NewCreateAutomationRequestMethodsItemFromString(s string) (CreateAutomationRequestMethodsItem, error) {
+	switch s {
+	case "direct":
+		return CreateAutomationRequestMethodsItemDirect, nil
+	case "pull_request":
+		return CreateAutomationRequestMethodsItemPullRequest, nil
+	}
+	var t CreateAutomationRequestMethodsItem
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c CreateAutomationRequestMethodsItem) Ptr() *CreateAutomationRequestMethodsItem {
+	return &c
+}
+
+type CreateAutomationRequestPresetID string
+
+const (
+	CreateAutomationRequestPresetIDEbs                       CreateAutomationRequestPresetID = "ebs"
+	CreateAutomationRequestPresetIDEipRelease                CreateAutomationRequestPresetID = "eip_release"
+	CreateAutomationRequestPresetIDEbsUnattachedVolumes      CreateAutomationRequestPresetID = "ebs_unattached_volumes"
+	CreateAutomationRequestPresetIDEbsOldSnapshots           CreateAutomationRequestPresetID = "ebs_old_snapshots"
+	CreateAutomationRequestPresetIDUnusedAmis                CreateAutomationRequestPresetID = "unused_amis"
+	CreateAutomationRequestPresetIDEcrImageLifecycle         CreateAutomationRequestPresetID = "ecr_image_lifecycle"
+	CreateAutomationRequestPresetIDEbsFastSnapshotRestoreOff CreateAutomationRequestPresetID = "ebs_fast_snapshot_restore_off"
+)
+
+func NewCreateAutomationRequestPresetIDFromString(s string) (CreateAutomationRequestPresetID, error) {
+	switch s {
+	case "ebs":
+		return CreateAutomationRequestPresetIDEbs, nil
+	case "eip_release":
+		return CreateAutomationRequestPresetIDEipRelease, nil
+	case "ebs_unattached_volumes":
+		return CreateAutomationRequestPresetIDEbsUnattachedVolumes, nil
+	case "ebs_old_snapshots":
+		return CreateAutomationRequestPresetIDEbsOldSnapshots, nil
+	case "unused_amis":
+		return CreateAutomationRequestPresetIDUnusedAmis, nil
+	case "ecr_image_lifecycle":
+		return CreateAutomationRequestPresetIDEcrImageLifecycle, nil
+	case "ebs_fast_snapshot_restore_off":
+		return CreateAutomationRequestPresetIDEbsFastSnapshotRestoreOff, nil
+	}
+	var t CreateAutomationRequestPresetID
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c CreateAutomationRequestPresetID) Ptr() *CreateAutomationRequestPresetID {
+	return &c
+}
+
+var (
 	createClusterRequestFieldName = big.NewInt(1 << 0)
 )
 
@@ -26932,6 +32924,1855 @@ func (c *CurrentResources) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	customAutomationFieldAutomationID       = big.NewInt(1 << 0)
+	customAutomationFieldName               = big.NewInt(1 << 1)
+	customAutomationFieldPresetID           = big.NewInt(1 << 2)
+	customAutomationFieldStatus             = big.NewInt(1 << 3)
+	customAutomationFieldAccountID          = big.NewInt(1 << 4)
+	customAutomationFieldAccountName        = big.NewInt(1 << 5)
+	customAutomationFieldRoleName           = big.NewInt(1 << 6)
+	customAutomationFieldEnvironments       = big.NewInt(1 << 7)
+	customAutomationFieldRegions            = big.NewInt(1 << 8)
+	customAutomationFieldResourceTypes      = big.NewInt(1 << 9)
+	customAutomationFieldMethod             = big.NewInt(1 << 10)
+	customAutomationFieldMethods            = big.NewInt(1 << 11)
+	customAutomationFieldRepository         = big.NewInt(1 << 12)
+	customAutomationFieldRepositories       = big.NewInt(1 << 13)
+	customAutomationFieldSchedule           = big.NewInt(1 << 14)
+	customAutomationFieldSavedThisMonth     = big.NewInt(1 << 15)
+	customAutomationFieldProjectedYear      = big.NewInt(1 << 16)
+	customAutomationFieldResourcesInScope   = big.NewInt(1 << 17)
+	customAutomationFieldSkippedByTag       = big.NewInt(1 << 18)
+	customAutomationFieldKeptOnByCommitment = big.NewInt(1 << 19)
+	customAutomationFieldChangesThisWeek    = big.NewInt(1 << 20)
+	customAutomationFieldFailedThisWeek     = big.NewInt(1 << 21)
+	customAutomationFieldUndoneThisWeek     = big.NewInt(1 << 22)
+	customAutomationFieldLastRun            = big.NewInt(1 << 23)
+	customAutomationFieldNextRunAt          = big.NewInt(1 << 24)
+	customAutomationFieldAccessCheckedAt    = big.NewInt(1 << 25)
+	customAutomationFieldMissingPermissions = big.NewInt(1 << 26)
+	customAutomationFieldPendingChanges     = big.NewInt(1 << 27)
+	customAutomationFieldActions            = big.NewInt(1 << 28)
+	customAutomationFieldPermissions        = big.NewInt(1 << 29)
+	customAutomationFieldRules              = big.NewInt(1 << 30)
+	customAutomationFieldResourceNames      = big.NewInt(1 << 31)
+	customAutomationFieldGuardrails         = big.NewInt(1 << 32)
+	customAutomationFieldActionSettings     = big.NewInt(1 << 33)
+	customAutomationFieldResources          = big.NewInt(1 << 34)
+	customAutomationFieldActivity           = big.NewInt(1 << 35)
+	customAutomationFieldDryRun             = big.NewInt(1 << 36)
+	customAutomationFieldVersion            = big.NewInt(1 << 37)
+	customAutomationFieldCreatedBy          = big.NewInt(1 << 38)
+	customAutomationFieldCreatedAt          = big.NewInt(1 << 39)
+	customAutomationFieldUpdatedBy          = big.NewInt(1 << 40)
+	customAutomationFieldUpdatedAt          = big.NewInt(1 << 41)
+)
+
+type CustomAutomation struct {
+	AutomationID  string                   `json:"automation_id" url:"automation_id"`
+	Name          string                   `json:"name" url:"name"`
+	PresetID      CustomAutomationPresetID `json:"preset_id" url:"preset_id"`
+	Status        CustomAutomationStatus   `json:"status" url:"status"`
+	AccountID     string                   `json:"account_id" url:"account_id"`
+	AccountName   string                   `json:"account_name" url:"account_name"`
+	RoleName      string                   `json:"role_name" url:"role_name"`
+	Environments  []string                 `json:"environments" url:"environments"`
+	Regions       []string                 `json:"regions" url:"regions"`
+	ResourceTypes []string                 `json:"resource_types" url:"resource_types"`
+	// The first of methods.
+	Method  CustomAutomationMethod        `json:"method" url:"method"`
+	Methods []CustomAutomationMethodsItem `json:"methods" url:"methods"`
+	// The first repository, while pull_request is one of the methods.
+	Repository   *string                 `json:"repository,omitempty" url:"repository,omitempty"`
+	Repositories []*AutomationRepository `json:"repositories" url:"repositories"`
+	Schedule     *AutomationSchedule     `json:"schedule,omitempty" url:"schedule,omitempty"`
+	// The monthly savings put in place this calendar month (UTC): a monthly rate, the sum of what each change done this month saves a month, from the resource's cost on the bill before the change; null when none of them has a figure.
+	SavedThisMonth *float64 `json:"saved_this_month,omitempty" url:"saved_this_month,omitempty"`
+	// The yearly rate of every change put in place: 12 times the sum of what each done change saves a month; null when none has a figure.
+	ProjectedYear      *float64                    `json:"projected_year,omitempty" url:"projected_year,omitempty"`
+	ResourcesInScope   int                         `json:"resources_in_scope" url:"resources_in_scope"`
+	SkippedByTag       int                         `json:"skipped_by_tag" url:"skipped_by_tag"`
+	KeptOnByCommitment int                         `json:"kept_on_by_commitment" url:"kept_on_by_commitment"`
+	ChangesThisWeek    int                         `json:"changes_this_week" url:"changes_this_week"`
+	FailedThisWeek     int                         `json:"failed_this_week" url:"failed_this_week"`
+	UndoneThisWeek     int                         `json:"undone_this_week" url:"undone_this_week"`
+	LastRun            *AutomationLastRun          `json:"last_run,omitempty" url:"last_run,omitempty"`
+	NextRunAt          *time.Time                  `json:"next_run_at,omitempty" url:"next_run_at,omitempty"`
+	AccessCheckedAt    *time.Time                  `json:"access_checked_at,omitempty" url:"access_checked_at,omitempty"`
+	MissingPermissions []string                    `json:"missing_permissions" url:"missing_permissions"`
+	PendingChanges     int                         `json:"pending_changes" url:"pending_changes"`
+	Actions            []string                    `json:"actions" url:"actions"`
+	Permissions        []string                    `json:"permissions" url:"permissions"`
+	Rules              *RuleGroupOutput            `json:"rules" url:"rules"`
+	ResourceNames      []string                    `json:"resource_names,omitempty" url:"resource_names,omitempty"`
+	Guardrails         *AutomationGuardrails       `json:"guardrails" url:"guardrails"`
+	ActionSettings     map[string]int              `json:"action_settings" url:"action_settings"`
+	Resources          []*CustomAutomationResource `json:"resources" url:"resources"`
+	Activity           []*CustomAutomationEvent    `json:"activity" url:"activity"`
+	DryRun             *AutomationDryRun           `json:"dry_run,omitempty" url:"dry_run,omitempty"`
+	Version            int                         `json:"version" url:"version"`
+	CreatedBy          string                      `json:"created_by" url:"created_by"`
+	CreatedAt          time.Time                   `json:"created_at" url:"created_at"`
+	UpdatedBy          string                      `json:"updated_by" url:"updated_by"`
+	UpdatedAt          time.Time                   `json:"updated_at" url:"updated_at"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CustomAutomation) GetAutomationID() string {
+	if c == nil {
+		return ""
+	}
+	return c.AutomationID
+}
+
+func (c *CustomAutomation) GetName() string {
+	if c == nil {
+		return ""
+	}
+	return c.Name
+}
+
+func (c *CustomAutomation) GetPresetID() CustomAutomationPresetID {
+	if c == nil {
+		return ""
+	}
+	return c.PresetID
+}
+
+func (c *CustomAutomation) GetStatus() CustomAutomationStatus {
+	if c == nil {
+		return ""
+	}
+	return c.Status
+}
+
+func (c *CustomAutomation) GetAccountID() string {
+	if c == nil {
+		return ""
+	}
+	return c.AccountID
+}
+
+func (c *CustomAutomation) GetAccountName() string {
+	if c == nil {
+		return ""
+	}
+	return c.AccountName
+}
+
+func (c *CustomAutomation) GetRoleName() string {
+	if c == nil {
+		return ""
+	}
+	return c.RoleName
+}
+
+func (c *CustomAutomation) GetEnvironments() []string {
+	if c == nil {
+		return nil
+	}
+	return c.Environments
+}
+
+func (c *CustomAutomation) GetRegions() []string {
+	if c == nil {
+		return nil
+	}
+	return c.Regions
+}
+
+func (c *CustomAutomation) GetResourceTypes() []string {
+	if c == nil {
+		return nil
+	}
+	return c.ResourceTypes
+}
+
+func (c *CustomAutomation) GetMethod() CustomAutomationMethod {
+	if c == nil {
+		return ""
+	}
+	return c.Method
+}
+
+func (c *CustomAutomation) GetMethods() []CustomAutomationMethodsItem {
+	if c == nil {
+		return nil
+	}
+	return c.Methods
+}
+
+func (c *CustomAutomation) GetRepository() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Repository
+}
+
+func (c *CustomAutomation) GetRepositories() []*AutomationRepository {
+	if c == nil {
+		return nil
+	}
+	return c.Repositories
+}
+
+func (c *CustomAutomation) GetSchedule() *AutomationSchedule {
+	if c == nil {
+		return nil
+	}
+	return c.Schedule
+}
+
+func (c *CustomAutomation) GetSavedThisMonth() *float64 {
+	if c == nil {
+		return nil
+	}
+	return c.SavedThisMonth
+}
+
+func (c *CustomAutomation) GetProjectedYear() *float64 {
+	if c == nil {
+		return nil
+	}
+	return c.ProjectedYear
+}
+
+func (c *CustomAutomation) GetResourcesInScope() int {
+	if c == nil {
+		return 0
+	}
+	return c.ResourcesInScope
+}
+
+func (c *CustomAutomation) GetSkippedByTag() int {
+	if c == nil {
+		return 0
+	}
+	return c.SkippedByTag
+}
+
+func (c *CustomAutomation) GetKeptOnByCommitment() int {
+	if c == nil {
+		return 0
+	}
+	return c.KeptOnByCommitment
+}
+
+func (c *CustomAutomation) GetChangesThisWeek() int {
+	if c == nil {
+		return 0
+	}
+	return c.ChangesThisWeek
+}
+
+func (c *CustomAutomation) GetFailedThisWeek() int {
+	if c == nil {
+		return 0
+	}
+	return c.FailedThisWeek
+}
+
+func (c *CustomAutomation) GetUndoneThisWeek() int {
+	if c == nil {
+		return 0
+	}
+	return c.UndoneThisWeek
+}
+
+func (c *CustomAutomation) GetLastRun() *AutomationLastRun {
+	if c == nil {
+		return nil
+	}
+	return c.LastRun
+}
+
+func (c *CustomAutomation) GetNextRunAt() *time.Time {
+	if c == nil {
+		return nil
+	}
+	return c.NextRunAt
+}
+
+func (c *CustomAutomation) GetAccessCheckedAt() *time.Time {
+	if c == nil {
+		return nil
+	}
+	return c.AccessCheckedAt
+}
+
+func (c *CustomAutomation) GetMissingPermissions() []string {
+	if c == nil {
+		return nil
+	}
+	return c.MissingPermissions
+}
+
+func (c *CustomAutomation) GetPendingChanges() int {
+	if c == nil {
+		return 0
+	}
+	return c.PendingChanges
+}
+
+func (c *CustomAutomation) GetActions() []string {
+	if c == nil {
+		return nil
+	}
+	return c.Actions
+}
+
+func (c *CustomAutomation) GetPermissions() []string {
+	if c == nil {
+		return nil
+	}
+	return c.Permissions
+}
+
+func (c *CustomAutomation) GetRules() *RuleGroupOutput {
+	if c == nil {
+		return nil
+	}
+	return c.Rules
+}
+
+func (c *CustomAutomation) GetResourceNames() []string {
+	if c == nil {
+		return nil
+	}
+	return c.ResourceNames
+}
+
+func (c *CustomAutomation) GetGuardrails() *AutomationGuardrails {
+	if c == nil {
+		return nil
+	}
+	return c.Guardrails
+}
+
+func (c *CustomAutomation) GetActionSettings() map[string]int {
+	if c == nil {
+		return nil
+	}
+	return c.ActionSettings
+}
+
+func (c *CustomAutomation) GetResources() []*CustomAutomationResource {
+	if c == nil {
+		return nil
+	}
+	return c.Resources
+}
+
+func (c *CustomAutomation) GetActivity() []*CustomAutomationEvent {
+	if c == nil {
+		return nil
+	}
+	return c.Activity
+}
+
+func (c *CustomAutomation) GetDryRun() *AutomationDryRun {
+	if c == nil {
+		return nil
+	}
+	return c.DryRun
+}
+
+func (c *CustomAutomation) GetVersion() int {
+	if c == nil {
+		return 0
+	}
+	return c.Version
+}
+
+func (c *CustomAutomation) GetCreatedBy() string {
+	if c == nil {
+		return ""
+	}
+	return c.CreatedBy
+}
+
+func (c *CustomAutomation) GetCreatedAt() time.Time {
+	if c == nil {
+		return time.Time{}
+	}
+	return c.CreatedAt
+}
+
+func (c *CustomAutomation) GetUpdatedBy() string {
+	if c == nil {
+		return ""
+	}
+	return c.UpdatedBy
+}
+
+func (c *CustomAutomation) GetUpdatedAt() time.Time {
+	if c == nil {
+		return time.Time{}
+	}
+	return c.UpdatedAt
+}
+
+func (c *CustomAutomation) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CustomAutomation) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetAutomationID sets the AutomationID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetAutomationID(automationID string) {
+	c.AutomationID = automationID
+	c.require(customAutomationFieldAutomationID)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetName(name string) {
+	c.Name = name
+	c.require(customAutomationFieldName)
+}
+
+// SetPresetID sets the PresetID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetPresetID(presetID CustomAutomationPresetID) {
+	c.PresetID = presetID
+	c.require(customAutomationFieldPresetID)
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetStatus(status CustomAutomationStatus) {
+	c.Status = status
+	c.require(customAutomationFieldStatus)
+}
+
+// SetAccountID sets the AccountID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetAccountID(accountID string) {
+	c.AccountID = accountID
+	c.require(customAutomationFieldAccountID)
+}
+
+// SetAccountName sets the AccountName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetAccountName(accountName string) {
+	c.AccountName = accountName
+	c.require(customAutomationFieldAccountName)
+}
+
+// SetRoleName sets the RoleName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetRoleName(roleName string) {
+	c.RoleName = roleName
+	c.require(customAutomationFieldRoleName)
+}
+
+// SetEnvironments sets the Environments field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetEnvironments(environments []string) {
+	c.Environments = environments
+	c.require(customAutomationFieldEnvironments)
+}
+
+// SetRegions sets the Regions field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetRegions(regions []string) {
+	c.Regions = regions
+	c.require(customAutomationFieldRegions)
+}
+
+// SetResourceTypes sets the ResourceTypes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetResourceTypes(resourceTypes []string) {
+	c.ResourceTypes = resourceTypes
+	c.require(customAutomationFieldResourceTypes)
+}
+
+// SetMethod sets the Method field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetMethod(method CustomAutomationMethod) {
+	c.Method = method
+	c.require(customAutomationFieldMethod)
+}
+
+// SetMethods sets the Methods field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetMethods(methods []CustomAutomationMethodsItem) {
+	c.Methods = methods
+	c.require(customAutomationFieldMethods)
+}
+
+// SetRepository sets the Repository field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetRepository(repository *string) {
+	c.Repository = repository
+	c.require(customAutomationFieldRepository)
+}
+
+// SetRepositories sets the Repositories field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetRepositories(repositories []*AutomationRepository) {
+	c.Repositories = repositories
+	c.require(customAutomationFieldRepositories)
+}
+
+// SetSchedule sets the Schedule field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetSchedule(schedule *AutomationSchedule) {
+	c.Schedule = schedule
+	c.require(customAutomationFieldSchedule)
+}
+
+// SetSavedThisMonth sets the SavedThisMonth field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetSavedThisMonth(savedThisMonth *float64) {
+	c.SavedThisMonth = savedThisMonth
+	c.require(customAutomationFieldSavedThisMonth)
+}
+
+// SetProjectedYear sets the ProjectedYear field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetProjectedYear(projectedYear *float64) {
+	c.ProjectedYear = projectedYear
+	c.require(customAutomationFieldProjectedYear)
+}
+
+// SetResourcesInScope sets the ResourcesInScope field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetResourcesInScope(resourcesInScope int) {
+	c.ResourcesInScope = resourcesInScope
+	c.require(customAutomationFieldResourcesInScope)
+}
+
+// SetSkippedByTag sets the SkippedByTag field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetSkippedByTag(skippedByTag int) {
+	c.SkippedByTag = skippedByTag
+	c.require(customAutomationFieldSkippedByTag)
+}
+
+// SetKeptOnByCommitment sets the KeptOnByCommitment field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetKeptOnByCommitment(keptOnByCommitment int) {
+	c.KeptOnByCommitment = keptOnByCommitment
+	c.require(customAutomationFieldKeptOnByCommitment)
+}
+
+// SetChangesThisWeek sets the ChangesThisWeek field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetChangesThisWeek(changesThisWeek int) {
+	c.ChangesThisWeek = changesThisWeek
+	c.require(customAutomationFieldChangesThisWeek)
+}
+
+// SetFailedThisWeek sets the FailedThisWeek field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetFailedThisWeek(failedThisWeek int) {
+	c.FailedThisWeek = failedThisWeek
+	c.require(customAutomationFieldFailedThisWeek)
+}
+
+// SetUndoneThisWeek sets the UndoneThisWeek field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetUndoneThisWeek(undoneThisWeek int) {
+	c.UndoneThisWeek = undoneThisWeek
+	c.require(customAutomationFieldUndoneThisWeek)
+}
+
+// SetLastRun sets the LastRun field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetLastRun(lastRun *AutomationLastRun) {
+	c.LastRun = lastRun
+	c.require(customAutomationFieldLastRun)
+}
+
+// SetNextRunAt sets the NextRunAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetNextRunAt(nextRunAt *time.Time) {
+	c.NextRunAt = nextRunAt
+	c.require(customAutomationFieldNextRunAt)
+}
+
+// SetAccessCheckedAt sets the AccessCheckedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetAccessCheckedAt(accessCheckedAt *time.Time) {
+	c.AccessCheckedAt = accessCheckedAt
+	c.require(customAutomationFieldAccessCheckedAt)
+}
+
+// SetMissingPermissions sets the MissingPermissions field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetMissingPermissions(missingPermissions []string) {
+	c.MissingPermissions = missingPermissions
+	c.require(customAutomationFieldMissingPermissions)
+}
+
+// SetPendingChanges sets the PendingChanges field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetPendingChanges(pendingChanges int) {
+	c.PendingChanges = pendingChanges
+	c.require(customAutomationFieldPendingChanges)
+}
+
+// SetActions sets the Actions field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetActions(actions []string) {
+	c.Actions = actions
+	c.require(customAutomationFieldActions)
+}
+
+// SetPermissions sets the Permissions field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetPermissions(permissions []string) {
+	c.Permissions = permissions
+	c.require(customAutomationFieldPermissions)
+}
+
+// SetRules sets the Rules field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetRules(rules *RuleGroupOutput) {
+	c.Rules = rules
+	c.require(customAutomationFieldRules)
+}
+
+// SetResourceNames sets the ResourceNames field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetResourceNames(resourceNames []string) {
+	c.ResourceNames = resourceNames
+	c.require(customAutomationFieldResourceNames)
+}
+
+// SetGuardrails sets the Guardrails field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetGuardrails(guardrails *AutomationGuardrails) {
+	c.Guardrails = guardrails
+	c.require(customAutomationFieldGuardrails)
+}
+
+// SetActionSettings sets the ActionSettings field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetActionSettings(actionSettings map[string]int) {
+	c.ActionSettings = actionSettings
+	c.require(customAutomationFieldActionSettings)
+}
+
+// SetResources sets the Resources field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetResources(resources []*CustomAutomationResource) {
+	c.Resources = resources
+	c.require(customAutomationFieldResources)
+}
+
+// SetActivity sets the Activity field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetActivity(activity []*CustomAutomationEvent) {
+	c.Activity = activity
+	c.require(customAutomationFieldActivity)
+}
+
+// SetDryRun sets the DryRun field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetDryRun(dryRun *AutomationDryRun) {
+	c.DryRun = dryRun
+	c.require(customAutomationFieldDryRun)
+}
+
+// SetVersion sets the Version field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetVersion(version int) {
+	c.Version = version
+	c.require(customAutomationFieldVersion)
+}
+
+// SetCreatedBy sets the CreatedBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetCreatedBy(createdBy string) {
+	c.CreatedBy = createdBy
+	c.require(customAutomationFieldCreatedBy)
+}
+
+// SetCreatedAt sets the CreatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetCreatedAt(createdAt time.Time) {
+	c.CreatedAt = createdAt
+	c.require(customAutomationFieldCreatedAt)
+}
+
+// SetUpdatedBy sets the UpdatedBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetUpdatedBy(updatedBy string) {
+	c.UpdatedBy = updatedBy
+	c.require(customAutomationFieldUpdatedBy)
+}
+
+// SetUpdatedAt sets the UpdatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomation) SetUpdatedAt(updatedAt time.Time) {
+	c.UpdatedAt = updatedAt
+	c.require(customAutomationFieldUpdatedAt)
+}
+
+func (c *CustomAutomation) UnmarshalJSON(data []byte) error {
+	type embed CustomAutomation
+	var unmarshaler = struct {
+		embed
+		NextRunAt       *internal.DateTime `json:"next_run_at,omitempty"`
+		AccessCheckedAt *internal.DateTime `json:"access_checked_at,omitempty"`
+		CreatedAt       *internal.DateTime `json:"created_at"`
+		UpdatedAt       *internal.DateTime `json:"updated_at"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = CustomAutomation(unmarshaler.embed)
+	c.NextRunAt = unmarshaler.NextRunAt.TimePtr()
+	c.AccessCheckedAt = unmarshaler.AccessCheckedAt.TimePtr()
+	c.CreatedAt = unmarshaler.CreatedAt.Time()
+	c.UpdatedAt = unmarshaler.UpdatedAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CustomAutomation) MarshalJSON() ([]byte, error) {
+	type embed CustomAutomation
+	var marshaler = struct {
+		embed
+		NextRunAt       *internal.DateTime `json:"next_run_at,omitempty"`
+		AccessCheckedAt *internal.DateTime `json:"access_checked_at,omitempty"`
+		CreatedAt       *internal.DateTime `json:"created_at"`
+		UpdatedAt       *internal.DateTime `json:"updated_at"`
+	}{
+		embed:           embed(*c),
+		NextRunAt:       internal.NewOptionalDateTime(c.NextRunAt),
+		AccessCheckedAt: internal.NewOptionalDateTime(c.AccessCheckedAt),
+		CreatedAt:       internal.NewDateTime(c.CreatedAt),
+		UpdatedAt:       internal.NewDateTime(c.UpdatedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CustomAutomation) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	customAutomationActionFieldActionID       = big.NewInt(1 << 0)
+	customAutomationActionFieldResourceID     = big.NewInt(1 << 1)
+	customAutomationActionFieldResourceName   = big.NewInt(1 << 2)
+	customAutomationActionFieldService        = big.NewInt(1 << 3)
+	customAutomationActionFieldAccountID      = big.NewInt(1 << 4)
+	customAutomationActionFieldAccountName    = big.NewInt(1 << 5)
+	customAutomationActionFieldMonthlySavings = big.NewInt(1 << 6)
+	customAutomationActionFieldState          = big.NewInt(1 << 7)
+	customAutomationActionFieldSince          = big.NewInt(1 << 8)
+	customAutomationActionFieldReason         = big.NewInt(1 << 9)
+	customAutomationActionFieldApprovedBy     = big.NewInt(1 << 10)
+)
+
+type CustomAutomationAction struct {
+	ActionID       string                      `json:"action_id" url:"action_id"`
+	ResourceID     string                      `json:"resource_id" url:"resource_id"`
+	ResourceName   string                      `json:"resource_name" url:"resource_name"`
+	Service        string                      `json:"service" url:"service"`
+	AccountID      string                      `json:"account_id" url:"account_id"`
+	AccountName    *string                     `json:"account_name,omitempty" url:"account_name,omitempty"`
+	MonthlySavings *float64                    `json:"monthly_savings,omitempty" url:"monthly_savings,omitempty"`
+	State          CustomAutomationActionState `json:"state" url:"state"`
+	Since          time.Time                   `json:"since" url:"since"`
+	Reason         *string                     `json:"reason,omitempty" url:"reason,omitempty"`
+	ApprovedBy     *string                     `json:"approved_by,omitempty" url:"approved_by,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CustomAutomationAction) GetActionID() string {
+	if c == nil {
+		return ""
+	}
+	return c.ActionID
+}
+
+func (c *CustomAutomationAction) GetResourceID() string {
+	if c == nil {
+		return ""
+	}
+	return c.ResourceID
+}
+
+func (c *CustomAutomationAction) GetResourceName() string {
+	if c == nil {
+		return ""
+	}
+	return c.ResourceName
+}
+
+func (c *CustomAutomationAction) GetService() string {
+	if c == nil {
+		return ""
+	}
+	return c.Service
+}
+
+func (c *CustomAutomationAction) GetAccountID() string {
+	if c == nil {
+		return ""
+	}
+	return c.AccountID
+}
+
+func (c *CustomAutomationAction) GetAccountName() *string {
+	if c == nil {
+		return nil
+	}
+	return c.AccountName
+}
+
+func (c *CustomAutomationAction) GetMonthlySavings() *float64 {
+	if c == nil {
+		return nil
+	}
+	return c.MonthlySavings
+}
+
+func (c *CustomAutomationAction) GetState() CustomAutomationActionState {
+	if c == nil {
+		return ""
+	}
+	return c.State
+}
+
+func (c *CustomAutomationAction) GetSince() time.Time {
+	if c == nil {
+		return time.Time{}
+	}
+	return c.Since
+}
+
+func (c *CustomAutomationAction) GetReason() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Reason
+}
+
+func (c *CustomAutomationAction) GetApprovedBy() *string {
+	if c == nil {
+		return nil
+	}
+	return c.ApprovedBy
+}
+
+func (c *CustomAutomationAction) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CustomAutomationAction) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetActionID sets the ActionID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomationAction) SetActionID(actionID string) {
+	c.ActionID = actionID
+	c.require(customAutomationActionFieldActionID)
+}
+
+// SetResourceID sets the ResourceID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomationAction) SetResourceID(resourceID string) {
+	c.ResourceID = resourceID
+	c.require(customAutomationActionFieldResourceID)
+}
+
+// SetResourceName sets the ResourceName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomationAction) SetResourceName(resourceName string) {
+	c.ResourceName = resourceName
+	c.require(customAutomationActionFieldResourceName)
+}
+
+// SetService sets the Service field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomationAction) SetService(service string) {
+	c.Service = service
+	c.require(customAutomationActionFieldService)
+}
+
+// SetAccountID sets the AccountID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomationAction) SetAccountID(accountID string) {
+	c.AccountID = accountID
+	c.require(customAutomationActionFieldAccountID)
+}
+
+// SetAccountName sets the AccountName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomationAction) SetAccountName(accountName *string) {
+	c.AccountName = accountName
+	c.require(customAutomationActionFieldAccountName)
+}
+
+// SetMonthlySavings sets the MonthlySavings field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomationAction) SetMonthlySavings(monthlySavings *float64) {
+	c.MonthlySavings = monthlySavings
+	c.require(customAutomationActionFieldMonthlySavings)
+}
+
+// SetState sets the State field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomationAction) SetState(state CustomAutomationActionState) {
+	c.State = state
+	c.require(customAutomationActionFieldState)
+}
+
+// SetSince sets the Since field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomationAction) SetSince(since time.Time) {
+	c.Since = since
+	c.require(customAutomationActionFieldSince)
+}
+
+// SetReason sets the Reason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomationAction) SetReason(reason *string) {
+	c.Reason = reason
+	c.require(customAutomationActionFieldReason)
+}
+
+// SetApprovedBy sets the ApprovedBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomationAction) SetApprovedBy(approvedBy *string) {
+	c.ApprovedBy = approvedBy
+	c.require(customAutomationActionFieldApprovedBy)
+}
+
+func (c *CustomAutomationAction) UnmarshalJSON(data []byte) error {
+	type embed CustomAutomationAction
+	var unmarshaler = struct {
+		embed
+		Since *internal.DateTime `json:"since"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = CustomAutomationAction(unmarshaler.embed)
+	c.Since = unmarshaler.Since.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CustomAutomationAction) MarshalJSON() ([]byte, error) {
+	type embed CustomAutomationAction
+	var marshaler = struct {
+		embed
+		Since *internal.DateTime `json:"since"`
+	}{
+		embed: embed(*c),
+		Since: internal.NewDateTime(c.Since),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CustomAutomationAction) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+type CustomAutomationActionState string
+
+const (
+	CustomAutomationActionStateApplied  CustomAutomationActionState = "applied"
+	CustomAutomationActionStateFailed   CustomAutomationActionState = "failed"
+	CustomAutomationActionStateReverted CustomAutomationActionState = "reverted"
+)
+
+func NewCustomAutomationActionStateFromString(s string) (CustomAutomationActionState, error) {
+	switch s {
+	case "applied":
+		return CustomAutomationActionStateApplied, nil
+	case "failed":
+		return CustomAutomationActionStateFailed, nil
+	case "reverted":
+		return CustomAutomationActionStateReverted, nil
+	}
+	var t CustomAutomationActionState
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c CustomAutomationActionState) Ptr() *CustomAutomationActionState {
+	return &c
+}
+
+var (
+	customAutomationEnvelopeFieldSuccess   = big.NewInt(1 << 0)
+	customAutomationEnvelopeFieldData      = big.NewInt(1 << 1)
+	customAutomationEnvelopeFieldTimestamp = big.NewInt(1 << 2)
+)
+
+type CustomAutomationEnvelope struct {
+	Success   *bool             `json:"success,omitempty" url:"success,omitempty"`
+	Data      *CustomAutomation `json:"data" url:"data"`
+	Timestamp *time.Time        `json:"timestamp,omitempty" url:"timestamp,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CustomAutomationEnvelope) GetSuccess() *bool {
+	if c == nil {
+		return nil
+	}
+	return c.Success
+}
+
+func (c *CustomAutomationEnvelope) GetData() *CustomAutomation {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *CustomAutomationEnvelope) GetTimestamp() *time.Time {
+	if c == nil {
+		return nil
+	}
+	return c.Timestamp
+}
+
+func (c *CustomAutomationEnvelope) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CustomAutomationEnvelope) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetSuccess sets the Success field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomationEnvelope) SetSuccess(success *bool) {
+	c.Success = success
+	c.require(customAutomationEnvelopeFieldSuccess)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomationEnvelope) SetData(data *CustomAutomation) {
+	c.Data = data
+	c.require(customAutomationEnvelopeFieldData)
+}
+
+// SetTimestamp sets the Timestamp field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomationEnvelope) SetTimestamp(timestamp *time.Time) {
+	c.Timestamp = timestamp
+	c.require(customAutomationEnvelopeFieldTimestamp)
+}
+
+func (c *CustomAutomationEnvelope) UnmarshalJSON(data []byte) error {
+	type embed CustomAutomationEnvelope
+	var unmarshaler = struct {
+		embed
+		Timestamp *internal.DateTime `json:"timestamp,omitempty"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = CustomAutomationEnvelope(unmarshaler.embed)
+	c.Timestamp = unmarshaler.Timestamp.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CustomAutomationEnvelope) MarshalJSON() ([]byte, error) {
+	type embed CustomAutomationEnvelope
+	var marshaler = struct {
+		embed
+		Timestamp *internal.DateTime `json:"timestamp,omitempty"`
+	}{
+		embed:     embed(*c),
+		Timestamp: internal.NewOptionalDateTime(c.Timestamp),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CustomAutomationEnvelope) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	customAutomationEventFieldEventID        = big.NewInt(1 << 0)
+	customAutomationEventFieldOccurredAt     = big.NewInt(1 << 1)
+	customAutomationEventFieldAction         = big.NewInt(1 << 2)
+	customAutomationEventFieldResource       = big.NewInt(1 << 3)
+	customAutomationEventFieldThrough        = big.NewInt(1 << 4)
+	customAutomationEventFieldActor          = big.NewInt(1 << 5)
+	customAutomationEventFieldResult         = big.NewInt(1 << 6)
+	customAutomationEventFieldMonthlySavings = big.NewInt(1 << 7)
+	customAutomationEventFieldUndoUntil      = big.NewInt(1 << 8)
+)
+
+type CustomAutomationEvent struct {
+	EventID        string                       `json:"event_id" url:"event_id"`
+	OccurredAt     time.Time                    `json:"occurred_at" url:"occurred_at"`
+	Action         string                       `json:"action" url:"action"`
+	Resource       string                       `json:"resource" url:"resource"`
+	Through        CustomAutomationEventThrough `json:"through" url:"through"`
+	Actor          *string                      `json:"actor,omitempty" url:"actor,omitempty"`
+	Result         CustomAutomationEventResult  `json:"result" url:"result"`
+	MonthlySavings *float64                     `json:"monthly_savings,omitempty" url:"monthly_savings,omitempty"`
+	UndoUntil      *time.Time                   `json:"undo_until,omitempty" url:"undo_until,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CustomAutomationEvent) GetEventID() string {
+	if c == nil {
+		return ""
+	}
+	return c.EventID
+}
+
+func (c *CustomAutomationEvent) GetOccurredAt() time.Time {
+	if c == nil {
+		return time.Time{}
+	}
+	return c.OccurredAt
+}
+
+func (c *CustomAutomationEvent) GetAction() string {
+	if c == nil {
+		return ""
+	}
+	return c.Action
+}
+
+func (c *CustomAutomationEvent) GetResource() string {
+	if c == nil {
+		return ""
+	}
+	return c.Resource
+}
+
+func (c *CustomAutomationEvent) GetThrough() CustomAutomationEventThrough {
+	if c == nil {
+		return ""
+	}
+	return c.Through
+}
+
+func (c *CustomAutomationEvent) GetActor() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Actor
+}
+
+func (c *CustomAutomationEvent) GetResult() CustomAutomationEventResult {
+	if c == nil {
+		return ""
+	}
+	return c.Result
+}
+
+func (c *CustomAutomationEvent) GetMonthlySavings() *float64 {
+	if c == nil {
+		return nil
+	}
+	return c.MonthlySavings
+}
+
+func (c *CustomAutomationEvent) GetUndoUntil() *time.Time {
+	if c == nil {
+		return nil
+	}
+	return c.UndoUntil
+}
+
+func (c *CustomAutomationEvent) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CustomAutomationEvent) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetEventID sets the EventID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomationEvent) SetEventID(eventID string) {
+	c.EventID = eventID
+	c.require(customAutomationEventFieldEventID)
+}
+
+// SetOccurredAt sets the OccurredAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomationEvent) SetOccurredAt(occurredAt time.Time) {
+	c.OccurredAt = occurredAt
+	c.require(customAutomationEventFieldOccurredAt)
+}
+
+// SetAction sets the Action field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomationEvent) SetAction(action string) {
+	c.Action = action
+	c.require(customAutomationEventFieldAction)
+}
+
+// SetResource sets the Resource field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomationEvent) SetResource(resource string) {
+	c.Resource = resource
+	c.require(customAutomationEventFieldResource)
+}
+
+// SetThrough sets the Through field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomationEvent) SetThrough(through CustomAutomationEventThrough) {
+	c.Through = through
+	c.require(customAutomationEventFieldThrough)
+}
+
+// SetActor sets the Actor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomationEvent) SetActor(actor *string) {
+	c.Actor = actor
+	c.require(customAutomationEventFieldActor)
+}
+
+// SetResult sets the Result field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomationEvent) SetResult(result CustomAutomationEventResult) {
+	c.Result = result
+	c.require(customAutomationEventFieldResult)
+}
+
+// SetMonthlySavings sets the MonthlySavings field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomationEvent) SetMonthlySavings(monthlySavings *float64) {
+	c.MonthlySavings = monthlySavings
+	c.require(customAutomationEventFieldMonthlySavings)
+}
+
+// SetUndoUntil sets the UndoUntil field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomationEvent) SetUndoUntil(undoUntil *time.Time) {
+	c.UndoUntil = undoUntil
+	c.require(customAutomationEventFieldUndoUntil)
+}
+
+func (c *CustomAutomationEvent) UnmarshalJSON(data []byte) error {
+	type embed CustomAutomationEvent
+	var unmarshaler = struct {
+		embed
+		OccurredAt *internal.DateTime `json:"occurred_at"`
+		UndoUntil  *internal.DateTime `json:"undo_until,omitempty"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = CustomAutomationEvent(unmarshaler.embed)
+	c.OccurredAt = unmarshaler.OccurredAt.Time()
+	c.UndoUntil = unmarshaler.UndoUntil.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CustomAutomationEvent) MarshalJSON() ([]byte, error) {
+	type embed CustomAutomationEvent
+	var marshaler = struct {
+		embed
+		OccurredAt *internal.DateTime `json:"occurred_at"`
+		UndoUntil  *internal.DateTime `json:"undo_until,omitempty"`
+	}{
+		embed:      embed(*c),
+		OccurredAt: internal.NewDateTime(c.OccurredAt),
+		UndoUntil:  internal.NewOptionalDateTime(c.UndoUntil),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CustomAutomationEvent) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+type CustomAutomationEventResult string
+
+const (
+	CustomAutomationEventResultDone    CustomAutomationEventResult = "done"
+	CustomAutomationEventResultFailed  CustomAutomationEventResult = "failed"
+	CustomAutomationEventResultUndone  CustomAutomationEventResult = "undone"
+	CustomAutomationEventResultWaiting CustomAutomationEventResult = "waiting"
+)
+
+func NewCustomAutomationEventResultFromString(s string) (CustomAutomationEventResult, error) {
+	switch s {
+	case "done":
+		return CustomAutomationEventResultDone, nil
+	case "failed":
+		return CustomAutomationEventResultFailed, nil
+	case "undone":
+		return CustomAutomationEventResultUndone, nil
+	case "waiting":
+		return CustomAutomationEventResultWaiting, nil
+	}
+	var t CustomAutomationEventResult
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c CustomAutomationEventResult) Ptr() *CustomAutomationEventResult {
+	return &c
+}
+
+type CustomAutomationEventThrough string
+
+const (
+	CustomAutomationEventThroughDirect      CustomAutomationEventThrough = "direct"
+	CustomAutomationEventThroughPullRequest CustomAutomationEventThrough = "pull_request"
+	CustomAutomationEventThroughSlack       CustomAutomationEventThrough = "slack"
+)
+
+func NewCustomAutomationEventThroughFromString(s string) (CustomAutomationEventThrough, error) {
+	switch s {
+	case "direct":
+		return CustomAutomationEventThroughDirect, nil
+	case "pull_request":
+		return CustomAutomationEventThroughPullRequest, nil
+	case "slack":
+		return CustomAutomationEventThroughSlack, nil
+	}
+	var t CustomAutomationEventThrough
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c CustomAutomationEventThrough) Ptr() *CustomAutomationEventThrough {
+	return &c
+}
+
+// The first of methods.
+type CustomAutomationMethod string
+
+const (
+	CustomAutomationMethodDirect      CustomAutomationMethod = "direct"
+	CustomAutomationMethodPullRequest CustomAutomationMethod = "pull_request"
+)
+
+func NewCustomAutomationMethodFromString(s string) (CustomAutomationMethod, error) {
+	switch s {
+	case "direct":
+		return CustomAutomationMethodDirect, nil
+	case "pull_request":
+		return CustomAutomationMethodPullRequest, nil
+	}
+	var t CustomAutomationMethod
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c CustomAutomationMethod) Ptr() *CustomAutomationMethod {
+	return &c
+}
+
+type CustomAutomationMethodsItem string
+
+const (
+	CustomAutomationMethodsItemDirect      CustomAutomationMethodsItem = "direct"
+	CustomAutomationMethodsItemPullRequest CustomAutomationMethodsItem = "pull_request"
+)
+
+func NewCustomAutomationMethodsItemFromString(s string) (CustomAutomationMethodsItem, error) {
+	switch s {
+	case "direct":
+		return CustomAutomationMethodsItemDirect, nil
+	case "pull_request":
+		return CustomAutomationMethodsItemPullRequest, nil
+	}
+	var t CustomAutomationMethodsItem
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c CustomAutomationMethodsItem) Ptr() *CustomAutomationMethodsItem {
+	return &c
+}
+
+type CustomAutomationPresetID string
+
+const (
+	CustomAutomationPresetIDEbs                       CustomAutomationPresetID = "ebs"
+	CustomAutomationPresetIDEipRelease                CustomAutomationPresetID = "eip_release"
+	CustomAutomationPresetIDEbsUnattachedVolumes      CustomAutomationPresetID = "ebs_unattached_volumes"
+	CustomAutomationPresetIDEbsOldSnapshots           CustomAutomationPresetID = "ebs_old_snapshots"
+	CustomAutomationPresetIDUnusedAmis                CustomAutomationPresetID = "unused_amis"
+	CustomAutomationPresetIDEcrImageLifecycle         CustomAutomationPresetID = "ecr_image_lifecycle"
+	CustomAutomationPresetIDEbsFastSnapshotRestoreOff CustomAutomationPresetID = "ebs_fast_snapshot_restore_off"
+)
+
+func NewCustomAutomationPresetIDFromString(s string) (CustomAutomationPresetID, error) {
+	switch s {
+	case "ebs":
+		return CustomAutomationPresetIDEbs, nil
+	case "eip_release":
+		return CustomAutomationPresetIDEipRelease, nil
+	case "ebs_unattached_volumes":
+		return CustomAutomationPresetIDEbsUnattachedVolumes, nil
+	case "ebs_old_snapshots":
+		return CustomAutomationPresetIDEbsOldSnapshots, nil
+	case "unused_amis":
+		return CustomAutomationPresetIDUnusedAmis, nil
+	case "ecr_image_lifecycle":
+		return CustomAutomationPresetIDEcrImageLifecycle, nil
+	case "ebs_fast_snapshot_restore_off":
+		return CustomAutomationPresetIDEbsFastSnapshotRestoreOff, nil
+	}
+	var t CustomAutomationPresetID
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c CustomAutomationPresetID) Ptr() *CustomAutomationPresetID {
+	return &c
+}
+
+var (
+	customAutomationResourceFieldResourceID        = big.NewInt(1 << 0)
+	customAutomationResourceFieldResourceName      = big.NewInt(1 << 1)
+	customAutomationResourceFieldResourceType      = big.NewInt(1 << 2)
+	customAutomationResourceFieldRegion            = big.NewInt(1 << 3)
+	customAutomationResourceFieldEnvironment       = big.NewInt(1 << 4)
+	customAutomationResourceFieldState             = big.NewInt(1 << 5)
+	customAutomationResourceFieldLastAction        = big.NewInt(1 << 6)
+	customAutomationResourceFieldMonthlySavings    = big.NewInt(1 << 7)
+	customAutomationResourceFieldManagedBy         = big.NewInt(1 << 8)
+	customAutomationResourceFieldRecommendedMethod = big.NewInt(1 << 9)
+)
+
+type CustomAutomationResource struct {
+	ResourceID        string                                    `json:"resource_id" url:"resource_id"`
+	ResourceName      string                                    `json:"resource_name" url:"resource_name"`
+	ResourceType      string                                    `json:"resource_type" url:"resource_type"`
+	Region            string                                    `json:"region" url:"region"`
+	Environment       *string                                   `json:"environment,omitempty" url:"environment,omitempty"`
+	State             CustomAutomationResourceState             `json:"state" url:"state"`
+	LastAction        string                                    `json:"last_action" url:"last_action"`
+	MonthlySavings    *float64                                  `json:"monthly_savings,omitempty" url:"monthly_savings,omitempty"`
+	ManagedBy         *CustomAutomationResourceManagedBy        `json:"managed_by,omitempty" url:"managed_by,omitempty"`
+	RecommendedMethod CustomAutomationResourceRecommendedMethod `json:"recommended_method" url:"recommended_method"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *CustomAutomationResource) GetResourceID() string {
+	if c == nil {
+		return ""
+	}
+	return c.ResourceID
+}
+
+func (c *CustomAutomationResource) GetResourceName() string {
+	if c == nil {
+		return ""
+	}
+	return c.ResourceName
+}
+
+func (c *CustomAutomationResource) GetResourceType() string {
+	if c == nil {
+		return ""
+	}
+	return c.ResourceType
+}
+
+func (c *CustomAutomationResource) GetRegion() string {
+	if c == nil {
+		return ""
+	}
+	return c.Region
+}
+
+func (c *CustomAutomationResource) GetEnvironment() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Environment
+}
+
+func (c *CustomAutomationResource) GetState() CustomAutomationResourceState {
+	if c == nil {
+		return ""
+	}
+	return c.State
+}
+
+func (c *CustomAutomationResource) GetLastAction() string {
+	if c == nil {
+		return ""
+	}
+	return c.LastAction
+}
+
+func (c *CustomAutomationResource) GetMonthlySavings() *float64 {
+	if c == nil {
+		return nil
+	}
+	return c.MonthlySavings
+}
+
+func (c *CustomAutomationResource) GetManagedBy() *CustomAutomationResourceManagedBy {
+	if c == nil {
+		return nil
+	}
+	return c.ManagedBy
+}
+
+func (c *CustomAutomationResource) GetRecommendedMethod() CustomAutomationResourceRecommendedMethod {
+	if c == nil {
+		return ""
+	}
+	return c.RecommendedMethod
+}
+
+func (c *CustomAutomationResource) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *CustomAutomationResource) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetResourceID sets the ResourceID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomationResource) SetResourceID(resourceID string) {
+	c.ResourceID = resourceID
+	c.require(customAutomationResourceFieldResourceID)
+}
+
+// SetResourceName sets the ResourceName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomationResource) SetResourceName(resourceName string) {
+	c.ResourceName = resourceName
+	c.require(customAutomationResourceFieldResourceName)
+}
+
+// SetResourceType sets the ResourceType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomationResource) SetResourceType(resourceType string) {
+	c.ResourceType = resourceType
+	c.require(customAutomationResourceFieldResourceType)
+}
+
+// SetRegion sets the Region field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomationResource) SetRegion(region string) {
+	c.Region = region
+	c.require(customAutomationResourceFieldRegion)
+}
+
+// SetEnvironment sets the Environment field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomationResource) SetEnvironment(environment *string) {
+	c.Environment = environment
+	c.require(customAutomationResourceFieldEnvironment)
+}
+
+// SetState sets the State field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomationResource) SetState(state CustomAutomationResourceState) {
+	c.State = state
+	c.require(customAutomationResourceFieldState)
+}
+
+// SetLastAction sets the LastAction field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomationResource) SetLastAction(lastAction string) {
+	c.LastAction = lastAction
+	c.require(customAutomationResourceFieldLastAction)
+}
+
+// SetMonthlySavings sets the MonthlySavings field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomationResource) SetMonthlySavings(monthlySavings *float64) {
+	c.MonthlySavings = monthlySavings
+	c.require(customAutomationResourceFieldMonthlySavings)
+}
+
+// SetManagedBy sets the ManagedBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomationResource) SetManagedBy(managedBy *CustomAutomationResourceManagedBy) {
+	c.ManagedBy = managedBy
+	c.require(customAutomationResourceFieldManagedBy)
+}
+
+// SetRecommendedMethod sets the RecommendedMethod field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CustomAutomationResource) SetRecommendedMethod(recommendedMethod CustomAutomationResourceRecommendedMethod) {
+	c.RecommendedMethod = recommendedMethod
+	c.require(customAutomationResourceFieldRecommendedMethod)
+}
+
+func (c *CustomAutomationResource) UnmarshalJSON(data []byte) error {
+	type unmarshaler CustomAutomationResource
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = CustomAutomationResource(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *CustomAutomationResource) MarshalJSON() ([]byte, error) {
+	type embed CustomAutomationResource
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *CustomAutomationResource) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+type CustomAutomationResourceManagedBy string
+
+const (
+	CustomAutomationResourceManagedByTerraform      CustomAutomationResourceManagedBy = "terraform"
+	CustomAutomationResourceManagedByCloudformation CustomAutomationResourceManagedBy = "cloudformation"
+)
+
+func NewCustomAutomationResourceManagedByFromString(s string) (CustomAutomationResourceManagedBy, error) {
+	switch s {
+	case "terraform":
+		return CustomAutomationResourceManagedByTerraform, nil
+	case "cloudformation":
+		return CustomAutomationResourceManagedByCloudformation, nil
+	}
+	var t CustomAutomationResourceManagedBy
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c CustomAutomationResourceManagedBy) Ptr() *CustomAutomationResourceManagedBy {
+	return &c
+}
+
+type CustomAutomationResourceRecommendedMethod string
+
+const (
+	CustomAutomationResourceRecommendedMethodDirect      CustomAutomationResourceRecommendedMethod = "direct"
+	CustomAutomationResourceRecommendedMethodPullRequest CustomAutomationResourceRecommendedMethod = "pull_request"
+)
+
+func NewCustomAutomationResourceRecommendedMethodFromString(s string) (CustomAutomationResourceRecommendedMethod, error) {
+	switch s {
+	case "direct":
+		return CustomAutomationResourceRecommendedMethodDirect, nil
+	case "pull_request":
+		return CustomAutomationResourceRecommendedMethodPullRequest, nil
+	}
+	var t CustomAutomationResourceRecommendedMethod
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c CustomAutomationResourceRecommendedMethod) Ptr() *CustomAutomationResourceRecommendedMethod {
+	return &c
+}
+
+type CustomAutomationResourceState string
+
+const (
+	CustomAutomationResourceStateStopped CustomAutomationResourceState = "stopped"
+	CustomAutomationResourceStateRunning CustomAutomationResourceState = "running"
+	CustomAutomationResourceStateSkipped CustomAutomationResourceState = "skipped"
+)
+
+func NewCustomAutomationResourceStateFromString(s string) (CustomAutomationResourceState, error) {
+	switch s {
+	case "stopped":
+		return CustomAutomationResourceStateStopped, nil
+	case "running":
+		return CustomAutomationResourceStateRunning, nil
+	case "skipped":
+		return CustomAutomationResourceStateSkipped, nil
+	}
+	var t CustomAutomationResourceState
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c CustomAutomationResourceState) Ptr() *CustomAutomationResourceState {
+	return &c
+}
+
+type CustomAutomationStatus string
+
+const (
+	CustomAutomationStatusRunning     CustomAutomationStatus = "running"
+	CustomAutomationStatusDryRun      CustomAutomationStatus = "dry_run"
+	CustomAutomationStatusPaused      CustomAutomationStatus = "paused"
+	CustomAutomationStatusNeedsAccess CustomAutomationStatus = "needs_access"
+)
+
+func NewCustomAutomationStatusFromString(s string) (CustomAutomationStatus, error) {
+	switch s {
+	case "running":
+		return CustomAutomationStatusRunning, nil
+	case "dry_run":
+		return CustomAutomationStatusDryRun, nil
+	case "paused":
+		return CustomAutomationStatusPaused, nil
+	case "needs_access":
+		return CustomAutomationStatusNeedsAccess, nil
+	}
+	var t CustomAutomationStatus
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c CustomAutomationStatus) Ptr() *CustomAutomationStatus {
+	return &c
 }
 
 // Data part with dynamic type based on data name.
@@ -31014,6 +38855,377 @@ func (d *DoWasteSignalsResponse) MarshalJSON() ([]byte, error) {
 }
 
 func (d *DoWasteSignalsResponse) String() string {
+	if d == nil {
+		return "<nil>"
+	}
+	if len(d.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(d.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(d); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", d)
+}
+
+var (
+	dryRunChangeFieldResourceID        = big.NewInt(1 << 0)
+	dryRunChangeFieldResourceName      = big.NewInt(1 << 1)
+	dryRunChangeFieldRegion            = big.NewInt(1 << 2)
+	dryRunChangeFieldChange            = big.NewInt(1 << 3)
+	dryRunChangeFieldMonthlySavings    = big.NewInt(1 << 4)
+	dryRunChangeFieldManagedBy         = big.NewInt(1 << 5)
+	dryRunChangeFieldRecommendedMethod = big.NewInt(1 << 6)
+)
+
+type DryRunChange struct {
+	ResourceID string `json:"resource_id" url:"resource_id"`
+	// The resource's Name tag, or its id without one.
+	ResourceName string `json:"resource_name" url:"resource_name"`
+	Region       string `json:"region" url:"region"`
+	// What the automation would change, in the API's own words.
+	Change string `json:"change" url:"change"`
+	// Null until the cost is read from the bill.
+	MonthlySavings *float64 `json:"monthly_savings,omitempty" url:"monthly_savings,omitempty"`
+	// The tool that declares the resource, from its tags.
+	ManagedBy *DryRunChangeManagedBy `json:"managed_by,omitempty" url:"managed_by,omitempty"`
+	// pull_request for a resource declared in infrastructure as code, direct otherwise.
+	RecommendedMethod DryRunChangeRecommendedMethod `json:"recommended_method" url:"recommended_method"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (d *DryRunChange) GetResourceID() string {
+	if d == nil {
+		return ""
+	}
+	return d.ResourceID
+}
+
+func (d *DryRunChange) GetResourceName() string {
+	if d == nil {
+		return ""
+	}
+	return d.ResourceName
+}
+
+func (d *DryRunChange) GetRegion() string {
+	if d == nil {
+		return ""
+	}
+	return d.Region
+}
+
+func (d *DryRunChange) GetChange() string {
+	if d == nil {
+		return ""
+	}
+	return d.Change
+}
+
+func (d *DryRunChange) GetMonthlySavings() *float64 {
+	if d == nil {
+		return nil
+	}
+	return d.MonthlySavings
+}
+
+func (d *DryRunChange) GetManagedBy() *DryRunChangeManagedBy {
+	if d == nil {
+		return nil
+	}
+	return d.ManagedBy
+}
+
+func (d *DryRunChange) GetRecommendedMethod() DryRunChangeRecommendedMethod {
+	if d == nil {
+		return ""
+	}
+	return d.RecommendedMethod
+}
+
+func (d *DryRunChange) GetExtraProperties() map[string]interface{} {
+	if d == nil {
+		return nil
+	}
+	return d.extraProperties
+}
+
+func (d *DryRunChange) require(field *big.Int) {
+	if d.explicitFields == nil {
+		d.explicitFields = big.NewInt(0)
+	}
+	d.explicitFields.Or(d.explicitFields, field)
+}
+
+// SetResourceID sets the ResourceID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DryRunChange) SetResourceID(resourceID string) {
+	d.ResourceID = resourceID
+	d.require(dryRunChangeFieldResourceID)
+}
+
+// SetResourceName sets the ResourceName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DryRunChange) SetResourceName(resourceName string) {
+	d.ResourceName = resourceName
+	d.require(dryRunChangeFieldResourceName)
+}
+
+// SetRegion sets the Region field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DryRunChange) SetRegion(region string) {
+	d.Region = region
+	d.require(dryRunChangeFieldRegion)
+}
+
+// SetChange sets the Change field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DryRunChange) SetChange(change string) {
+	d.Change = change
+	d.require(dryRunChangeFieldChange)
+}
+
+// SetMonthlySavings sets the MonthlySavings field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DryRunChange) SetMonthlySavings(monthlySavings *float64) {
+	d.MonthlySavings = monthlySavings
+	d.require(dryRunChangeFieldMonthlySavings)
+}
+
+// SetManagedBy sets the ManagedBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DryRunChange) SetManagedBy(managedBy *DryRunChangeManagedBy) {
+	d.ManagedBy = managedBy
+	d.require(dryRunChangeFieldManagedBy)
+}
+
+// SetRecommendedMethod sets the RecommendedMethod field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DryRunChange) SetRecommendedMethod(recommendedMethod DryRunChangeRecommendedMethod) {
+	d.RecommendedMethod = recommendedMethod
+	d.require(dryRunChangeFieldRecommendedMethod)
+}
+
+func (d *DryRunChange) UnmarshalJSON(data []byte) error {
+	type unmarshaler DryRunChange
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*d = DryRunChange(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *d)
+	if err != nil {
+		return err
+	}
+	d.extraProperties = extraProperties
+	d.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (d *DryRunChange) MarshalJSON() ([]byte, error) {
+	type embed DryRunChange
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*d),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, d.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (d *DryRunChange) String() string {
+	if d == nil {
+		return "<nil>"
+	}
+	if len(d.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(d.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(d); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", d)
+}
+
+type DryRunChangeManagedBy string
+
+const (
+	DryRunChangeManagedByTerraform      DryRunChangeManagedBy = "terraform"
+	DryRunChangeManagedByCloudformation DryRunChangeManagedBy = "cloudformation"
+)
+
+func NewDryRunChangeManagedByFromString(s string) (DryRunChangeManagedBy, error) {
+	switch s {
+	case "terraform":
+		return DryRunChangeManagedByTerraform, nil
+	case "cloudformation":
+		return DryRunChangeManagedByCloudformation, nil
+	}
+	var t DryRunChangeManagedBy
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (d DryRunChangeManagedBy) Ptr() *DryRunChangeManagedBy {
+	return &d
+}
+
+// pull_request for a resource declared in infrastructure as code, direct otherwise.
+type DryRunChangeRecommendedMethod string
+
+const (
+	DryRunChangeRecommendedMethodDirect      DryRunChangeRecommendedMethod = "direct"
+	DryRunChangeRecommendedMethodPullRequest DryRunChangeRecommendedMethod = "pull_request"
+)
+
+func NewDryRunChangeRecommendedMethodFromString(s string) (DryRunChangeRecommendedMethod, error) {
+	switch s {
+	case "direct":
+		return DryRunChangeRecommendedMethodDirect, nil
+	case "pull_request":
+		return DryRunChangeRecommendedMethodPullRequest, nil
+	}
+	var t DryRunChangeRecommendedMethod
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (d DryRunChangeRecommendedMethod) Ptr() *DryRunChangeRecommendedMethod {
+	return &d
+}
+
+var (
+	dryRunUpcomingFieldResourceID   = big.NewInt(1 << 0)
+	dryRunUpcomingFieldResourceName = big.NewInt(1 << 1)
+	dryRunUpcomingFieldRegion       = big.NewInt(1 << 2)
+	dryRunUpcomingFieldEligibleOn   = big.NewInt(1 << 3)
+)
+
+type DryRunUpcoming struct {
+	ResourceID   string `json:"resource_id" url:"resource_id"`
+	ResourceName string `json:"resource_name" url:"resource_name"`
+	Region       string `json:"region" url:"region"`
+	// The day, in UTC, the resource crosses the automation's age condition.
+	EligibleOn time.Time `json:"eligible_on" url:"eligible_on" format:"date"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (d *DryRunUpcoming) GetResourceID() string {
+	if d == nil {
+		return ""
+	}
+	return d.ResourceID
+}
+
+func (d *DryRunUpcoming) GetResourceName() string {
+	if d == nil {
+		return ""
+	}
+	return d.ResourceName
+}
+
+func (d *DryRunUpcoming) GetRegion() string {
+	if d == nil {
+		return ""
+	}
+	return d.Region
+}
+
+func (d *DryRunUpcoming) GetEligibleOn() time.Time {
+	if d == nil {
+		return time.Time{}
+	}
+	return d.EligibleOn
+}
+
+func (d *DryRunUpcoming) GetExtraProperties() map[string]interface{} {
+	if d == nil {
+		return nil
+	}
+	return d.extraProperties
+}
+
+func (d *DryRunUpcoming) require(field *big.Int) {
+	if d.explicitFields == nil {
+		d.explicitFields = big.NewInt(0)
+	}
+	d.explicitFields.Or(d.explicitFields, field)
+}
+
+// SetResourceID sets the ResourceID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DryRunUpcoming) SetResourceID(resourceID string) {
+	d.ResourceID = resourceID
+	d.require(dryRunUpcomingFieldResourceID)
+}
+
+// SetResourceName sets the ResourceName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DryRunUpcoming) SetResourceName(resourceName string) {
+	d.ResourceName = resourceName
+	d.require(dryRunUpcomingFieldResourceName)
+}
+
+// SetRegion sets the Region field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DryRunUpcoming) SetRegion(region string) {
+	d.Region = region
+	d.require(dryRunUpcomingFieldRegion)
+}
+
+// SetEligibleOn sets the EligibleOn field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DryRunUpcoming) SetEligibleOn(eligibleOn time.Time) {
+	d.EligibleOn = eligibleOn
+	d.require(dryRunUpcomingFieldEligibleOn)
+}
+
+func (d *DryRunUpcoming) UnmarshalJSON(data []byte) error {
+	type embed DryRunUpcoming
+	var unmarshaler = struct {
+		embed
+		EligibleOn *internal.Date `json:"eligible_on"`
+	}{
+		embed: embed(*d),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*d = DryRunUpcoming(unmarshaler.embed)
+	d.EligibleOn = unmarshaler.EligibleOn.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *d)
+	if err != nil {
+		return err
+	}
+	d.extraProperties = extraProperties
+	d.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (d *DryRunUpcoming) MarshalJSON() ([]byte, error) {
+	type embed DryRunUpcoming
+	var marshaler = struct {
+		embed
+		EligibleOn *internal.Date `json:"eligible_on"`
+	}{
+		embed:      embed(*d),
+		EligibleOn: internal.NewDate(d.EligibleOn),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, d.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (d *DryRunUpcoming) String() string {
 	if d == nil {
 		return "<nil>"
 	}
@@ -37672,7 +45884,7 @@ type FleetNamespace struct {
 	AutomationStatus *FleetNamespaceAutomationStatus `json:"automation_status,omitempty" url:"automation_status,omitempty"`
 	// The namespace's step on the Automation column (dashboard#1521): not_analyzed while its recommendations are off, recommendations_only, dry_run (planned, nothing changes) or automated as its settings and the cluster's configuration objects choose, blocked where a chosen dry run or automation cannot act, system for a system namespace; null on __idle__, __node__ and a namespace only the bill names
 	AutomationStep *FleetNamespaceAutomationStep `json:"automation_step,omitempty" url:"automation_step,omitempty"`
-	// Why a blocked step cannot act: no automation component, a component that stopped reporting, the cluster's rightsizing off or paused (cluster_off), its steps stopped (cluster_stopped), the dashboard's switch off under what the dashboard turned on while a cluster object turns some kind on (dashboard_off), an object's settings that let no change through (settings_forbid), an automation object the component follows and LevelFour cannot read (unreadable_object), another tool sizing the namespace, the levelfour.ai/automation=off label, the Helm install's namespaces leaving it out, every workload turned on taken out, labelled off or resized by EKS Auto Mode (workload_excluded), the approver gone, or no workload there yet (no_workload); null unless blocked
+	// Why a blocked step cannot act: no automation component, a component that stopped reporting, the cluster's rightsizing off or paused (cluster_off), its steps stopped (cluster_stopped), the dashboard's switch off under what the dashboard turned on while a cluster object turns some kind on (dashboard_off), an object's settings that let no change through (settings_forbid), an automation object the component follows and LevelFour cannot read (unreadable_object), another tool the latest batch shows sizing the namespace (other_rightsizer), not known whether one does, since only a batch before it showed one or no batch has read the cluster's workloads list for more than a day (sizer_not_known), the levelfour.ai/automation=off label, the Helm install's namespaces leaving it out, every workload turned on taken out, labelled off or resized by EKS Auto Mode (workload_excluded), the approver gone, or no workload there yet (no_workload); null unless blocked
 	AutomationBlockedBy *FleetNamespaceAutomationBlockedBy `json:"automation_blocked_by,omitempty" url:"automation_blocked_by,omitempty"`
 	// The object behind unreadable_object, {kind, namespace, name}: one the component reports ready and LevelFour cannot read (InvalidSpec). Null for every other reason
 	AutomationBlockedObject map[string]*string `json:"automation_blocked_object,omitempty" url:"automation_blocked_object,omitempty"`
@@ -38484,6 +46696,7 @@ const (
 	FleetNamespaceAutomationBlockedByDashboardOff     FleetNamespaceAutomationBlockedBy = "dashboard_off"
 	FleetNamespaceAutomationBlockedBySettingsForbid   FleetNamespaceAutomationBlockedBy = "settings_forbid"
 	FleetNamespaceAutomationBlockedByOtherRightsizer  FleetNamespaceAutomationBlockedBy = "other_rightsizer"
+	FleetNamespaceAutomationBlockedBySizerNotKnown    FleetNamespaceAutomationBlockedBy = "sizer_not_known"
 	FleetNamespaceAutomationBlockedByLabelledOff      FleetNamespaceAutomationBlockedBy = "labelled_off"
 	FleetNamespaceAutomationBlockedByNotPermitted     FleetNamespaceAutomationBlockedBy = "not_permitted"
 	FleetNamespaceAutomationBlockedByWorkloadExcluded FleetNamespaceAutomationBlockedBy = "workload_excluded"
@@ -38509,6 +46722,8 @@ func NewFleetNamespaceAutomationBlockedByFromString(s string) (FleetNamespaceAut
 		return FleetNamespaceAutomationBlockedBySettingsForbid, nil
 	case "other_rightsizer":
 		return FleetNamespaceAutomationBlockedByOtherRightsizer, nil
+	case "sizer_not_known":
+		return FleetNamespaceAutomationBlockedBySizerNotKnown, nil
 	case "labelled_off":
 		return FleetNamespaceAutomationBlockedByLabelledOff, nil
 	case "not_permitted":
@@ -43760,6 +51975,106 @@ func (f *ForecastPoint) String() string {
 }
 
 var (
+	githubAppFieldOrganization   = big.NewInt(1 << 0)
+	githubAppFieldInstallationID = big.NewInt(1 << 1)
+)
+
+type GithubApp struct {
+	Organization   string `json:"organization" url:"organization"`
+	InstallationID int    `json:"installation_id" url:"installation_id"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (g *GithubApp) GetOrganization() string {
+	if g == nil {
+		return ""
+	}
+	return g.Organization
+}
+
+func (g *GithubApp) GetInstallationID() int {
+	if g == nil {
+		return 0
+	}
+	return g.InstallationID
+}
+
+func (g *GithubApp) GetExtraProperties() map[string]interface{} {
+	if g == nil {
+		return nil
+	}
+	return g.extraProperties
+}
+
+func (g *GithubApp) require(field *big.Int) {
+	if g.explicitFields == nil {
+		g.explicitFields = big.NewInt(0)
+	}
+	g.explicitFields.Or(g.explicitFields, field)
+}
+
+// SetOrganization sets the Organization field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GithubApp) SetOrganization(organization string) {
+	g.Organization = organization
+	g.require(githubAppFieldOrganization)
+}
+
+// SetInstallationID sets the InstallationID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GithubApp) SetInstallationID(installationID int) {
+	g.InstallationID = installationID
+	g.require(githubAppFieldInstallationID)
+}
+
+func (g *GithubApp) UnmarshalJSON(data []byte) error {
+	type unmarshaler GithubApp
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*g = GithubApp(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *g)
+	if err != nil {
+		return err
+	}
+	g.extraProperties = extraProperties
+	g.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (g *GithubApp) MarshalJSON() ([]byte, error) {
+	type embed GithubApp
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*g),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, g.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (g *GithubApp) String() string {
+	if g == nil {
+		return "<nil>"
+	}
+	if len(g.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(g.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(g); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", g)
+}
+
+var (
 	githubSettingFieldInstalled = big.NewInt(1 << 0)
 	githubSettingFieldPrOnly    = big.NewInt(1 << 1)
 )
@@ -45984,13 +54299,16 @@ func (h *HubFailure) String() string {
 var (
 	hubInstallLinksFieldConsoleURL      = big.NewInt(1 << 0)
 	hubInstallLinksFieldStacksetCommand = big.NewInt(1 << 1)
+	hubInstallLinksFieldTerraform       = big.NewInt(1 << 2)
 )
 
 type HubInstallLinks struct {
 	// CloudFormation quick-create link for the hub stack, to open signed in to the hub account.
 	ConsoleURL string `json:"console_url" url:"console_url"`
-	// AWS CLI commands that create or update the Spoke StackSet and its instances, for the accounts that are on and the regions Automation reads; null while no account in the organization is on.
+	// A shell script to paste into CloudShell in the organization's management account: it creates or updates the service-managed Spoke StackSet and brings its instances to exactly the accounts that are on, in the regions Automation reads; null while no account in the organization is on.
 	StacksetCommand *string `json:"stackset_command,omitempty" url:"stackset_command,omitempty"`
+	// The same install as Terraform, for the AWS provider 6.0 or later: the hub stack, then, while an account is on, the Spoke (the service-managed StackSet narrowed to the accounts that are on, or one stack per region for an account outside any organization).
+	Terraform string `json:"terraform" url:"terraform"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -46011,6 +54329,13 @@ func (h *HubInstallLinks) GetStacksetCommand() *string {
 		return nil
 	}
 	return h.StacksetCommand
+}
+
+func (h *HubInstallLinks) GetTerraform() string {
+	if h == nil {
+		return ""
+	}
+	return h.Terraform
 }
 
 func (h *HubInstallLinks) GetExtraProperties() map[string]interface{} {
@@ -46039,6 +54364,13 @@ func (h *HubInstallLinks) SetConsoleURL(consoleURL string) {
 func (h *HubInstallLinks) SetStacksetCommand(stacksetCommand *string) {
 	h.StacksetCommand = stacksetCommand
 	h.require(hubInstallLinksFieldStacksetCommand)
+}
+
+// SetTerraform sets the Terraform field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (h *HubInstallLinks) SetTerraform(terraform string) {
+	h.Terraform = terraform
+	h.require(hubInstallLinksFieldTerraform)
 }
 
 func (h *HubInstallLinks) UnmarshalJSON(data []byte) error {
@@ -49537,7 +57869,7 @@ var (
 )
 
 type ImpactOff struct {
-	// The first that applies: label, levelfour.ai/automation=off on the workload or on its namespace; taken_out, a person took it out of its namespace's automation; other_tool, another tool sizes its namespace's workloads; object, a configuration object's label selectors leave it out, or every container of it takes the object's automationMode Disabled; namespace, its namespace's automation changes nothing, raising in place included, and no object turns the workload itself on
+	// The first that applies: label, levelfour.ai/automation=off on the workload or on its namespace; taken_out, a person took it out of its namespace's automation; other_tool, another tool sizes its namespace's workloads; sizer_not_known, nobody knows whether another tool sizes them, as a live batch before the latest one showed one there or the cluster's workloads list has gone unread for more than a day; object, a configuration object's label selectors leave it out, or every container of it takes the object's automationMode Disabled; namespace, its namespace's automation changes nothing, raising in place included, and no object turns the workload itself on
 	Reason ImpactOffReason `json:"reason" url:"reason"`
 	// Who took it out or turned its namespace off, as LevelFour recorded them: an email, or an API key's id. Null where nobody's change was recorded
 	By *string `json:"by,omitempty" url:"by,omitempty"`
@@ -49790,15 +58122,16 @@ func (i *ImpactOffObject) String() string {
 	return fmt.Sprintf("%#v", i)
 }
 
-// The first that applies: label, levelfour.ai/automation=off on the workload or on its namespace; taken_out, a person took it out of its namespace's automation; other_tool, another tool sizes its namespace's workloads; object, a configuration object's label selectors leave it out, or every container of it takes the object's automationMode Disabled; namespace, its namespace's automation changes nothing, raising in place included, and no object turns the workload itself on
+// The first that applies: label, levelfour.ai/automation=off on the workload or on its namespace; taken_out, a person took it out of its namespace's automation; other_tool, another tool sizes its namespace's workloads; sizer_not_known, nobody knows whether another tool sizes them, as a live batch before the latest one showed one there or the cluster's workloads list has gone unread for more than a day; object, a configuration object's label selectors leave it out, or every container of it takes the object's automationMode Disabled; namespace, its namespace's automation changes nothing, raising in place included, and no object turns the workload itself on
 type ImpactOffReason string
 
 const (
-	ImpactOffReasonLabel     ImpactOffReason = "label"
-	ImpactOffReasonTakenOut  ImpactOffReason = "taken_out"
-	ImpactOffReasonOtherTool ImpactOffReason = "other_tool"
-	ImpactOffReasonObject    ImpactOffReason = "object"
-	ImpactOffReasonNamespace ImpactOffReason = "namespace"
+	ImpactOffReasonLabel         ImpactOffReason = "label"
+	ImpactOffReasonTakenOut      ImpactOffReason = "taken_out"
+	ImpactOffReasonOtherTool     ImpactOffReason = "other_tool"
+	ImpactOffReasonSizerNotKnown ImpactOffReason = "sizer_not_known"
+	ImpactOffReasonObject        ImpactOffReason = "object"
+	ImpactOffReasonNamespace     ImpactOffReason = "namespace"
 )
 
 func NewImpactOffReasonFromString(s string) (ImpactOffReason, error) {
@@ -49809,6 +58142,8 @@ func NewImpactOffReasonFromString(s string) (ImpactOffReason, error) {
 		return ImpactOffReasonTakenOut, nil
 	case "other_tool":
 		return ImpactOffReasonOtherTool, nil
+	case "sizer_not_known":
+		return ImpactOffReasonSizerNotKnown, nil
 	case "object":
 		return ImpactOffReasonObject, nil
 	case "namespace":
@@ -52041,17 +60376,18 @@ var (
 	impactWorkloadFieldOff                   = big.NewInt(1 << 0)
 	impactWorkloadFieldLastChange            = big.NewInt(1 << 1)
 	impactWorkloadFieldFirstChangePossibleOn = big.NewInt(1 << 2)
-	impactWorkloadFieldCPUMilli              = big.NewInt(1 << 3)
-	impactWorkloadFieldMemoryBytes           = big.NewInt(1 << 4)
-	impactWorkloadFieldWastePerDay           = big.NewInt(1 << 5)
-	impactWorkloadFieldOom                   = big.NewInt(1 << 6)
-	impactWorkloadFieldEstimatedMonthlyUsd   = big.NewInt(1 << 7)
-	impactWorkloadFieldClusterID             = big.NewInt(1 << 8)
-	impactWorkloadFieldClusterName           = big.NewInt(1 << 9)
-	impactWorkloadFieldNamespace             = big.NewInt(1 << 10)
-	impactWorkloadFieldKind                  = big.NewInt(1 << 11)
-	impactWorkloadFieldName                  = big.NewInt(1 << 12)
-	impactWorkloadFieldResult                = big.NewInt(1 << 13)
+	impactWorkloadFieldSettled               = big.NewInt(1 << 3)
+	impactWorkloadFieldCPUMilli              = big.NewInt(1 << 4)
+	impactWorkloadFieldMemoryBytes           = big.NewInt(1 << 5)
+	impactWorkloadFieldWastePerDay           = big.NewInt(1 << 6)
+	impactWorkloadFieldOom                   = big.NewInt(1 << 7)
+	impactWorkloadFieldEstimatedMonthlyUsd   = big.NewInt(1 << 8)
+	impactWorkloadFieldClusterID             = big.NewInt(1 << 9)
+	impactWorkloadFieldClusterName           = big.NewInt(1 << 10)
+	impactWorkloadFieldNamespace             = big.NewInt(1 << 11)
+	impactWorkloadFieldKind                  = big.NewInt(1 << 12)
+	impactWorkloadFieldName                  = big.NewInt(1 << 13)
+	impactWorkloadFieldResult                = big.NewInt(1 << 14)
 )
 
 type ImpactWorkload struct {
@@ -52060,18 +60396,20 @@ type ImpactWorkload struct {
 	// The newest change that reached a pod of it. A way back is none
 	LastChange *ImpactLastChange `json:"last_change,omitempty" url:"last_change,omitempty"`
 	// While it is measured, the earliest day a change may come: the UTC day of the first daily scan once a container's first usage plus the days its policy measures have passed. Null once a change reached it, while it is off, and before it reports usage
-	FirstChangePossibleOn *time.Time         `json:"first_change_possible_on,omitempty" url:"first_change_possible_on,omitempty" format:"date"`
-	CPUMilli              *ImpactBeforeNow   `json:"cpu_milli,omitempty" url:"cpu_milli,omitempty"`
-	MemoryBytes           *ImpactBeforeNow   `json:"memory_bytes,omitempty" url:"memory_bytes,omitempty"`
-	WastePerDay           *ImpactWasNowUsd   `json:"waste_per_day,omitempty" url:"waste_per_day,omitempty"`
-	Oom                   *ImpactWasNowCount `json:"oom,omitempty" url:"oom,omitempty"`
-	EstimatedMonthlyUsd   *float64           `json:"estimated_monthly_usd,omitempty" url:"estimated_monthly_usd,omitempty"`
-	ClusterID             string             `json:"cluster_id" url:"cluster_id"`
-	ClusterName           string             `json:"cluster_name" url:"cluster_name"`
-	Namespace             string             `json:"namespace" url:"namespace"`
-	Kind                  string             `json:"kind" url:"kind"`
-	Name                  string             `json:"name" url:"name"`
-	// The first that applies: measuring; in_progress, its step under watch; rolled_back, its last change went back; too_early, 28 days on a side of its first change are not over; needs_review, more OOM kills or throttled hours after it; improved, none of those and less waste a day, fewer kills or fewer throttled hours; changed. off comes before all of them
+	FirstChangePossibleOn *time.Time `json:"first_change_possible_on,omitempty" url:"first_change_possible_on,omitempty" format:"date"`
+	// Set only where its result is settled: why its scan changed nothing
+	Settled             *ImpactWorkloadSettled `json:"settled,omitempty" url:"settled,omitempty"`
+	CPUMilli            *ImpactBeforeNow       `json:"cpu_milli,omitempty" url:"cpu_milli,omitempty"`
+	MemoryBytes         *ImpactBeforeNow       `json:"memory_bytes,omitempty" url:"memory_bytes,omitempty"`
+	WastePerDay         *ImpactWasNowUsd       `json:"waste_per_day,omitempty" url:"waste_per_day,omitempty"`
+	Oom                 *ImpactWasNowCount     `json:"oom,omitempty" url:"oom,omitempty"`
+	EstimatedMonthlyUsd *float64               `json:"estimated_monthly_usd,omitempty" url:"estimated_monthly_usd,omitempty"`
+	ClusterID           string                 `json:"cluster_id" url:"cluster_id"`
+	ClusterName         string                 `json:"cluster_name" url:"cluster_name"`
+	Namespace           string                 `json:"namespace" url:"namespace"`
+	Kind                string                 `json:"kind" url:"kind"`
+	Name                string                 `json:"name" url:"name"`
+	// The first that applies: measuring, a container still measured before a first change; settled, its measuring ended with nothing to change and no change reached it; in_progress, its step under watch; rolled_back, its last change went back; too_early, 28 days on a side of its first change are not over; needs_review, more OOM kills or throttled hours after it; improved, none of those and less waste a day, fewer kills or fewer throttled hours; changed. off comes before all of them
 	Result *ImpactWorkloadResult `json:"result,omitempty" url:"result,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -52100,6 +60438,13 @@ func (i *ImpactWorkload) GetFirstChangePossibleOn() *time.Time {
 		return nil
 	}
 	return i.FirstChangePossibleOn
+}
+
+func (i *ImpactWorkload) GetSettled() *ImpactWorkloadSettled {
+	if i == nil {
+		return nil
+	}
+	return i.Settled
 }
 
 func (i *ImpactWorkload) GetCPUMilli() *ImpactBeforeNow {
@@ -52212,6 +60557,13 @@ func (i *ImpactWorkload) SetLastChange(lastChange *ImpactLastChange) {
 func (i *ImpactWorkload) SetFirstChangePossibleOn(firstChangePossibleOn *time.Time) {
 	i.FirstChangePossibleOn = firstChangePossibleOn
 	i.require(impactWorkloadFieldFirstChangePossibleOn)
+}
+
+// SetSettled sets the Settled field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkload) SetSettled(settled *ImpactWorkloadSettled) {
+	i.Settled = settled
+	i.require(impactWorkloadFieldSettled)
 }
 
 // SetCPUMilli sets the CPUMilli field and marks it as non-optional;
@@ -52345,21 +60697,22 @@ var (
 	impactWorkloadDetailFieldOff                   = big.NewInt(1 << 0)
 	impactWorkloadDetailFieldLastChange            = big.NewInt(1 << 1)
 	impactWorkloadDetailFieldFirstChangePossibleOn = big.NewInt(1 << 2)
-	impactWorkloadDetailFieldFirstChangeOn         = big.NewInt(1 << 3)
-	impactWorkloadDetailFieldTemplateChangedOn     = big.NewInt(1 << 4)
-	impactWorkloadDetailFieldRequests              = big.NewInt(1 << 5)
-	impactWorkloadDetailFieldWastePerDay           = big.NewInt(1 << 6)
-	impactWorkloadDetailFieldOom                   = big.NewInt(1 << 7)
-	impactWorkloadDetailFieldThrottled             = big.NewInt(1 << 8)
-	impactWorkloadDetailFieldEstimatedMonthlyUsd   = big.NewInt(1 << 9)
-	impactWorkloadDetailFieldPricedThrough         = big.NewInt(1 << 10)
-	impactWorkloadDetailFieldFirstReportDay        = big.NewInt(1 << 11)
-	impactWorkloadDetailFieldMeasuring             = big.NewInt(1 << 12)
-	impactWorkloadDetailFieldState                 = big.NewInt(1 << 13)
-	impactWorkloadDetailFieldResult                = big.NewInt(1 << 14)
-	impactWorkloadDetailFieldResultWindows         = big.NewInt(1 << 15)
-	impactWorkloadDetailFieldSeries                = big.NewInt(1 << 16)
-	impactWorkloadDetailFieldChanges               = big.NewInt(1 << 17)
+	impactWorkloadDetailFieldSettled               = big.NewInt(1 << 3)
+	impactWorkloadDetailFieldFirstChangeOn         = big.NewInt(1 << 4)
+	impactWorkloadDetailFieldTemplateChangedOn     = big.NewInt(1 << 5)
+	impactWorkloadDetailFieldRequests              = big.NewInt(1 << 6)
+	impactWorkloadDetailFieldWastePerDay           = big.NewInt(1 << 7)
+	impactWorkloadDetailFieldOom                   = big.NewInt(1 << 8)
+	impactWorkloadDetailFieldThrottled             = big.NewInt(1 << 9)
+	impactWorkloadDetailFieldEstimatedMonthlyUsd   = big.NewInt(1 << 10)
+	impactWorkloadDetailFieldPricedThrough         = big.NewInt(1 << 11)
+	impactWorkloadDetailFieldFirstReportDay        = big.NewInt(1 << 12)
+	impactWorkloadDetailFieldMeasuring             = big.NewInt(1 << 13)
+	impactWorkloadDetailFieldState                 = big.NewInt(1 << 14)
+	impactWorkloadDetailFieldResult                = big.NewInt(1 << 15)
+	impactWorkloadDetailFieldResultWindows         = big.NewInt(1 << 16)
+	impactWorkloadDetailFieldSeries                = big.NewInt(1 << 17)
+	impactWorkloadDetailFieldChanges               = big.NewInt(1 << 18)
 )
 
 type ImpactWorkloadDetail struct {
@@ -52369,6 +60722,8 @@ type ImpactWorkloadDetail struct {
 	LastChange *ImpactLastChange `json:"last_change,omitempty" url:"last_change,omitempty"`
 	// While it is measured, the earliest day a change may come: the UTC day of the first daily scan once a container's first usage plus the days its policy measures have passed. Null once a change reached it, while it is off, and before it reports usage
 	FirstChangePossibleOn *time.Time `json:"first_change_possible_on,omitempty" url:"first_change_possible_on,omitempty" format:"date"`
+	// Set only where its result is settled: why its scan changed nothing
+	Settled *ImpactWorkloadSettled `json:"settled,omitempty" url:"settled,omitempty"`
 	// The UTC day the first change of each resource reached a pod, of the changed containers the figures count, since each container's template last changed; before the 90 days of the series too. Null per resource no change moved
 	FirstChangeOn *ImpactResourceDays `json:"first_change_on,omitempty" url:"first_change_on,omitempty"`
 	// For each resource, the UTC day a team last changed the template of a changed container after LevelFour's last change of that resource's request, from which the request is the team's again. A raise that moved only the limit is no such change. Null per resource where no team did
@@ -52421,6 +60776,13 @@ func (i *ImpactWorkloadDetail) GetFirstChangePossibleOn() *time.Time {
 		return nil
 	}
 	return i.FirstChangePossibleOn
+}
+
+func (i *ImpactWorkloadDetail) GetSettled() *ImpactWorkloadSettled {
+	if i == nil {
+		return nil
+	}
+	return i.Settled
 }
 
 func (i *ImpactWorkloadDetail) GetFirstChangeOn() *ImpactResourceDays {
@@ -52561,6 +60923,13 @@ func (i *ImpactWorkloadDetail) SetLastChange(lastChange *ImpactLastChange) {
 func (i *ImpactWorkloadDetail) SetFirstChangePossibleOn(firstChangePossibleOn *time.Time) {
 	i.FirstChangePossibleOn = firstChangePossibleOn
 	i.require(impactWorkloadDetailFieldFirstChangePossibleOn)
+}
+
+// SetSettled sets the Settled field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkloadDetail) SetSettled(settled *ImpactWorkloadSettled) {
+	i.Settled = settled
+	i.require(impactWorkloadDetailFieldSettled)
 }
 
 // SetFirstChangeOn sets the FirstChangeOn field and marks it as non-optional;
@@ -52730,6 +61099,7 @@ type ImpactWorkloadDetailResult string
 
 const (
 	ImpactWorkloadDetailResultMeasuring   ImpactWorkloadDetailResult = "measuring"
+	ImpactWorkloadDetailResultSettled     ImpactWorkloadDetailResult = "settled"
 	ImpactWorkloadDetailResultInProgress  ImpactWorkloadDetailResult = "in_progress"
 	ImpactWorkloadDetailResultRolledBack  ImpactWorkloadDetailResult = "rolled_back"
 	ImpactWorkloadDetailResultTooEarly    ImpactWorkloadDetailResult = "too_early"
@@ -52742,6 +61112,8 @@ func NewImpactWorkloadDetailResultFromString(s string) (ImpactWorkloadDetailResu
 	switch s {
 	case "measuring":
 		return ImpactWorkloadDetailResultMeasuring, nil
+	case "settled":
+		return ImpactWorkloadDetailResultSettled, nil
 	case "in_progress":
 		return ImpactWorkloadDetailResultInProgress, nil
 	case "rolled_back":
@@ -53025,6 +61397,7 @@ type ImpactWorkloadResult string
 
 const (
 	ImpactWorkloadResultMeasuring   ImpactWorkloadResult = "measuring"
+	ImpactWorkloadResultSettled     ImpactWorkloadResult = "settled"
 	ImpactWorkloadResultInProgress  ImpactWorkloadResult = "in_progress"
 	ImpactWorkloadResultRolledBack  ImpactWorkloadResult = "rolled_back"
 	ImpactWorkloadResultTooEarly    ImpactWorkloadResult = "too_early"
@@ -53037,6 +61410,8 @@ func NewImpactWorkloadResultFromString(s string) (ImpactWorkloadResult, error) {
 	switch s {
 	case "measuring":
 		return ImpactWorkloadResultMeasuring, nil
+	case "settled":
+		return ImpactWorkloadResultSettled, nil
 	case "in_progress":
 		return ImpactWorkloadResultInProgress, nil
 	case "rolled_back":
@@ -53056,6 +61431,143 @@ func NewImpactWorkloadResultFromString(s string) (ImpactWorkloadResult, error) {
 
 func (i ImpactWorkloadResult) Ptr() *ImpactWorkloadResult {
 	return &i
+}
+
+// Why a workload whose measuring ended changed nothing (dashboard#1731).
+var (
+	impactWorkloadSettledFieldReason           = big.NewInt(1 << 0)
+	impactWorkloadSettledFieldMonthlyWasteUsd  = big.NewInt(1 << 1)
+	impactWorkloadSettledFieldMinWasteUsdMonth = big.NewInt(1 << 2)
+	impactWorkloadSettledFieldMinWasteFrom     = big.NewInt(1 << 3)
+)
+
+type ImpactWorkloadSettled struct {
+	// The reason its scan gave: nothing_to_move (the target is what runs), below_min_waste (the cut would free less waste a month than min_waste_usd_month), hpa_target, vpa_managed, auto_mode_managed, jvm_gc_threshold, or mixed where its containers give different reasons
+	Reason string `json:"reason" url:"reason"`
+	// An estimate: the waste a month the cuts its scan found and did not make would free, the figure compared with min_waste_usd_month. Null where the scan found no cut
+	MonthlyWasteUsd *float64 `json:"monthly_waste_usd,omitempty" url:"monthly_waste_usd,omitempty"`
+	// The least waste a month a cut of it needs now, for the first container whose cut fell under it
+	MinWasteUsdMonth float64 `json:"min_waste_usd_month" url:"min_waste_usd_month"`
+	// The configuration object that sets min_waste_usd_month; null where the cluster's guardrails or the default do
+	MinWasteFrom *ImpactOffObject `json:"min_waste_from,omitempty" url:"min_waste_from,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactWorkloadSettled) GetReason() string {
+	if i == nil {
+		return ""
+	}
+	return i.Reason
+}
+
+func (i *ImpactWorkloadSettled) GetMonthlyWasteUsd() *float64 {
+	if i == nil {
+		return nil
+	}
+	return i.MonthlyWasteUsd
+}
+
+func (i *ImpactWorkloadSettled) GetMinWasteUsdMonth() float64 {
+	if i == nil {
+		return 0
+	}
+	return i.MinWasteUsdMonth
+}
+
+func (i *ImpactWorkloadSettled) GetMinWasteFrom() *ImpactOffObject {
+	if i == nil {
+		return nil
+	}
+	return i.MinWasteFrom
+}
+
+func (i *ImpactWorkloadSettled) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactWorkloadSettled) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetReason sets the Reason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkloadSettled) SetReason(reason string) {
+	i.Reason = reason
+	i.require(impactWorkloadSettledFieldReason)
+}
+
+// SetMonthlyWasteUsd sets the MonthlyWasteUsd field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkloadSettled) SetMonthlyWasteUsd(monthlyWasteUsd *float64) {
+	i.MonthlyWasteUsd = monthlyWasteUsd
+	i.require(impactWorkloadSettledFieldMonthlyWasteUsd)
+}
+
+// SetMinWasteUsdMonth sets the MinWasteUsdMonth field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkloadSettled) SetMinWasteUsdMonth(minWasteUsdMonth float64) {
+	i.MinWasteUsdMonth = minWasteUsdMonth
+	i.require(impactWorkloadSettledFieldMinWasteUsdMonth)
+}
+
+// SetMinWasteFrom sets the MinWasteFrom field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactWorkloadSettled) SetMinWasteFrom(minWasteFrom *ImpactOffObject) {
+	i.MinWasteFrom = minWasteFrom
+	i.require(impactWorkloadSettledFieldMinWasteFrom)
+}
+
+func (i *ImpactWorkloadSettled) UnmarshalJSON(data []byte) error {
+	type unmarshaler ImpactWorkloadSettled
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = ImpactWorkloadSettled(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactWorkloadSettled) MarshalJSON() ([]byte, error) {
+	type embed ImpactWorkloadSettled
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactWorkloadSettled) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
 }
 
 var (
@@ -62148,6 +70660,470 @@ func (k *KarpenterPool) String() string {
 	return fmt.Sprintf("%#v", k)
 }
 
+// A wake of one KEDA ScaledObject: the automation component keeps the annotation
+// autoscaling.keda.sh/force-activation "true" on it, which KEDA reads as an active trigger, until `until`.
+var (
+	kedaWakeFieldWakeID      = big.NewInt(1 << 0)
+	kedaWakeFieldNamespace   = big.NewInt(1 << 1)
+	kedaWakeFieldName        = big.NewInt(1 << 2)
+	kedaWakeFieldRequestedBy = big.NewInt(1 << 3)
+	kedaWakeFieldRequestedAt = big.NewInt(1 << 4)
+	kedaWakeFieldUntil       = big.NewInt(1 << 5)
+	kedaWakeFieldLive        = big.NewInt(1 << 6)
+	kedaWakeFieldEndedAt     = big.NewInt(1 << 7)
+	kedaWakeFieldEndedBy     = big.NewInt(1 << 8)
+	kedaWakeFieldEndReason   = big.NewInt(1 << 9)
+	kedaWakeFieldLastCode    = big.NewInt(1 << 10)
+	kedaWakeFieldLastDetail  = big.NewInt(1 << 11)
+	kedaWakeFieldLastEventAt = big.NewInt(1 << 12)
+)
+
+type KedaWake struct {
+	WakeID    string `json:"wake_id" url:"wake_id"`
+	Namespace string `json:"namespace" url:"namespace"`
+	// The ScaledObject's name
+	Name string `json:"name" url:"name"`
+	// The email of the person who asked for it
+	RequestedBy string    `json:"requested_by" url:"requested_by"`
+	RequestedAt time.Time `json:"requested_at" url:"requested_at"`
+	// When the component takes the annotation off by its own clock, UTC
+	Until time.Time `json:"until" url:"until"`
+	// Not ended and until still ahead: the sync lists it and the component keeps it
+	Live bool `json:"live" url:"live"`
+	// When it ended; until itself once that passed
+	EndedAt *time.Time `json:"ended_at,omitempty" url:"ended_at,omitempty"`
+	// The email of the person who ended it early; null when it ended any other way
+	EndedBy *string `json:"ended_by,omitempty" url:"ended_by,omitempty"`
+	// ended (a person ended it), deadline (until passed), paused or stopped (the cluster's automation was), namespace_off (the namespace got the levelfour.ai/automation=off label), released (the annotation came off before any of those, as when a deploy dropped it, or the ScaledObject went), taken (another manager owns the annotation, so LevelFour leaves the ScaledObject alone) or refused (the component could not write it, last_code says why); null while live
+	EndReason *KedaWakeEndReason `json:"end_reason,omitempty" url:"end_reason,omitempty"`
+	// The component's latest outcome code for it: applied, a refusal (other_owner, last_applied, wiping_applier, non_forcing_applier, dry_run_conflict, uid_changed, not_found, policy_missing), released, taken, or an error releasing it; null before its first report
+	LastCode *string `json:"last_code,omitempty" url:"last_code,omitempty"`
+	// The component's words with last_code
+	LastDetail *string `json:"last_detail,omitempty" url:"last_detail,omitempty"`
+	// When the component's latest report on it happened
+	LastEventAt *time.Time `json:"last_event_at,omitempty" url:"last_event_at,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (k *KedaWake) GetWakeID() string {
+	if k == nil {
+		return ""
+	}
+	return k.WakeID
+}
+
+func (k *KedaWake) GetNamespace() string {
+	if k == nil {
+		return ""
+	}
+	return k.Namespace
+}
+
+func (k *KedaWake) GetName() string {
+	if k == nil {
+		return ""
+	}
+	return k.Name
+}
+
+func (k *KedaWake) GetRequestedBy() string {
+	if k == nil {
+		return ""
+	}
+	return k.RequestedBy
+}
+
+func (k *KedaWake) GetRequestedAt() time.Time {
+	if k == nil {
+		return time.Time{}
+	}
+	return k.RequestedAt
+}
+
+func (k *KedaWake) GetUntil() time.Time {
+	if k == nil {
+		return time.Time{}
+	}
+	return k.Until
+}
+
+func (k *KedaWake) GetLive() bool {
+	if k == nil {
+		return false
+	}
+	return k.Live
+}
+
+func (k *KedaWake) GetEndedAt() *time.Time {
+	if k == nil {
+		return nil
+	}
+	return k.EndedAt
+}
+
+func (k *KedaWake) GetEndedBy() *string {
+	if k == nil {
+		return nil
+	}
+	return k.EndedBy
+}
+
+func (k *KedaWake) GetEndReason() *KedaWakeEndReason {
+	if k == nil {
+		return nil
+	}
+	return k.EndReason
+}
+
+func (k *KedaWake) GetLastCode() *string {
+	if k == nil {
+		return nil
+	}
+	return k.LastCode
+}
+
+func (k *KedaWake) GetLastDetail() *string {
+	if k == nil {
+		return nil
+	}
+	return k.LastDetail
+}
+
+func (k *KedaWake) GetLastEventAt() *time.Time {
+	if k == nil {
+		return nil
+	}
+	return k.LastEventAt
+}
+
+func (k *KedaWake) GetExtraProperties() map[string]interface{} {
+	if k == nil {
+		return nil
+	}
+	return k.extraProperties
+}
+
+func (k *KedaWake) require(field *big.Int) {
+	if k.explicitFields == nil {
+		k.explicitFields = big.NewInt(0)
+	}
+	k.explicitFields.Or(k.explicitFields, field)
+}
+
+// SetWakeID sets the WakeID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KedaWake) SetWakeID(wakeID string) {
+	k.WakeID = wakeID
+	k.require(kedaWakeFieldWakeID)
+}
+
+// SetNamespace sets the Namespace field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KedaWake) SetNamespace(namespace string) {
+	k.Namespace = namespace
+	k.require(kedaWakeFieldNamespace)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KedaWake) SetName(name string) {
+	k.Name = name
+	k.require(kedaWakeFieldName)
+}
+
+// SetRequestedBy sets the RequestedBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KedaWake) SetRequestedBy(requestedBy string) {
+	k.RequestedBy = requestedBy
+	k.require(kedaWakeFieldRequestedBy)
+}
+
+// SetRequestedAt sets the RequestedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KedaWake) SetRequestedAt(requestedAt time.Time) {
+	k.RequestedAt = requestedAt
+	k.require(kedaWakeFieldRequestedAt)
+}
+
+// SetUntil sets the Until field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KedaWake) SetUntil(until time.Time) {
+	k.Until = until
+	k.require(kedaWakeFieldUntil)
+}
+
+// SetLive sets the Live field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KedaWake) SetLive(live bool) {
+	k.Live = live
+	k.require(kedaWakeFieldLive)
+}
+
+// SetEndedAt sets the EndedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KedaWake) SetEndedAt(endedAt *time.Time) {
+	k.EndedAt = endedAt
+	k.require(kedaWakeFieldEndedAt)
+}
+
+// SetEndedBy sets the EndedBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KedaWake) SetEndedBy(endedBy *string) {
+	k.EndedBy = endedBy
+	k.require(kedaWakeFieldEndedBy)
+}
+
+// SetEndReason sets the EndReason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KedaWake) SetEndReason(endReason *KedaWakeEndReason) {
+	k.EndReason = endReason
+	k.require(kedaWakeFieldEndReason)
+}
+
+// SetLastCode sets the LastCode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KedaWake) SetLastCode(lastCode *string) {
+	k.LastCode = lastCode
+	k.require(kedaWakeFieldLastCode)
+}
+
+// SetLastDetail sets the LastDetail field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KedaWake) SetLastDetail(lastDetail *string) {
+	k.LastDetail = lastDetail
+	k.require(kedaWakeFieldLastDetail)
+}
+
+// SetLastEventAt sets the LastEventAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KedaWake) SetLastEventAt(lastEventAt *time.Time) {
+	k.LastEventAt = lastEventAt
+	k.require(kedaWakeFieldLastEventAt)
+}
+
+func (k *KedaWake) UnmarshalJSON(data []byte) error {
+	type embed KedaWake
+	var unmarshaler = struct {
+		embed
+		RequestedAt *internal.DateTime `json:"requested_at"`
+		Until       *internal.DateTime `json:"until"`
+		EndedAt     *internal.DateTime `json:"ended_at,omitempty"`
+		LastEventAt *internal.DateTime `json:"last_event_at,omitempty"`
+	}{
+		embed: embed(*k),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*k = KedaWake(unmarshaler.embed)
+	k.RequestedAt = unmarshaler.RequestedAt.Time()
+	k.Until = unmarshaler.Until.Time()
+	k.EndedAt = unmarshaler.EndedAt.TimePtr()
+	k.LastEventAt = unmarshaler.LastEventAt.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *k)
+	if err != nil {
+		return err
+	}
+	k.extraProperties = extraProperties
+	k.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (k *KedaWake) MarshalJSON() ([]byte, error) {
+	type embed KedaWake
+	var marshaler = struct {
+		embed
+		RequestedAt *internal.DateTime `json:"requested_at"`
+		Until       *internal.DateTime `json:"until"`
+		EndedAt     *internal.DateTime `json:"ended_at,omitempty"`
+		LastEventAt *internal.DateTime `json:"last_event_at,omitempty"`
+	}{
+		embed:       embed(*k),
+		RequestedAt: internal.NewDateTime(k.RequestedAt),
+		Until:       internal.NewDateTime(k.Until),
+		EndedAt:     internal.NewOptionalDateTime(k.EndedAt),
+		LastEventAt: internal.NewOptionalDateTime(k.LastEventAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, k.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (k *KedaWake) String() string {
+	if k == nil {
+		return "<nil>"
+	}
+	if len(k.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(k.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(k); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", k)
+}
+
+type KedaWakeEndReason string
+
+const (
+	KedaWakeEndReasonEnded        KedaWakeEndReason = "ended"
+	KedaWakeEndReasonDeadline     KedaWakeEndReason = "deadline"
+	KedaWakeEndReasonPaused       KedaWakeEndReason = "paused"
+	KedaWakeEndReasonStopped      KedaWakeEndReason = "stopped"
+	KedaWakeEndReasonNamespaceOff KedaWakeEndReason = "namespace_off"
+	KedaWakeEndReasonReleased     KedaWakeEndReason = "released"
+	KedaWakeEndReasonTaken        KedaWakeEndReason = "taken"
+	KedaWakeEndReasonRefused      KedaWakeEndReason = "refused"
+)
+
+func NewKedaWakeEndReasonFromString(s string) (KedaWakeEndReason, error) {
+	switch s {
+	case "ended":
+		return KedaWakeEndReasonEnded, nil
+	case "deadline":
+		return KedaWakeEndReasonDeadline, nil
+	case "paused":
+		return KedaWakeEndReasonPaused, nil
+	case "stopped":
+		return KedaWakeEndReasonStopped, nil
+	case "namespace_off":
+		return KedaWakeEndReasonNamespaceOff, nil
+	case "released":
+		return KedaWakeEndReasonReleased, nil
+	case "taken":
+		return KedaWakeEndReasonTaken, nil
+	case "refused":
+		return KedaWakeEndReasonRefused, nil
+	}
+	var t KedaWakeEndReason
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (k KedaWakeEndReason) Ptr() *KedaWakeEndReason {
+	return &k
+}
+
+var (
+	kedaWakeResponseFieldSuccess   = big.NewInt(1 << 0)
+	kedaWakeResponseFieldData      = big.NewInt(1 << 1)
+	kedaWakeResponseFieldTimestamp = big.NewInt(1 << 2)
+)
+
+type KedaWakeResponse struct {
+	Success   *bool     `json:"success,omitempty" url:"success,omitempty"`
+	Data      *KedaWake `json:"data" url:"data"`
+	Timestamp string    `json:"timestamp" url:"timestamp"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (k *KedaWakeResponse) GetSuccess() *bool {
+	if k == nil {
+		return nil
+	}
+	return k.Success
+}
+
+func (k *KedaWakeResponse) GetData() *KedaWake {
+	if k == nil {
+		return nil
+	}
+	return k.Data
+}
+
+func (k *KedaWakeResponse) GetTimestamp() string {
+	if k == nil {
+		return ""
+	}
+	return k.Timestamp
+}
+
+func (k *KedaWakeResponse) GetExtraProperties() map[string]interface{} {
+	if k == nil {
+		return nil
+	}
+	return k.extraProperties
+}
+
+func (k *KedaWakeResponse) require(field *big.Int) {
+	if k.explicitFields == nil {
+		k.explicitFields = big.NewInt(0)
+	}
+	k.explicitFields.Or(k.explicitFields, field)
+}
+
+// SetSuccess sets the Success field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KedaWakeResponse) SetSuccess(success *bool) {
+	k.Success = success
+	k.require(kedaWakeResponseFieldSuccess)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KedaWakeResponse) SetData(data *KedaWake) {
+	k.Data = data
+	k.require(kedaWakeResponseFieldData)
+}
+
+// SetTimestamp sets the Timestamp field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KedaWakeResponse) SetTimestamp(timestamp string) {
+	k.Timestamp = timestamp
+	k.require(kedaWakeResponseFieldTimestamp)
+}
+
+func (k *KedaWakeResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler KedaWakeResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*k = KedaWakeResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *k)
+	if err != nil {
+		return err
+	}
+	k.extraProperties = extraProperties
+	k.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (k *KedaWakeResponse) MarshalJSON() ([]byte, error) {
+	type embed KedaWakeResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*k),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, k.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (k *KedaWakeResponse) String() string {
+	if k == nil {
+		return "<nil>"
+	}
+	if len(k.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(k.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(k); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", k)
+}
+
 var (
 	knativeRevisionItemFieldName           = big.NewInt(1 << 0)
 	knativeRevisionItemFieldGeneration     = big.NewInt(1 << 1)
@@ -63258,6 +72234,1920 @@ func (k *KubernetesDataAvailabilityResponse) String() string {
 	return fmt.Sprintf("%#v", k)
 }
 
+var (
+	kubernetesPrGeneratorFieldRuns = big.NewInt(1 << 0)
+)
+
+type KubernetesPrGenerator struct {
+	// Whether LevelFour opens Kubernetes pull requests for the organization: the generator's job is on where this API runs and the organization is on its list. The dashboard shows a cluster's Pull requests tab and a container change's pull request panel only when it is true
+	Runs bool `json:"runs" url:"runs"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (k *KubernetesPrGenerator) GetRuns() bool {
+	if k == nil {
+		return false
+	}
+	return k.Runs
+}
+
+func (k *KubernetesPrGenerator) GetExtraProperties() map[string]interface{} {
+	if k == nil {
+		return nil
+	}
+	return k.extraProperties
+}
+
+func (k *KubernetesPrGenerator) require(field *big.Int) {
+	if k.explicitFields == nil {
+		k.explicitFields = big.NewInt(0)
+	}
+	k.explicitFields.Or(k.explicitFields, field)
+}
+
+// SetRuns sets the Runs field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPrGenerator) SetRuns(runs bool) {
+	k.Runs = runs
+	k.require(kubernetesPrGeneratorFieldRuns)
+}
+
+func (k *KubernetesPrGenerator) UnmarshalJSON(data []byte) error {
+	type unmarshaler KubernetesPrGenerator
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*k = KubernetesPrGenerator(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *k)
+	if err != nil {
+		return err
+	}
+	k.extraProperties = extraProperties
+	k.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (k *KubernetesPrGenerator) MarshalJSON() ([]byte, error) {
+	type embed KubernetesPrGenerator
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*k),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, k.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (k *KubernetesPrGenerator) String() string {
+	if k == nil {
+		return "<nil>"
+	}
+	if len(k.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(k.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(k); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", k)
+}
+
+var (
+	kubernetesPrGeneratorResponseFieldSuccess   = big.NewInt(1 << 0)
+	kubernetesPrGeneratorResponseFieldData      = big.NewInt(1 << 1)
+	kubernetesPrGeneratorResponseFieldTimestamp = big.NewInt(1 << 2)
+)
+
+type KubernetesPrGeneratorResponse struct {
+	Success   *bool                  `json:"success,omitempty" url:"success,omitempty"`
+	Data      *KubernetesPrGenerator `json:"data" url:"data"`
+	Timestamp string                 `json:"timestamp" url:"timestamp"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (k *KubernetesPrGeneratorResponse) GetSuccess() *bool {
+	if k == nil {
+		return nil
+	}
+	return k.Success
+}
+
+func (k *KubernetesPrGeneratorResponse) GetData() *KubernetesPrGenerator {
+	if k == nil {
+		return nil
+	}
+	return k.Data
+}
+
+func (k *KubernetesPrGeneratorResponse) GetTimestamp() string {
+	if k == nil {
+		return ""
+	}
+	return k.Timestamp
+}
+
+func (k *KubernetesPrGeneratorResponse) GetExtraProperties() map[string]interface{} {
+	if k == nil {
+		return nil
+	}
+	return k.extraProperties
+}
+
+func (k *KubernetesPrGeneratorResponse) require(field *big.Int) {
+	if k.explicitFields == nil {
+		k.explicitFields = big.NewInt(0)
+	}
+	k.explicitFields.Or(k.explicitFields, field)
+}
+
+// SetSuccess sets the Success field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPrGeneratorResponse) SetSuccess(success *bool) {
+	k.Success = success
+	k.require(kubernetesPrGeneratorResponseFieldSuccess)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPrGeneratorResponse) SetData(data *KubernetesPrGenerator) {
+	k.Data = data
+	k.require(kubernetesPrGeneratorResponseFieldData)
+}
+
+// SetTimestamp sets the Timestamp field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPrGeneratorResponse) SetTimestamp(timestamp string) {
+	k.Timestamp = timestamp
+	k.require(kubernetesPrGeneratorResponseFieldTimestamp)
+}
+
+func (k *KubernetesPrGeneratorResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler KubernetesPrGeneratorResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*k = KubernetesPrGeneratorResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *k)
+	if err != nil {
+		return err
+	}
+	k.extraProperties = extraProperties
+	k.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (k *KubernetesPrGeneratorResponse) MarshalJSON() ([]byte, error) {
+	type embed KubernetesPrGeneratorResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*k),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, k.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (k *KubernetesPrGeneratorResponse) String() string {
+	if k == nil {
+		return "<nil>"
+	}
+	if len(k.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(k.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(k); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", k)
+}
+
+var (
+	kubernetesPrQueueFileFieldRepository = big.NewInt(1 << 0)
+	kubernetesPrQueueFileFieldPath       = big.NewInt(1 << 1)
+	kubernetesPrQueueFileFieldBranch     = big.NewInt(1 << 2)
+)
+
+type KubernetesPrQueueFile struct {
+	Repository string `json:"repository" url:"repository"`
+	Path       string `json:"path" url:"path"`
+	Branch     string `json:"branch" url:"branch"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (k *KubernetesPrQueueFile) GetRepository() string {
+	if k == nil {
+		return ""
+	}
+	return k.Repository
+}
+
+func (k *KubernetesPrQueueFile) GetPath() string {
+	if k == nil {
+		return ""
+	}
+	return k.Path
+}
+
+func (k *KubernetesPrQueueFile) GetBranch() string {
+	if k == nil {
+		return ""
+	}
+	return k.Branch
+}
+
+func (k *KubernetesPrQueueFile) GetExtraProperties() map[string]interface{} {
+	if k == nil {
+		return nil
+	}
+	return k.extraProperties
+}
+
+func (k *KubernetesPrQueueFile) require(field *big.Int) {
+	if k.explicitFields == nil {
+		k.explicitFields = big.NewInt(0)
+	}
+	k.explicitFields.Or(k.explicitFields, field)
+}
+
+// SetRepository sets the Repository field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPrQueueFile) SetRepository(repository string) {
+	k.Repository = repository
+	k.require(kubernetesPrQueueFileFieldRepository)
+}
+
+// SetPath sets the Path field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPrQueueFile) SetPath(path string) {
+	k.Path = path
+	k.require(kubernetesPrQueueFileFieldPath)
+}
+
+// SetBranch sets the Branch field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPrQueueFile) SetBranch(branch string) {
+	k.Branch = branch
+	k.require(kubernetesPrQueueFileFieldBranch)
+}
+
+func (k *KubernetesPrQueueFile) UnmarshalJSON(data []byte) error {
+	type unmarshaler KubernetesPrQueueFile
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*k = KubernetesPrQueueFile(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *k)
+	if err != nil {
+		return err
+	}
+	k.extraProperties = extraProperties
+	k.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (k *KubernetesPrQueueFile) MarshalJSON() ([]byte, error) {
+	type embed KubernetesPrQueueFile
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*k),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, k.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (k *KubernetesPrQueueFile) String() string {
+	if k == nil {
+		return "<nil>"
+	}
+	if len(k.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(k.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(k); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", k)
+}
+
+var (
+	kubernetesPrQueueItemFieldRecommendationID = big.NewInt(1 << 0)
+	kubernetesPrQueueItemFieldWorkloadKind     = big.NewInt(1 << 1)
+	kubernetesPrQueueItemFieldNamespace        = big.NewInt(1 << 2)
+	kubernetesPrQueueItemFieldWorkloadName     = big.NewInt(1 << 3)
+	kubernetesPrQueueItemFieldContainer        = big.NewInt(1 << 4)
+	kubernetesPrQueueItemFieldMonthlySavings   = big.NewInt(1 << 5)
+	kubernetesPrQueueItemFieldAcceptedAt       = big.NewInt(1 << 6)
+	kubernetesPrQueueItemFieldPosition         = big.NewInt(1 << 7)
+	kubernetesPrQueueItemFieldWaits            = big.NewInt(1 << 8)
+	kubernetesPrQueueItemFieldUntil            = big.NewInt(1 << 9)
+	kubernetesPrQueueItemFieldSource           = big.NewInt(1 << 10)
+	kubernetesPrQueueItemFieldCode             = big.NewInt(1 << 11)
+	kubernetesPrQueueItemFieldReason           = big.NewInt(1 << 12)
+	kubernetesPrQueueItemFieldFix              = big.NewInt(1 << 13)
+)
+
+type KubernetesPrQueueItem struct {
+	RecommendationID string  `json:"recommendation_id" url:"recommendation_id"`
+	WorkloadKind     *string `json:"workload_kind,omitempty" url:"workload_kind,omitempty"`
+	Namespace        *string `json:"namespace,omitempty" url:"namespace,omitempty"`
+	WorkloadName     *string `json:"workload_name,omitempty" url:"workload_name,omitempty"`
+	Container        *string `json:"container,omitempty" url:"container,omitempty"`
+	// The estimated savings a month of the change
+	MonthlySavings float64 `json:"monthly_savings" url:"monthly_savings"`
+	// When the change was accepted and joined the queue
+	AcceptedAt time.Time `json:"accepted_at" url:"accepted_at"`
+	// Its place in line, 1 for the next one the generator takes; null for a blocked change
+	Position *int `json:"position,omitempty" url:"position,omitempty"`
+	// Why it waits: finding_file (the manifest is not found yet); quiet (grouped with the changes accepted close to it, until 30 minutes pass with no new accept or 24 hours since the first); repository_busy, cluster_busy or hour_limit (a cap is full); next_run (nothing keeps it waiting); blocked (a refusal stopped it, with code, reason and fix)
+	Waits string `json:"waits" url:"waits"`
+	// When the wait ends, for quiet and hour_limit
+	Until *time.Time `json:"until,omitempty" url:"until,omitempty"`
+	// The file the change lands in, once found
+	Source *KubernetesPrQueueFile `json:"source,omitempty" url:"source,omitempty"`
+	// For a blocked change, why, as a stable code
+	Code *string `json:"code,omitempty" url:"code,omitempty"`
+	// For a blocked change, why, in a sentence
+	Reason *string `json:"reason,omitempty" url:"reason,omitempty"`
+	// For a blocked change, what lets it go to a pull request
+	Fix *string `json:"fix,omitempty" url:"fix,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (k *KubernetesPrQueueItem) GetRecommendationID() string {
+	if k == nil {
+		return ""
+	}
+	return k.RecommendationID
+}
+
+func (k *KubernetesPrQueueItem) GetWorkloadKind() *string {
+	if k == nil {
+		return nil
+	}
+	return k.WorkloadKind
+}
+
+func (k *KubernetesPrQueueItem) GetNamespace() *string {
+	if k == nil {
+		return nil
+	}
+	return k.Namespace
+}
+
+func (k *KubernetesPrQueueItem) GetWorkloadName() *string {
+	if k == nil {
+		return nil
+	}
+	return k.WorkloadName
+}
+
+func (k *KubernetesPrQueueItem) GetContainer() *string {
+	if k == nil {
+		return nil
+	}
+	return k.Container
+}
+
+func (k *KubernetesPrQueueItem) GetMonthlySavings() float64 {
+	if k == nil {
+		return 0
+	}
+	return k.MonthlySavings
+}
+
+func (k *KubernetesPrQueueItem) GetAcceptedAt() time.Time {
+	if k == nil {
+		return time.Time{}
+	}
+	return k.AcceptedAt
+}
+
+func (k *KubernetesPrQueueItem) GetPosition() *int {
+	if k == nil {
+		return nil
+	}
+	return k.Position
+}
+
+func (k *KubernetesPrQueueItem) GetWaits() string {
+	if k == nil {
+		return ""
+	}
+	return k.Waits
+}
+
+func (k *KubernetesPrQueueItem) GetUntil() *time.Time {
+	if k == nil {
+		return nil
+	}
+	return k.Until
+}
+
+func (k *KubernetesPrQueueItem) GetSource() *KubernetesPrQueueFile {
+	if k == nil {
+		return nil
+	}
+	return k.Source
+}
+
+func (k *KubernetesPrQueueItem) GetCode() *string {
+	if k == nil {
+		return nil
+	}
+	return k.Code
+}
+
+func (k *KubernetesPrQueueItem) GetReason() *string {
+	if k == nil {
+		return nil
+	}
+	return k.Reason
+}
+
+func (k *KubernetesPrQueueItem) GetFix() *string {
+	if k == nil {
+		return nil
+	}
+	return k.Fix
+}
+
+func (k *KubernetesPrQueueItem) GetExtraProperties() map[string]interface{} {
+	if k == nil {
+		return nil
+	}
+	return k.extraProperties
+}
+
+func (k *KubernetesPrQueueItem) require(field *big.Int) {
+	if k.explicitFields == nil {
+		k.explicitFields = big.NewInt(0)
+	}
+	k.explicitFields.Or(k.explicitFields, field)
+}
+
+// SetRecommendationID sets the RecommendationID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPrQueueItem) SetRecommendationID(recommendationID string) {
+	k.RecommendationID = recommendationID
+	k.require(kubernetesPrQueueItemFieldRecommendationID)
+}
+
+// SetWorkloadKind sets the WorkloadKind field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPrQueueItem) SetWorkloadKind(workloadKind *string) {
+	k.WorkloadKind = workloadKind
+	k.require(kubernetesPrQueueItemFieldWorkloadKind)
+}
+
+// SetNamespace sets the Namespace field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPrQueueItem) SetNamespace(namespace *string) {
+	k.Namespace = namespace
+	k.require(kubernetesPrQueueItemFieldNamespace)
+}
+
+// SetWorkloadName sets the WorkloadName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPrQueueItem) SetWorkloadName(workloadName *string) {
+	k.WorkloadName = workloadName
+	k.require(kubernetesPrQueueItemFieldWorkloadName)
+}
+
+// SetContainer sets the Container field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPrQueueItem) SetContainer(container *string) {
+	k.Container = container
+	k.require(kubernetesPrQueueItemFieldContainer)
+}
+
+// SetMonthlySavings sets the MonthlySavings field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPrQueueItem) SetMonthlySavings(monthlySavings float64) {
+	k.MonthlySavings = monthlySavings
+	k.require(kubernetesPrQueueItemFieldMonthlySavings)
+}
+
+// SetAcceptedAt sets the AcceptedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPrQueueItem) SetAcceptedAt(acceptedAt time.Time) {
+	k.AcceptedAt = acceptedAt
+	k.require(kubernetesPrQueueItemFieldAcceptedAt)
+}
+
+// SetPosition sets the Position field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPrQueueItem) SetPosition(position *int) {
+	k.Position = position
+	k.require(kubernetesPrQueueItemFieldPosition)
+}
+
+// SetWaits sets the Waits field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPrQueueItem) SetWaits(waits string) {
+	k.Waits = waits
+	k.require(kubernetesPrQueueItemFieldWaits)
+}
+
+// SetUntil sets the Until field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPrQueueItem) SetUntil(until *time.Time) {
+	k.Until = until
+	k.require(kubernetesPrQueueItemFieldUntil)
+}
+
+// SetSource sets the Source field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPrQueueItem) SetSource(source *KubernetesPrQueueFile) {
+	k.Source = source
+	k.require(kubernetesPrQueueItemFieldSource)
+}
+
+// SetCode sets the Code field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPrQueueItem) SetCode(code *string) {
+	k.Code = code
+	k.require(kubernetesPrQueueItemFieldCode)
+}
+
+// SetReason sets the Reason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPrQueueItem) SetReason(reason *string) {
+	k.Reason = reason
+	k.require(kubernetesPrQueueItemFieldReason)
+}
+
+// SetFix sets the Fix field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPrQueueItem) SetFix(fix *string) {
+	k.Fix = fix
+	k.require(kubernetesPrQueueItemFieldFix)
+}
+
+func (k *KubernetesPrQueueItem) UnmarshalJSON(data []byte) error {
+	type embed KubernetesPrQueueItem
+	var unmarshaler = struct {
+		embed
+		AcceptedAt *internal.DateTime `json:"accepted_at"`
+		Until      *internal.DateTime `json:"until,omitempty"`
+	}{
+		embed: embed(*k),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*k = KubernetesPrQueueItem(unmarshaler.embed)
+	k.AcceptedAt = unmarshaler.AcceptedAt.Time()
+	k.Until = unmarshaler.Until.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *k)
+	if err != nil {
+		return err
+	}
+	k.extraProperties = extraProperties
+	k.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (k *KubernetesPrQueueItem) MarshalJSON() ([]byte, error) {
+	type embed KubernetesPrQueueItem
+	var marshaler = struct {
+		embed
+		AcceptedAt *internal.DateTime `json:"accepted_at"`
+		Until      *internal.DateTime `json:"until,omitempty"`
+	}{
+		embed:      embed(*k),
+		AcceptedAt: internal.NewDateTime(k.AcceptedAt),
+		Until:      internal.NewOptionalDateTime(k.Until),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, k.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (k *KubernetesPrQueueItem) String() string {
+	if k == nil {
+		return "<nil>"
+	}
+	if len(k.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(k.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(k); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", k)
+}
+
+var (
+	kubernetesPrQueueResponseFieldSuccess   = big.NewInt(1 << 0)
+	kubernetesPrQueueResponseFieldData      = big.NewInt(1 << 1)
+	kubernetesPrQueueResponseFieldTimestamp = big.NewInt(1 << 2)
+)
+
+type KubernetesPrQueueResponse struct {
+	Success   *bool                    `json:"success,omitempty" url:"success,omitempty"`
+	Data      []*KubernetesPrQueueItem `json:"data" url:"data"`
+	Timestamp string                   `json:"timestamp" url:"timestamp"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (k *KubernetesPrQueueResponse) GetSuccess() *bool {
+	if k == nil {
+		return nil
+	}
+	return k.Success
+}
+
+func (k *KubernetesPrQueueResponse) GetData() []*KubernetesPrQueueItem {
+	if k == nil {
+		return nil
+	}
+	return k.Data
+}
+
+func (k *KubernetesPrQueueResponse) GetTimestamp() string {
+	if k == nil {
+		return ""
+	}
+	return k.Timestamp
+}
+
+func (k *KubernetesPrQueueResponse) GetExtraProperties() map[string]interface{} {
+	if k == nil {
+		return nil
+	}
+	return k.extraProperties
+}
+
+func (k *KubernetesPrQueueResponse) require(field *big.Int) {
+	if k.explicitFields == nil {
+		k.explicitFields = big.NewInt(0)
+	}
+	k.explicitFields.Or(k.explicitFields, field)
+}
+
+// SetSuccess sets the Success field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPrQueueResponse) SetSuccess(success *bool) {
+	k.Success = success
+	k.require(kubernetesPrQueueResponseFieldSuccess)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPrQueueResponse) SetData(data []*KubernetesPrQueueItem) {
+	k.Data = data
+	k.require(kubernetesPrQueueResponseFieldData)
+}
+
+// SetTimestamp sets the Timestamp field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPrQueueResponse) SetTimestamp(timestamp string) {
+	k.Timestamp = timestamp
+	k.require(kubernetesPrQueueResponseFieldTimestamp)
+}
+
+func (k *KubernetesPrQueueResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler KubernetesPrQueueResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*k = KubernetesPrQueueResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *k)
+	if err != nil {
+		return err
+	}
+	k.extraProperties = extraProperties
+	k.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (k *KubernetesPrQueueResponse) MarshalJSON() ([]byte, error) {
+	type embed KubernetesPrQueueResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*k),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, k.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (k *KubernetesPrQueueResponse) String() string {
+	if k == nil {
+		return "<nil>"
+	}
+	if len(k.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(k.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(k); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", k)
+}
+
+var (
+	kubernetesPullRequestFieldState   = big.NewInt(1 << 0)
+	kubernetesPullRequestFieldCode    = big.NewInt(1 << 1)
+	kubernetesPullRequestFieldReason  = big.NewInt(1 << 2)
+	kubernetesPullRequestFieldFix     = big.NewInt(1 << 3)
+	kubernetesPullRequestFieldAt      = big.NewInt(1 << 4)
+	kubernetesPullRequestFieldVerdict = big.NewInt(1 << 5)
+)
+
+type KubernetesPullRequest struct {
+	// queued: waiting for its pull request; awaiting_release: grouped into the organization's first, which waits for a person to release it; batched: grouped into one; opened; merged: its pull request merged into the branch the cluster applies; closed: its pull request ended without this change reaching that branch, with code and reason; blocked: LevelFour will not open one
+	State string `json:"state" url:"state"`
+	// Why it is blocked or closed, as a stable code, e.g. estimate_only
+	Code *string `json:"code,omitempty" url:"code,omitempty"`
+	// Why it is blocked or closed, in a sentence
+	Reason *string `json:"reason,omitempty" url:"reason,omitempty"`
+	// What lets it go to a pull request
+	Fix *string `json:"fix,omitempty" url:"fix,omitempty"`
+	// When it last changed state, in UTC
+	At *string `json:"at,omitempty" url:"at,omitempty"`
+	// Once merged: merged when the merged commit writes the recommended values, partial when each value stopped between its old value and the recommended one, changed when it writes others (state closed). Only merged and partial count, and only what the cluster runs with once measured after the rollout
+	Verdict *string `json:"verdict,omitempty" url:"verdict,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (k *KubernetesPullRequest) GetState() string {
+	if k == nil {
+		return ""
+	}
+	return k.State
+}
+
+func (k *KubernetesPullRequest) GetCode() *string {
+	if k == nil {
+		return nil
+	}
+	return k.Code
+}
+
+func (k *KubernetesPullRequest) GetReason() *string {
+	if k == nil {
+		return nil
+	}
+	return k.Reason
+}
+
+func (k *KubernetesPullRequest) GetFix() *string {
+	if k == nil {
+		return nil
+	}
+	return k.Fix
+}
+
+func (k *KubernetesPullRequest) GetAt() *string {
+	if k == nil {
+		return nil
+	}
+	return k.At
+}
+
+func (k *KubernetesPullRequest) GetVerdict() *string {
+	if k == nil {
+		return nil
+	}
+	return k.Verdict
+}
+
+func (k *KubernetesPullRequest) GetExtraProperties() map[string]interface{} {
+	if k == nil {
+		return nil
+	}
+	return k.extraProperties
+}
+
+func (k *KubernetesPullRequest) require(field *big.Int) {
+	if k.explicitFields == nil {
+		k.explicitFields = big.NewInt(0)
+	}
+	k.explicitFields.Or(k.explicitFields, field)
+}
+
+// SetState sets the State field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequest) SetState(state string) {
+	k.State = state
+	k.require(kubernetesPullRequestFieldState)
+}
+
+// SetCode sets the Code field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequest) SetCode(code *string) {
+	k.Code = code
+	k.require(kubernetesPullRequestFieldCode)
+}
+
+// SetReason sets the Reason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequest) SetReason(reason *string) {
+	k.Reason = reason
+	k.require(kubernetesPullRequestFieldReason)
+}
+
+// SetFix sets the Fix field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequest) SetFix(fix *string) {
+	k.Fix = fix
+	k.require(kubernetesPullRequestFieldFix)
+}
+
+// SetAt sets the At field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequest) SetAt(at *string) {
+	k.At = at
+	k.require(kubernetesPullRequestFieldAt)
+}
+
+// SetVerdict sets the Verdict field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequest) SetVerdict(verdict *string) {
+	k.Verdict = verdict
+	k.require(kubernetesPullRequestFieldVerdict)
+}
+
+func (k *KubernetesPullRequest) UnmarshalJSON(data []byte) error {
+	type unmarshaler KubernetesPullRequest
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*k = KubernetesPullRequest(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *k)
+	if err != nil {
+		return err
+	}
+	k.extraProperties = extraProperties
+	k.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (k *KubernetesPullRequest) MarshalJSON() ([]byte, error) {
+	type embed KubernetesPullRequest
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*k),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, k.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (k *KubernetesPullRequest) String() string {
+	if k == nil {
+		return "<nil>"
+	}
+	if len(k.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(k.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(k); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", k)
+}
+
+var (
+	kubernetesPullRequestBatchFieldID                   = big.NewInt(1 << 0)
+	kubernetesPullRequestBatchFieldInstallationID       = big.NewInt(1 << 1)
+	kubernetesPullRequestBatchFieldRepository           = big.NewInt(1 << 2)
+	kubernetesPullRequestBatchFieldBaseBranch           = big.NewInt(1 << 3)
+	kubernetesPullRequestBatchFieldBranch               = big.NewInt(1 << 4)
+	kubernetesPullRequestBatchFieldState                = big.NewInt(1 << 5)
+	kubernetesPullRequestBatchFieldCode                 = big.NewInt(1 << 6)
+	kubernetesPullRequestBatchFieldReason               = big.NewInt(1 << 7)
+	kubernetesPullRequestBatchFieldPrNumber             = big.NewInt(1 << 8)
+	kubernetesPullRequestBatchFieldPrURL                = big.NewInt(1 << 9)
+	kubernetesPullRequestBatchFieldPrState              = big.NewInt(1 << 10)
+	kubernetesPullRequestBatchFieldReleasedBy           = big.NewInt(1 << 11)
+	kubernetesPullRequestBatchFieldReleasedAt           = big.NewInt(1 << 12)
+	kubernetesPullRequestBatchFieldCreatedAt            = big.NewInt(1 << 13)
+	kubernetesPullRequestBatchFieldOpenedAt             = big.NewInt(1 << 14)
+	kubernetesPullRequestBatchFieldMergedAt             = big.NewInt(1 << 15)
+	kubernetesPullRequestBatchFieldMergeCommitSha       = big.NewInt(1 << 16)
+	kubernetesPullRequestBatchFieldClosedAt             = big.NewInt(1 << 17)
+	kubernetesPullRequestBatchFieldBranchPushedByOthers = big.NewInt(1 << 18)
+	kubernetesPullRequestBatchFieldRevert               = big.NewInt(1 << 19)
+	kubernetesPullRequestBatchFieldRecommendationIDs    = big.NewInt(1 << 20)
+	kubernetesPullRequestBatchFieldVerdicts             = big.NewInt(1 << 21)
+)
+
+type KubernetesPullRequestBatch struct {
+	ID int `json:"id" url:"id"`
+	// The LevelFour GitHub App installation that writes it
+	InstallationID int `json:"installation_id" url:"installation_id"`
+	// owner/name
+	Repository string `json:"repository" url:"repository"`
+	// The branch the pull request targets
+	BaseBranch string `json:"base_branch" url:"base_branch"`
+	// LevelFour's branch for it, under levelfour/k8s/
+	Branch string `json:"branch" url:"branch"`
+	// awaiting_release: the organization's first pull request, waiting for a person to release it; ready: to be written; writing: its commit is made and the pull request is being opened; opened; failed: stopped, with code and reason; merged: merged into the branch the cluster's GitOps applies; closed: closed without a merge, by a person or by LevelFour after 30 days open; merged_elsewhere: merged into a branch the cluster does not apply; unreachable: GitHub no longer shows it to the LevelFour App
+	State string `json:"state" url:"state"`
+	// Why it stopped, as a stable code, e.g. branch_moved
+	Code *string `json:"code,omitempty" url:"code,omitempty"`
+	// Why it stopped, in a sentence
+	Reason   *string `json:"reason,omitempty" url:"reason,omitempty"`
+	PrNumber *int    `json:"pr_number,omitempty" url:"pr_number,omitempty"`
+	PrURL    *string `json:"pr_url,omitempty" url:"pr_url,omitempty"`
+	// open, closed or merged, as GitHub said when it was recorded
+	PrState *string `json:"pr_state,omitempty" url:"pr_state,omitempty"`
+	// The email of the person who released the organization's first
+	ReleasedBy *string    `json:"released_by,omitempty" url:"released_by,omitempty"`
+	ReleasedAt *time.Time `json:"released_at,omitempty" url:"released_at,omitempty"`
+	CreatedAt  time.Time  `json:"created_at" url:"created_at"`
+	OpenedAt   *time.Time `json:"opened_at,omitempty" url:"opened_at,omitempty"`
+	// When it merged, as GitHub said
+	MergedAt *time.Time `json:"merged_at,omitempty" url:"merged_at,omitempty"`
+	// The commit the merge made
+	MergeCommitSha *string `json:"merge_commit_sha,omitempty" url:"merge_commit_sha,omitempty"`
+	// When it ended: merged, closed, merged elsewhere or gone
+	ClosedAt *time.Time `json:"closed_at,omitempty" url:"closed_at,omitempty"`
+	// Whether it ended on a head other than LevelFour's commit: somebody else pushed to its branch
+	BranchPushedByOthers *bool `json:"branch_pushed_by_others,omitempty" url:"branch_pushed_by_others,omitempty"`
+	// Whether it is a revert: it sets a change that ran worse after its pull request merged back to the values the container ran with before, on a branch under levelfour/k8s/revert/
+	Revert *bool `json:"revert,omitempty" url:"revert,omitempty"`
+	// The accepted changes it carries
+	RecommendationIDs []string `json:"recommendation_ids" url:"recommendation_ids"`
+	// For a merged pull request, each change's verdict on the merged commit, by recommendation id: merged (it writes the recommended values), partial (each value stopped between its old value and the recommended one), changed (other values), removed (the values from before the change) or missing (it no longer writes the container). Only merged and partial count
+	Verdicts map[string]string `json:"verdicts,omitempty" url:"verdicts,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (k *KubernetesPullRequestBatch) GetID() int {
+	if k == nil {
+		return 0
+	}
+	return k.ID
+}
+
+func (k *KubernetesPullRequestBatch) GetInstallationID() int {
+	if k == nil {
+		return 0
+	}
+	return k.InstallationID
+}
+
+func (k *KubernetesPullRequestBatch) GetRepository() string {
+	if k == nil {
+		return ""
+	}
+	return k.Repository
+}
+
+func (k *KubernetesPullRequestBatch) GetBaseBranch() string {
+	if k == nil {
+		return ""
+	}
+	return k.BaseBranch
+}
+
+func (k *KubernetesPullRequestBatch) GetBranch() string {
+	if k == nil {
+		return ""
+	}
+	return k.Branch
+}
+
+func (k *KubernetesPullRequestBatch) GetState() string {
+	if k == nil {
+		return ""
+	}
+	return k.State
+}
+
+func (k *KubernetesPullRequestBatch) GetCode() *string {
+	if k == nil {
+		return nil
+	}
+	return k.Code
+}
+
+func (k *KubernetesPullRequestBatch) GetReason() *string {
+	if k == nil {
+		return nil
+	}
+	return k.Reason
+}
+
+func (k *KubernetesPullRequestBatch) GetPrNumber() *int {
+	if k == nil {
+		return nil
+	}
+	return k.PrNumber
+}
+
+func (k *KubernetesPullRequestBatch) GetPrURL() *string {
+	if k == nil {
+		return nil
+	}
+	return k.PrURL
+}
+
+func (k *KubernetesPullRequestBatch) GetPrState() *string {
+	if k == nil {
+		return nil
+	}
+	return k.PrState
+}
+
+func (k *KubernetesPullRequestBatch) GetReleasedBy() *string {
+	if k == nil {
+		return nil
+	}
+	return k.ReleasedBy
+}
+
+func (k *KubernetesPullRequestBatch) GetReleasedAt() *time.Time {
+	if k == nil {
+		return nil
+	}
+	return k.ReleasedAt
+}
+
+func (k *KubernetesPullRequestBatch) GetCreatedAt() time.Time {
+	if k == nil {
+		return time.Time{}
+	}
+	return k.CreatedAt
+}
+
+func (k *KubernetesPullRequestBatch) GetOpenedAt() *time.Time {
+	if k == nil {
+		return nil
+	}
+	return k.OpenedAt
+}
+
+func (k *KubernetesPullRequestBatch) GetMergedAt() *time.Time {
+	if k == nil {
+		return nil
+	}
+	return k.MergedAt
+}
+
+func (k *KubernetesPullRequestBatch) GetMergeCommitSha() *string {
+	if k == nil {
+		return nil
+	}
+	return k.MergeCommitSha
+}
+
+func (k *KubernetesPullRequestBatch) GetClosedAt() *time.Time {
+	if k == nil {
+		return nil
+	}
+	return k.ClosedAt
+}
+
+func (k *KubernetesPullRequestBatch) GetBranchPushedByOthers() *bool {
+	if k == nil {
+		return nil
+	}
+	return k.BranchPushedByOthers
+}
+
+func (k *KubernetesPullRequestBatch) GetRevert() *bool {
+	if k == nil {
+		return nil
+	}
+	return k.Revert
+}
+
+func (k *KubernetesPullRequestBatch) GetRecommendationIDs() []string {
+	if k == nil {
+		return nil
+	}
+	return k.RecommendationIDs
+}
+
+func (k *KubernetesPullRequestBatch) GetVerdicts() map[string]string {
+	if k == nil {
+		return nil
+	}
+	return k.Verdicts
+}
+
+func (k *KubernetesPullRequestBatch) GetExtraProperties() map[string]interface{} {
+	if k == nil {
+		return nil
+	}
+	return k.extraProperties
+}
+
+func (k *KubernetesPullRequestBatch) require(field *big.Int) {
+	if k.explicitFields == nil {
+		k.explicitFields = big.NewInt(0)
+	}
+	k.explicitFields.Or(k.explicitFields, field)
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestBatch) SetID(id int) {
+	k.ID = id
+	k.require(kubernetesPullRequestBatchFieldID)
+}
+
+// SetInstallationID sets the InstallationID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestBatch) SetInstallationID(installationID int) {
+	k.InstallationID = installationID
+	k.require(kubernetesPullRequestBatchFieldInstallationID)
+}
+
+// SetRepository sets the Repository field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestBatch) SetRepository(repository string) {
+	k.Repository = repository
+	k.require(kubernetesPullRequestBatchFieldRepository)
+}
+
+// SetBaseBranch sets the BaseBranch field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestBatch) SetBaseBranch(baseBranch string) {
+	k.BaseBranch = baseBranch
+	k.require(kubernetesPullRequestBatchFieldBaseBranch)
+}
+
+// SetBranch sets the Branch field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestBatch) SetBranch(branch string) {
+	k.Branch = branch
+	k.require(kubernetesPullRequestBatchFieldBranch)
+}
+
+// SetState sets the State field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestBatch) SetState(state string) {
+	k.State = state
+	k.require(kubernetesPullRequestBatchFieldState)
+}
+
+// SetCode sets the Code field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestBatch) SetCode(code *string) {
+	k.Code = code
+	k.require(kubernetesPullRequestBatchFieldCode)
+}
+
+// SetReason sets the Reason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestBatch) SetReason(reason *string) {
+	k.Reason = reason
+	k.require(kubernetesPullRequestBatchFieldReason)
+}
+
+// SetPrNumber sets the PrNumber field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestBatch) SetPrNumber(prNumber *int) {
+	k.PrNumber = prNumber
+	k.require(kubernetesPullRequestBatchFieldPrNumber)
+}
+
+// SetPrURL sets the PrURL field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestBatch) SetPrURL(prURL *string) {
+	k.PrURL = prURL
+	k.require(kubernetesPullRequestBatchFieldPrURL)
+}
+
+// SetPrState sets the PrState field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestBatch) SetPrState(prState *string) {
+	k.PrState = prState
+	k.require(kubernetesPullRequestBatchFieldPrState)
+}
+
+// SetReleasedBy sets the ReleasedBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestBatch) SetReleasedBy(releasedBy *string) {
+	k.ReleasedBy = releasedBy
+	k.require(kubernetesPullRequestBatchFieldReleasedBy)
+}
+
+// SetReleasedAt sets the ReleasedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestBatch) SetReleasedAt(releasedAt *time.Time) {
+	k.ReleasedAt = releasedAt
+	k.require(kubernetesPullRequestBatchFieldReleasedAt)
+}
+
+// SetCreatedAt sets the CreatedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestBatch) SetCreatedAt(createdAt time.Time) {
+	k.CreatedAt = createdAt
+	k.require(kubernetesPullRequestBatchFieldCreatedAt)
+}
+
+// SetOpenedAt sets the OpenedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestBatch) SetOpenedAt(openedAt *time.Time) {
+	k.OpenedAt = openedAt
+	k.require(kubernetesPullRequestBatchFieldOpenedAt)
+}
+
+// SetMergedAt sets the MergedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestBatch) SetMergedAt(mergedAt *time.Time) {
+	k.MergedAt = mergedAt
+	k.require(kubernetesPullRequestBatchFieldMergedAt)
+}
+
+// SetMergeCommitSha sets the MergeCommitSha field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestBatch) SetMergeCommitSha(mergeCommitSha *string) {
+	k.MergeCommitSha = mergeCommitSha
+	k.require(kubernetesPullRequestBatchFieldMergeCommitSha)
+}
+
+// SetClosedAt sets the ClosedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestBatch) SetClosedAt(closedAt *time.Time) {
+	k.ClosedAt = closedAt
+	k.require(kubernetesPullRequestBatchFieldClosedAt)
+}
+
+// SetBranchPushedByOthers sets the BranchPushedByOthers field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestBatch) SetBranchPushedByOthers(branchPushedByOthers *bool) {
+	k.BranchPushedByOthers = branchPushedByOthers
+	k.require(kubernetesPullRequestBatchFieldBranchPushedByOthers)
+}
+
+// SetRevert sets the Revert field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestBatch) SetRevert(revert *bool) {
+	k.Revert = revert
+	k.require(kubernetesPullRequestBatchFieldRevert)
+}
+
+// SetRecommendationIDs sets the RecommendationIDs field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestBatch) SetRecommendationIDs(recommendationIDs []string) {
+	k.RecommendationIDs = recommendationIDs
+	k.require(kubernetesPullRequestBatchFieldRecommendationIDs)
+}
+
+// SetVerdicts sets the Verdicts field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestBatch) SetVerdicts(verdicts map[string]string) {
+	k.Verdicts = verdicts
+	k.require(kubernetesPullRequestBatchFieldVerdicts)
+}
+
+func (k *KubernetesPullRequestBatch) UnmarshalJSON(data []byte) error {
+	type embed KubernetesPullRequestBatch
+	var unmarshaler = struct {
+		embed
+		ReleasedAt *internal.DateTime `json:"released_at,omitempty"`
+		CreatedAt  *internal.DateTime `json:"created_at"`
+		OpenedAt   *internal.DateTime `json:"opened_at,omitempty"`
+		MergedAt   *internal.DateTime `json:"merged_at,omitempty"`
+		ClosedAt   *internal.DateTime `json:"closed_at,omitempty"`
+	}{
+		embed: embed(*k),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*k = KubernetesPullRequestBatch(unmarshaler.embed)
+	k.ReleasedAt = unmarshaler.ReleasedAt.TimePtr()
+	k.CreatedAt = unmarshaler.CreatedAt.Time()
+	k.OpenedAt = unmarshaler.OpenedAt.TimePtr()
+	k.MergedAt = unmarshaler.MergedAt.TimePtr()
+	k.ClosedAt = unmarshaler.ClosedAt.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *k)
+	if err != nil {
+		return err
+	}
+	k.extraProperties = extraProperties
+	k.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (k *KubernetesPullRequestBatch) MarshalJSON() ([]byte, error) {
+	type embed KubernetesPullRequestBatch
+	var marshaler = struct {
+		embed
+		ReleasedAt *internal.DateTime `json:"released_at,omitempty"`
+		CreatedAt  *internal.DateTime `json:"created_at"`
+		OpenedAt   *internal.DateTime `json:"opened_at,omitempty"`
+		MergedAt   *internal.DateTime `json:"merged_at,omitempty"`
+		ClosedAt   *internal.DateTime `json:"closed_at,omitempty"`
+	}{
+		embed:      embed(*k),
+		ReleasedAt: internal.NewOptionalDateTime(k.ReleasedAt),
+		CreatedAt:  internal.NewDateTime(k.CreatedAt),
+		OpenedAt:   internal.NewOptionalDateTime(k.OpenedAt),
+		MergedAt:   internal.NewOptionalDateTime(k.MergedAt),
+		ClosedAt:   internal.NewOptionalDateTime(k.ClosedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, k.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (k *KubernetesPullRequestBatch) String() string {
+	if k == nil {
+		return "<nil>"
+	}
+	if len(k.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(k.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(k); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", k)
+}
+
+var (
+	kubernetesPullRequestBatchResponseFieldSuccess   = big.NewInt(1 << 0)
+	kubernetesPullRequestBatchResponseFieldData      = big.NewInt(1 << 1)
+	kubernetesPullRequestBatchResponseFieldTimestamp = big.NewInt(1 << 2)
+)
+
+type KubernetesPullRequestBatchResponse struct {
+	Success   *bool                       `json:"success,omitempty" url:"success,omitempty"`
+	Data      *KubernetesPullRequestBatch `json:"data" url:"data"`
+	Timestamp string                      `json:"timestamp" url:"timestamp"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (k *KubernetesPullRequestBatchResponse) GetSuccess() *bool {
+	if k == nil {
+		return nil
+	}
+	return k.Success
+}
+
+func (k *KubernetesPullRequestBatchResponse) GetData() *KubernetesPullRequestBatch {
+	if k == nil {
+		return nil
+	}
+	return k.Data
+}
+
+func (k *KubernetesPullRequestBatchResponse) GetTimestamp() string {
+	if k == nil {
+		return ""
+	}
+	return k.Timestamp
+}
+
+func (k *KubernetesPullRequestBatchResponse) GetExtraProperties() map[string]interface{} {
+	if k == nil {
+		return nil
+	}
+	return k.extraProperties
+}
+
+func (k *KubernetesPullRequestBatchResponse) require(field *big.Int) {
+	if k.explicitFields == nil {
+		k.explicitFields = big.NewInt(0)
+	}
+	k.explicitFields.Or(k.explicitFields, field)
+}
+
+// SetSuccess sets the Success field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestBatchResponse) SetSuccess(success *bool) {
+	k.Success = success
+	k.require(kubernetesPullRequestBatchResponseFieldSuccess)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestBatchResponse) SetData(data *KubernetesPullRequestBatch) {
+	k.Data = data
+	k.require(kubernetesPullRequestBatchResponseFieldData)
+}
+
+// SetTimestamp sets the Timestamp field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestBatchResponse) SetTimestamp(timestamp string) {
+	k.Timestamp = timestamp
+	k.require(kubernetesPullRequestBatchResponseFieldTimestamp)
+}
+
+func (k *KubernetesPullRequestBatchResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler KubernetesPullRequestBatchResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*k = KubernetesPullRequestBatchResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *k)
+	if err != nil {
+		return err
+	}
+	k.extraProperties = extraProperties
+	k.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (k *KubernetesPullRequestBatchResponse) MarshalJSON() ([]byte, error) {
+	type embed KubernetesPullRequestBatchResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*k),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, k.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (k *KubernetesPullRequestBatchResponse) String() string {
+	if k == nil {
+		return "<nil>"
+	}
+	if len(k.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(k.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(k); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", k)
+}
+
+var (
+	kubernetesPullRequestBatchesResponseFieldSuccess   = big.NewInt(1 << 0)
+	kubernetesPullRequestBatchesResponseFieldData      = big.NewInt(1 << 1)
+	kubernetesPullRequestBatchesResponseFieldTimestamp = big.NewInt(1 << 2)
+)
+
+type KubernetesPullRequestBatchesResponse struct {
+	Success   *bool                         `json:"success,omitempty" url:"success,omitempty"`
+	Data      []*KubernetesPullRequestBatch `json:"data" url:"data"`
+	Timestamp string                        `json:"timestamp" url:"timestamp"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (k *KubernetesPullRequestBatchesResponse) GetSuccess() *bool {
+	if k == nil {
+		return nil
+	}
+	return k.Success
+}
+
+func (k *KubernetesPullRequestBatchesResponse) GetData() []*KubernetesPullRequestBatch {
+	if k == nil {
+		return nil
+	}
+	return k.Data
+}
+
+func (k *KubernetesPullRequestBatchesResponse) GetTimestamp() string {
+	if k == nil {
+		return ""
+	}
+	return k.Timestamp
+}
+
+func (k *KubernetesPullRequestBatchesResponse) GetExtraProperties() map[string]interface{} {
+	if k == nil {
+		return nil
+	}
+	return k.extraProperties
+}
+
+func (k *KubernetesPullRequestBatchesResponse) require(field *big.Int) {
+	if k.explicitFields == nil {
+		k.explicitFields = big.NewInt(0)
+	}
+	k.explicitFields.Or(k.explicitFields, field)
+}
+
+// SetSuccess sets the Success field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestBatchesResponse) SetSuccess(success *bool) {
+	k.Success = success
+	k.require(kubernetesPullRequestBatchesResponseFieldSuccess)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestBatchesResponse) SetData(data []*KubernetesPullRequestBatch) {
+	k.Data = data
+	k.require(kubernetesPullRequestBatchesResponseFieldData)
+}
+
+// SetTimestamp sets the Timestamp field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestBatchesResponse) SetTimestamp(timestamp string) {
+	k.Timestamp = timestamp
+	k.require(kubernetesPullRequestBatchesResponseFieldTimestamp)
+}
+
+func (k *KubernetesPullRequestBatchesResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler KubernetesPullRequestBatchesResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*k = KubernetesPullRequestBatchesResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *k)
+	if err != nil {
+		return err
+	}
+	k.extraProperties = extraProperties
+	k.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (k *KubernetesPullRequestBatchesResponse) MarshalJSON() ([]byte, error) {
+	type embed KubernetesPullRequestBatchesResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*k),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, k.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (k *KubernetesPullRequestBatchesResponse) String() string {
+	if k == nil {
+		return "<nil>"
+	}
+	if len(k.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(k.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(k); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", k)
+}
+
+var (
+	kubernetesPullRequestFileFieldRepository = big.NewInt(1 << 0)
+	kubernetesPullRequestFileFieldBranch     = big.NewInt(1 << 1)
+	kubernetesPullRequestFileFieldPath       = big.NewInt(1 << 2)
+	kubernetesPullRequestFileFieldSha        = big.NewInt(1 << 3)
+	kubernetesPullRequestFileFieldDocument   = big.NewInt(1 << 4)
+)
+
+type KubernetesPullRequestFile struct {
+	// owner/name
+	Repository string `json:"repository" url:"repository"`
+	// The base branch the pull request targets
+	Branch string `json:"branch" url:"branch"`
+	// The manifest the change edits
+	Path string `json:"path" url:"path"`
+	// The commit it was found at
+	Sha *string `json:"sha,omitempty" url:"sha,omitempty"`
+	// The document of the file, counting from 0
+	Document *int `json:"document,omitempty" url:"document,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (k *KubernetesPullRequestFile) GetRepository() string {
+	if k == nil {
+		return ""
+	}
+	return k.Repository
+}
+
+func (k *KubernetesPullRequestFile) GetBranch() string {
+	if k == nil {
+		return ""
+	}
+	return k.Branch
+}
+
+func (k *KubernetesPullRequestFile) GetPath() string {
+	if k == nil {
+		return ""
+	}
+	return k.Path
+}
+
+func (k *KubernetesPullRequestFile) GetSha() *string {
+	if k == nil {
+		return nil
+	}
+	return k.Sha
+}
+
+func (k *KubernetesPullRequestFile) GetDocument() *int {
+	if k == nil {
+		return nil
+	}
+	return k.Document
+}
+
+func (k *KubernetesPullRequestFile) GetExtraProperties() map[string]interface{} {
+	if k == nil {
+		return nil
+	}
+	return k.extraProperties
+}
+
+func (k *KubernetesPullRequestFile) require(field *big.Int) {
+	if k.explicitFields == nil {
+		k.explicitFields = big.NewInt(0)
+	}
+	k.explicitFields.Or(k.explicitFields, field)
+}
+
+// SetRepository sets the Repository field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestFile) SetRepository(repository string) {
+	k.Repository = repository
+	k.require(kubernetesPullRequestFileFieldRepository)
+}
+
+// SetBranch sets the Branch field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestFile) SetBranch(branch string) {
+	k.Branch = branch
+	k.require(kubernetesPullRequestFileFieldBranch)
+}
+
+// SetPath sets the Path field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestFile) SetPath(path string) {
+	k.Path = path
+	k.require(kubernetesPullRequestFileFieldPath)
+}
+
+// SetSha sets the Sha field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestFile) SetSha(sha *string) {
+	k.Sha = sha
+	k.require(kubernetesPullRequestFileFieldSha)
+}
+
+// SetDocument sets the Document field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestFile) SetDocument(document *int) {
+	k.Document = document
+	k.require(kubernetesPullRequestFileFieldDocument)
+}
+
+func (k *KubernetesPullRequestFile) UnmarshalJSON(data []byte) error {
+	type unmarshaler KubernetesPullRequestFile
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*k = KubernetesPullRequestFile(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *k)
+	if err != nil {
+		return err
+	}
+	k.extraProperties = extraProperties
+	k.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (k *KubernetesPullRequestFile) MarshalJSON() ([]byte, error) {
+	type embed KubernetesPullRequestFile
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*k),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, k.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (k *KubernetesPullRequestFile) String() string {
+	if k == nil {
+		return "<nil>"
+	}
+	if len(k.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(k.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(k); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", k)
+}
+
+var (
+	kubernetesPullRequestPreviewFieldSource = big.NewInt(1 << 0)
+	kubernetesPullRequestPreviewFieldCode   = big.NewInt(1 << 1)
+	kubernetesPullRequestPreviewFieldReason = big.NewInt(1 << 2)
+	kubernetesPullRequestPreviewFieldFix    = big.NewInt(1 << 3)
+	kubernetesPullRequestPreviewFieldAt     = big.NewInt(1 << 4)
+)
+
+type KubernetesPullRequestPreview struct {
+	// The file the pull request would change, when LevelFour found one
+	Source *KubernetesPullRequestFile `json:"source,omitempty" url:"source,omitempty"`
+	// Why there is no file, as a stable code, e.g. several_sources
+	Code *string `json:"code,omitempty" url:"code,omitempty"`
+	// Why there is no file, in a sentence
+	Reason *string `json:"reason,omitempty" url:"reason,omitempty"`
+	// What lets the change go to a pull request
+	Fix *string `json:"fix,omitempty" url:"fix,omitempty"`
+	// When LevelFour last looked, in UTC
+	At *string `json:"at,omitempty" url:"at,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (k *KubernetesPullRequestPreview) GetSource() *KubernetesPullRequestFile {
+	if k == nil {
+		return nil
+	}
+	return k.Source
+}
+
+func (k *KubernetesPullRequestPreview) GetCode() *string {
+	if k == nil {
+		return nil
+	}
+	return k.Code
+}
+
+func (k *KubernetesPullRequestPreview) GetReason() *string {
+	if k == nil {
+		return nil
+	}
+	return k.Reason
+}
+
+func (k *KubernetesPullRequestPreview) GetFix() *string {
+	if k == nil {
+		return nil
+	}
+	return k.Fix
+}
+
+func (k *KubernetesPullRequestPreview) GetAt() *string {
+	if k == nil {
+		return nil
+	}
+	return k.At
+}
+
+func (k *KubernetesPullRequestPreview) GetExtraProperties() map[string]interface{} {
+	if k == nil {
+		return nil
+	}
+	return k.extraProperties
+}
+
+func (k *KubernetesPullRequestPreview) require(field *big.Int) {
+	if k.explicitFields == nil {
+		k.explicitFields = big.NewInt(0)
+	}
+	k.explicitFields.Or(k.explicitFields, field)
+}
+
+// SetSource sets the Source field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestPreview) SetSource(source *KubernetesPullRequestFile) {
+	k.Source = source
+	k.require(kubernetesPullRequestPreviewFieldSource)
+}
+
+// SetCode sets the Code field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestPreview) SetCode(code *string) {
+	k.Code = code
+	k.require(kubernetesPullRequestPreviewFieldCode)
+}
+
+// SetReason sets the Reason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestPreview) SetReason(reason *string) {
+	k.Reason = reason
+	k.require(kubernetesPullRequestPreviewFieldReason)
+}
+
+// SetFix sets the Fix field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestPreview) SetFix(fix *string) {
+	k.Fix = fix
+	k.require(kubernetesPullRequestPreviewFieldFix)
+}
+
+// SetAt sets the At field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestPreview) SetAt(at *string) {
+	k.At = at
+	k.require(kubernetesPullRequestPreviewFieldAt)
+}
+
+func (k *KubernetesPullRequestPreview) UnmarshalJSON(data []byte) error {
+	type unmarshaler KubernetesPullRequestPreview
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*k = KubernetesPullRequestPreview(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *k)
+	if err != nil {
+		return err
+	}
+	k.extraProperties = extraProperties
+	k.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (k *KubernetesPullRequestPreview) MarshalJSON() ([]byte, error) {
+	type embed KubernetesPullRequestPreview
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*k),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, k.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (k *KubernetesPullRequestPreview) String() string {
+	if k == nil {
+		return "<nil>"
+	}
+	if len(k.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(k.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(k); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", k)
+}
+
 // What the verified Kubernetes changes saved, as the worker measured each one on the bill (#2043).
 var (
 	kubernetesRealizedFieldSavedMonthly      = big.NewInt(1 << 0)
@@ -63864,6 +74754,123 @@ func (l *LabelKeysResponse) MarshalJSON() ([]byte, error) {
 }
 
 func (l *LabelKeysResponse) String() string {
+	if l == nil {
+		return "<nil>"
+	}
+	if len(l.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(l.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(l); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", l)
+}
+
+var (
+	latestKedaWakeResponseFieldSuccess   = big.NewInt(1 << 0)
+	latestKedaWakeResponseFieldData      = big.NewInt(1 << 1)
+	latestKedaWakeResponseFieldTimestamp = big.NewInt(1 << 2)
+)
+
+type LatestKedaWakeResponse struct {
+	Success *bool `json:"success,omitempty" url:"success,omitempty"`
+	// The live wake, else the last one; null when the ScaledObject never had one
+	Data      *KedaWake `json:"data,omitempty" url:"data,omitempty"`
+	Timestamp string    `json:"timestamp" url:"timestamp"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (l *LatestKedaWakeResponse) GetSuccess() *bool {
+	if l == nil {
+		return nil
+	}
+	return l.Success
+}
+
+func (l *LatestKedaWakeResponse) GetData() *KedaWake {
+	if l == nil {
+		return nil
+	}
+	return l.Data
+}
+
+func (l *LatestKedaWakeResponse) GetTimestamp() string {
+	if l == nil {
+		return ""
+	}
+	return l.Timestamp
+}
+
+func (l *LatestKedaWakeResponse) GetExtraProperties() map[string]interface{} {
+	if l == nil {
+		return nil
+	}
+	return l.extraProperties
+}
+
+func (l *LatestKedaWakeResponse) require(field *big.Int) {
+	if l.explicitFields == nil {
+		l.explicitFields = big.NewInt(0)
+	}
+	l.explicitFields.Or(l.explicitFields, field)
+}
+
+// SetSuccess sets the Success field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LatestKedaWakeResponse) SetSuccess(success *bool) {
+	l.Success = success
+	l.require(latestKedaWakeResponseFieldSuccess)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LatestKedaWakeResponse) SetData(data *KedaWake) {
+	l.Data = data
+	l.require(latestKedaWakeResponseFieldData)
+}
+
+// SetTimestamp sets the Timestamp field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LatestKedaWakeResponse) SetTimestamp(timestamp string) {
+	l.Timestamp = timestamp
+	l.require(latestKedaWakeResponseFieldTimestamp)
+}
+
+func (l *LatestKedaWakeResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler LatestKedaWakeResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*l = LatestKedaWakeResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *l)
+	if err != nil {
+		return err
+	}
+	l.extraProperties = extraProperties
+	l.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (l *LatestKedaWakeResponse) MarshalJSON() ([]byte, error) {
+	type embed LatestKedaWakeResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*l),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, l.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (l *LatestKedaWakeResponse) String() string {
 	if l == nil {
 		return "<nil>"
 	}
@@ -66325,12 +77332,13 @@ var (
 	namespaceAutomationFieldTurnedOnAt              = big.NewInt(1 << 23)
 	namespaceAutomationFieldBlockedByLabel          = big.NewInt(1 << 24)
 	namespaceAutomationFieldOtherRightsizers        = big.NewInt(1 << 25)
-	namespaceAutomationFieldTakeover                = big.NewInt(1 << 26)
-	namespaceAutomationFieldTakeoverSetBy           = big.NewInt(1 << 27)
-	namespaceAutomationFieldTakeoverSetAt           = big.NewInt(1 << 28)
-	namespaceAutomationFieldTakeoverLabelOffAt      = big.NewInt(1 << 29)
-	namespaceAutomationFieldTakeoverFrozenAt        = big.NewInt(1 << 30)
-	namespaceAutomationFieldTakeoverBlockers        = big.NewInt(1 << 31)
+	namespaceAutomationFieldSizerRefusal            = big.NewInt(1 << 26)
+	namespaceAutomationFieldTakeover                = big.NewInt(1 << 27)
+	namespaceAutomationFieldTakeoverSetBy           = big.NewInt(1 << 28)
+	namespaceAutomationFieldTakeoverSetAt           = big.NewInt(1 << 29)
+	namespaceAutomationFieldTakeoverLabelOffAt      = big.NewInt(1 << 30)
+	namespaceAutomationFieldTakeoverFrozenAt        = big.NewInt(1 << 31)
+	namespaceAutomationFieldTakeoverBlockers        = big.NewInt(1 << 32)
 )
 
 type NamespaceAutomation struct {
@@ -66343,7 +77351,7 @@ type NamespaceAutomation struct {
 	ResizeEnabled bool               `json:"resize_enabled" url:"resize_enabled"`
 	// The person who turned in-place resize on
 	ResizeEnabledBy *string `json:"resize_enabled_by,omitempty" url:"resize_enabled_by,omitempty"`
-	// Who turned in-place resize on in this namespace: object (a configuration object turned on a workload of it), dashboard, or off. Same rule as the answer to the component's sync, so it is off wherever the sync leaves the namespace out: automation paused, recommendations off, the levelfour.ai/automation=off label, another tool sizing it, or a takeover not finished. With the cluster's switch off, only an object counts. An object LevelFour can't read is left out, though the component still follows it. permitted says whether the component may act in the namespace. Null while the component is not reporting, and on every other route
+	// Who turned in-place resize on in this namespace: object (a configuration object turned on a workload of it), dashboard, or off. Same rule as the answer to the component's sync, so it is off wherever the sync leaves the namespace out: automation paused, recommendations off, the levelfour.ai/automation=off label, another tool sizing it, or a takeover not finished. A namespace frozen because nobody knows whether another tool sizes the workloads stays listed for raises, so it reads dashboard or object. With the cluster's switch off, only an object counts. An object LevelFour can't read is left out, though the component still follows it. permitted says whether the component may act in the namespace. Null while the component is not reporting, and on every other route
 	ResizeInForce *NamespaceAutomationResizeInForce `json:"resize_in_force,omitempty" url:"resize_in_force,omitempty"`
 	// The configuration objects that turn a workload of the namespace on, {kind, namespace, name}, in the order of the workloads they turn on: who resize_in_force object means. Empty unless resize_in_force is object, and on every other route
 	ResizeTurnedOnBy []map[string]string `json:"resize_turned_on_by,omitempty" url:"resize_turned_on_by,omitempty"`
@@ -66378,8 +77386,10 @@ type NamespaceAutomation struct {
 	TurnedOnAt *time.Time `json:"turned_on_at,omitempty" url:"turned_on_at,omitempty"`
 	// It carries levelfour.ai/automation=off, so the component never acts there whatever is set here
 	BlockedByLabel bool `json:"blocked_by_label" url:"blocked_by_label"`
-	// The tools besides LevelFour sizing its workloads, so the component never acts there whatever is set here; empty when none does
+	// The tools besides LevelFour sizing its workloads, now or as a live batch last showed them, so the component never acts there whatever is set here; empty when none does
 	OtherRightsizers []*OtherRightsizer `json:"other_rightsizers" url:"other_rightsizers"`
+	// Why the component never acts there for another tool, whatever is set here: other_rightsizer when the latest batch shows one in other_rightsizers (seen_now), or while a takeover is under way; sizer_not_known when only a live batch before it showed one, or no batch has read the cluster's workloads list for more than a day (sizer_not_known_since), so nobody knows whether one does; null when neither
+	SizerRefusal *NamespaceAutomationSizerRefusal `json:"sizer_refusal,omitempty" url:"sizer_refusal,omitempty"`
 	// taken_over once an admin took it over from another rightsizer: new pods start at its containers' baselines whatever the mode
 	Takeover *NamespaceAutomationTakeover `json:"takeover,omitempty" url:"takeover,omitempty"`
 	// The admin who marked it taken over
@@ -66580,6 +77590,13 @@ func (n *NamespaceAutomation) GetOtherRightsizers() []*OtherRightsizer {
 		return nil
 	}
 	return n.OtherRightsizers
+}
+
+func (n *NamespaceAutomation) GetSizerRefusal() *NamespaceAutomationSizerRefusal {
+	if n == nil {
+		return nil
+	}
+	return n.SizerRefusal
 }
 
 func (n *NamespaceAutomation) GetTakeover() *NamespaceAutomationTakeover {
@@ -66820,6 +77837,13 @@ func (n *NamespaceAutomation) SetOtherRightsizers(otherRightsizers []*OtherRight
 	n.require(namespaceAutomationFieldOtherRightsizers)
 }
 
+// SetSizerRefusal sets the SizerRefusal field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NamespaceAutomation) SetSizerRefusal(sizerRefusal *NamespaceAutomationSizerRefusal) {
+	n.SizerRefusal = sizerRefusal
+	n.require(namespaceAutomationFieldSizerRefusal)
+}
+
 // SetTakeover sets the Takeover field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (n *NamespaceAutomation) SetTakeover(takeover *NamespaceAutomationTakeover) {
@@ -66943,6 +77967,7 @@ const (
 	NamespaceAutomationAutomationBlockedByDashboardOff     NamespaceAutomationAutomationBlockedBy = "dashboard_off"
 	NamespaceAutomationAutomationBlockedBySettingsForbid   NamespaceAutomationAutomationBlockedBy = "settings_forbid"
 	NamespaceAutomationAutomationBlockedByOtherRightsizer  NamespaceAutomationAutomationBlockedBy = "other_rightsizer"
+	NamespaceAutomationAutomationBlockedBySizerNotKnown    NamespaceAutomationAutomationBlockedBy = "sizer_not_known"
 	NamespaceAutomationAutomationBlockedByLabelledOff      NamespaceAutomationAutomationBlockedBy = "labelled_off"
 	NamespaceAutomationAutomationBlockedByNotPermitted     NamespaceAutomationAutomationBlockedBy = "not_permitted"
 	NamespaceAutomationAutomationBlockedByWorkloadExcluded NamespaceAutomationAutomationBlockedBy = "workload_excluded"
@@ -66968,6 +77993,8 @@ func NewNamespaceAutomationAutomationBlockedByFromString(s string) (NamespaceAut
 		return NamespaceAutomationAutomationBlockedBySettingsForbid, nil
 	case "other_rightsizer":
 		return NamespaceAutomationAutomationBlockedByOtherRightsizer, nil
+	case "sizer_not_known":
+		return NamespaceAutomationAutomationBlockedBySizerNotKnown, nil
 	case "labelled_off":
 		return NamespaceAutomationAutomationBlockedByLabelledOff, nil
 	case "not_permitted":
@@ -67327,6 +78354,28 @@ func NewNamespaceAutomationScopeSourceFromString(s string) (NamespaceAutomationS
 }
 
 func (n NamespaceAutomationScopeSource) Ptr() *NamespaceAutomationScopeSource {
+	return &n
+}
+
+type NamespaceAutomationSizerRefusal string
+
+const (
+	NamespaceAutomationSizerRefusalOtherRightsizer NamespaceAutomationSizerRefusal = "other_rightsizer"
+	NamespaceAutomationSizerRefusalSizerNotKnown   NamespaceAutomationSizerRefusal = "sizer_not_known"
+)
+
+func NewNamespaceAutomationSizerRefusalFromString(s string) (NamespaceAutomationSizerRefusal, error) {
+	switch s {
+	case "other_rightsizer":
+		return NamespaceAutomationSizerRefusalOtherRightsizer, nil
+	case "sizer_not_known":
+		return NamespaceAutomationSizerRefusalSizerNotKnown, nil
+	}
+	var t NamespaceAutomationSizerRefusal
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (n NamespaceAutomationSizerRefusal) Ptr() *NamespaceAutomationSizerRefusal {
 	return &n
 }
 
@@ -67809,7 +78858,7 @@ type NamespaceItem struct {
 	AutomationStatus *NamespaceItemAutomationStatus `json:"automation_status,omitempty" url:"automation_status,omitempty"`
 	// The namespace's step on the Automation column (dashboard#1521): not_analyzed while its recommendations are off, recommendations_only, dry_run (planned, nothing changes) or automated as its settings and the cluster's configuration objects choose, blocked where a chosen dry run or automation cannot act, system for a system namespace; null on __idle__, __node__ and a namespace only the bill names
 	AutomationStep *NamespaceItemAutomationStep `json:"automation_step,omitempty" url:"automation_step,omitempty"`
-	// Why a blocked step cannot act: no automation component, a component that stopped reporting, the cluster's rightsizing off or paused (cluster_off), its steps stopped (cluster_stopped), the dashboard's switch off under what the dashboard turned on while a cluster object turns some kind on (dashboard_off), an object's settings that let no change through (settings_forbid), an automation object the component follows and LevelFour cannot read (unreadable_object), another tool sizing the namespace, the levelfour.ai/automation=off label, the Helm install's namespaces leaving it out, every workload turned on taken out, labelled off or resized by EKS Auto Mode (workload_excluded), the approver gone, or no workload there yet (no_workload); null unless blocked
+	// Why a blocked step cannot act: no automation component, a component that stopped reporting, the cluster's rightsizing off or paused (cluster_off), its steps stopped (cluster_stopped), the dashboard's switch off under what the dashboard turned on while a cluster object turns some kind on (dashboard_off), an object's settings that let no change through (settings_forbid), an automation object the component follows and LevelFour cannot read (unreadable_object), another tool the latest batch shows sizing the namespace (other_rightsizer), not known whether one does, since only a batch before it showed one or no batch has read the cluster's workloads list for more than a day (sizer_not_known), the levelfour.ai/automation=off label, the Helm install's namespaces leaving it out, every workload turned on taken out, labelled off or resized by EKS Auto Mode (workload_excluded), the approver gone, or no workload there yet (no_workload); null unless blocked
 	AutomationBlockedBy *NamespaceItemAutomationBlockedBy `json:"automation_blocked_by,omitempty" url:"automation_blocked_by,omitempty"`
 	// The object behind unreadable_object, {kind, namespace, name}: one the component reports ready and LevelFour cannot read (InvalidSpec). Null for every other reason
 	AutomationBlockedObject map[string]*string `json:"automation_blocked_object,omitempty" url:"automation_blocked_object,omitempty"`
@@ -68575,6 +79624,7 @@ const (
 	NamespaceItemAutomationBlockedByDashboardOff     NamespaceItemAutomationBlockedBy = "dashboard_off"
 	NamespaceItemAutomationBlockedBySettingsForbid   NamespaceItemAutomationBlockedBy = "settings_forbid"
 	NamespaceItemAutomationBlockedByOtherRightsizer  NamespaceItemAutomationBlockedBy = "other_rightsizer"
+	NamespaceItemAutomationBlockedBySizerNotKnown    NamespaceItemAutomationBlockedBy = "sizer_not_known"
 	NamespaceItemAutomationBlockedByLabelledOff      NamespaceItemAutomationBlockedBy = "labelled_off"
 	NamespaceItemAutomationBlockedByNotPermitted     NamespaceItemAutomationBlockedBy = "not_permitted"
 	NamespaceItemAutomationBlockedByWorkloadExcluded NamespaceItemAutomationBlockedBy = "workload_excluded"
@@ -68600,6 +79650,8 @@ func NewNamespaceItemAutomationBlockedByFromString(s string) (NamespaceItemAutom
 		return NamespaceItemAutomationBlockedBySettingsForbid, nil
 	case "other_rightsizer":
 		return NamespaceItemAutomationBlockedByOtherRightsizer, nil
+	case "sizer_not_known":
+		return NamespaceItemAutomationBlockedBySizerNotKnown, nil
 	case "labelled_off":
 		return NamespaceItemAutomationBlockedByLabelledOff, nil
 	case "not_permitted":
@@ -79055,8 +90107,10 @@ func (o *OtherCheckedResponse) String() string {
 }
 
 var (
-	otherRightsizerFieldKind      = big.NewInt(1 << 0)
-	otherRightsizerFieldWorkloads = big.NewInt(1 << 1)
+	otherRightsizerFieldKind       = big.NewInt(1 << 0)
+	otherRightsizerFieldWorkloads  = big.NewInt(1 << 1)
+	otherRightsizerFieldSeenNow    = big.NewInt(1 << 2)
+	otherRightsizerFieldLastSeenAt = big.NewInt(1 << 3)
 )
 
 type OtherRightsizer struct {
@@ -79064,6 +90118,10 @@ type OtherRightsizer struct {
 	Kind OtherRightsizerKind `json:"kind" url:"kind"`
 	// How many of the namespace's workloads it sizes, now or as a live batch last showed it: addon-resizer from its first sighting, a tool at admission from its second in a later hour, with only batches that say nothing about it in between, and never within 2 hours of a change to the container's template. It keeps the namespace refused until 24 complete batches in a row show it gone (addon-resizer only once its container or workload is gone; a batch with no pod of the workload counts for nothing), or a takeover freezes there after it was last seen
 	Workloads int `json:"workloads" url:"workloads"`
+	// Whether the cluster's latest batch read the workloads list and shows it sizing a workload of the namespace. False when only a live batch before it did, a list it sent as null whose rows ingest carried included: nobody knows whether it still does, and the namespace reads sizer_not_known unless another tool is seen now
+	SeenNow bool `json:"seen_now" url:"seen_now"`
+	// When a live batch last showed it in the namespace, while the latest one does not; null when seen_now
+	LastSeenAt *time.Time `json:"last_seen_at,omitempty" url:"last_seen_at,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -79084,6 +90142,20 @@ func (o *OtherRightsizer) GetWorkloads() int {
 		return 0
 	}
 	return o.Workloads
+}
+
+func (o *OtherRightsizer) GetSeenNow() bool {
+	if o == nil {
+		return false
+	}
+	return o.SeenNow
+}
+
+func (o *OtherRightsizer) GetLastSeenAt() *time.Time {
+	if o == nil {
+		return nil
+	}
+	return o.LastSeenAt
 }
 
 func (o *OtherRightsizer) GetExtraProperties() map[string]interface{} {
@@ -79114,13 +90186,33 @@ func (o *OtherRightsizer) SetWorkloads(workloads int) {
 	o.require(otherRightsizerFieldWorkloads)
 }
 
+// SetSeenNow sets the SeenNow field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OtherRightsizer) SetSeenNow(seenNow bool) {
+	o.SeenNow = seenNow
+	o.require(otherRightsizerFieldSeenNow)
+}
+
+// SetLastSeenAt sets the LastSeenAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OtherRightsizer) SetLastSeenAt(lastSeenAt *time.Time) {
+	o.LastSeenAt = lastSeenAt
+	o.require(otherRightsizerFieldLastSeenAt)
+}
+
 func (o *OtherRightsizer) UnmarshalJSON(data []byte) error {
-	type unmarshaler OtherRightsizer
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
+	type embed OtherRightsizer
+	var unmarshaler = struct {
+		embed
+		LastSeenAt *internal.DateTime `json:"last_seen_at,omitempty"`
+	}{
+		embed: embed(*o),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
 		return err
 	}
-	*o = OtherRightsizer(value)
+	*o = OtherRightsizer(unmarshaler.embed)
+	o.LastSeenAt = unmarshaler.LastSeenAt.TimePtr()
 	extraProperties, err := internal.ExtractExtraProperties(data, *o)
 	if err != nil {
 		return err
@@ -79134,8 +90226,10 @@ func (o *OtherRightsizer) MarshalJSON() ([]byte, error) {
 	type embed OtherRightsizer
 	var marshaler = struct {
 		embed
+		LastSeenAt *internal.DateTime `json:"last_seen_at,omitempty"`
 	}{
-		embed: embed(*o),
+		embed:      embed(*o),
+		LastSeenAt: internal.NewOptionalDateTime(o.LastSeenAt),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, o.explicitFields)
 	return json.Marshal(explicitMarshaler)
@@ -81421,6 +92515,380 @@ func (p *PotentialSavings) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", p)
+}
+
+var (
+	presetPreviewFieldResourcesCount = big.NewInt(1 << 0)
+	presetPreviewFieldMonthlySavings = big.NewInt(1 << 1)
+	presetPreviewFieldRegions        = big.NewInt(1 << 2)
+	presetPreviewFieldAccountIDs     = big.NewInt(1 << 3)
+	presetPreviewFieldResources      = big.NewInt(1 << 4)
+	presetPreviewFieldSample         = big.NewInt(1 << 5)
+)
+
+type PresetPreview struct {
+	ResourcesCount int             `json:"resources_count" url:"resources_count"`
+	MonthlySavings *float64        `json:"monthly_savings,omitempty" url:"monthly_savings,omitempty"`
+	Regions        []string        `json:"regions" url:"regions"`
+	AccountIDs     []string        `json:"account_ids" url:"account_ids"`
+	Resources      []*PresetSample `json:"resources" url:"resources"`
+	Sample         []*PresetSample `json:"sample" url:"sample"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (p *PresetPreview) GetResourcesCount() int {
+	if p == nil {
+		return 0
+	}
+	return p.ResourcesCount
+}
+
+func (p *PresetPreview) GetMonthlySavings() *float64 {
+	if p == nil {
+		return nil
+	}
+	return p.MonthlySavings
+}
+
+func (p *PresetPreview) GetRegions() []string {
+	if p == nil {
+		return nil
+	}
+	return p.Regions
+}
+
+func (p *PresetPreview) GetAccountIDs() []string {
+	if p == nil {
+		return nil
+	}
+	return p.AccountIDs
+}
+
+func (p *PresetPreview) GetResources() []*PresetSample {
+	if p == nil {
+		return nil
+	}
+	return p.Resources
+}
+
+func (p *PresetPreview) GetSample() []*PresetSample {
+	if p == nil {
+		return nil
+	}
+	return p.Sample
+}
+
+func (p *PresetPreview) GetExtraProperties() map[string]interface{} {
+	if p == nil {
+		return nil
+	}
+	return p.extraProperties
+}
+
+func (p *PresetPreview) require(field *big.Int) {
+	if p.explicitFields == nil {
+		p.explicitFields = big.NewInt(0)
+	}
+	p.explicitFields.Or(p.explicitFields, field)
+}
+
+// SetResourcesCount sets the ResourcesCount field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PresetPreview) SetResourcesCount(resourcesCount int) {
+	p.ResourcesCount = resourcesCount
+	p.require(presetPreviewFieldResourcesCount)
+}
+
+// SetMonthlySavings sets the MonthlySavings field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PresetPreview) SetMonthlySavings(monthlySavings *float64) {
+	p.MonthlySavings = monthlySavings
+	p.require(presetPreviewFieldMonthlySavings)
+}
+
+// SetRegions sets the Regions field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PresetPreview) SetRegions(regions []string) {
+	p.Regions = regions
+	p.require(presetPreviewFieldRegions)
+}
+
+// SetAccountIDs sets the AccountIDs field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PresetPreview) SetAccountIDs(accountIDs []string) {
+	p.AccountIDs = accountIDs
+	p.require(presetPreviewFieldAccountIDs)
+}
+
+// SetResources sets the Resources field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PresetPreview) SetResources(resources []*PresetSample) {
+	p.Resources = resources
+	p.require(presetPreviewFieldResources)
+}
+
+// SetSample sets the Sample field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PresetPreview) SetSample(sample []*PresetSample) {
+	p.Sample = sample
+	p.require(presetPreviewFieldSample)
+}
+
+func (p *PresetPreview) UnmarshalJSON(data []byte) error {
+	type unmarshaler PresetPreview
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*p = PresetPreview(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *p)
+	if err != nil {
+		return err
+	}
+	p.extraProperties = extraProperties
+	p.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (p *PresetPreview) MarshalJSON() ([]byte, error) {
+	type embed PresetPreview
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*p),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, p.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (p *PresetPreview) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	if len(p.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(p.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(p); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", p)
+}
+
+var (
+	presetSampleFieldResourceID        = big.NewInt(1 << 0)
+	presetSampleFieldResourceName      = big.NewInt(1 << 1)
+	presetSampleFieldDetail            = big.NewInt(1 << 2)
+	presetSampleFieldMonthlySavings    = big.NewInt(1 << 3)
+	presetSampleFieldManagedBy         = big.NewInt(1 << 4)
+	presetSampleFieldRecommendedMethod = big.NewInt(1 << 5)
+)
+
+type PresetSample struct {
+	ResourceID   string `json:"resource_id" url:"resource_id"`
+	ResourceName string `json:"resource_name" url:"resource_name"`
+	Detail       string `json:"detail" url:"detail"`
+	// Null until the cost is read from the bill.
+	MonthlySavings *float64 `json:"monthly_savings,omitempty" url:"monthly_savings,omitempty"`
+	// The tool that declares the resource, from its tags.
+	ManagedBy         *PresetSampleManagedBy        `json:"managed_by,omitempty" url:"managed_by,omitempty"`
+	RecommendedMethod PresetSampleRecommendedMethod `json:"recommended_method" url:"recommended_method"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (p *PresetSample) GetResourceID() string {
+	if p == nil {
+		return ""
+	}
+	return p.ResourceID
+}
+
+func (p *PresetSample) GetResourceName() string {
+	if p == nil {
+		return ""
+	}
+	return p.ResourceName
+}
+
+func (p *PresetSample) GetDetail() string {
+	if p == nil {
+		return ""
+	}
+	return p.Detail
+}
+
+func (p *PresetSample) GetMonthlySavings() *float64 {
+	if p == nil {
+		return nil
+	}
+	return p.MonthlySavings
+}
+
+func (p *PresetSample) GetManagedBy() *PresetSampleManagedBy {
+	if p == nil {
+		return nil
+	}
+	return p.ManagedBy
+}
+
+func (p *PresetSample) GetRecommendedMethod() PresetSampleRecommendedMethod {
+	if p == nil {
+		return ""
+	}
+	return p.RecommendedMethod
+}
+
+func (p *PresetSample) GetExtraProperties() map[string]interface{} {
+	if p == nil {
+		return nil
+	}
+	return p.extraProperties
+}
+
+func (p *PresetSample) require(field *big.Int) {
+	if p.explicitFields == nil {
+		p.explicitFields = big.NewInt(0)
+	}
+	p.explicitFields.Or(p.explicitFields, field)
+}
+
+// SetResourceID sets the ResourceID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PresetSample) SetResourceID(resourceID string) {
+	p.ResourceID = resourceID
+	p.require(presetSampleFieldResourceID)
+}
+
+// SetResourceName sets the ResourceName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PresetSample) SetResourceName(resourceName string) {
+	p.ResourceName = resourceName
+	p.require(presetSampleFieldResourceName)
+}
+
+// SetDetail sets the Detail field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PresetSample) SetDetail(detail string) {
+	p.Detail = detail
+	p.require(presetSampleFieldDetail)
+}
+
+// SetMonthlySavings sets the MonthlySavings field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PresetSample) SetMonthlySavings(monthlySavings *float64) {
+	p.MonthlySavings = monthlySavings
+	p.require(presetSampleFieldMonthlySavings)
+}
+
+// SetManagedBy sets the ManagedBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PresetSample) SetManagedBy(managedBy *PresetSampleManagedBy) {
+	p.ManagedBy = managedBy
+	p.require(presetSampleFieldManagedBy)
+}
+
+// SetRecommendedMethod sets the RecommendedMethod field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PresetSample) SetRecommendedMethod(recommendedMethod PresetSampleRecommendedMethod) {
+	p.RecommendedMethod = recommendedMethod
+	p.require(presetSampleFieldRecommendedMethod)
+}
+
+func (p *PresetSample) UnmarshalJSON(data []byte) error {
+	type unmarshaler PresetSample
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*p = PresetSample(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *p)
+	if err != nil {
+		return err
+	}
+	p.extraProperties = extraProperties
+	p.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (p *PresetSample) MarshalJSON() ([]byte, error) {
+	type embed PresetSample
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*p),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, p.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (p *PresetSample) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	if len(p.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(p.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(p); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", p)
+}
+
+type PresetSampleManagedBy string
+
+const (
+	PresetSampleManagedByTerraform      PresetSampleManagedBy = "terraform"
+	PresetSampleManagedByCloudformation PresetSampleManagedBy = "cloudformation"
+)
+
+func NewPresetSampleManagedByFromString(s string) (PresetSampleManagedBy, error) {
+	switch s {
+	case "terraform":
+		return PresetSampleManagedByTerraform, nil
+	case "cloudformation":
+		return PresetSampleManagedByCloudformation, nil
+	}
+	var t PresetSampleManagedBy
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (p PresetSampleManagedBy) Ptr() *PresetSampleManagedBy {
+	return &p
+}
+
+type PresetSampleRecommendedMethod string
+
+const (
+	PresetSampleRecommendedMethodDirect      PresetSampleRecommendedMethod = "direct"
+	PresetSampleRecommendedMethodPullRequest PresetSampleRecommendedMethod = "pull_request"
+)
+
+func NewPresetSampleRecommendedMethodFromString(s string) (PresetSampleRecommendedMethod, error) {
+	switch s {
+	case "direct":
+		return PresetSampleRecommendedMethodDirect, nil
+	case "pull_request":
+		return PresetSampleRecommendedMethodPullRequest, nil
+	}
+	var t PresetSampleRecommendedMethod
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (p PresetSampleRecommendedMethod) Ptr() *PresetSampleRecommendedMethod {
+	return &p
 }
 
 var (
@@ -84041,6 +95509,185 @@ func (p *PullRequestRef) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", p)
+}
+
+var (
+	pullRequestSettingsFieldSavingsMode       = big.NewInt(1 << 0)
+	pullRequestSettingsFieldOpenPerRepository = big.NewInt(1 << 1)
+	pullRequestSettingsFieldOpenPerCluster    = big.NewInt(1 << 2)
+	pullRequestSettingsFieldNewPerHour        = big.NewInt(1 << 3)
+	pullRequestSettingsFieldObjects           = big.NewInt(1 << 4)
+)
+
+type PullRequestSettings struct {
+	// How LevelFour handles the savings the automation does not apply: estimate_only shows the estimate and opens nothing; pull_requests opens one pull request per repository; automation_then_pull_requests lets the automation act first
+	SavingsMode PullRequestSettingsSavingsMode `json:"savings_mode" url:"savings_mode"`
+	// LevelFour pull requests open at once in one repository
+	OpenPerRepository int `json:"open_per_repository" url:"open_per_repository"`
+	// LevelFour pull requests open at once for the cluster
+	OpenPerCluster int `json:"open_per_cluster" url:"open_per_cluster"`
+	// LevelFour pull requests opened in one hour
+	NewPerHour int `json:"new_per_hour" url:"new_per_hour"`
+	// Objects one pull request changes at most
+	Objects int `json:"objects" url:"objects"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (p *PullRequestSettings) GetSavingsMode() PullRequestSettingsSavingsMode {
+	if p == nil {
+		return ""
+	}
+	return p.SavingsMode
+}
+
+func (p *PullRequestSettings) GetOpenPerRepository() int {
+	if p == nil {
+		return 0
+	}
+	return p.OpenPerRepository
+}
+
+func (p *PullRequestSettings) GetOpenPerCluster() int {
+	if p == nil {
+		return 0
+	}
+	return p.OpenPerCluster
+}
+
+func (p *PullRequestSettings) GetNewPerHour() int {
+	if p == nil {
+		return 0
+	}
+	return p.NewPerHour
+}
+
+func (p *PullRequestSettings) GetObjects() int {
+	if p == nil {
+		return 0
+	}
+	return p.Objects
+}
+
+func (p *PullRequestSettings) GetExtraProperties() map[string]interface{} {
+	if p == nil {
+		return nil
+	}
+	return p.extraProperties
+}
+
+func (p *PullRequestSettings) require(field *big.Int) {
+	if p.explicitFields == nil {
+		p.explicitFields = big.NewInt(0)
+	}
+	p.explicitFields.Or(p.explicitFields, field)
+}
+
+// SetSavingsMode sets the SavingsMode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PullRequestSettings) SetSavingsMode(savingsMode PullRequestSettingsSavingsMode) {
+	p.SavingsMode = savingsMode
+	p.require(pullRequestSettingsFieldSavingsMode)
+}
+
+// SetOpenPerRepository sets the OpenPerRepository field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PullRequestSettings) SetOpenPerRepository(openPerRepository int) {
+	p.OpenPerRepository = openPerRepository
+	p.require(pullRequestSettingsFieldOpenPerRepository)
+}
+
+// SetOpenPerCluster sets the OpenPerCluster field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PullRequestSettings) SetOpenPerCluster(openPerCluster int) {
+	p.OpenPerCluster = openPerCluster
+	p.require(pullRequestSettingsFieldOpenPerCluster)
+}
+
+// SetNewPerHour sets the NewPerHour field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PullRequestSettings) SetNewPerHour(newPerHour int) {
+	p.NewPerHour = newPerHour
+	p.require(pullRequestSettingsFieldNewPerHour)
+}
+
+// SetObjects sets the Objects field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PullRequestSettings) SetObjects(objects int) {
+	p.Objects = objects
+	p.require(pullRequestSettingsFieldObjects)
+}
+
+func (p *PullRequestSettings) UnmarshalJSON(data []byte) error {
+	type unmarshaler PullRequestSettings
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*p = PullRequestSettings(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *p)
+	if err != nil {
+		return err
+	}
+	p.extraProperties = extraProperties
+	p.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (p *PullRequestSettings) MarshalJSON() ([]byte, error) {
+	type embed PullRequestSettings
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*p),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, p.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (p *PullRequestSettings) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	if len(p.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(p.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(p); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", p)
+}
+
+// How LevelFour handles the savings the automation does not apply: estimate_only shows the estimate and opens nothing; pull_requests opens one pull request per repository; automation_then_pull_requests lets the automation act first
+type PullRequestSettingsSavingsMode string
+
+const (
+	PullRequestSettingsSavingsModeEstimateOnly               PullRequestSettingsSavingsMode = "estimate_only"
+	PullRequestSettingsSavingsModePullRequests               PullRequestSettingsSavingsMode = "pull_requests"
+	PullRequestSettingsSavingsModeAutomationThenPullRequests PullRequestSettingsSavingsMode = "automation_then_pull_requests"
+)
+
+func NewPullRequestSettingsSavingsModeFromString(s string) (PullRequestSettingsSavingsMode, error) {
+	switch s {
+	case "estimate_only":
+		return PullRequestSettingsSavingsModeEstimateOnly, nil
+	case "pull_requests":
+		return PullRequestSettingsSavingsModePullRequests, nil
+	case "automation_then_pull_requests":
+		return PullRequestSettingsSavingsModeAutomationThenPullRequests, nil
+	}
+	var t PullRequestSettingsSavingsMode
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (p PullRequestSettingsSavingsMode) Ptr() *PullRequestSettingsSavingsMode {
+	return &p
 }
 
 // On-Demand node hours that could run on Spot or be covered by commitments, from the worker's pool reviews.
@@ -90542,6 +102189,106 @@ func (r *ReplicaSpan) String() string {
 }
 
 var (
+	repositoryMatchFieldCount = big.NewInt(1 << 0)
+	repositoryMatchFieldTotal = big.NewInt(1 << 1)
+)
+
+type RepositoryMatch struct {
+	Count int `json:"count" url:"count"`
+	Total int `json:"total" url:"total"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (r *RepositoryMatch) GetCount() int {
+	if r == nil {
+		return 0
+	}
+	return r.Count
+}
+
+func (r *RepositoryMatch) GetTotal() int {
+	if r == nil {
+		return 0
+	}
+	return r.Total
+}
+
+func (r *RepositoryMatch) GetExtraProperties() map[string]interface{} {
+	if r == nil {
+		return nil
+	}
+	return r.extraProperties
+}
+
+func (r *RepositoryMatch) require(field *big.Int) {
+	if r.explicitFields == nil {
+		r.explicitFields = big.NewInt(0)
+	}
+	r.explicitFields.Or(r.explicitFields, field)
+}
+
+// SetCount sets the Count field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RepositoryMatch) SetCount(count int) {
+	r.Count = count
+	r.require(repositoryMatchFieldCount)
+}
+
+// SetTotal sets the Total field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RepositoryMatch) SetTotal(total int) {
+	r.Total = total
+	r.require(repositoryMatchFieldTotal)
+}
+
+func (r *RepositoryMatch) UnmarshalJSON(data []byte) error {
+	type unmarshaler RepositoryMatch
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*r = RepositoryMatch(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *r)
+	if err != nil {
+		return err
+	}
+	r.extraProperties = extraProperties
+	r.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (r *RepositoryMatch) MarshalJSON() ([]byte, error) {
+	type embed RepositoryMatch
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*r),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, r.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (r *RepositoryMatch) String() string {
+	if r == nil {
+		return "<nil>"
+	}
+	if len(r.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(r.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(r); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", r)
+}
+
+var (
 	requestAmountsFieldCPUMilli    = big.NewInt(1 << 0)
 	requestAmountsFieldMemoryBytes = big.NewInt(1 << 1)
 )
@@ -95973,6 +107720,7 @@ const (
 	RightsizedContainerHeldByComponentTooSoon              RightsizedContainerHeldByComponent = "too_soon"
 	RightsizedContainerHeldByComponentRolloutInProgress    RightsizedContainerHeldByComponent = "rollout_in_progress"
 	RightsizedContainerHeldByComponentOtherRightsizer      RightsizedContainerHeldByComponent = "other_rightsizer"
+	RightsizedContainerHeldByComponentSizerNotKnown        RightsizedContainerHeldByComponent = "sizer_not_known"
 	RightsizedContainerHeldByComponentPdbWriteOff          RightsizedContainerHeldByComponent = "pdb_write_off"
 	RightsizedContainerHeldByComponentPdbNotCandidate      RightsizedContainerHeldByComponent = "pdb_not_candidate"
 	RightsizedContainerHeldByComponentPdbCap               RightsizedContainerHeldByComponent = "pdb_cap"
@@ -96048,6 +107796,8 @@ func NewRightsizedContainerHeldByComponentFromString(s string) (RightsizedContai
 		return RightsizedContainerHeldByComponentRolloutInProgress, nil
 	case "other_rightsizer":
 		return RightsizedContainerHeldByComponentOtherRightsizer, nil
+	case "sizer_not_known":
+		return RightsizedContainerHeldByComponentSizerNotKnown, nil
 	case "pdb_write_off":
 		return RightsizedContainerHeldByComponentPdbWriteOff, nil
 	case "pdb_not_candidate":
@@ -96860,6 +108610,719 @@ func (r *RotateCredentialRequest) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", r)
+}
+
+var (
+	ruleConditionFieldID       = big.NewInt(1 << 0)
+	ruleConditionFieldField    = big.NewInt(1 << 1)
+	ruleConditionFieldOperator = big.NewInt(1 << 2)
+	ruleConditionFieldValues   = big.NewInt(1 << 3)
+)
+
+type RuleCondition struct {
+	ID string `json:"id" url:"id"`
+	// What the condition reads: the template's age field (such as unattached_days) or a resource tag as tag:<key>.
+	Field    string                `json:"field" url:"field"`
+	Operator RuleConditionOperator `json:"operator" url:"operator"`
+	// As the tenant typed them, such as "32 days".
+	Values []string `json:"values" url:"values"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (r *RuleCondition) GetID() string {
+	if r == nil {
+		return ""
+	}
+	return r.ID
+}
+
+func (r *RuleCondition) GetField() string {
+	if r == nil {
+		return ""
+	}
+	return r.Field
+}
+
+func (r *RuleCondition) GetOperator() RuleConditionOperator {
+	if r == nil {
+		return ""
+	}
+	return r.Operator
+}
+
+func (r *RuleCondition) GetValues() []string {
+	if r == nil {
+		return nil
+	}
+	return r.Values
+}
+
+func (r *RuleCondition) GetExtraProperties() map[string]interface{} {
+	if r == nil {
+		return nil
+	}
+	return r.extraProperties
+}
+
+func (r *RuleCondition) require(field *big.Int) {
+	if r.explicitFields == nil {
+		r.explicitFields = big.NewInt(0)
+	}
+	r.explicitFields.Or(r.explicitFields, field)
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RuleCondition) SetID(id string) {
+	r.ID = id
+	r.require(ruleConditionFieldID)
+}
+
+// SetField sets the Field field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RuleCondition) SetField(field string) {
+	r.Field = field
+	r.require(ruleConditionFieldField)
+}
+
+// SetOperator sets the Operator field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RuleCondition) SetOperator(operator RuleConditionOperator) {
+	r.Operator = operator
+	r.require(ruleConditionFieldOperator)
+}
+
+// SetValues sets the Values field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RuleCondition) SetValues(values []string) {
+	r.Values = values
+	r.require(ruleConditionFieldValues)
+}
+
+func (r *RuleCondition) UnmarshalJSON(data []byte) error {
+	type unmarshaler RuleCondition
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*r = RuleCondition(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *r)
+	if err != nil {
+		return err
+	}
+	r.extraProperties = extraProperties
+	r.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (r *RuleCondition) MarshalJSON() ([]byte, error) {
+	type embed RuleCondition
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*r),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, r.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (r *RuleCondition) String() string {
+	if r == nil {
+		return "<nil>"
+	}
+	if len(r.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(r.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(r); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", r)
+}
+
+type RuleConditionOperator string
+
+const (
+	RuleConditionOperatorIs      RuleConditionOperator = "is"
+	RuleConditionOperatorIsNot   RuleConditionOperator = "is_not"
+	RuleConditionOperatorIsIn    RuleConditionOperator = "is_in"
+	RuleConditionOperatorNotIn   RuleConditionOperator = "not_in"
+	RuleConditionOperatorBelow   RuleConditionOperator = "below"
+	RuleConditionOperatorOver    RuleConditionOperator = "over"
+	RuleConditionOperatorMissing RuleConditionOperator = "missing"
+)
+
+func NewRuleConditionOperatorFromString(s string) (RuleConditionOperator, error) {
+	switch s {
+	case "is":
+		return RuleConditionOperatorIs, nil
+	case "is_not":
+		return RuleConditionOperatorIsNot, nil
+	case "is_in":
+		return RuleConditionOperatorIsIn, nil
+	case "not_in":
+		return RuleConditionOperatorNotIn, nil
+	case "below":
+		return RuleConditionOperatorBelow, nil
+	case "over":
+		return RuleConditionOperatorOver, nil
+	case "missing":
+		return RuleConditionOperatorMissing, nil
+	}
+	var t RuleConditionOperator
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (r RuleConditionOperator) Ptr() *RuleConditionOperator {
+	return &r
+}
+
+var (
+	ruleGroupInputFieldID    = big.NewInt(1 << 0)
+	ruleGroupInputFieldOp    = big.NewInt(1 << 1)
+	ruleGroupInputFieldItems = big.NewInt(1 << 2)
+)
+
+type RuleGroupInput struct {
+	ID    string                     `json:"id" url:"id"`
+	Op    RuleGroupInputOp           `json:"op" url:"op"`
+	Items []*RuleGroupInputItemsItem `json:"items" url:"items"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	kind           string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (r *RuleGroupInput) GetID() string {
+	if r == nil {
+		return ""
+	}
+	return r.ID
+}
+
+func (r *RuleGroupInput) GetOp() RuleGroupInputOp {
+	if r == nil {
+		return ""
+	}
+	return r.Op
+}
+
+func (r *RuleGroupInput) GetItems() []*RuleGroupInputItemsItem {
+	if r == nil {
+		return nil
+	}
+	return r.Items
+}
+
+func (r *RuleGroupInput) Kind() string {
+	return r.kind
+}
+
+func (r *RuleGroupInput) GetExtraProperties() map[string]interface{} {
+	if r == nil {
+		return nil
+	}
+	return r.extraProperties
+}
+
+func (r *RuleGroupInput) require(field *big.Int) {
+	if r.explicitFields == nil {
+		r.explicitFields = big.NewInt(0)
+	}
+	r.explicitFields.Or(r.explicitFields, field)
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RuleGroupInput) SetID(id string) {
+	r.ID = id
+	r.require(ruleGroupInputFieldID)
+}
+
+// SetOp sets the Op field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RuleGroupInput) SetOp(op RuleGroupInputOp) {
+	r.Op = op
+	r.require(ruleGroupInputFieldOp)
+}
+
+// SetItems sets the Items field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RuleGroupInput) SetItems(items []*RuleGroupInputItemsItem) {
+	r.Items = items
+	r.require(ruleGroupInputFieldItems)
+}
+
+func (r *RuleGroupInput) UnmarshalJSON(data []byte) error {
+	type embed RuleGroupInput
+	var unmarshaler = struct {
+		embed
+		Kind string `json:"kind"`
+	}{
+		embed: embed(*r),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*r = RuleGroupInput(unmarshaler.embed)
+	if unmarshaler.Kind != "group" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", r, "group", unmarshaler.Kind)
+	}
+	r.kind = unmarshaler.Kind
+	extraProperties, err := internal.ExtractExtraProperties(data, *r, "kind")
+	if err != nil {
+		return err
+	}
+	r.extraProperties = extraProperties
+	r.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (r *RuleGroupInput) MarshalJSON() ([]byte, error) {
+	type embed RuleGroupInput
+	var marshaler = struct {
+		embed
+		Kind string `json:"kind"`
+	}{
+		embed: embed(*r),
+		Kind:  "group",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, r.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (r *RuleGroupInput) String() string {
+	if r == nil {
+		return "<nil>"
+	}
+	if len(r.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(r.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(r); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", r)
+}
+
+type RuleGroupInputItemsItem struct {
+	Kind      string
+	Condition *RuleCondition
+	Group     *RuleGroupInput
+}
+
+func (r *RuleGroupInputItemsItem) GetKind() string {
+	if r == nil {
+		return ""
+	}
+	return r.Kind
+}
+
+func (r *RuleGroupInputItemsItem) GetCondition() *RuleCondition {
+	if r == nil {
+		return nil
+	}
+	return r.Condition
+}
+
+func (r *RuleGroupInputItemsItem) GetGroup() *RuleGroupInput {
+	if r == nil {
+		return nil
+	}
+	return r.Group
+}
+
+func (r *RuleGroupInputItemsItem) UnmarshalJSON(data []byte) error {
+	var unmarshaler struct {
+		Kind string `json:"kind"`
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	r.Kind = unmarshaler.Kind
+	if unmarshaler.Kind == "" {
+		return fmt.Errorf("%T did not include discriminant kind", r)
+	}
+	switch unmarshaler.Kind {
+	case "condition":
+		value := new(RuleCondition)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		r.Condition = value
+	case "group":
+		value := new(RuleGroupInput)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		r.Group = value
+	}
+	return nil
+}
+
+func (r RuleGroupInputItemsItem) MarshalJSON() ([]byte, error) {
+	if err := r.validate(); err != nil {
+		return nil, err
+	}
+	if r.Condition != nil {
+		return internal.MarshalJSONWithExtraProperty(r.Condition, "kind", "condition")
+	}
+	if r.Group != nil {
+		return internal.MarshalJSONWithExtraProperty(r.Group, "kind", "group")
+	}
+	return nil, fmt.Errorf("type %T does not define a non-empty union type", r)
+}
+
+type RuleGroupInputItemsItemVisitor interface {
+	VisitCondition(*RuleCondition) error
+	VisitGroup(*RuleGroupInput) error
+}
+
+func (r *RuleGroupInputItemsItem) Accept(visitor RuleGroupInputItemsItemVisitor) error {
+	if r.Condition != nil {
+		return visitor.VisitCondition(r.Condition)
+	}
+	if r.Group != nil {
+		return visitor.VisitGroup(r.Group)
+	}
+	return fmt.Errorf("type %T does not define a non-empty union type", r)
+}
+
+func (r *RuleGroupInputItemsItem) validate() error {
+	if r == nil {
+		return fmt.Errorf("type %T is nil", r)
+	}
+	var fields []string
+	if r.Condition != nil {
+		fields = append(fields, "condition")
+	}
+	if r.Group != nil {
+		fields = append(fields, "group")
+	}
+	if len(fields) == 0 {
+		if r.Kind != "" {
+			return fmt.Errorf("type %T defines a discriminant set to %q but the field is not set", r, r.Kind)
+		}
+		return fmt.Errorf("type %T is empty", r)
+	}
+	if len(fields) > 1 {
+		return fmt.Errorf("type %T defines values for %s, but only one value is allowed", r, fields)
+	}
+	if r.Kind != "" {
+		field := fields[0]
+		if r.Kind != field {
+			return fmt.Errorf(
+				"type %T defines a discriminant set to %q, but it does not match the %T field; either remove or update the discriminant to match",
+				r,
+				r.Kind,
+				r,
+			)
+		}
+	}
+	return nil
+}
+
+type RuleGroupInputOp string
+
+const (
+	RuleGroupInputOpAnd RuleGroupInputOp = "and"
+	RuleGroupInputOpOr  RuleGroupInputOp = "or"
+)
+
+func NewRuleGroupInputOpFromString(s string) (RuleGroupInputOp, error) {
+	switch s {
+	case "and":
+		return RuleGroupInputOpAnd, nil
+	case "or":
+		return RuleGroupInputOpOr, nil
+	}
+	var t RuleGroupInputOp
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (r RuleGroupInputOp) Ptr() *RuleGroupInputOp {
+	return &r
+}
+
+var (
+	ruleGroupOutputFieldID    = big.NewInt(1 << 0)
+	ruleGroupOutputFieldOp    = big.NewInt(1 << 1)
+	ruleGroupOutputFieldItems = big.NewInt(1 << 2)
+)
+
+type RuleGroupOutput struct {
+	ID    string                      `json:"id" url:"id"`
+	Op    RuleGroupOutputOp           `json:"op" url:"op"`
+	Items []*RuleGroupOutputItemsItem `json:"items" url:"items"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	kind           string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (r *RuleGroupOutput) GetID() string {
+	if r == nil {
+		return ""
+	}
+	return r.ID
+}
+
+func (r *RuleGroupOutput) GetOp() RuleGroupOutputOp {
+	if r == nil {
+		return ""
+	}
+	return r.Op
+}
+
+func (r *RuleGroupOutput) GetItems() []*RuleGroupOutputItemsItem {
+	if r == nil {
+		return nil
+	}
+	return r.Items
+}
+
+func (r *RuleGroupOutput) Kind() string {
+	return r.kind
+}
+
+func (r *RuleGroupOutput) GetExtraProperties() map[string]interface{} {
+	if r == nil {
+		return nil
+	}
+	return r.extraProperties
+}
+
+func (r *RuleGroupOutput) require(field *big.Int) {
+	if r.explicitFields == nil {
+		r.explicitFields = big.NewInt(0)
+	}
+	r.explicitFields.Or(r.explicitFields, field)
+}
+
+// SetID sets the ID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RuleGroupOutput) SetID(id string) {
+	r.ID = id
+	r.require(ruleGroupOutputFieldID)
+}
+
+// SetOp sets the Op field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RuleGroupOutput) SetOp(op RuleGroupOutputOp) {
+	r.Op = op
+	r.require(ruleGroupOutputFieldOp)
+}
+
+// SetItems sets the Items field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RuleGroupOutput) SetItems(items []*RuleGroupOutputItemsItem) {
+	r.Items = items
+	r.require(ruleGroupOutputFieldItems)
+}
+
+func (r *RuleGroupOutput) UnmarshalJSON(data []byte) error {
+	type embed RuleGroupOutput
+	var unmarshaler = struct {
+		embed
+		Kind string `json:"kind"`
+	}{
+		embed: embed(*r),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*r = RuleGroupOutput(unmarshaler.embed)
+	if unmarshaler.Kind != "group" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", r, "group", unmarshaler.Kind)
+	}
+	r.kind = unmarshaler.Kind
+	extraProperties, err := internal.ExtractExtraProperties(data, *r, "kind")
+	if err != nil {
+		return err
+	}
+	r.extraProperties = extraProperties
+	r.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (r *RuleGroupOutput) MarshalJSON() ([]byte, error) {
+	type embed RuleGroupOutput
+	var marshaler = struct {
+		embed
+		Kind string `json:"kind"`
+	}{
+		embed: embed(*r),
+		Kind:  "group",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, r.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (r *RuleGroupOutput) String() string {
+	if r == nil {
+		return "<nil>"
+	}
+	if len(r.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(r.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(r); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", r)
+}
+
+type RuleGroupOutputItemsItem struct {
+	Kind      string
+	Condition *RuleCondition
+	Group     *RuleGroupOutput
+}
+
+func (r *RuleGroupOutputItemsItem) GetKind() string {
+	if r == nil {
+		return ""
+	}
+	return r.Kind
+}
+
+func (r *RuleGroupOutputItemsItem) GetCondition() *RuleCondition {
+	if r == nil {
+		return nil
+	}
+	return r.Condition
+}
+
+func (r *RuleGroupOutputItemsItem) GetGroup() *RuleGroupOutput {
+	if r == nil {
+		return nil
+	}
+	return r.Group
+}
+
+func (r *RuleGroupOutputItemsItem) UnmarshalJSON(data []byte) error {
+	var unmarshaler struct {
+		Kind string `json:"kind"`
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	r.Kind = unmarshaler.Kind
+	if unmarshaler.Kind == "" {
+		return fmt.Errorf("%T did not include discriminant kind", r)
+	}
+	switch unmarshaler.Kind {
+	case "condition":
+		value := new(RuleCondition)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		r.Condition = value
+	case "group":
+		value := new(RuleGroupOutput)
+		if err := json.Unmarshal(data, &value); err != nil {
+			return err
+		}
+		r.Group = value
+	}
+	return nil
+}
+
+func (r RuleGroupOutputItemsItem) MarshalJSON() ([]byte, error) {
+	if err := r.validate(); err != nil {
+		return nil, err
+	}
+	if r.Condition != nil {
+		return internal.MarshalJSONWithExtraProperty(r.Condition, "kind", "condition")
+	}
+	if r.Group != nil {
+		return internal.MarshalJSONWithExtraProperty(r.Group, "kind", "group")
+	}
+	return nil, fmt.Errorf("type %T does not define a non-empty union type", r)
+}
+
+type RuleGroupOutputItemsItemVisitor interface {
+	VisitCondition(*RuleCondition) error
+	VisitGroup(*RuleGroupOutput) error
+}
+
+func (r *RuleGroupOutputItemsItem) Accept(visitor RuleGroupOutputItemsItemVisitor) error {
+	if r.Condition != nil {
+		return visitor.VisitCondition(r.Condition)
+	}
+	if r.Group != nil {
+		return visitor.VisitGroup(r.Group)
+	}
+	return fmt.Errorf("type %T does not define a non-empty union type", r)
+}
+
+func (r *RuleGroupOutputItemsItem) validate() error {
+	if r == nil {
+		return fmt.Errorf("type %T is nil", r)
+	}
+	var fields []string
+	if r.Condition != nil {
+		fields = append(fields, "condition")
+	}
+	if r.Group != nil {
+		fields = append(fields, "group")
+	}
+	if len(fields) == 0 {
+		if r.Kind != "" {
+			return fmt.Errorf("type %T defines a discriminant set to %q but the field is not set", r, r.Kind)
+		}
+		return fmt.Errorf("type %T is empty", r)
+	}
+	if len(fields) > 1 {
+		return fmt.Errorf("type %T defines values for %s, but only one value is allowed", r, fields)
+	}
+	if r.Kind != "" {
+		field := fields[0]
+		if r.Kind != field {
+			return fmt.Errorf(
+				"type %T defines a discriminant set to %q, but it does not match the %T field; either remove or update the discriminant to match",
+				r,
+				r.Kind,
+				r,
+			)
+		}
+	}
+	return nil
+}
+
+type RuleGroupOutputOp string
+
+const (
+	RuleGroupOutputOpAnd RuleGroupOutputOp = "and"
+	RuleGroupOutputOpOr  RuleGroupOutputOp = "or"
+)
+
+func NewRuleGroupOutputOpFromString(s string) (RuleGroupOutputOp, error) {
+	switch s {
+	case "and":
+		return RuleGroupOutputOpAnd, nil
+	case "or":
+		return RuleGroupOutputOpOr, nil
+	}
+	var t RuleGroupOutputOp
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (r RuleGroupOutputOp) Ptr() *RuleGroupOutputOp {
+	return &r
 }
 
 var (
@@ -104919,6 +117382,144 @@ func (s *SizingPolicyResponse) String() string {
 }
 
 var (
+	skippedAccountFieldAccountID   = big.NewInt(1 << 0)
+	skippedAccountFieldAccountName = big.NewInt(1 << 1)
+	skippedAccountFieldReason      = big.NewInt(1 << 2)
+)
+
+type SkippedAccount struct {
+	AccountID   string               `json:"account_id" url:"account_id"`
+	AccountName *string              `json:"account_name,omitempty" url:"account_name,omitempty"`
+	Reason      SkippedAccountReason `json:"reason" url:"reason"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (s *SkippedAccount) GetAccountID() string {
+	if s == nil {
+		return ""
+	}
+	return s.AccountID
+}
+
+func (s *SkippedAccount) GetAccountName() *string {
+	if s == nil {
+		return nil
+	}
+	return s.AccountName
+}
+
+func (s *SkippedAccount) GetReason() SkippedAccountReason {
+	if s == nil {
+		return ""
+	}
+	return s.Reason
+}
+
+func (s *SkippedAccount) GetExtraProperties() map[string]interface{} {
+	if s == nil {
+		return nil
+	}
+	return s.extraProperties
+}
+
+func (s *SkippedAccount) require(field *big.Int) {
+	if s.explicitFields == nil {
+		s.explicitFields = big.NewInt(0)
+	}
+	s.explicitFields.Or(s.explicitFields, field)
+}
+
+// SetAccountID sets the AccountID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SkippedAccount) SetAccountID(accountID string) {
+	s.AccountID = accountID
+	s.require(skippedAccountFieldAccountID)
+}
+
+// SetAccountName sets the AccountName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SkippedAccount) SetAccountName(accountName *string) {
+	s.AccountName = accountName
+	s.require(skippedAccountFieldAccountName)
+}
+
+// SetReason sets the Reason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SkippedAccount) SetReason(reason SkippedAccountReason) {
+	s.Reason = reason
+	s.require(skippedAccountFieldReason)
+}
+
+func (s *SkippedAccount) UnmarshalJSON(data []byte) error {
+	type unmarshaler SkippedAccount
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*s = SkippedAccount(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *s)
+	if err != nil {
+		return err
+	}
+	s.extraProperties = extraProperties
+	s.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (s *SkippedAccount) MarshalJSON() ([]byte, error) {
+	type embed SkippedAccount
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*s),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (s *SkippedAccount) String() string {
+	if s == nil {
+		return "<nil>"
+	}
+	if len(s.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(s); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", s)
+}
+
+type SkippedAccountReason string
+
+const (
+	SkippedAccountReasonAutomatedSavingsNotReady SkippedAccountReason = "automated_savings_not_ready"
+	SkippedAccountReasonExcludedByTag            SkippedAccountReason = "excluded_by_tag"
+)
+
+func NewSkippedAccountReasonFromString(s string) (SkippedAccountReason, error) {
+	switch s {
+	case "automated_savings_not_ready":
+		return SkippedAccountReasonAutomatedSavingsNotReady, nil
+	case "excluded_by_tag":
+		return SkippedAccountReasonExcludedByTag, nil
+	}
+	var t SkippedAccountReason
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (s SkippedAccountReason) Ptr() *SkippedAccountReason {
+	return &s
+}
+
+var (
 	snapshotRangeFieldNewest = big.NewInt(1 << 0)
 	snapshotRangeFieldOldest = big.NewInt(1 << 1)
 )
@@ -109545,6 +122146,323 @@ func NewTakeoverBlockerReasonFromString(s string) (TakeoverBlockerReason, error)
 
 func (t TakeoverBlockerReason) Ptr() *TakeoverBlockerReason {
 	return &t
+}
+
+var (
+	templateConditionFieldField       = big.NewInt(1 << 0)
+	templateConditionFieldDefault     = big.NewInt(1 << 1)
+	templateConditionFieldFloor       = big.NewInt(1 << 2)
+	templateConditionFieldUnit        = big.NewInt(1 << 3)
+	templateConditionFieldFloorReason = big.NewInt(1 << 4)
+)
+
+type TemplateCondition struct {
+	// The age field the template reads, as a rule names it.
+	Field   string `json:"field" url:"field"`
+	Default int    `json:"default" url:"default"`
+	// The lowest value accepted.
+	Floor int    `json:"floor" url:"floor"`
+	Unit  string `json:"unit" url:"unit"`
+	// Why the floor exists, in plain English.
+	FloorReason string `json:"floor_reason" url:"floor_reason"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+	operator       string
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (t *TemplateCondition) GetField() string {
+	if t == nil {
+		return ""
+	}
+	return t.Field
+}
+
+func (t *TemplateCondition) GetDefault() int {
+	if t == nil {
+		return 0
+	}
+	return t.Default
+}
+
+func (t *TemplateCondition) GetFloor() int {
+	if t == nil {
+		return 0
+	}
+	return t.Floor
+}
+
+func (t *TemplateCondition) GetUnit() string {
+	if t == nil {
+		return ""
+	}
+	return t.Unit
+}
+
+func (t *TemplateCondition) GetFloorReason() string {
+	if t == nil {
+		return ""
+	}
+	return t.FloorReason
+}
+
+func (t *TemplateCondition) Operator() string {
+	return t.operator
+}
+
+func (t *TemplateCondition) GetExtraProperties() map[string]interface{} {
+	if t == nil {
+		return nil
+	}
+	return t.extraProperties
+}
+
+func (t *TemplateCondition) require(field *big.Int) {
+	if t.explicitFields == nil {
+		t.explicitFields = big.NewInt(0)
+	}
+	t.explicitFields.Or(t.explicitFields, field)
+}
+
+// SetField sets the Field field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TemplateCondition) SetField(field string) {
+	t.Field = field
+	t.require(templateConditionFieldField)
+}
+
+// SetDefault sets the Default field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TemplateCondition) SetDefault(default_ int) {
+	t.Default = default_
+	t.require(templateConditionFieldDefault)
+}
+
+// SetFloor sets the Floor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TemplateCondition) SetFloor(floor int) {
+	t.Floor = floor
+	t.require(templateConditionFieldFloor)
+}
+
+// SetUnit sets the Unit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TemplateCondition) SetUnit(unit string) {
+	t.Unit = unit
+	t.require(templateConditionFieldUnit)
+}
+
+// SetFloorReason sets the FloorReason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TemplateCondition) SetFloorReason(floorReason string) {
+	t.FloorReason = floorReason
+	t.require(templateConditionFieldFloorReason)
+}
+
+func (t *TemplateCondition) UnmarshalJSON(data []byte) error {
+	type embed TemplateCondition
+	var unmarshaler = struct {
+		embed
+		Operator string `json:"operator"`
+	}{
+		embed: embed(*t),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*t = TemplateCondition(unmarshaler.embed)
+	if unmarshaler.Operator != "over" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", t, "over", unmarshaler.Operator)
+	}
+	t.operator = unmarshaler.Operator
+	extraProperties, err := internal.ExtractExtraProperties(data, *t, "operator")
+	if err != nil {
+		return err
+	}
+	t.extraProperties = extraProperties
+	t.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (t *TemplateCondition) MarshalJSON() ([]byte, error) {
+	type embed TemplateCondition
+	var marshaler = struct {
+		embed
+		Operator string `json:"operator"`
+	}{
+		embed:    embed(*t),
+		Operator: "over",
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, t.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (t *TemplateCondition) String() string {
+	if t == nil {
+		return "<nil>"
+	}
+	if len(t.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(t.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(t); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", t)
+}
+
+var (
+	templateParameterFieldName        = big.NewInt(1 << 0)
+	templateParameterFieldDefault     = big.NewInt(1 << 1)
+	templateParameterFieldFloor       = big.NewInt(1 << 2)
+	templateParameterFieldUnit        = big.NewInt(1 << 3)
+	templateParameterFieldFloorReason = big.NewInt(1 << 4)
+)
+
+type TemplateParameter struct {
+	// The key in action_settings.
+	Name    string `json:"name" url:"name"`
+	Default int    `json:"default" url:"default"`
+	// The lowest value accepted.
+	Floor       int    `json:"floor" url:"floor"`
+	Unit        string `json:"unit" url:"unit"`
+	FloorReason string `json:"floor_reason" url:"floor_reason"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (t *TemplateParameter) GetName() string {
+	if t == nil {
+		return ""
+	}
+	return t.Name
+}
+
+func (t *TemplateParameter) GetDefault() int {
+	if t == nil {
+		return 0
+	}
+	return t.Default
+}
+
+func (t *TemplateParameter) GetFloor() int {
+	if t == nil {
+		return 0
+	}
+	return t.Floor
+}
+
+func (t *TemplateParameter) GetUnit() string {
+	if t == nil {
+		return ""
+	}
+	return t.Unit
+}
+
+func (t *TemplateParameter) GetFloorReason() string {
+	if t == nil {
+		return ""
+	}
+	return t.FloorReason
+}
+
+func (t *TemplateParameter) GetExtraProperties() map[string]interface{} {
+	if t == nil {
+		return nil
+	}
+	return t.extraProperties
+}
+
+func (t *TemplateParameter) require(field *big.Int) {
+	if t.explicitFields == nil {
+		t.explicitFields = big.NewInt(0)
+	}
+	t.explicitFields.Or(t.explicitFields, field)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TemplateParameter) SetName(name string) {
+	t.Name = name
+	t.require(templateParameterFieldName)
+}
+
+// SetDefault sets the Default field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TemplateParameter) SetDefault(default_ int) {
+	t.Default = default_
+	t.require(templateParameterFieldDefault)
+}
+
+// SetFloor sets the Floor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TemplateParameter) SetFloor(floor int) {
+	t.Floor = floor
+	t.require(templateParameterFieldFloor)
+}
+
+// SetUnit sets the Unit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TemplateParameter) SetUnit(unit string) {
+	t.Unit = unit
+	t.require(templateParameterFieldUnit)
+}
+
+// SetFloorReason sets the FloorReason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TemplateParameter) SetFloorReason(floorReason string) {
+	t.FloorReason = floorReason
+	t.require(templateParameterFieldFloorReason)
+}
+
+func (t *TemplateParameter) UnmarshalJSON(data []byte) error {
+	type unmarshaler TemplateParameter
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*t = TemplateParameter(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *t)
+	if err != nil {
+		return err
+	}
+	t.extraProperties = extraProperties
+	t.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (t *TemplateParameter) MarshalJSON() ([]byte, error) {
+	type embed TemplateParameter
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*t),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, t.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (t *TemplateParameter) String() string {
+	if t == nil {
+		return "<nil>"
+	}
+	if len(t.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(t.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(t); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", t)
 }
 
 // A text part of a message.
@@ -115267,6 +128185,106 @@ func (u *UnreportedInClusters) String() string {
 }
 
 var (
+	updateAutomationPolicyRequestFieldPaused  = big.NewInt(1 << 0)
+	updateAutomationPolicyRequestFieldVersion = big.NewInt(1 << 1)
+)
+
+type UpdateAutomationPolicyRequest struct {
+	Paused  *bool `json:"paused,omitempty" url:"paused,omitempty"`
+	Version int   `json:"version" url:"version"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (u *UpdateAutomationPolicyRequest) GetPaused() *bool {
+	if u == nil {
+		return nil
+	}
+	return u.Paused
+}
+
+func (u *UpdateAutomationPolicyRequest) GetVersion() int {
+	if u == nil {
+		return 0
+	}
+	return u.Version
+}
+
+func (u *UpdateAutomationPolicyRequest) GetExtraProperties() map[string]interface{} {
+	if u == nil {
+		return nil
+	}
+	return u.extraProperties
+}
+
+func (u *UpdateAutomationPolicyRequest) require(field *big.Int) {
+	if u.explicitFields == nil {
+		u.explicitFields = big.NewInt(0)
+	}
+	u.explicitFields.Or(u.explicitFields, field)
+}
+
+// SetPaused sets the Paused field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateAutomationPolicyRequest) SetPaused(paused *bool) {
+	u.Paused = paused
+	u.require(updateAutomationPolicyRequestFieldPaused)
+}
+
+// SetVersion sets the Version field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateAutomationPolicyRequest) SetVersion(version int) {
+	u.Version = version
+	u.require(updateAutomationPolicyRequestFieldVersion)
+}
+
+func (u *UpdateAutomationPolicyRequest) UnmarshalJSON(data []byte) error {
+	type unmarshaler UpdateAutomationPolicyRequest
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*u = UpdateAutomationPolicyRequest(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *u)
+	if err != nil {
+		return err
+	}
+	u.extraProperties = extraProperties
+	u.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (u *UpdateAutomationPolicyRequest) MarshalJSON() ([]byte, error) {
+	type embed UpdateAutomationPolicyRequest
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*u),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (u *UpdateAutomationPolicyRequest) String() string {
+	if u == nil {
+		return "<nil>"
+	}
+	if len(u.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(u.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(u); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", u)
+}
+
+var (
 	updateCommentRequestFieldBody     = big.NewInt(1 << 0)
 	updateCommentRequestFieldMentions = big.NewInt(1 << 1)
 )
@@ -116018,6 +129036,146 @@ func (u *UpdateCommitmentTagResponse) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", u)
+}
+
+var (
+	updateCustomAutomationRequestFieldStatus  = big.NewInt(1 << 0)
+	updateCustomAutomationRequestFieldName    = big.NewInt(1 << 1)
+	updateCustomAutomationRequestFieldVersion = big.NewInt(1 << 2)
+)
+
+type UpdateCustomAutomationRequest struct {
+	// running turns on an automation in dry run, or one that was paused.
+	Status *UpdateCustomAutomationRequestStatus `json:"status,omitempty" url:"status,omitempty"`
+	Name   *string                              `json:"name,omitempty" url:"name,omitempty"`
+	// The version read; a write on another one answers 409.
+	Version int `json:"version" url:"version"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (u *UpdateCustomAutomationRequest) GetStatus() *UpdateCustomAutomationRequestStatus {
+	if u == nil {
+		return nil
+	}
+	return u.Status
+}
+
+func (u *UpdateCustomAutomationRequest) GetName() *string {
+	if u == nil {
+		return nil
+	}
+	return u.Name
+}
+
+func (u *UpdateCustomAutomationRequest) GetVersion() int {
+	if u == nil {
+		return 0
+	}
+	return u.Version
+}
+
+func (u *UpdateCustomAutomationRequest) GetExtraProperties() map[string]interface{} {
+	if u == nil {
+		return nil
+	}
+	return u.extraProperties
+}
+
+func (u *UpdateCustomAutomationRequest) require(field *big.Int) {
+	if u.explicitFields == nil {
+		u.explicitFields = big.NewInt(0)
+	}
+	u.explicitFields.Or(u.explicitFields, field)
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateCustomAutomationRequest) SetStatus(status *UpdateCustomAutomationRequestStatus) {
+	u.Status = status
+	u.require(updateCustomAutomationRequestFieldStatus)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateCustomAutomationRequest) SetName(name *string) {
+	u.Name = name
+	u.require(updateCustomAutomationRequestFieldName)
+}
+
+// SetVersion sets the Version field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (u *UpdateCustomAutomationRequest) SetVersion(version int) {
+	u.Version = version
+	u.require(updateCustomAutomationRequestFieldVersion)
+}
+
+func (u *UpdateCustomAutomationRequest) UnmarshalJSON(data []byte) error {
+	type unmarshaler UpdateCustomAutomationRequest
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*u = UpdateCustomAutomationRequest(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *u)
+	if err != nil {
+		return err
+	}
+	u.extraProperties = extraProperties
+	u.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (u *UpdateCustomAutomationRequest) MarshalJSON() ([]byte, error) {
+	type embed UpdateCustomAutomationRequest
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*u),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, u.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (u *UpdateCustomAutomationRequest) String() string {
+	if u == nil {
+		return "<nil>"
+	}
+	if len(u.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(u.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(u); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", u)
+}
+
+type UpdateCustomAutomationRequestStatus string
+
+const (
+	UpdateCustomAutomationRequestStatusRunning UpdateCustomAutomationRequestStatus = "running"
+	UpdateCustomAutomationRequestStatusPaused  UpdateCustomAutomationRequestStatus = "paused"
+)
+
+func NewUpdateCustomAutomationRequestStatusFromString(s string) (UpdateCustomAutomationRequestStatus, error) {
+	switch s {
+	case "running":
+		return UpdateCustomAutomationRequestStatusRunning, nil
+	case "paused":
+		return UpdateCustomAutomationRequestStatusPaused, nil
+	}
+	var t UpdateCustomAutomationRequestStatus
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (u UpdateCustomAutomationRequestStatus) Ptr() *UpdateCustomAutomationRequestStatus {
+	return &u
 }
 
 var (
@@ -120100,6 +133258,91 @@ func (v *VpaScaler) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", v)
+}
+
+var (
+	wakeScaledObjectRequestFieldHours = big.NewInt(1 << 0)
+)
+
+type WakeScaledObjectRequest struct {
+	// How long the component keeps the workload awake, 1 to 4 hours
+	Hours int `json:"hours" url:"hours"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (w *WakeScaledObjectRequest) GetHours() int {
+	if w == nil {
+		return 0
+	}
+	return w.Hours
+}
+
+func (w *WakeScaledObjectRequest) GetExtraProperties() map[string]interface{} {
+	if w == nil {
+		return nil
+	}
+	return w.extraProperties
+}
+
+func (w *WakeScaledObjectRequest) require(field *big.Int) {
+	if w.explicitFields == nil {
+		w.explicitFields = big.NewInt(0)
+	}
+	w.explicitFields.Or(w.explicitFields, field)
+}
+
+// SetHours sets the Hours field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WakeScaledObjectRequest) SetHours(hours int) {
+	w.Hours = hours
+	w.require(wakeScaledObjectRequestFieldHours)
+}
+
+func (w *WakeScaledObjectRequest) UnmarshalJSON(data []byte) error {
+	type unmarshaler WakeScaledObjectRequest
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*w = WakeScaledObjectRequest(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *w)
+	if err != nil {
+		return err
+	}
+	w.extraProperties = extraProperties
+	w.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (w *WakeScaledObjectRequest) MarshalJSON() ([]byte, error) {
+	type embed WakeScaledObjectRequest
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*w),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, w.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (w *WakeScaledObjectRequest) String() string {
+	if w == nil {
+		return "<nil>"
+	}
+	if len(w.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(w.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(w); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", w)
 }
 
 var (

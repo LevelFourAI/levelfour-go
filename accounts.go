@@ -3609,11 +3609,11 @@ var (
 type GitlabProjectResult struct {
 	// The project full path this result is for
 	ProjectPath string `json:"project_path" url:"project_path"`
-	// Per-project outcome. connected: PAT minted and stored. needs_permission: the connector's GitLab role cannot mint a Project Access Token. tier_unsupported: the GitLab plan does not offer Project Access Tokens. not_found: the project path did not resolve. error: an unexpected failure for this project only.
+	// Per-project outcome. connected: the bot has its own identity on the project, a Project Access Token or, where the plan has none (GitLab.com Free), a project service account. needs_permission: the connector's GitLab role on the project is below Maintainer. tier_unsupported: GitLab refused both a Project Access Token and a project service account. not_found: the project path did not resolve. error: an unexpected failure for this project only.
 	Status GitlabProjectResultStatus `json:"status" url:"status"`
 	// Stored connection id when status='connected'
 	ConnectionID *string `json:"connection_id,omitempty" url:"connection_id,omitempty"`
-	// The Project Access Token bot user id when status='connected'
+	// The GitLab user the bot posts as when status='connected'
 	BotUserID *int `json:"bot_user_id,omitempty" url:"bot_user_id,omitempty"`
 	// The registered project webhook id when status='connected'
 	WebhookID *int `json:"webhook_id,omitempty" url:"webhook_id,omitempty"`
@@ -3767,7 +3767,7 @@ func (g *GitlabProjectResult) String() string {
 	return fmt.Sprintf("%#v", g)
 }
 
-// Per-project outcome. connected: PAT minted and stored. needs_permission: the connector's GitLab role cannot mint a Project Access Token. tier_unsupported: the GitLab plan does not offer Project Access Tokens. not_found: the project path did not resolve. error: an unexpected failure for this project only.
+// Per-project outcome. connected: the bot has its own identity on the project, a Project Access Token or, where the plan has none (GitLab.com Free), a project service account. needs_permission: the connector's GitLab role on the project is below Maintainer. tier_unsupported: GitLab refused both a Project Access Token and a project service account. not_found: the project path did not resolve. error: an unexpected failure for this project only.
 type GitlabProjectResultStatus string
 
 const (

@@ -324,7 +324,9 @@ var (
 	repoTargetFieldPrNumber       = big.NewInt(1 << 3)
 	repoTargetFieldPrStatus       = big.NewInt(1 << 4)
 	repoTargetFieldOpenedAt       = big.NewInt(1 << 5)
-	repoTargetFieldErrorMessage   = big.NewInt(1 << 6)
+	repoTargetFieldMergedAt       = big.NewInt(1 << 6)
+	repoTargetFieldMergeCommitSha = big.NewInt(1 << 7)
+	repoTargetFieldErrorMessage   = big.NewInt(1 << 8)
 )
 
 type RepoTarget struct {
@@ -336,7 +338,11 @@ type RepoTarget struct {
 	PrNumber       *int       `json:"pr_number,omitempty" url:"pr_number,omitempty"`
 	PrStatus       *string    `json:"pr_status,omitempty" url:"pr_status,omitempty"`
 	OpenedAt       *time.Time `json:"opened_at,omitempty" url:"opened_at,omitempty"`
-	ErrorMessage   *string    `json:"error_message,omitempty" url:"error_message,omitempty"`
+	// When the pull request merged, once it has
+	MergedAt *time.Time `json:"merged_at,omitempty" url:"merged_at,omitempty"`
+	// The commit the merge made, once it has merged
+	MergeCommitSha *string `json:"merge_commit_sha,omitempty" url:"merge_commit_sha,omitempty"`
+	ErrorMessage   *string `json:"error_message,omitempty" url:"error_message,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -385,6 +391,20 @@ func (r *RepoTarget) GetOpenedAt() *time.Time {
 		return nil
 	}
 	return r.OpenedAt
+}
+
+func (r *RepoTarget) GetMergedAt() *time.Time {
+	if r == nil {
+		return nil
+	}
+	return r.MergedAt
+}
+
+func (r *RepoTarget) GetMergeCommitSha() *string {
+	if r == nil {
+		return nil
+	}
+	return r.MergeCommitSha
 }
 
 func (r *RepoTarget) GetErrorMessage() *string {
@@ -450,6 +470,20 @@ func (r *RepoTarget) SetOpenedAt(openedAt *time.Time) {
 	r.require(repoTargetFieldOpenedAt)
 }
 
+// SetMergedAt sets the MergedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RepoTarget) SetMergedAt(mergedAt *time.Time) {
+	r.MergedAt = mergedAt
+	r.require(repoTargetFieldMergedAt)
+}
+
+// SetMergeCommitSha sets the MergeCommitSha field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RepoTarget) SetMergeCommitSha(mergeCommitSha *string) {
+	r.MergeCommitSha = mergeCommitSha
+	r.require(repoTargetFieldMergeCommitSha)
+}
+
 // SetErrorMessage sets the ErrorMessage field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (r *RepoTarget) SetErrorMessage(errorMessage *string) {
@@ -462,6 +496,7 @@ func (r *RepoTarget) UnmarshalJSON(data []byte) error {
 	var unmarshaler = struct {
 		embed
 		OpenedAt *internal.DateTime `json:"opened_at,omitempty"`
+		MergedAt *internal.DateTime `json:"merged_at,omitempty"`
 	}{
 		embed: embed(*r),
 	}
@@ -470,6 +505,7 @@ func (r *RepoTarget) UnmarshalJSON(data []byte) error {
 	}
 	*r = RepoTarget(unmarshaler.embed)
 	r.OpenedAt = unmarshaler.OpenedAt.TimePtr()
+	r.MergedAt = unmarshaler.MergedAt.TimePtr()
 	extraProperties, err := internal.ExtractExtraProperties(data, *r)
 	if err != nil {
 		return err
@@ -484,9 +520,11 @@ func (r *RepoTarget) MarshalJSON() ([]byte, error) {
 	var marshaler = struct {
 		embed
 		OpenedAt *internal.DateTime `json:"opened_at,omitempty"`
+		MergedAt *internal.DateTime `json:"merged_at,omitempty"`
 	}{
 		embed:    embed(*r),
 		OpenedAt: internal.NewOptionalDateTime(r.OpenedAt),
+		MergedAt: internal.NewOptionalDateTime(r.MergedAt),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, r.explicitFields)
 	return json.Marshal(explicitMarshaler)
