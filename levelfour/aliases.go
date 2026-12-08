@@ -1667,6 +1667,7 @@ type (
 	NamespaceListResponse                                                              = rootpkg.NamespaceListResponse
 	NamespaceReliability                                                               = rootpkg.NamespaceReliability
 	NamespaceResourceQuota                                                             = rootpkg.NamespaceResourceQuota
+	NamespaceRightSize                                                                 = rootpkg.NamespaceRightSize
 	NamespaceScope                                                                     = rootpkg.NamespaceScope
 	NamespaceScopeRecommendations                                                      = rootpkg.NamespaceScopeRecommendations
 	NamespaceScopeRecommendationsSource                                                = rootpkg.NamespaceScopeRecommendationsSource
@@ -1732,6 +1733,20 @@ type (
 	NodeWorkload                                                                       = rootpkg.NodeWorkload
 	NotFound                                                                           = rootpkg.NotFound
 	NotFoundError                                                                      = rootpkg.NotFoundError
+	OffHours                                                                           = rootpkg.OffHours
+	OffHoursEstimate                                                                   = rootpkg.OffHoursEstimate
+	OffHoursItem                                                                       = rootpkg.OffHoursItem
+	OffHoursItemPath                                                                   = rootpkg.OffHoursItemPath
+	OffHoursItemWhy                                                                    = rootpkg.OffHoursItemWhy
+	OffHoursNamespaceChoice                                                            = rootpkg.OffHoursNamespaceChoice
+	OffHoursNamespaceReason                                                            = rootpkg.OffHoursNamespaceReason
+	OffHoursPreview                                                                    = rootpkg.OffHoursPreview
+	OffHoursPreviewResponse                                                            = rootpkg.OffHoursPreviewResponse
+	OffHoursPreviewScope                                                               = rootpkg.OffHoursPreviewScope
+	OffHoursPurchaseShares                                                             = rootpkg.OffHoursPurchaseShares
+	OffHoursResponse                                                                   = rootpkg.OffHoursResponse
+	OffHoursWake                                                                       = rootpkg.OffHoursWake
+	OffHoursWriteBlockedBy                                                             = rootpkg.OffHoursWriteBlockedBy
 	OffNamespacesWaste                                                                 = rootpkg.OffNamespacesWaste
 	OfferingsData                                                                      = rootpkg.OfferingsData
 	OfferingsResponse                                                                  = rootpkg.OfferingsResponse
@@ -2083,6 +2098,7 @@ type (
 	RevokeAPIKeyResponse                                                               = rootpkg.RevokeAPIKeyResponse
 	RevokedInvitationData                                                              = rootpkg.RevokedInvitationData
 	RevokedInvitationResponse                                                          = rootpkg.RevokedInvitationResponse
+	RightSizeResource                                                                  = rootpkg.RightSizeResource
 	RightSizedRule                                                                     = rootpkg.RightSizedRule
 	RightsizeGuardrails                                                                = rootpkg.RightsizeGuardrails
 	RightsizeGuardrailsChange                                                          = rootpkg.RightsizeGuardrailsChange
@@ -2131,6 +2147,7 @@ type (
 	SavingsDecisionRequest                                                             = rootpkg.SavingsDecisionRequest
 	SavingsDecisionResponse                                                            = rootpkg.SavingsDecisionResponse
 	SavingsDetectorReadiness                                                           = rootpkg.SavingsDetectorReadiness
+	SavingsEstimate                                                                    = rootpkg.SavingsEstimate
 	SavingsItem                                                                        = rootpkg.SavingsItem
 	SavingsMissing                                                                     = rootpkg.SavingsMissing
 	SavingsNode                                                                        = rootpkg.SavingsNode
@@ -2161,6 +2178,9 @@ type (
 	SetNodePoolDelegationRequest                                                       = rootpkg.SetNodePoolDelegationRequest
 	SetNodePoolDelegationRequestState                                                  = rootpkg.SetNodePoolDelegationRequestState
 	SetNodePricesRequest                                                               = rootpkg.SetNodePricesRequest
+	SetOffHoursRequest                                                                 = rootpkg.SetOffHoursRequest
+	SetOffHoursRequestMode                                                             = rootpkg.SetOffHoursRequestMode
+	SetOffHoursRequestScope                                                            = rootpkg.SetOffHoursRequestScope
 	SetSizingPolicyRequest                                                             = rootpkg.SetSizingPolicyRequest
 	SetSizingPolicyRequestCPUPolicy                                                    = rootpkg.SetSizingPolicyRequestCPUPolicy
 	SetSizingPolicyRequestMemoryPolicy                                                 = rootpkg.SetSizingPolicyRequestMemoryPolicy
@@ -2506,6 +2526,7 @@ type (
 	VpaContainerRecommendation                                                         = rootpkg.VpaContainerRecommendation
 	VpaResourceBounds                                                                  = rootpkg.VpaResourceBounds
 	VpaScaler                                                                          = rootpkg.VpaScaler
+	WakeOffHoursRequest                                                                = rootpkg.WakeOffHoursRequest
 	WakeScaledObjectRequest                                                            = rootpkg.WakeScaledObjectRequest
 	Waste                                                                              = rootpkg.Waste
 	WasteDay                                                                           = rootpkg.WasteDay
@@ -2566,6 +2587,8 @@ type (
 	Workspace                                                                          = rootpkg.Workspace
 	WorkspaceResponse                                                                  = rootpkg.WorkspaceResponse
 	WorkspaceStatus                                                                    = rootpkg.WorkspaceStatus
+	WouldChange                                                                        = rootpkg.WouldChange
+	WouldChangeSource                                                                  = rootpkg.WouldChangeSource
 	ZonePair                                                                           = rootpkg.ZonePair
 	ListAuditRequest                                                                   = recommendationspkg.ListAuditRequest
 	ListAuditRequestSortOrder                                                          = recommendationspkg.ListAuditRequestSortOrder
@@ -3109,6 +3132,10 @@ var (
 	NewNodePoolRefusalCodeFromString                                                         = rootpkg.NewNodePoolRefusalCodeFromString
 	NewNodePoolTakenCauseFromString                                                          = rootpkg.NewNodePoolTakenCauseFromString
 	NewNodePoolValuesConsolidationPolicyFromString                                           = rootpkg.NewNodePoolValuesConsolidationPolicyFromString
+	NewOffHoursItemPathFromString                                                            = rootpkg.NewOffHoursItemPathFromString
+	NewOffHoursItemWhyFromString                                                             = rootpkg.NewOffHoursItemWhyFromString
+	NewOffHoursPreviewScopeFromString                                                        = rootpkg.NewOffHoursPreviewScopeFromString
+	NewOffHoursWriteBlockedByFromString                                                      = rootpkg.NewOffHoursWriteBlockedByFromString
 	NewOtherRightsizerKindFromString                                                         = rootpkg.NewOtherRightsizerKindFromString
 	NewPlanPurchasePaymentOptionFromString                                                   = rootpkg.NewPlanPurchasePaymentOptionFromString
 	NewPlanPurchasePlanTypeFromString                                                        = rootpkg.NewPlanPurchasePlanTypeFromString
@@ -3220,6 +3247,8 @@ var (
 	NewSetNamespaceAutomationRequestModeFromString                                           = rootpkg.NewSetNamespaceAutomationRequestModeFromString
 	NewSetNamespaceAutomationRequestPdbWriteFromString                                       = rootpkg.NewSetNamespaceAutomationRequestPdbWriteFromString
 	NewSetNodePoolDelegationRequestStateFromString                                           = rootpkg.NewSetNodePoolDelegationRequestStateFromString
+	NewSetOffHoursRequestModeFromString                                                      = rootpkg.NewSetOffHoursRequestModeFromString
+	NewSetOffHoursRequestScopeFromString                                                     = rootpkg.NewSetOffHoursRequestScopeFromString
 	NewSetSizingPolicyRequestCPUPolicyFromString                                             = rootpkg.NewSetSizingPolicyRequestCPUPolicyFromString
 	NewSetSizingPolicyRequestMemoryPolicyFromString                                          = rootpkg.NewSetSizingPolicyRequestMemoryPolicyFromString
 	NewSetSizingPolicyRequestPolicyFromString                                                = rootpkg.NewSetSizingPolicyRequestPolicyFromString
@@ -3305,6 +3334,7 @@ var (
 	NewWorkloadScalerKindFromString                                                          = rootpkg.NewWorkloadScalerKindFromString
 	NewWorkloadSourceKindFromString                                                          = rootpkg.NewWorkloadSourceKindFromString
 	NewWorkspaceStatusFromString                                                             = rootpkg.NewWorkspaceStatusFromString
+	NewWouldChangeSourceFromString                                                           = rootpkg.NewWouldChangeSourceFromString
 	Rune                                                                                     = rootpkg.Rune
 	String                                                                                   = rootpkg.String
 	Time                                                                                     = rootpkg.Time
