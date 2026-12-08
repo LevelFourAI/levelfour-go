@@ -4974,7 +4974,7 @@ type AutomationComponent struct {
 	StopDocumentsUnreadable *int `json:"stop_documents_unreadable,omitempty" url:"stop_documents_unreadable,omitempty"`
 	// The namespaces labelled levelfour.ai/automation=off
 	BlockedNamespaces []string `json:"blocked_namespaces" url:"blocked_namespaces"`
-	// The namespaces carrying a label the install names in automation.webhook.excludedNamespaceLabels, those another tool still sizes pods in; null while it reports none, as when the install names no such label or an older component, so a takeover is refused (label_not_reported)
+	// The namespaces carrying a label the install names in automation.webhook.excludedNamespaceLabels, those another tool still sizes pods in; null while it reports none, as when the install names no such label or an older component, so a takeover that names no label of its own is refused (label_not_reported)
 	ExcludedNamespaces []string `json:"excluded_namespaces,omitempty" url:"excluded_namespaces,omitempty"`
 	// It synced in the last five minutes
 	Connected bool `json:"connected" url:"connected"`
@@ -21329,7 +21329,7 @@ type ConfigObjectView struct {
 	// spec.automation of an AutomationConfig, or spec.policies of a RecommendationsConfig, as applied
 	Spec  map[string]any `json:"spec,omitempty" url:"spec,omitempty"`
 	Ready bool           `json:"ready" url:"ready"`
-	// One of Accepted, MissingApproval, Conflict, InvalidWindow, NamespaceNotAllowed, TooManyObjects, InvalidSpec, or one a newer component adds
+	// One of Accepted, MissingApproval, Conflict, InvalidWindow, NamespaceNotAllowed, TooManyObjects, InvalidSpec, TakeoverRefused, or one a newer component adds
 	Reason  string  `json:"reason" url:"reason"`
 	Message *string `json:"message,omitempty" url:"message,omitempty"`
 
@@ -45872,9 +45872,10 @@ var (
 	fleetNamespaceFieldRecommendations            = big.NewInt(1 << 41)
 	fleetNamespaceFieldRecommendationsSource      = big.NewInt(1 << 42)
 	fleetNamespaceFieldRecommendationsObject      = big.NewInt(1 << 43)
-	fleetNamespaceFieldClusterID                  = big.NewInt(1 << 44)
-	fleetNamespaceFieldClusterName                = big.NewInt(1 << 45)
-	fleetNamespaceFieldPotentialSavingsMonthly    = big.NewInt(1 << 46)
+	fleetNamespaceFieldRightSize                  = big.NewInt(1 << 44)
+	fleetNamespaceFieldClusterID                  = big.NewInt(1 << 45)
+	fleetNamespaceFieldClusterName                = big.NewInt(1 << 46)
+	fleetNamespaceFieldPotentialSavingsMonthly    = big.NewInt(1 << 47)
 )
 
 type FleetNamespace struct {
@@ -45947,8 +45948,10 @@ type FleetNamespace struct {
 	RecommendationsSource *FleetNamespaceRecommendationsSource `json:"recommendations_source,omitempty" url:"recommendations_source,omitempty"`
 	// With source object, the object that turns them on: {kind, namespace, name}
 	RecommendationsObject map[string]*string `json:"recommendations_object,omitempty" url:"recommendations_object,omitempty"`
-	ClusterID             string             `json:"cluster_id" url:"cluster_id"`
-	ClusterName           string             `json:"cluster_name" url:"cluster_name"`
+	// What the namespace's pods request now, use at p95 in the window and would request at LevelFour's rightsizing targets. Sums the app containers that have a target, whether the automation applies it or LevelFour only shows it. Native sidecars, injected containers and containers missing from the latest read of the cluster's workloads do not count. Null for a namespace with no target, a system namespace, __idle__, __node__ and every row of the fleet's namespaces list
+	RightSize   *NamespaceRightSize `json:"right_size,omitempty" url:"right_size,omitempty"`
+	ClusterID   string              `json:"cluster_id" url:"cluster_id"`
+	ClusterName string              `json:"cluster_name" url:"cluster_name"`
 	// What the namespace's open published recommendations would save a month
 	PotentialSavingsMonthly *float64 `json:"potential_savings_monthly,omitempty" url:"potential_savings_monthly,omitempty"`
 
@@ -46265,6 +46268,13 @@ func (f *FleetNamespace) GetRecommendationsObject() map[string]*string {
 		return nil
 	}
 	return f.RecommendationsObject
+}
+
+func (f *FleetNamespace) GetRightSize() *NamespaceRightSize {
+	if f == nil {
+		return nil
+	}
+	return f.RightSize
 }
 
 func (f *FleetNamespace) GetClusterID() string {
@@ -46608,6 +46618,13 @@ func (f *FleetNamespace) SetRecommendationsSource(recommendationsSource *FleetNa
 func (f *FleetNamespace) SetRecommendationsObject(recommendationsObject map[string]*string) {
 	f.RecommendationsObject = recommendationsObject
 	f.require(fleetNamespaceFieldRecommendationsObject)
+}
+
+// SetRightSize sets the RightSize field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FleetNamespace) SetRightSize(rightSize *NamespaceRightSize) {
+	f.RightSize = rightSize
+	f.require(fleetNamespaceFieldRightSize)
 }
 
 // SetClusterID sets the ClusterID field and marks it as non-optional;
@@ -52739,13 +52756,16 @@ func (g GuardrailsHistoryEntryEventType) Ptr() *GuardrailsHistoryEntryEventType 
 
 // automation.hardLimits from the chart: the most the component ever sets on a container.
 var (
-	hardLimitsFieldMaximumCores = big.NewInt(1 << 0)
-	hardLimitsFieldMaximumGib   = big.NewInt(1 << 1)
+	hardLimitsFieldMaximumCores          = big.NewInt(1 << 0)
+	hardLimitsFieldMaximumGib            = big.NewInt(1 << 1)
+	hardLimitsFieldMaximumTemplateFactor = big.NewInt(1 << 2)
 )
 
 type HardLimits struct {
 	MaximumCores float64 `json:"maximum_cores" url:"maximum_cores"`
 	MaximumGib   float64 `json:"maximum_gib" url:"maximum_gib"`
+	// How far above the value it measures from the component sets a request or limit in place, where no evidence says more: 2 for twice. Left out by a component that does not report it
+	MaximumTemplateFactor *float64 `json:"maximum_template_factor,omitempty" url:"maximum_template_factor,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -52766,6 +52786,13 @@ func (h *HardLimits) GetMaximumGib() float64 {
 		return 0
 	}
 	return h.MaximumGib
+}
+
+func (h *HardLimits) GetMaximumTemplateFactor() *float64 {
+	if h == nil {
+		return nil
+	}
+	return h.MaximumTemplateFactor
 }
 
 func (h *HardLimits) GetExtraProperties() map[string]interface{} {
@@ -52794,6 +52821,13 @@ func (h *HardLimits) SetMaximumCores(maximumCores float64) {
 func (h *HardLimits) SetMaximumGib(maximumGib float64) {
 	h.MaximumGib = maximumGib
 	h.require(hardLimitsFieldMaximumGib)
+}
+
+// SetMaximumTemplateFactor sets the MaximumTemplateFactor field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (h *HardLimits) SetMaximumTemplateFactor(maximumTemplateFactor *float64) {
+	h.MaximumTemplateFactor = maximumTemplateFactor
+	h.require(hardLimitsFieldMaximumTemplateFactor)
 }
 
 func (h *HardLimits) UnmarshalJSON(data []byte) error {
@@ -57331,7 +57365,7 @@ var (
 type ImpactMeasuring struct {
 	// The workloads whose usage is still being measured before a first change, none of them off
 	Workloads int `json:"workloads" url:"workloads"`
-	// The earliest day one of them may be rightsized: the UTC day of the first daily scan once its first usage plus the days its policy measures have passed. A raise after an OOM kill can come sooner. Null with more than 50 containers measuring, or while none has reported usage
+	// The earliest day one of them may be rightsized: the UTC day of the first scan once its first usage plus the days its first step waits for have passed (3, or the whole window when an object sets it or the dashboard saves another value than 14), and never before the scan after the one that found it still measuring. A raise after an OOM kill can come sooner. Null with more than 50 containers measuring, or while none has reported usage
 	FirstChangePossibleOn *time.Time `json:"first_change_possible_on,omitempty" url:"first_change_possible_on,omitempty" format:"date"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -60395,7 +60429,7 @@ type ImpactWorkload struct {
 	Off *ImpactOff `json:"off,omitempty" url:"off,omitempty"`
 	// The newest change that reached a pod of it. A way back is none
 	LastChange *ImpactLastChange `json:"last_change,omitempty" url:"last_change,omitempty"`
-	// While it is measured, the earliest day a change may come: the UTC day of the first daily scan once a container's first usage plus the days its policy measures have passed. Null once a change reached it, while it is off, and before it reports usage
+	// While it is measured, the earliest day a change may come: the UTC day of the first scan once a container's first usage plus the days its first step waits for have passed (3, or the whole window when an object sets it or the dashboard saves another value than 14), and never before the scan after the one that found it still measuring. Null once a change reached it, while it is off, and before it reports usage
 	FirstChangePossibleOn *time.Time `json:"first_change_possible_on,omitempty" url:"first_change_possible_on,omitempty" format:"date"`
 	// Set only where its result is settled: why its scan changed nothing
 	Settled             *ImpactWorkloadSettled `json:"settled,omitempty" url:"settled,omitempty"`
@@ -60720,7 +60754,7 @@ type ImpactWorkloadDetail struct {
 	Off *ImpactOff `json:"off,omitempty" url:"off,omitempty"`
 	// The newest change that reached a pod of it. A way back is none
 	LastChange *ImpactLastChange `json:"last_change,omitempty" url:"last_change,omitempty"`
-	// While it is measured, the earliest day a change may come: the UTC day of the first daily scan once a container's first usage plus the days its policy measures have passed. Null once a change reached it, while it is off, and before it reports usage
+	// While it is measured, the earliest day a change may come: the UTC day of the first scan once a container's first usage plus the days its first step waits for have passed (3, or the whole window when an object sets it or the dashboard saves another value than 14), and never before the scan after the one that found it still measuring. Null once a change reached it, while it is off, and before it reports usage
 	FirstChangePossibleOn *time.Time `json:"first_change_possible_on,omitempty" url:"first_change_possible_on,omitempty" format:"date"`
 	// Set only where its result is settled: why its scan changed nothing
 	Settled *ImpactWorkloadSettled `json:"settled,omitempty" url:"settled,omitempty"`
@@ -77336,9 +77370,13 @@ var (
 	namespaceAutomationFieldTakeover                = big.NewInt(1 << 27)
 	namespaceAutomationFieldTakeoverSetBy           = big.NewInt(1 << 28)
 	namespaceAutomationFieldTakeoverSetAt           = big.NewInt(1 << 29)
-	namespaceAutomationFieldTakeoverLabelOffAt      = big.NewInt(1 << 30)
-	namespaceAutomationFieldTakeoverFrozenAt        = big.NewInt(1 << 31)
-	namespaceAutomationFieldTakeoverBlockers        = big.NewInt(1 << 32)
+	namespaceAutomationFieldTakeoverLabel           = big.NewInt(1 << 30)
+	namespaceAutomationFieldTakeoverObject          = big.NewInt(1 << 31)
+	namespaceAutomationFieldTakeoverLabelOffAt      = big.NewInt(1 << 32)
+	namespaceAutomationFieldTakeoverFrozenAt        = big.NewInt(1 << 33)
+	namespaceAutomationFieldTakeoverBlockers        = big.NewInt(1 << 34)
+	namespaceAutomationFieldWouldChange             = big.NewInt(1 << 35)
+	namespaceAutomationFieldLabels                  = big.NewInt(1 << 36)
 )
 
 type NamespaceAutomation struct {
@@ -77392,16 +77430,24 @@ type NamespaceAutomation struct {
 	SizerRefusal *NamespaceAutomationSizerRefusal `json:"sizer_refusal,omitempty" url:"sizer_refusal,omitempty"`
 	// taken_over once an admin took it over from another rightsizer: new pods start at its containers' baselines whatever the mode
 	Takeover *NamespaceAutomationTakeover `json:"takeover,omitempty" url:"takeover,omitempty"`
-	// The admin who marked it taken over
+	// The admin who marked it taken over, or the approver the configuration object that declares it names in its levelfour.ai/approved-by annotation
 	TakeoverSetBy *string `json:"takeover_set_by,omitempty" url:"takeover_set_by,omitempty"`
 	// The mark: when it was marked taken over
 	TakeoverSetAt *time.Time `json:"takeover_set_at,omitempty" url:"takeover_set_at,omitempty"`
-	// Until the freeze, when the component first reported it without the other tool's label
+	// The label, key=value, that turns the other tool on, which the takeover follows in the namespace's labels at each batch; null when it was marked without one, which the component's excluded_namespaces follows, and when it is not taken over
+	TakeoverLabel *string `json:"takeover_label,omitempty" url:"takeover_label,omitempty"`
+	// The NamespaceAutomationConfig that declares the takeover, {kind, namespace, name, generation}: while it is set the dashboard cannot change the takeover (409 set_by_object), and the takeover ends once no object declares it. Null when a person marked it, and when it is not taken over
+	TakeoverObject map[string]any `json:"takeover_object,omitempty" url:"takeover_object,omitempty"`
+	// Until the freeze, when the other tool's label was first seen off the namespace: in the latest batch's labels for a takeover_label, else in the component's report
 	TakeoverLabelOffAt *time.Time `json:"takeover_label_off_at,omitempty" url:"takeover_label_off_at,omitempty"`
 	// When its baselines froze, at the first batch after the other tool's label went off with no value only another tool explains since; the automation stays out of it as other_rightsizer until then
 	TakeoverFrozenAt *time.Time `json:"takeover_frozen_at,omitempty" url:"takeover_frozen_at,omitempty"`
 	// What keeps its containers off their baseline; empty when not taken over
 	TakeoverBlockers []*TakeoverBlocker `json:"takeover_blockers,omitempty" url:"takeover_blockers,omitempty"`
+	// Where another tool keeps the component out (sizer_refusal), what LevelFour would change there were it the one sizing it: the worker's current candidates, the largest effect on the bill first. Empty elsewhere, and where the worker found nothing to change
+	WouldChange []*WouldChange `json:"would_change,omitempty" url:"would_change,omitempty"`
+	// The namespace's labels as its cluster's latest batch lists them, sorted key=value, the levelfour.ai/ ones left out: what a takeover's other_tool_label is picked from. Empty when it has none or the latest batch does not list it
+	Labels []string `json:"labels,omitempty" url:"labels,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -77620,6 +77666,20 @@ func (n *NamespaceAutomation) GetTakeoverSetAt() *time.Time {
 	return n.TakeoverSetAt
 }
 
+func (n *NamespaceAutomation) GetTakeoverLabel() *string {
+	if n == nil {
+		return nil
+	}
+	return n.TakeoverLabel
+}
+
+func (n *NamespaceAutomation) GetTakeoverObject() map[string]any {
+	if n == nil {
+		return nil
+	}
+	return n.TakeoverObject
+}
+
 func (n *NamespaceAutomation) GetTakeoverLabelOffAt() *time.Time {
 	if n == nil {
 		return nil
@@ -77639,6 +77699,20 @@ func (n *NamespaceAutomation) GetTakeoverBlockers() []*TakeoverBlocker {
 		return nil
 	}
 	return n.TakeoverBlockers
+}
+
+func (n *NamespaceAutomation) GetWouldChange() []*WouldChange {
+	if n == nil {
+		return nil
+	}
+	return n.WouldChange
+}
+
+func (n *NamespaceAutomation) GetLabels() []string {
+	if n == nil {
+		return nil
+	}
+	return n.Labels
 }
 
 func (n *NamespaceAutomation) GetExtraProperties() map[string]interface{} {
@@ -77865,6 +77939,20 @@ func (n *NamespaceAutomation) SetTakeoverSetAt(takeoverSetAt *time.Time) {
 	n.require(namespaceAutomationFieldTakeoverSetAt)
 }
 
+// SetTakeoverLabel sets the TakeoverLabel field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NamespaceAutomation) SetTakeoverLabel(takeoverLabel *string) {
+	n.TakeoverLabel = takeoverLabel
+	n.require(namespaceAutomationFieldTakeoverLabel)
+}
+
+// SetTakeoverObject sets the TakeoverObject field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NamespaceAutomation) SetTakeoverObject(takeoverObject map[string]any) {
+	n.TakeoverObject = takeoverObject
+	n.require(namespaceAutomationFieldTakeoverObject)
+}
+
 // SetTakeoverLabelOffAt sets the TakeoverLabelOffAt field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (n *NamespaceAutomation) SetTakeoverLabelOffAt(takeoverLabelOffAt *time.Time) {
@@ -77884,6 +77972,20 @@ func (n *NamespaceAutomation) SetTakeoverFrozenAt(takeoverFrozenAt *time.Time) {
 func (n *NamespaceAutomation) SetTakeoverBlockers(takeoverBlockers []*TakeoverBlocker) {
 	n.TakeoverBlockers = takeoverBlockers
 	n.require(namespaceAutomationFieldTakeoverBlockers)
+}
+
+// SetWouldChange sets the WouldChange field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NamespaceAutomation) SetWouldChange(wouldChange []*WouldChange) {
+	n.WouldChange = wouldChange
+	n.require(namespaceAutomationFieldWouldChange)
+}
+
+// SetLabels sets the Labels field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NamespaceAutomation) SetLabels(labels []string) {
+	n.Labels = labels
+	n.require(namespaceAutomationFieldLabels)
 }
 
 func (n *NamespaceAutomation) UnmarshalJSON(data []byte) error {
@@ -78849,6 +78951,7 @@ var (
 	namespaceItemFieldRecommendations            = big.NewInt(1 << 41)
 	namespaceItemFieldRecommendationsSource      = big.NewInt(1 << 42)
 	namespaceItemFieldRecommendationsObject      = big.NewInt(1 << 43)
+	namespaceItemFieldRightSize                  = big.NewInt(1 << 44)
 )
 
 type NamespaceItem struct {
@@ -78921,6 +79024,8 @@ type NamespaceItem struct {
 	RecommendationsSource *NamespaceItemRecommendationsSource `json:"recommendations_source,omitempty" url:"recommendations_source,omitempty"`
 	// With source object, the object that turns them on: {kind, namespace, name}
 	RecommendationsObject map[string]*string `json:"recommendations_object,omitempty" url:"recommendations_object,omitempty"`
+	// What the namespace's pods request now, use at p95 in the window and would request at LevelFour's rightsizing targets. Sums the app containers that have a target, whether the automation applies it or LevelFour only shows it. Native sidecars, injected containers and containers missing from the latest read of the cluster's workloads do not count. Null for a namespace with no target, a system namespace, __idle__, __node__ and every row of the fleet's namespaces list
+	RightSize *NamespaceRightSize `json:"right_size,omitempty" url:"right_size,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -79235,6 +79340,13 @@ func (n *NamespaceItem) GetRecommendationsObject() map[string]*string {
 		return nil
 	}
 	return n.RecommendationsObject
+}
+
+func (n *NamespaceItem) GetRightSize() *NamespaceRightSize {
+	if n == nil {
+		return nil
+	}
+	return n.RightSize
 }
 
 func (n *NamespaceItem) GetExtraProperties() map[string]interface{} {
@@ -79557,6 +79669,13 @@ func (n *NamespaceItem) SetRecommendationsSource(recommendationsSource *Namespac
 func (n *NamespaceItem) SetRecommendationsObject(recommendationsObject map[string]*string) {
 	n.RecommendationsObject = recommendationsObject
 	n.require(namespaceItemFieldRecommendationsObject)
+}
+
+// SetRightSize sets the RightSize field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NamespaceItem) SetRightSize(rightSize *NamespaceRightSize) {
+	n.RightSize = rightSize
+	n.require(namespaceItemFieldRightSize)
 }
 
 func (n *NamespaceItem) UnmarshalJSON(data []byte) error {
@@ -80642,6 +80761,108 @@ func (n *NamespaceResourceQuota) MarshalJSON() ([]byte, error) {
 }
 
 func (n *NamespaceResourceQuota) String() string {
+	if n == nil {
+		return "<nil>"
+	}
+	if len(n.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(n.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(n); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", n)
+}
+
+var (
+	namespaceRightSizeFieldCPU    = big.NewInt(1 << 0)
+	namespaceRightSizeFieldMemory = big.NewInt(1 << 1)
+)
+
+type NamespaceRightSize struct {
+	// In millicores
+	CPU *RightSizeResource `json:"cpu" url:"cpu"`
+	// In bytes
+	Memory *RightSizeResource `json:"memory" url:"memory"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (n *NamespaceRightSize) GetCPU() *RightSizeResource {
+	if n == nil {
+		return nil
+	}
+	return n.CPU
+}
+
+func (n *NamespaceRightSize) GetMemory() *RightSizeResource {
+	if n == nil {
+		return nil
+	}
+	return n.Memory
+}
+
+func (n *NamespaceRightSize) GetExtraProperties() map[string]interface{} {
+	if n == nil {
+		return nil
+	}
+	return n.extraProperties
+}
+
+func (n *NamespaceRightSize) require(field *big.Int) {
+	if n.explicitFields == nil {
+		n.explicitFields = big.NewInt(0)
+	}
+	n.explicitFields.Or(n.explicitFields, field)
+}
+
+// SetCPU sets the CPU field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NamespaceRightSize) SetCPU(cpu *RightSizeResource) {
+	n.CPU = cpu
+	n.require(namespaceRightSizeFieldCPU)
+}
+
+// SetMemory sets the Memory field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NamespaceRightSize) SetMemory(memory *RightSizeResource) {
+	n.Memory = memory
+	n.require(namespaceRightSizeFieldMemory)
+}
+
+func (n *NamespaceRightSize) UnmarshalJSON(data []byte) error {
+	type unmarshaler NamespaceRightSize
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*n = NamespaceRightSize(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *n)
+	if err != nil {
+		return err
+	}
+	n.extraProperties = extraProperties
+	n.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (n *NamespaceRightSize) MarshalJSON() ([]byte, error) {
+	type embed NamespaceRightSize
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*n),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, n.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (n *NamespaceRightSize) String() string {
 	if n == nil {
 		return "<nil>"
 	}
@@ -89750,6 +89971,1705 @@ func (n *NodeWorkload) String() string {
 }
 
 type NotFound = *ErrorResponse
+
+var (
+	offHoursFieldMode              = big.NewInt(1 << 0)
+	offHoursFieldTimeZone          = big.NewInt(1 << 1)
+	offHoursFieldAwake             = big.NewInt(1 << 2)
+	offHoursFieldScope             = big.NewInt(1 << 3)
+	offHoursFieldNamespaces        = big.NewInt(1 << 4)
+	offHoursFieldIgnoredNamespaces = big.NewInt(1 << 5)
+	offHoursFieldLockedNamespaces  = big.NewInt(1 << 6)
+	offHoursFieldSuggestedIgnores  = big.NewInt(1 << 7)
+	offHoursFieldNamespaceChoices  = big.NewInt(1 << 8)
+	offHoursFieldCanWrite          = big.NewInt(1 << 9)
+	offHoursFieldWriteBlockedBy    = big.NewInt(1 << 10)
+	offHoursFieldWritesFrom        = big.NewInt(1 << 11)
+	offHoursFieldObjectProblems    = big.NewInt(1 << 12)
+	offHoursFieldModeSetBy         = big.NewInt(1 << 13)
+	offHoursFieldWake              = big.NewInt(1 << 14)
+	offHoursFieldChangedBy         = big.NewInt(1 << 15)
+	offHoursFieldChangedAt         = big.NewInt(1 << 16)
+	offHoursFieldVersion           = big.NewInt(1 << 17)
+)
+
+type OffHours struct {
+	Mode              *SourcedValue `json:"mode" url:"mode"`
+	TimeZone          *SourcedValue `json:"time_zone" url:"time_zone"`
+	Awake             *SourcedValue `json:"awake" url:"awake"`
+	Scope             *SourcedValue `json:"scope" url:"scope"`
+	Namespaces        *SourcedValue `json:"namespaces" url:"namespaces"`
+	IgnoredNamespaces *SourcedValue `json:"ignored_namespaces" url:"ignored_namespaces"`
+	// Namespaces that never sleep
+	LockedNamespaces []*OffHoursNamespaceReason `json:"locked_namespaces" url:"locked_namespaces"`
+	// Namespaces to keep awake under scope cluster. Until a person or an object sets ignored_namespaces, they stay out
+	SuggestedIgnores []*OffHoursNamespaceReason `json:"suggested_ignores" url:"suggested_ignores"`
+	// Namespaces whose own NamespaceAutomationConfig opts them in or keeps them awake, over the lists
+	NamespaceChoices []*OffHoursNamespaceChoice `json:"namespace_choices" url:"namespace_choices"`
+	// Whether the automation component may sleep workloads in this cluster
+	CanWrite bool `json:"can_write" url:"can_write"`
+	// Why it may not, the first that applies: an agent before 0.9.0, or an install without automation.writes.offHours.enabled
+	WriteBlockedBy *OffHoursWriteBlockedBy `json:"write_blocked_by,omitempty" url:"write_blocked_by,omitempty"`
+	// The agent chart release from which the component can sleep workloads, for the screen to name
+	WritesFrom string `json:"writes_from" url:"writes_from"`
+	// What an accepted object says of offHours that the API cannot read, such as a time zone that is not IANA; the API leaves that much out and keeps the rest of the object
+	ObjectProblems []string `json:"object_problems,omitempty" url:"object_problems,omitempty"`
+	// The person the mode stands on: who raised it, or who the object says approved it
+	ModeSetBy *string `json:"mode_set_by,omitempty" url:"mode_set_by,omitempty"`
+	// A person woke the whole cluster early, while that lasts
+	Wake      *OffHoursWake `json:"wake,omitempty" url:"wake,omitempty"`
+	ChangedBy *string       `json:"changed_by,omitempty" url:"changed_by,omitempty"`
+	ChangedAt *time.Time    `json:"changed_at,omitempty" url:"changed_at,omitempty"`
+	// 0 before the first save
+	Version int `json:"version" url:"version"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (o *OffHours) GetMode() *SourcedValue {
+	if o == nil {
+		return nil
+	}
+	return o.Mode
+}
+
+func (o *OffHours) GetTimeZone() *SourcedValue {
+	if o == nil {
+		return nil
+	}
+	return o.TimeZone
+}
+
+func (o *OffHours) GetAwake() *SourcedValue {
+	if o == nil {
+		return nil
+	}
+	return o.Awake
+}
+
+func (o *OffHours) GetScope() *SourcedValue {
+	if o == nil {
+		return nil
+	}
+	return o.Scope
+}
+
+func (o *OffHours) GetNamespaces() *SourcedValue {
+	if o == nil {
+		return nil
+	}
+	return o.Namespaces
+}
+
+func (o *OffHours) GetIgnoredNamespaces() *SourcedValue {
+	if o == nil {
+		return nil
+	}
+	return o.IgnoredNamespaces
+}
+
+func (o *OffHours) GetLockedNamespaces() []*OffHoursNamespaceReason {
+	if o == nil {
+		return nil
+	}
+	return o.LockedNamespaces
+}
+
+func (o *OffHours) GetSuggestedIgnores() []*OffHoursNamespaceReason {
+	if o == nil {
+		return nil
+	}
+	return o.SuggestedIgnores
+}
+
+func (o *OffHours) GetNamespaceChoices() []*OffHoursNamespaceChoice {
+	if o == nil {
+		return nil
+	}
+	return o.NamespaceChoices
+}
+
+func (o *OffHours) GetCanWrite() bool {
+	if o == nil {
+		return false
+	}
+	return o.CanWrite
+}
+
+func (o *OffHours) GetWriteBlockedBy() *OffHoursWriteBlockedBy {
+	if o == nil {
+		return nil
+	}
+	return o.WriteBlockedBy
+}
+
+func (o *OffHours) GetWritesFrom() string {
+	if o == nil {
+		return ""
+	}
+	return o.WritesFrom
+}
+
+func (o *OffHours) GetObjectProblems() []string {
+	if o == nil {
+		return nil
+	}
+	return o.ObjectProblems
+}
+
+func (o *OffHours) GetModeSetBy() *string {
+	if o == nil {
+		return nil
+	}
+	return o.ModeSetBy
+}
+
+func (o *OffHours) GetWake() *OffHoursWake {
+	if o == nil {
+		return nil
+	}
+	return o.Wake
+}
+
+func (o *OffHours) GetChangedBy() *string {
+	if o == nil {
+		return nil
+	}
+	return o.ChangedBy
+}
+
+func (o *OffHours) GetChangedAt() *time.Time {
+	if o == nil {
+		return nil
+	}
+	return o.ChangedAt
+}
+
+func (o *OffHours) GetVersion() int {
+	if o == nil {
+		return 0
+	}
+	return o.Version
+}
+
+func (o *OffHours) GetExtraProperties() map[string]interface{} {
+	if o == nil {
+		return nil
+	}
+	return o.extraProperties
+}
+
+func (o *OffHours) require(field *big.Int) {
+	if o.explicitFields == nil {
+		o.explicitFields = big.NewInt(0)
+	}
+	o.explicitFields.Or(o.explicitFields, field)
+}
+
+// SetMode sets the Mode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHours) SetMode(mode *SourcedValue) {
+	o.Mode = mode
+	o.require(offHoursFieldMode)
+}
+
+// SetTimeZone sets the TimeZone field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHours) SetTimeZone(timeZone *SourcedValue) {
+	o.TimeZone = timeZone
+	o.require(offHoursFieldTimeZone)
+}
+
+// SetAwake sets the Awake field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHours) SetAwake(awake *SourcedValue) {
+	o.Awake = awake
+	o.require(offHoursFieldAwake)
+}
+
+// SetScope sets the Scope field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHours) SetScope(scope *SourcedValue) {
+	o.Scope = scope
+	o.require(offHoursFieldScope)
+}
+
+// SetNamespaces sets the Namespaces field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHours) SetNamespaces(namespaces *SourcedValue) {
+	o.Namespaces = namespaces
+	o.require(offHoursFieldNamespaces)
+}
+
+// SetIgnoredNamespaces sets the IgnoredNamespaces field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHours) SetIgnoredNamespaces(ignoredNamespaces *SourcedValue) {
+	o.IgnoredNamespaces = ignoredNamespaces
+	o.require(offHoursFieldIgnoredNamespaces)
+}
+
+// SetLockedNamespaces sets the LockedNamespaces field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHours) SetLockedNamespaces(lockedNamespaces []*OffHoursNamespaceReason) {
+	o.LockedNamespaces = lockedNamespaces
+	o.require(offHoursFieldLockedNamespaces)
+}
+
+// SetSuggestedIgnores sets the SuggestedIgnores field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHours) SetSuggestedIgnores(suggestedIgnores []*OffHoursNamespaceReason) {
+	o.SuggestedIgnores = suggestedIgnores
+	o.require(offHoursFieldSuggestedIgnores)
+}
+
+// SetNamespaceChoices sets the NamespaceChoices field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHours) SetNamespaceChoices(namespaceChoices []*OffHoursNamespaceChoice) {
+	o.NamespaceChoices = namespaceChoices
+	o.require(offHoursFieldNamespaceChoices)
+}
+
+// SetCanWrite sets the CanWrite field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHours) SetCanWrite(canWrite bool) {
+	o.CanWrite = canWrite
+	o.require(offHoursFieldCanWrite)
+}
+
+// SetWriteBlockedBy sets the WriteBlockedBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHours) SetWriteBlockedBy(writeBlockedBy *OffHoursWriteBlockedBy) {
+	o.WriteBlockedBy = writeBlockedBy
+	o.require(offHoursFieldWriteBlockedBy)
+}
+
+// SetWritesFrom sets the WritesFrom field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHours) SetWritesFrom(writesFrom string) {
+	o.WritesFrom = writesFrom
+	o.require(offHoursFieldWritesFrom)
+}
+
+// SetObjectProblems sets the ObjectProblems field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHours) SetObjectProblems(objectProblems []string) {
+	o.ObjectProblems = objectProblems
+	o.require(offHoursFieldObjectProblems)
+}
+
+// SetModeSetBy sets the ModeSetBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHours) SetModeSetBy(modeSetBy *string) {
+	o.ModeSetBy = modeSetBy
+	o.require(offHoursFieldModeSetBy)
+}
+
+// SetWake sets the Wake field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHours) SetWake(wake *OffHoursWake) {
+	o.Wake = wake
+	o.require(offHoursFieldWake)
+}
+
+// SetChangedBy sets the ChangedBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHours) SetChangedBy(changedBy *string) {
+	o.ChangedBy = changedBy
+	o.require(offHoursFieldChangedBy)
+}
+
+// SetChangedAt sets the ChangedAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHours) SetChangedAt(changedAt *time.Time) {
+	o.ChangedAt = changedAt
+	o.require(offHoursFieldChangedAt)
+}
+
+// SetVersion sets the Version field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHours) SetVersion(version int) {
+	o.Version = version
+	o.require(offHoursFieldVersion)
+}
+
+func (o *OffHours) UnmarshalJSON(data []byte) error {
+	type embed OffHours
+	var unmarshaler = struct {
+		embed
+		ChangedAt *internal.DateTime `json:"changed_at,omitempty"`
+	}{
+		embed: embed(*o),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*o = OffHours(unmarshaler.embed)
+	o.ChangedAt = unmarshaler.ChangedAt.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *o)
+	if err != nil {
+		return err
+	}
+	o.extraProperties = extraProperties
+	o.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (o *OffHours) MarshalJSON() ([]byte, error) {
+	type embed OffHours
+	var marshaler = struct {
+		embed
+		ChangedAt *internal.DateTime `json:"changed_at,omitempty"`
+	}{
+		embed:     embed(*o),
+		ChangedAt: internal.NewOptionalDateTime(o.ChangedAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, o.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (o *OffHours) String() string {
+	if o == nil {
+		return "<nil>"
+	}
+	if len(o.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(o.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(o); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", o)
+}
+
+var (
+	offHoursEstimateFieldLive        = big.NewInt(1 << 0)
+	offHoursEstimateFieldPullRequest = big.NewInt(1 << 1)
+)
+
+type OffHoursEstimate struct {
+	Live        *float64 `json:"live,omitempty" url:"live,omitempty"`
+	PullRequest *float64 `json:"pull_request,omitempty" url:"pull_request,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (o *OffHoursEstimate) GetLive() *float64 {
+	if o == nil {
+		return nil
+	}
+	return o.Live
+}
+
+func (o *OffHoursEstimate) GetPullRequest() *float64 {
+	if o == nil {
+		return nil
+	}
+	return o.PullRequest
+}
+
+func (o *OffHoursEstimate) GetExtraProperties() map[string]interface{} {
+	if o == nil {
+		return nil
+	}
+	return o.extraProperties
+}
+
+func (o *OffHoursEstimate) require(field *big.Int) {
+	if o.explicitFields == nil {
+		o.explicitFields = big.NewInt(0)
+	}
+	o.explicitFields.Or(o.explicitFields, field)
+}
+
+// SetLive sets the Live field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursEstimate) SetLive(live *float64) {
+	o.Live = live
+	o.require(offHoursEstimateFieldLive)
+}
+
+// SetPullRequest sets the PullRequest field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursEstimate) SetPullRequest(pullRequest *float64) {
+	o.PullRequest = pullRequest
+	o.require(offHoursEstimateFieldPullRequest)
+}
+
+func (o *OffHoursEstimate) UnmarshalJSON(data []byte) error {
+	type unmarshaler OffHoursEstimate
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*o = OffHoursEstimate(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *o)
+	if err != nil {
+		return err
+	}
+	o.extraProperties = extraProperties
+	o.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (o *OffHoursEstimate) MarshalJSON() ([]byte, error) {
+	type embed OffHoursEstimate
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*o),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, o.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (o *OffHoursEstimate) String() string {
+	if o == nil {
+		return "<nil>"
+	}
+	if len(o.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(o.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(o); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", o)
+}
+
+var (
+	offHoursItemFieldNamespace = big.NewInt(1 << 0)
+	offHoursItemFieldKind      = big.NewInt(1 << 1)
+	offHoursItemFieldName      = big.NewInt(1 << 2)
+	offHoursItemFieldReplicas  = big.NewInt(1 << 3)
+	offHoursItemFieldPath      = big.NewInt(1 << 4)
+	offHoursItemFieldWhy       = big.NewInt(1 << 5)
+)
+
+type OffHoursItem struct {
+	Namespace string `json:"namespace" url:"namespace"`
+	Kind      string `json:"kind" url:"kind"`
+	Name      string `json:"name" url:"name"`
+	Replicas  int    `json:"replicas" url:"replicas"`
+	// live: LevelFour's cron ScaledObject would sleep it through the cluster's KEDA. pull_request: its autoscaler takes the schedule in the team's repository. out: it stays awake
+	Path OffHoursItemPath `json:"path" url:"path"`
+	// Why it takes that path; null for live
+	Why *OffHoursItemWhy `json:"why,omitempty" url:"why,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (o *OffHoursItem) GetNamespace() string {
+	if o == nil {
+		return ""
+	}
+	return o.Namespace
+}
+
+func (o *OffHoursItem) GetKind() string {
+	if o == nil {
+		return ""
+	}
+	return o.Kind
+}
+
+func (o *OffHoursItem) GetName() string {
+	if o == nil {
+		return ""
+	}
+	return o.Name
+}
+
+func (o *OffHoursItem) GetReplicas() int {
+	if o == nil {
+		return 0
+	}
+	return o.Replicas
+}
+
+func (o *OffHoursItem) GetPath() OffHoursItemPath {
+	if o == nil {
+		return ""
+	}
+	return o.Path
+}
+
+func (o *OffHoursItem) GetWhy() *OffHoursItemWhy {
+	if o == nil {
+		return nil
+	}
+	return o.Why
+}
+
+func (o *OffHoursItem) GetExtraProperties() map[string]interface{} {
+	if o == nil {
+		return nil
+	}
+	return o.extraProperties
+}
+
+func (o *OffHoursItem) require(field *big.Int) {
+	if o.explicitFields == nil {
+		o.explicitFields = big.NewInt(0)
+	}
+	o.explicitFields.Or(o.explicitFields, field)
+}
+
+// SetNamespace sets the Namespace field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursItem) SetNamespace(namespace string) {
+	o.Namespace = namespace
+	o.require(offHoursItemFieldNamespace)
+}
+
+// SetKind sets the Kind field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursItem) SetKind(kind string) {
+	o.Kind = kind
+	o.require(offHoursItemFieldKind)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursItem) SetName(name string) {
+	o.Name = name
+	o.require(offHoursItemFieldName)
+}
+
+// SetReplicas sets the Replicas field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursItem) SetReplicas(replicas int) {
+	o.Replicas = replicas
+	o.require(offHoursItemFieldReplicas)
+}
+
+// SetPath sets the Path field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursItem) SetPath(path OffHoursItemPath) {
+	o.Path = path
+	o.require(offHoursItemFieldPath)
+}
+
+// SetWhy sets the Why field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursItem) SetWhy(why *OffHoursItemWhy) {
+	o.Why = why
+	o.require(offHoursItemFieldWhy)
+}
+
+func (o *OffHoursItem) UnmarshalJSON(data []byte) error {
+	type unmarshaler OffHoursItem
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*o = OffHoursItem(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *o)
+	if err != nil {
+		return err
+	}
+	o.extraProperties = extraProperties
+	o.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (o *OffHoursItem) MarshalJSON() ([]byte, error) {
+	type embed OffHoursItem
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*o),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, o.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (o *OffHoursItem) String() string {
+	if o == nil {
+		return "<nil>"
+	}
+	if len(o.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(o.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(o); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", o)
+}
+
+// live: LevelFour's cron ScaledObject would sleep it through the cluster's KEDA. pull_request: its autoscaler takes the schedule in the team's repository. out: it stays awake
+type OffHoursItemPath string
+
+const (
+	OffHoursItemPathLive        OffHoursItemPath = "live"
+	OffHoursItemPathPullRequest OffHoursItemPath = "pull_request"
+	OffHoursItemPathOut         OffHoursItemPath = "out"
+)
+
+func NewOffHoursItemPathFromString(s string) (OffHoursItemPath, error) {
+	switch s {
+	case "live":
+		return OffHoursItemPathLive, nil
+	case "pull_request":
+		return OffHoursItemPathPullRequest, nil
+	case "out":
+		return OffHoursItemPathOut, nil
+	}
+	var t OffHoursItemPath
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (o OffHoursItemPath) Ptr() *OffHoursItemPath {
+	return &o
+}
+
+type OffHoursItemWhy string
+
+const (
+	OffHoursItemWhyHasHpa               OffHoursItemWhy = "has_hpa"
+	OffHoursItemWhyNotSelected          OffHoursItemWhy = "not_selected"
+	OffHoursItemWhyIgnoredNamespace     OffHoursItemWhy = "ignored_namespace"
+	OffHoursItemWhyLockedNamespace      OffHoursItemWhy = "locked_namespace"
+	OffHoursItemWhySuggestedIgnore      OffHoursItemWhy = "suggested_ignore"
+	OffHoursItemWhyAwakeLabel           OffHoursItemWhy = "awake_label"
+	OffHoursItemWhyReplicasReapplied    OffHoursItemWhy = "replicas_reapplied"
+	OffHoursItemWhyReplicasOwnerUnknown OffHoursItemWhy = "replicas_owner_unknown"
+	OffHoursItemWhyAlreadyZero          OffHoursItemWhy = "already_zero"
+	OffHoursItemWhyNotADeployment       OffHoursItemWhy = "not_a_deployment"
+)
+
+func NewOffHoursItemWhyFromString(s string) (OffHoursItemWhy, error) {
+	switch s {
+	case "has_hpa":
+		return OffHoursItemWhyHasHpa, nil
+	case "not_selected":
+		return OffHoursItemWhyNotSelected, nil
+	case "ignored_namespace":
+		return OffHoursItemWhyIgnoredNamespace, nil
+	case "locked_namespace":
+		return OffHoursItemWhyLockedNamespace, nil
+	case "suggested_ignore":
+		return OffHoursItemWhySuggestedIgnore, nil
+	case "awake_label":
+		return OffHoursItemWhyAwakeLabel, nil
+	case "replicas_reapplied":
+		return OffHoursItemWhyReplicasReapplied, nil
+	case "replicas_owner_unknown":
+		return OffHoursItemWhyReplicasOwnerUnknown, nil
+	case "already_zero":
+		return OffHoursItemWhyAlreadyZero, nil
+	case "not_a_deployment":
+		return OffHoursItemWhyNotADeployment, nil
+	}
+	var t OffHoursItemWhy
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (o OffHoursItemWhy) Ptr() *OffHoursItemWhy {
+	return &o
+}
+
+var (
+	offHoursNamespaceChoiceFieldNamespace = big.NewInt(1 << 0)
+	offHoursNamespaceChoiceFieldSleep     = big.NewInt(1 << 1)
+	offHoursNamespaceChoiceFieldObject    = big.NewInt(1 << 2)
+)
+
+type OffHoursNamespaceChoice struct {
+	Namespace string `json:"namespace" url:"namespace"`
+	// true opts the namespace in, under any scope; false keeps it awake
+	Sleep bool `json:"sleep" url:"sleep"`
+	// The NamespaceAutomationConfig that says so: {kind, namespace, name}
+	Object map[string]string `json:"object" url:"object"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (o *OffHoursNamespaceChoice) GetNamespace() string {
+	if o == nil {
+		return ""
+	}
+	return o.Namespace
+}
+
+func (o *OffHoursNamespaceChoice) GetSleep() bool {
+	if o == nil {
+		return false
+	}
+	return o.Sleep
+}
+
+func (o *OffHoursNamespaceChoice) GetObject() map[string]string {
+	if o == nil {
+		return nil
+	}
+	return o.Object
+}
+
+func (o *OffHoursNamespaceChoice) GetExtraProperties() map[string]interface{} {
+	if o == nil {
+		return nil
+	}
+	return o.extraProperties
+}
+
+func (o *OffHoursNamespaceChoice) require(field *big.Int) {
+	if o.explicitFields == nil {
+		o.explicitFields = big.NewInt(0)
+	}
+	o.explicitFields.Or(o.explicitFields, field)
+}
+
+// SetNamespace sets the Namespace field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursNamespaceChoice) SetNamespace(namespace string) {
+	o.Namespace = namespace
+	o.require(offHoursNamespaceChoiceFieldNamespace)
+}
+
+// SetSleep sets the Sleep field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursNamespaceChoice) SetSleep(sleep bool) {
+	o.Sleep = sleep
+	o.require(offHoursNamespaceChoiceFieldSleep)
+}
+
+// SetObject sets the Object field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursNamespaceChoice) SetObject(object map[string]string) {
+	o.Object = object
+	o.require(offHoursNamespaceChoiceFieldObject)
+}
+
+func (o *OffHoursNamespaceChoice) UnmarshalJSON(data []byte) error {
+	type unmarshaler OffHoursNamespaceChoice
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*o = OffHoursNamespaceChoice(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *o)
+	if err != nil {
+		return err
+	}
+	o.extraProperties = extraProperties
+	o.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (o *OffHoursNamespaceChoice) MarshalJSON() ([]byte, error) {
+	type embed OffHoursNamespaceChoice
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*o),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, o.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (o *OffHoursNamespaceChoice) String() string {
+	if o == nil {
+		return "<nil>"
+	}
+	if len(o.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(o.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(o); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", o)
+}
+
+var (
+	offHoursNamespaceReasonFieldNamespace = big.NewInt(1 << 0)
+	offHoursNamespaceReasonFieldWhy       = big.NewInt(1 << 1)
+)
+
+type OffHoursNamespaceReason struct {
+	Namespace string `json:"namespace" url:"namespace"`
+	// locked: system (kube-*), agent, or has_scaled_object (a ScaledObject already runs there, and KEDA would refuse the team's next one on a workload LevelFour's targets). suggested: platform (an admission webhook that fails closed, KEDA or an ingress controller runs there) or night_cronjobs (a CronJob or Job ran in an hour the schedule has asleep, in the last 14 days)
+	Why string `json:"why" url:"why"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (o *OffHoursNamespaceReason) GetNamespace() string {
+	if o == nil {
+		return ""
+	}
+	return o.Namespace
+}
+
+func (o *OffHoursNamespaceReason) GetWhy() string {
+	if o == nil {
+		return ""
+	}
+	return o.Why
+}
+
+func (o *OffHoursNamespaceReason) GetExtraProperties() map[string]interface{} {
+	if o == nil {
+		return nil
+	}
+	return o.extraProperties
+}
+
+func (o *OffHoursNamespaceReason) require(field *big.Int) {
+	if o.explicitFields == nil {
+		o.explicitFields = big.NewInt(0)
+	}
+	o.explicitFields.Or(o.explicitFields, field)
+}
+
+// SetNamespace sets the Namespace field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursNamespaceReason) SetNamespace(namespace string) {
+	o.Namespace = namespace
+	o.require(offHoursNamespaceReasonFieldNamespace)
+}
+
+// SetWhy sets the Why field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursNamespaceReason) SetWhy(why string) {
+	o.Why = why
+	o.require(offHoursNamespaceReasonFieldWhy)
+}
+
+func (o *OffHoursNamespaceReason) UnmarshalJSON(data []byte) error {
+	type unmarshaler OffHoursNamespaceReason
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*o = OffHoursNamespaceReason(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *o)
+	if err != nil {
+		return err
+	}
+	o.extraProperties = extraProperties
+	o.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (o *OffHoursNamespaceReason) MarshalJSON() ([]byte, error) {
+	type embed OffHoursNamespaceReason
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*o),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, o.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (o *OffHoursNamespaceReason) String() string {
+	if o == nil {
+		return "<nil>"
+	}
+	if len(o.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(o.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(o); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", o)
+}
+
+var (
+	offHoursPreviewFieldTimeZone           = big.NewInt(1 << 0)
+	offHoursPreviewFieldAwake              = big.NewInt(1 << 1)
+	offHoursPreviewFieldScope              = big.NewInt(1 << 2)
+	offHoursPreviewFieldAsleepHoursPerWeek = big.NewInt(1 << 3)
+	offHoursPreviewFieldWorkloads          = big.NewInt(1 << 4)
+	offHoursPreviewFieldItems              = big.NewInt(1 << 5)
+	offHoursPreviewFieldEstimateUsdMonth   = big.NewInt(1 << 6)
+	offHoursPreviewFieldByPurchase         = big.NewInt(1 << 7)
+	offHoursPreviewFieldCoveredShare       = big.NewInt(1 << 8)
+	offHoursPreviewFieldSavesNothing       = big.NewInt(1 << 9)
+	offHoursPreviewFieldEstimated          = big.NewInt(1 << 10)
+)
+
+type OffHoursPreview struct {
+	TimeZone           string               `json:"time_zone" url:"time_zone"`
+	Awake              map[string][]string  `json:"awake" url:"awake"`
+	Scope              OffHoursPreviewScope `json:"scope" url:"scope"`
+	AsleepHoursPerWeek float64              `json:"asleep_hours_per_week" url:"asleep_hours_per_week"`
+	// How many take each path: live, pull_request, out
+	Workloads map[string]int `json:"workloads" url:"workloads"`
+	// Every Deployment and StatefulSet of the latest batch
+	Items []*OffHoursItem `json:"items" url:"items"`
+	// ESTIMATE, US$ a month: each path's share of the nodes' cost in the hours it would sleep (its requests times pod-hours at the bill's unit cost, last 14 days), times the share of that cost On-Demand and Spot hours carry. Null when CUR has no line for the cluster's nodes in those hours
+	EstimateUsdMonth *OffHoursEstimate `json:"estimate_usd_month,omitempty" url:"estimate_usd_month,omitempty"`
+	// The share of the cluster's node-hours inside the asleep hours by how CUR charged them
+	ByPurchase *OffHoursPurchaseShares `json:"by_purchase,omitempty" url:"by_purchase,omitempty"`
+	// reserved plus savings_plan: hours a commitment pays for whether they run or not
+	CoveredShare *float64 `json:"covered_share,omitempty" url:"covered_share,omitempty"`
+	// Every node-hour inside the asleep hours is covered, so sleeping saves nothing
+	SavesNothing *bool `json:"saves_nothing,omitempty" url:"saves_nothing,omitempty"`
+	Estimated    *bool `json:"estimated,omitempty" url:"estimated,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (o *OffHoursPreview) GetTimeZone() string {
+	if o == nil {
+		return ""
+	}
+	return o.TimeZone
+}
+
+func (o *OffHoursPreview) GetAwake() map[string][]string {
+	if o == nil {
+		return nil
+	}
+	return o.Awake
+}
+
+func (o *OffHoursPreview) GetScope() OffHoursPreviewScope {
+	if o == nil {
+		return ""
+	}
+	return o.Scope
+}
+
+func (o *OffHoursPreview) GetAsleepHoursPerWeek() float64 {
+	if o == nil {
+		return 0
+	}
+	return o.AsleepHoursPerWeek
+}
+
+func (o *OffHoursPreview) GetWorkloads() map[string]int {
+	if o == nil {
+		return nil
+	}
+	return o.Workloads
+}
+
+func (o *OffHoursPreview) GetItems() []*OffHoursItem {
+	if o == nil {
+		return nil
+	}
+	return o.Items
+}
+
+func (o *OffHoursPreview) GetEstimateUsdMonth() *OffHoursEstimate {
+	if o == nil {
+		return nil
+	}
+	return o.EstimateUsdMonth
+}
+
+func (o *OffHoursPreview) GetByPurchase() *OffHoursPurchaseShares {
+	if o == nil {
+		return nil
+	}
+	return o.ByPurchase
+}
+
+func (o *OffHoursPreview) GetCoveredShare() *float64 {
+	if o == nil {
+		return nil
+	}
+	return o.CoveredShare
+}
+
+func (o *OffHoursPreview) GetSavesNothing() *bool {
+	if o == nil {
+		return nil
+	}
+	return o.SavesNothing
+}
+
+func (o *OffHoursPreview) GetEstimated() *bool {
+	if o == nil {
+		return nil
+	}
+	return o.Estimated
+}
+
+func (o *OffHoursPreview) GetExtraProperties() map[string]interface{} {
+	if o == nil {
+		return nil
+	}
+	return o.extraProperties
+}
+
+func (o *OffHoursPreview) require(field *big.Int) {
+	if o.explicitFields == nil {
+		o.explicitFields = big.NewInt(0)
+	}
+	o.explicitFields.Or(o.explicitFields, field)
+}
+
+// SetTimeZone sets the TimeZone field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursPreview) SetTimeZone(timeZone string) {
+	o.TimeZone = timeZone
+	o.require(offHoursPreviewFieldTimeZone)
+}
+
+// SetAwake sets the Awake field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursPreview) SetAwake(awake map[string][]string) {
+	o.Awake = awake
+	o.require(offHoursPreviewFieldAwake)
+}
+
+// SetScope sets the Scope field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursPreview) SetScope(scope OffHoursPreviewScope) {
+	o.Scope = scope
+	o.require(offHoursPreviewFieldScope)
+}
+
+// SetAsleepHoursPerWeek sets the AsleepHoursPerWeek field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursPreview) SetAsleepHoursPerWeek(asleepHoursPerWeek float64) {
+	o.AsleepHoursPerWeek = asleepHoursPerWeek
+	o.require(offHoursPreviewFieldAsleepHoursPerWeek)
+}
+
+// SetWorkloads sets the Workloads field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursPreview) SetWorkloads(workloads map[string]int) {
+	o.Workloads = workloads
+	o.require(offHoursPreviewFieldWorkloads)
+}
+
+// SetItems sets the Items field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursPreview) SetItems(items []*OffHoursItem) {
+	o.Items = items
+	o.require(offHoursPreviewFieldItems)
+}
+
+// SetEstimateUsdMonth sets the EstimateUsdMonth field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursPreview) SetEstimateUsdMonth(estimateUsdMonth *OffHoursEstimate) {
+	o.EstimateUsdMonth = estimateUsdMonth
+	o.require(offHoursPreviewFieldEstimateUsdMonth)
+}
+
+// SetByPurchase sets the ByPurchase field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursPreview) SetByPurchase(byPurchase *OffHoursPurchaseShares) {
+	o.ByPurchase = byPurchase
+	o.require(offHoursPreviewFieldByPurchase)
+}
+
+// SetCoveredShare sets the CoveredShare field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursPreview) SetCoveredShare(coveredShare *float64) {
+	o.CoveredShare = coveredShare
+	o.require(offHoursPreviewFieldCoveredShare)
+}
+
+// SetSavesNothing sets the SavesNothing field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursPreview) SetSavesNothing(savesNothing *bool) {
+	o.SavesNothing = savesNothing
+	o.require(offHoursPreviewFieldSavesNothing)
+}
+
+// SetEstimated sets the Estimated field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursPreview) SetEstimated(estimated *bool) {
+	o.Estimated = estimated
+	o.require(offHoursPreviewFieldEstimated)
+}
+
+func (o *OffHoursPreview) UnmarshalJSON(data []byte) error {
+	type unmarshaler OffHoursPreview
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*o = OffHoursPreview(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *o)
+	if err != nil {
+		return err
+	}
+	o.extraProperties = extraProperties
+	o.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (o *OffHoursPreview) MarshalJSON() ([]byte, error) {
+	type embed OffHoursPreview
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*o),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, o.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (o *OffHoursPreview) String() string {
+	if o == nil {
+		return "<nil>"
+	}
+	if len(o.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(o.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(o); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", o)
+}
+
+var (
+	offHoursPreviewResponseFieldSuccess   = big.NewInt(1 << 0)
+	offHoursPreviewResponseFieldData      = big.NewInt(1 << 1)
+	offHoursPreviewResponseFieldTimestamp = big.NewInt(1 << 2)
+)
+
+type OffHoursPreviewResponse struct {
+	Success   *bool            `json:"success,omitempty" url:"success,omitempty"`
+	Data      *OffHoursPreview `json:"data" url:"data"`
+	Timestamp string           `json:"timestamp" url:"timestamp"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (o *OffHoursPreviewResponse) GetSuccess() *bool {
+	if o == nil {
+		return nil
+	}
+	return o.Success
+}
+
+func (o *OffHoursPreviewResponse) GetData() *OffHoursPreview {
+	if o == nil {
+		return nil
+	}
+	return o.Data
+}
+
+func (o *OffHoursPreviewResponse) GetTimestamp() string {
+	if o == nil {
+		return ""
+	}
+	return o.Timestamp
+}
+
+func (o *OffHoursPreviewResponse) GetExtraProperties() map[string]interface{} {
+	if o == nil {
+		return nil
+	}
+	return o.extraProperties
+}
+
+func (o *OffHoursPreviewResponse) require(field *big.Int) {
+	if o.explicitFields == nil {
+		o.explicitFields = big.NewInt(0)
+	}
+	o.explicitFields.Or(o.explicitFields, field)
+}
+
+// SetSuccess sets the Success field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursPreviewResponse) SetSuccess(success *bool) {
+	o.Success = success
+	o.require(offHoursPreviewResponseFieldSuccess)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursPreviewResponse) SetData(data *OffHoursPreview) {
+	o.Data = data
+	o.require(offHoursPreviewResponseFieldData)
+}
+
+// SetTimestamp sets the Timestamp field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursPreviewResponse) SetTimestamp(timestamp string) {
+	o.Timestamp = timestamp
+	o.require(offHoursPreviewResponseFieldTimestamp)
+}
+
+func (o *OffHoursPreviewResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler OffHoursPreviewResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*o = OffHoursPreviewResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *o)
+	if err != nil {
+		return err
+	}
+	o.extraProperties = extraProperties
+	o.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (o *OffHoursPreviewResponse) MarshalJSON() ([]byte, error) {
+	type embed OffHoursPreviewResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*o),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, o.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (o *OffHoursPreviewResponse) String() string {
+	if o == nil {
+		return "<nil>"
+	}
+	if len(o.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(o.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(o); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", o)
+}
+
+type OffHoursPreviewScope string
+
+const (
+	OffHoursPreviewScopeCluster    OffHoursPreviewScope = "cluster"
+	OffHoursPreviewScopeNamespaces OffHoursPreviewScope = "namespaces"
+)
+
+func NewOffHoursPreviewScopeFromString(s string) (OffHoursPreviewScope, error) {
+	switch s {
+	case "cluster":
+		return OffHoursPreviewScopeCluster, nil
+	case "namespaces":
+		return OffHoursPreviewScopeNamespaces, nil
+	}
+	var t OffHoursPreviewScope
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (o OffHoursPreviewScope) Ptr() *OffHoursPreviewScope {
+	return &o
+}
+
+var (
+	offHoursPurchaseSharesFieldOnDemand    = big.NewInt(1 << 0)
+	offHoursPurchaseSharesFieldSpot        = big.NewInt(1 << 1)
+	offHoursPurchaseSharesFieldReserved    = big.NewInt(1 << 2)
+	offHoursPurchaseSharesFieldSavingsPlan = big.NewInt(1 << 3)
+)
+
+type OffHoursPurchaseShares struct {
+	OnDemand    float64 `json:"on_demand" url:"on_demand"`
+	Spot        float64 `json:"spot" url:"spot"`
+	Reserved    float64 `json:"reserved" url:"reserved"`
+	SavingsPlan float64 `json:"savings_plan" url:"savings_plan"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (o *OffHoursPurchaseShares) GetOnDemand() float64 {
+	if o == nil {
+		return 0
+	}
+	return o.OnDemand
+}
+
+func (o *OffHoursPurchaseShares) GetSpot() float64 {
+	if o == nil {
+		return 0
+	}
+	return o.Spot
+}
+
+func (o *OffHoursPurchaseShares) GetReserved() float64 {
+	if o == nil {
+		return 0
+	}
+	return o.Reserved
+}
+
+func (o *OffHoursPurchaseShares) GetSavingsPlan() float64 {
+	if o == nil {
+		return 0
+	}
+	return o.SavingsPlan
+}
+
+func (o *OffHoursPurchaseShares) GetExtraProperties() map[string]interface{} {
+	if o == nil {
+		return nil
+	}
+	return o.extraProperties
+}
+
+func (o *OffHoursPurchaseShares) require(field *big.Int) {
+	if o.explicitFields == nil {
+		o.explicitFields = big.NewInt(0)
+	}
+	o.explicitFields.Or(o.explicitFields, field)
+}
+
+// SetOnDemand sets the OnDemand field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursPurchaseShares) SetOnDemand(onDemand float64) {
+	o.OnDemand = onDemand
+	o.require(offHoursPurchaseSharesFieldOnDemand)
+}
+
+// SetSpot sets the Spot field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursPurchaseShares) SetSpot(spot float64) {
+	o.Spot = spot
+	o.require(offHoursPurchaseSharesFieldSpot)
+}
+
+// SetReserved sets the Reserved field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursPurchaseShares) SetReserved(reserved float64) {
+	o.Reserved = reserved
+	o.require(offHoursPurchaseSharesFieldReserved)
+}
+
+// SetSavingsPlan sets the SavingsPlan field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursPurchaseShares) SetSavingsPlan(savingsPlan float64) {
+	o.SavingsPlan = savingsPlan
+	o.require(offHoursPurchaseSharesFieldSavingsPlan)
+}
+
+func (o *OffHoursPurchaseShares) UnmarshalJSON(data []byte) error {
+	type unmarshaler OffHoursPurchaseShares
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*o = OffHoursPurchaseShares(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *o)
+	if err != nil {
+		return err
+	}
+	o.extraProperties = extraProperties
+	o.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (o *OffHoursPurchaseShares) MarshalJSON() ([]byte, error) {
+	type embed OffHoursPurchaseShares
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*o),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, o.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (o *OffHoursPurchaseShares) String() string {
+	if o == nil {
+		return "<nil>"
+	}
+	if len(o.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(o.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(o); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", o)
+}
+
+var (
+	offHoursResponseFieldSuccess   = big.NewInt(1 << 0)
+	offHoursResponseFieldData      = big.NewInt(1 << 1)
+	offHoursResponseFieldTimestamp = big.NewInt(1 << 2)
+)
+
+type OffHoursResponse struct {
+	Success   *bool     `json:"success,omitempty" url:"success,omitempty"`
+	Data      *OffHours `json:"data" url:"data"`
+	Timestamp string    `json:"timestamp" url:"timestamp"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (o *OffHoursResponse) GetSuccess() *bool {
+	if o == nil {
+		return nil
+	}
+	return o.Success
+}
+
+func (o *OffHoursResponse) GetData() *OffHours {
+	if o == nil {
+		return nil
+	}
+	return o.Data
+}
+
+func (o *OffHoursResponse) GetTimestamp() string {
+	if o == nil {
+		return ""
+	}
+	return o.Timestamp
+}
+
+func (o *OffHoursResponse) GetExtraProperties() map[string]interface{} {
+	if o == nil {
+		return nil
+	}
+	return o.extraProperties
+}
+
+func (o *OffHoursResponse) require(field *big.Int) {
+	if o.explicitFields == nil {
+		o.explicitFields = big.NewInt(0)
+	}
+	o.explicitFields.Or(o.explicitFields, field)
+}
+
+// SetSuccess sets the Success field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursResponse) SetSuccess(success *bool) {
+	o.Success = success
+	o.require(offHoursResponseFieldSuccess)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursResponse) SetData(data *OffHours) {
+	o.Data = data
+	o.require(offHoursResponseFieldData)
+}
+
+// SetTimestamp sets the Timestamp field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursResponse) SetTimestamp(timestamp string) {
+	o.Timestamp = timestamp
+	o.require(offHoursResponseFieldTimestamp)
+}
+
+func (o *OffHoursResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler OffHoursResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*o = OffHoursResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *o)
+	if err != nil {
+		return err
+	}
+	o.extraProperties = extraProperties
+	o.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (o *OffHoursResponse) MarshalJSON() ([]byte, error) {
+	type embed OffHoursResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*o),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, o.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (o *OffHoursResponse) String() string {
+	if o == nil {
+		return "<nil>"
+	}
+	if len(o.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(o.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(o); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", o)
+}
+
+var (
+	offHoursWakeFieldUntil = big.NewInt(1 << 0)
+	offHoursWakeFieldBy    = big.NewInt(1 << 1)
+)
+
+type OffHoursWake struct {
+	// When the namespaces the schedule sleeps go back to it
+	Until time.Time `json:"until" url:"until"`
+	// The person who woke them
+	By string `json:"by" url:"by"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (o *OffHoursWake) GetUntil() time.Time {
+	if o == nil {
+		return time.Time{}
+	}
+	return o.Until
+}
+
+func (o *OffHoursWake) GetBy() string {
+	if o == nil {
+		return ""
+	}
+	return o.By
+}
+
+func (o *OffHoursWake) GetExtraProperties() map[string]interface{} {
+	if o == nil {
+		return nil
+	}
+	return o.extraProperties
+}
+
+func (o *OffHoursWake) require(field *big.Int) {
+	if o.explicitFields == nil {
+		o.explicitFields = big.NewInt(0)
+	}
+	o.explicitFields.Or(o.explicitFields, field)
+}
+
+// SetUntil sets the Until field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursWake) SetUntil(until time.Time) {
+	o.Until = until
+	o.require(offHoursWakeFieldUntil)
+}
+
+// SetBy sets the By field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OffHoursWake) SetBy(by string) {
+	o.By = by
+	o.require(offHoursWakeFieldBy)
+}
+
+func (o *OffHoursWake) UnmarshalJSON(data []byte) error {
+	type embed OffHoursWake
+	var unmarshaler = struct {
+		embed
+		Until *internal.DateTime `json:"until"`
+	}{
+		embed: embed(*o),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*o = OffHoursWake(unmarshaler.embed)
+	o.Until = unmarshaler.Until.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *o)
+	if err != nil {
+		return err
+	}
+	o.extraProperties = extraProperties
+	o.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (o *OffHoursWake) MarshalJSON() ([]byte, error) {
+	type embed OffHoursWake
+	var marshaler = struct {
+		embed
+		Until *internal.DateTime `json:"until"`
+	}{
+		embed: embed(*o),
+		Until: internal.NewDateTime(o.Until),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, o.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (o *OffHoursWake) String() string {
+	if o == nil {
+		return "<nil>"
+	}
+	if len(o.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(o.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(o); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", o)
+}
+
+type OffHoursWriteBlockedBy string
+
+const (
+	OffHoursWriteBlockedByAgentVersion OffHoursWriteBlockedBy = "agent_version"
+	OffHoursWriteBlockedByChartValue   OffHoursWriteBlockedBy = "chart_value"
+)
+
+func NewOffHoursWriteBlockedByFromString(s string) (OffHoursWriteBlockedBy, error) {
+	switch s {
+	case "agent_version":
+		return OffHoursWriteBlockedByAgentVersion, nil
+	case "chart_value":
+		return OffHoursWriteBlockedByChartValue, nil
+	}
+	var t OffHoursWriteBlockedBy
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (o OffHoursWriteBlockedBy) Ptr() *OffHoursWriteBlockedBy {
+	return &o
+}
 
 // What the namespaces nobody turned on leave unused, measured only: none of them gets a recommendation.
 var (
@@ -106767,6 +108687,125 @@ func (r *RevokedInvitationResponse) String() string {
 	return fmt.Sprintf("%#v", r)
 }
 
+var (
+	rightSizeResourceFieldRequested = big.NewInt(1 << 0)
+	rightSizeResourceFieldUsedP95   = big.NewInt(1 << 1)
+	rightSizeResourceFieldTarget    = big.NewInt(1 << 2)
+)
+
+type RightSizeResource struct {
+	// What the pods request now: each container's live request, or its template's when the agent sent none, times its workload's pods running in the latest batch
+	Requested *int `json:"requested,omitempty" url:"requested,omitempty"`
+	// Each container's highest daily p95 use in the window, times its workload's running pods; null when no container was measured in the window
+	UsedP95 *int `json:"used_p95,omitempty" url:"used_p95,omitempty"`
+	// What the pods would request at LevelFour's rightsizing targets, times the same pods. A container whose target leaves this resource alone counts at its live request
+	Target *int `json:"target,omitempty" url:"target,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (r *RightSizeResource) GetRequested() *int {
+	if r == nil {
+		return nil
+	}
+	return r.Requested
+}
+
+func (r *RightSizeResource) GetUsedP95() *int {
+	if r == nil {
+		return nil
+	}
+	return r.UsedP95
+}
+
+func (r *RightSizeResource) GetTarget() *int {
+	if r == nil {
+		return nil
+	}
+	return r.Target
+}
+
+func (r *RightSizeResource) GetExtraProperties() map[string]interface{} {
+	if r == nil {
+		return nil
+	}
+	return r.extraProperties
+}
+
+func (r *RightSizeResource) require(field *big.Int) {
+	if r.explicitFields == nil {
+		r.explicitFields = big.NewInt(0)
+	}
+	r.explicitFields.Or(r.explicitFields, field)
+}
+
+// SetRequested sets the Requested field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RightSizeResource) SetRequested(requested *int) {
+	r.Requested = requested
+	r.require(rightSizeResourceFieldRequested)
+}
+
+// SetUsedP95 sets the UsedP95 field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RightSizeResource) SetUsedP95(usedP95 *int) {
+	r.UsedP95 = usedP95
+	r.require(rightSizeResourceFieldUsedP95)
+}
+
+// SetTarget sets the Target field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RightSizeResource) SetTarget(target *int) {
+	r.Target = target
+	r.require(rightSizeResourceFieldTarget)
+}
+
+func (r *RightSizeResource) UnmarshalJSON(data []byte) error {
+	type unmarshaler RightSizeResource
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*r = RightSizeResource(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *r)
+	if err != nil {
+		return err
+	}
+	r.extraProperties = extraProperties
+	r.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (r *RightSizeResource) MarshalJSON() ([]byte, error) {
+	type embed RightSizeResource
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*r),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, r.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (r *RightSizeResource) String() string {
+	if r == nil {
+		return "<nil>"
+	}
+	if len(r.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(r.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(r); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", r)
+}
+
 // The rule that cuts a request (workload_sql's over-request rules): a container is cut when it uses under
 // request_use_below of the request with monthly_waste_at_least or more of waste a month.
 var (
@@ -112101,6 +114140,108 @@ func (s *SavingsCollecting) String() string {
 	return fmt.Sprintf("%#v", s)
 }
 
+var (
+	savingsEstimateFieldDays = big.NewInt(1 << 0)
+	savingsEstimateFieldOf   = big.NewInt(1 << 1)
+)
+
+type SavingsEstimate struct {
+	// The whole days of hourly checks the estimate rests on, the fewest across the clusters estimating
+	Days int `json:"days" url:"days"`
+	// The days the rule that replaces it needs, 14
+	Of int `json:"of" url:"of"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (s *SavingsEstimate) GetDays() int {
+	if s == nil {
+		return 0
+	}
+	return s.Days
+}
+
+func (s *SavingsEstimate) GetOf() int {
+	if s == nil {
+		return 0
+	}
+	return s.Of
+}
+
+func (s *SavingsEstimate) GetExtraProperties() map[string]interface{} {
+	if s == nil {
+		return nil
+	}
+	return s.extraProperties
+}
+
+func (s *SavingsEstimate) require(field *big.Int) {
+	if s.explicitFields == nil {
+		s.explicitFields = big.NewInt(0)
+	}
+	s.explicitFields.Or(s.explicitFields, field)
+}
+
+// SetDays sets the Days field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SavingsEstimate) SetDays(days int) {
+	s.Days = days
+	s.require(savingsEstimateFieldDays)
+}
+
+// SetOf sets the Of field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SavingsEstimate) SetOf(of int) {
+	s.Of = of
+	s.require(savingsEstimateFieldOf)
+}
+
+func (s *SavingsEstimate) UnmarshalJSON(data []byte) error {
+	type unmarshaler SavingsEstimate
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*s = SavingsEstimate(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *s)
+	if err != nil {
+		return err
+	}
+	s.extraProperties = extraProperties
+	s.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (s *SavingsEstimate) MarshalJSON() ([]byte, error) {
+	type embed SavingsEstimate
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*s),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (s *SavingsEstimate) String() string {
+	if s == nil {
+		return "<nil>"
+	}
+	if len(s.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(s); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", s)
+}
+
 // One change that saves money now. The fields a section does not use are null.
 var (
 	savingsItemFieldID                 = big.NewInt(1 << 0)
@@ -112137,11 +114278,13 @@ var (
 	savingsItemFieldNodeMonthlyCost    = big.NewInt(1 << 31)
 	savingsItemFieldNodeMonthlyCostNet = big.NewInt(1 << 32)
 	savingsItemFieldChanges            = big.NewInt(1 << 33)
-	savingsItemFieldCapacityBytes      = big.NewInt(1 << 34)
-	savingsItemFieldStorageClass       = big.NewInt(1 << 35)
-	savingsItemFieldReclaimPolicy      = big.NewInt(1 << 36)
-	savingsItemFieldCreatedAt          = big.NewInt(1 << 37)
-	savingsItemFieldUnpricedReason     = big.NewInt(1 << 38)
+	savingsItemFieldEstimated          = big.NewInt(1 << 34)
+	savingsItemFieldShare              = big.NewInt(1 << 35)
+	savingsItemFieldCapacityBytes      = big.NewInt(1 << 36)
+	savingsItemFieldStorageClass       = big.NewInt(1 << 37)
+	savingsItemFieldReclaimPolicy      = big.NewInt(1 << 38)
+	savingsItemFieldCreatedAt          = big.NewInt(1 << 39)
+	savingsItemFieldUnpricedReason     = big.NewInt(1 << 40)
 )
 
 type SavingsItem struct {
@@ -112198,6 +114341,10 @@ type SavingsItem struct {
 	NodeMonthlyCostNet *float64 `json:"node_monthly_cost_net,omitempty" url:"node_monthly_cost_net,omitempty"`
 	// nodes: the stopped workloads blocking it, every one to scale to zero
 	Changes []*SavingsChangeRef `json:"changes,omitempty" url:"changes,omitempty"`
+	// nodes: an estimate while its cluster has fewer than 14 days of hourly checks, from 3 (levelfour-api#2453): the NodePool or node group was removable in at least 75% of the hours read so far (share), and is worth its median such hour made 30 days. It comes after the items that count, and no total adds it: the section's totals carry it apart, in estimated_monthly
+	Estimated *bool `json:"estimated,omitempty" url:"estimated,omitempty"`
+	// nodes, on an estimate: the share of the hours read so far that found it removable, 0 to 1
+	Share *float64 `json:"share,omitempty" url:"share,omitempty"`
 	// volumes: the claim's capacity
 	CapacityBytes *int    `json:"capacity_bytes,omitempty" url:"capacity_bytes,omitempty"`
 	StorageClass  *string `json:"storage_class,omitempty" url:"storage_class,omitempty"`
@@ -112451,6 +114598,20 @@ func (s *SavingsItem) GetChanges() []*SavingsChangeRef {
 		return nil
 	}
 	return s.Changes
+}
+
+func (s *SavingsItem) GetEstimated() *bool {
+	if s == nil {
+		return nil
+	}
+	return s.Estimated
+}
+
+func (s *SavingsItem) GetShare() *float64 {
+	if s == nil {
+		return nil
+	}
+	return s.Share
 }
 
 func (s *SavingsItem) GetCapacityBytes() *int {
@@ -112738,6 +114899,20 @@ func (s *SavingsItem) SetNodeMonthlyCostNet(nodeMonthlyCostNet *float64) {
 func (s *SavingsItem) SetChanges(changes []*SavingsChangeRef) {
 	s.Changes = changes
 	s.require(savingsItemFieldChanges)
+}
+
+// SetEstimated sets the Estimated field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SavingsItem) SetEstimated(estimated *bool) {
+	s.Estimated = estimated
+	s.require(savingsItemFieldEstimated)
+}
+
+// SetShare sets the Share field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SavingsItem) SetShare(share *float64) {
+	s.Share = share
+	s.require(savingsItemFieldShare)
 }
 
 // SetCapacityBytes sets the CapacityBytes field and marks it as non-optional;
@@ -113819,6 +115994,7 @@ var (
 	savingsSectionFieldItems      = big.NewInt(1 << 2)
 	savingsSectionFieldBasis      = big.NewInt(1 << 3)
 	savingsSectionFieldCollecting = big.NewInt(1 << 4)
+	savingsSectionFieldEstimate   = big.NewInt(1 << 5)
 )
 
 type SavingsSection struct {
@@ -113830,6 +116006,8 @@ type SavingsSection struct {
 	Basis *SavingsBasis `json:"basis,omitempty" url:"basis,omitempty"`
 	// nodes: set while a cluster has fewer than 14 days of hourly checks; no NodePool or node group counts then, and the totals leave them out
 	Collecting *SavingsCollecting `json:"collecting,omitempty" url:"collecting,omitempty"`
+	// nodes: set while a cluster with 3 to 13 days of hourly checks, enough of its hours read, lists estimates (levelfour-api#2453), even when none passes; null otherwise
+	Estimate *SavingsEstimate `json:"estimate,omitempty" url:"estimate,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -113871,6 +116049,13 @@ func (s *SavingsSection) GetCollecting() *SavingsCollecting {
 		return nil
 	}
 	return s.Collecting
+}
+
+func (s *SavingsSection) GetEstimate() *SavingsEstimate {
+	if s == nil {
+		return nil
+	}
+	return s.Estimate
 }
 
 func (s *SavingsSection) GetExtraProperties() map[string]interface{} {
@@ -113920,6 +116105,13 @@ func (s *SavingsSection) SetBasis(basis *SavingsBasis) {
 func (s *SavingsSection) SetCollecting(collecting *SavingsCollecting) {
 	s.Collecting = collecting
 	s.require(savingsSectionFieldCollecting)
+}
+
+// SetEstimate sets the Estimate field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SavingsSection) SetEstimate(estimate *SavingsEstimate) {
+	s.Estimate = estimate
+	s.require(savingsSectionFieldEstimate)
 }
 
 func (s *SavingsSection) UnmarshalJSON(data []byte) error {
@@ -113993,19 +116185,29 @@ func (s SavingsSectionKind) Ptr() *SavingsSectionKind {
 }
 
 var (
-	savingsTotalsFieldItems      = big.NewInt(1 << 0)
-	savingsTotalsFieldMonthly    = big.NewInt(1 << 1)
-	savingsTotalsFieldMonthlyNet = big.NewInt(1 << 2)
-	savingsTotalsFieldInReview   = big.NewInt(1 << 3)
+	savingsTotalsFieldItems               = big.NewInt(1 << 0)
+	savingsTotalsFieldMonthly             = big.NewInt(1 << 1)
+	savingsTotalsFieldMonthlyNet          = big.NewInt(1 << 2)
+	savingsTotalsFieldInReview            = big.NewInt(1 << 3)
+	savingsTotalsFieldEstimatedItems      = big.NewInt(1 << 4)
+	savingsTotalsFieldEstimatedMonthly    = big.NewInt(1 << 5)
+	savingsTotalsFieldEstimatedMonthlyNet = big.NewInt(1 << 6)
 )
 
 type SavingsTotals struct {
+	// The items that count, estimates left out
 	Items   int      `json:"items" url:"items"`
 	Monthly *float64 `json:"monthly,omitempty" url:"monthly,omitempty"`
 	// The same after the enterprise discount and the commitments; a day rolled up before the net basis counts at its amortized cost
 	MonthlyNet *float64 `json:"monthly_net,omitempty" url:"monthly_net,omitempty"`
 	// The worker's candidates that would save and nobody published: no dollar
 	InReview *int `json:"in_review,omitempty" url:"in_review,omitempty"`
+	// nodes: the estimates it lists after the items that count; 0 elsewhere
+	EstimatedItems *int `json:"estimated_items,omitempty" url:"estimated_items,omitempty"`
+	// nodes: what the estimates are worth a month, added up apart from monthly; null with none
+	EstimatedMonthly *float64 `json:"estimated_monthly,omitempty" url:"estimated_monthly,omitempty"`
+	// The same after the enterprise discount and the commitments; a day rolled up before the net basis counts at its amortized cost
+	EstimatedMonthlyNet *float64 `json:"estimated_monthly_net,omitempty" url:"estimated_monthly_net,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -114040,6 +116242,27 @@ func (s *SavingsTotals) GetInReview() *int {
 		return nil
 	}
 	return s.InReview
+}
+
+func (s *SavingsTotals) GetEstimatedItems() *int {
+	if s == nil {
+		return nil
+	}
+	return s.EstimatedItems
+}
+
+func (s *SavingsTotals) GetEstimatedMonthly() *float64 {
+	if s == nil {
+		return nil
+	}
+	return s.EstimatedMonthly
+}
+
+func (s *SavingsTotals) GetEstimatedMonthlyNet() *float64 {
+	if s == nil {
+		return nil
+	}
+	return s.EstimatedMonthlyNet
 }
 
 func (s *SavingsTotals) GetExtraProperties() map[string]interface{} {
@@ -114082,6 +116305,27 @@ func (s *SavingsTotals) SetMonthlyNet(monthlyNet *float64) {
 func (s *SavingsTotals) SetInReview(inReview *int) {
 	s.InReview = inReview
 	s.require(savingsTotalsFieldInReview)
+}
+
+// SetEstimatedItems sets the EstimatedItems field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SavingsTotals) SetEstimatedItems(estimatedItems *int) {
+	s.EstimatedItems = estimatedItems
+	s.require(savingsTotalsFieldEstimatedItems)
+}
+
+// SetEstimatedMonthly sets the EstimatedMonthly field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SavingsTotals) SetEstimatedMonthly(estimatedMonthly *float64) {
+	s.EstimatedMonthly = estimatedMonthly
+	s.require(savingsTotalsFieldEstimatedMonthly)
+}
+
+// SetEstimatedMonthlyNet sets the EstimatedMonthlyNet field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SavingsTotals) SetEstimatedMonthlyNet(estimatedMonthlyNet *float64) {
+	s.EstimatedMonthlyNet = estimatedMonthlyNet
+	s.require(savingsTotalsFieldEstimatedMonthlyNet)
 }
 
 func (s *SavingsTotals) UnmarshalJSON(data []byte) error {
@@ -115131,6 +117375,242 @@ func (s *SetNodePricesRequest) String() string {
 }
 
 var (
+	setOffHoursRequestFieldMode              = big.NewInt(1 << 0)
+	setOffHoursRequestFieldTimeZone          = big.NewInt(1 << 1)
+	setOffHoursRequestFieldAwake             = big.NewInt(1 << 2)
+	setOffHoursRequestFieldScope             = big.NewInt(1 << 3)
+	setOffHoursRequestFieldNamespaces        = big.NewInt(1 << 4)
+	setOffHoursRequestFieldIgnoredNamespaces = big.NewInt(1 << 5)
+	setOffHoursRequestFieldVersion           = big.NewInt(1 << 6)
+)
+
+type SetOffHoursRequest struct {
+	// off, dry_run (LevelFour reports at each asleep window what would sleep and writes nothing to the cluster) or enabled (refused with writes_not_available until the component may sleep workloads)
+	Mode SetOffHoursRequestMode `json:"mode" url:"mode"`
+	// The IANA zone the awake spans are read in
+	TimeZone string `json:"time_zone" url:"time_zone"`
+	// Local "HH:MM-HH:MM" spans per weekday, both ends included. A weekday left out stays awake all day; "00:00-00:00" sleeps the whole day
+	Awake map[string][]string `json:"awake,omitempty" url:"awake,omitempty"`
+	// cluster: every namespace may sleep but the ignored ones. namespaces: only the listed ones may
+	Scope *SetOffHoursRequestScope `json:"scope,omitempty" url:"scope,omitempty"`
+	// The namespaces that may sleep, under scope namespaces
+	Namespaces []string `json:"namespaces,omitempty" url:"namespaces,omitempty"`
+	// Namespaces kept awake under scope cluster; locked namespaces always are
+	IgnoredNamespaces []string `json:"ignored_namespaces,omitempty" url:"ignored_namespaces,omitempty"`
+	// The version read, 0 before the first save
+	Version int `json:"version" url:"version"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (s *SetOffHoursRequest) GetMode() SetOffHoursRequestMode {
+	if s == nil {
+		return ""
+	}
+	return s.Mode
+}
+
+func (s *SetOffHoursRequest) GetTimeZone() string {
+	if s == nil {
+		return ""
+	}
+	return s.TimeZone
+}
+
+func (s *SetOffHoursRequest) GetAwake() map[string][]string {
+	if s == nil {
+		return nil
+	}
+	return s.Awake
+}
+
+func (s *SetOffHoursRequest) GetScope() *SetOffHoursRequestScope {
+	if s == nil {
+		return nil
+	}
+	return s.Scope
+}
+
+func (s *SetOffHoursRequest) GetNamespaces() []string {
+	if s == nil {
+		return nil
+	}
+	return s.Namespaces
+}
+
+func (s *SetOffHoursRequest) GetIgnoredNamespaces() []string {
+	if s == nil {
+		return nil
+	}
+	return s.IgnoredNamespaces
+}
+
+func (s *SetOffHoursRequest) GetVersion() int {
+	if s == nil {
+		return 0
+	}
+	return s.Version
+}
+
+func (s *SetOffHoursRequest) GetExtraProperties() map[string]interface{} {
+	if s == nil {
+		return nil
+	}
+	return s.extraProperties
+}
+
+func (s *SetOffHoursRequest) require(field *big.Int) {
+	if s.explicitFields == nil {
+		s.explicitFields = big.NewInt(0)
+	}
+	s.explicitFields.Or(s.explicitFields, field)
+}
+
+// SetMode sets the Mode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SetOffHoursRequest) SetMode(mode SetOffHoursRequestMode) {
+	s.Mode = mode
+	s.require(setOffHoursRequestFieldMode)
+}
+
+// SetTimeZone sets the TimeZone field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SetOffHoursRequest) SetTimeZone(timeZone string) {
+	s.TimeZone = timeZone
+	s.require(setOffHoursRequestFieldTimeZone)
+}
+
+// SetAwake sets the Awake field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SetOffHoursRequest) SetAwake(awake map[string][]string) {
+	s.Awake = awake
+	s.require(setOffHoursRequestFieldAwake)
+}
+
+// SetScope sets the Scope field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SetOffHoursRequest) SetScope(scope *SetOffHoursRequestScope) {
+	s.Scope = scope
+	s.require(setOffHoursRequestFieldScope)
+}
+
+// SetNamespaces sets the Namespaces field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SetOffHoursRequest) SetNamespaces(namespaces []string) {
+	s.Namespaces = namespaces
+	s.require(setOffHoursRequestFieldNamespaces)
+}
+
+// SetIgnoredNamespaces sets the IgnoredNamespaces field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SetOffHoursRequest) SetIgnoredNamespaces(ignoredNamespaces []string) {
+	s.IgnoredNamespaces = ignoredNamespaces
+	s.require(setOffHoursRequestFieldIgnoredNamespaces)
+}
+
+// SetVersion sets the Version field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SetOffHoursRequest) SetVersion(version int) {
+	s.Version = version
+	s.require(setOffHoursRequestFieldVersion)
+}
+
+func (s *SetOffHoursRequest) UnmarshalJSON(data []byte) error {
+	type unmarshaler SetOffHoursRequest
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*s = SetOffHoursRequest(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *s)
+	if err != nil {
+		return err
+	}
+	s.extraProperties = extraProperties
+	s.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (s *SetOffHoursRequest) MarshalJSON() ([]byte, error) {
+	type embed SetOffHoursRequest
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*s),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (s *SetOffHoursRequest) String() string {
+	if s == nil {
+		return "<nil>"
+	}
+	if len(s.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(s); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", s)
+}
+
+// off, dry_run (LevelFour reports at each asleep window what would sleep and writes nothing to the cluster) or enabled (refused with writes_not_available until the component may sleep workloads)
+type SetOffHoursRequestMode string
+
+const (
+	SetOffHoursRequestModeOff     SetOffHoursRequestMode = "off"
+	SetOffHoursRequestModeDryRun  SetOffHoursRequestMode = "dry_run"
+	SetOffHoursRequestModeEnabled SetOffHoursRequestMode = "enabled"
+)
+
+func NewSetOffHoursRequestModeFromString(s string) (SetOffHoursRequestMode, error) {
+	switch s {
+	case "off":
+		return SetOffHoursRequestModeOff, nil
+	case "dry_run":
+		return SetOffHoursRequestModeDryRun, nil
+	case "enabled":
+		return SetOffHoursRequestModeEnabled, nil
+	}
+	var t SetOffHoursRequestMode
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (s SetOffHoursRequestMode) Ptr() *SetOffHoursRequestMode {
+	return &s
+}
+
+// cluster: every namespace may sleep but the ignored ones. namespaces: only the listed ones may
+type SetOffHoursRequestScope string
+
+const (
+	SetOffHoursRequestScopeCluster    SetOffHoursRequestScope = "cluster"
+	SetOffHoursRequestScopeNamespaces SetOffHoursRequestScope = "namespaces"
+)
+
+func NewSetOffHoursRequestScopeFromString(s string) (SetOffHoursRequestScope, error) {
+	switch s {
+	case "cluster":
+		return SetOffHoursRequestScopeCluster, nil
+	case "namespaces":
+		return SetOffHoursRequestScopeNamespaces, nil
+	}
+	var t SetOffHoursRequestScope
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (s SetOffHoursRequestScope) Ptr() *SetOffHoursRequestScope {
+	return &s
+}
+
+var (
 	setSizingPolicyRequestFieldNamespace    = big.NewInt(1 << 0)
 	setSizingPolicyRequestFieldWorkloadKind = big.NewInt(1 << 1)
 	setSizingPolicyRequestFieldWorkloadName = big.NewInt(1 << 2)
@@ -115383,14 +117863,17 @@ func (s SetSizingPolicyRequestPolicy) Ptr() *SetSizingPolicyRequestPolicy {
 }
 
 var (
-	setTakeoverRequestFieldTakeover = big.NewInt(1 << 0)
-	setTakeoverRequestFieldVersion  = big.NewInt(1 << 1)
+	setTakeoverRequestFieldTakeover       = big.NewInt(1 << 0)
+	setTakeoverRequestFieldOtherToolLabel = big.NewInt(1 << 1)
+	setTakeoverRequestFieldVersion        = big.NewInt(1 << 2)
 )
 
 type SetTakeoverRequest struct {
 	// taken_over marks it, or moves the mark to now while its baseline has not frozen; off ends it
 	Takeover SetTakeoverRequestTakeover `json:"takeover" url:"takeover"`
-	Version  int                        `json:"version" url:"version"`
+	// With taken_over, the label, key=value, that turns the other tool on in the namespace, one of its labels: the takeover freezes once a batch lists the namespace without it. Left out, the component's report of excludedNamespaceLabels is followed instead. Ignored with off
+	OtherToolLabel *string `json:"other_tool_label,omitempty" url:"other_tool_label,omitempty"`
+	Version        int     `json:"version" url:"version"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -115404,6 +117887,13 @@ func (s *SetTakeoverRequest) GetTakeover() SetTakeoverRequestTakeover {
 		return ""
 	}
 	return s.Takeover
+}
+
+func (s *SetTakeoverRequest) GetOtherToolLabel() *string {
+	if s == nil {
+		return nil
+	}
+	return s.OtherToolLabel
 }
 
 func (s *SetTakeoverRequest) GetVersion() int {
@@ -115432,6 +117922,13 @@ func (s *SetTakeoverRequest) require(field *big.Int) {
 func (s *SetTakeoverRequest) SetTakeover(takeover SetTakeoverRequestTakeover) {
 	s.Takeover = takeover
 	s.require(setTakeoverRequestFieldTakeover)
+}
+
+// SetOtherToolLabel sets the OtherToolLabel field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SetTakeoverRequest) SetOtherToolLabel(otherToolLabel *string) {
+	s.OtherToolLabel = otherToolLabel
+	s.require(setTakeoverRequestFieldOtherToolLabel)
 }
 
 // SetVersion sets the Version field and marks it as non-optional;
@@ -121958,7 +124455,7 @@ type TakeoverBlocker struct {
 	WorkloadKind *string `json:"workload_kind,omitempty" url:"workload_kind,omitempty"`
 	WorkloadName *string `json:"workload_name,omitempty" url:"workload_name,omitempty"`
 	Container    *string `json:"container,omitempty" url:"container,omitempty"`
-	// For the whole namespace: component_too_old (no automation component of 0.8.0 or later, so nothing is served), labelled_off (labelled levelfour.ai/automation=off), not_permitted (outside the component's RBAC), other_tool_label (it still carries the other tool's label, so it does not freeze, and once frozen the automation stays out), label_not_reported (until the freeze: the component reports no label, so it never freezes), unvouched (until the freeze: the component does not report which guard bases it vouched for, so it never freezes). For one container: unvouched (the component could not vouch for its guard basis, since most current pods do not carry it, so it does not freeze); kind_not_servable (not a Deployment's or a StatefulSet's, which the webhook cannot serve, so new pods get the template); no_baseline (no pod ran in the last 14 days, so new pods get the template, and the baselines cannot freeze); other_tool (until the freeze, its pods ran with a value only another tool explains after the mark)
+	// For the whole namespace: component_too_old (no automation component of 0.8.0 or later, so nothing is served), labelled_off (labelled levelfour.ai/automation=off), not_permitted (outside the component's RBAC), other_tool_label (it still carries the other tool's label, takeover_label in the latest batch's labels where the mark names one, else as the component reports it, so it does not freeze, and once frozen the automation stays out), label_not_reported (until the freeze of a mark that names no label: the component reports no label, so it never freezes), unvouched (until the freeze: the component does not report which guard bases it vouched for, so it never freezes). For one container: unvouched (the component could not vouch for its guard basis, since most current pods do not carry it, so it does not freeze); kind_not_servable (not a Deployment's or a StatefulSet's, which the webhook cannot serve, so new pods get the template); no_baseline (no pod ran in the last 14 days, so new pods get the template, and the baselines cannot freeze); other_tool (until the freeze, its pods ran with a value only another tool explains after the mark)
 	Reason TakeoverBlockerReason `json:"reason" url:"reason"`
 	// For other_tool, when that value was first seen after the mark
 	Since *time.Time `json:"since,omitempty" url:"since,omitempty"`
@@ -122104,7 +124601,7 @@ func (t *TakeoverBlocker) String() string {
 	return fmt.Sprintf("%#v", t)
 }
 
-// For the whole namespace: component_too_old (no automation component of 0.8.0 or later, so nothing is served), labelled_off (labelled levelfour.ai/automation=off), not_permitted (outside the component's RBAC), other_tool_label (it still carries the other tool's label, so it does not freeze, and once frozen the automation stays out), label_not_reported (until the freeze: the component reports no label, so it never freezes), unvouched (until the freeze: the component does not report which guard bases it vouched for, so it never freezes). For one container: unvouched (the component could not vouch for its guard basis, since most current pods do not carry it, so it does not freeze); kind_not_servable (not a Deployment's or a StatefulSet's, which the webhook cannot serve, so new pods get the template); no_baseline (no pod ran in the last 14 days, so new pods get the template, and the baselines cannot freeze); other_tool (until the freeze, its pods ran with a value only another tool explains after the mark)
+// For the whole namespace: component_too_old (no automation component of 0.8.0 or later, so nothing is served), labelled_off (labelled levelfour.ai/automation=off), not_permitted (outside the component's RBAC), other_tool_label (it still carries the other tool's label, takeover_label in the latest batch's labels where the mark names one, else as the component reports it, so it does not freeze, and once frozen the automation stays out), label_not_reported (until the freeze of a mark that names no label: the component reports no label, so it never freezes), unvouched (until the freeze: the component does not report which guard bases it vouched for, so it never freezes). For one container: unvouched (the component could not vouch for its guard basis, since most current pods do not carry it, so it does not freeze); kind_not_servable (not a Deployment's or a StatefulSet's, which the webhook cannot serve, so new pods get the template); no_baseline (no pod ran in the last 14 days, so new pods get the template, and the baselines cannot freeze); other_tool (until the freeze, its pods ran with a value only another tool explains after the mark)
 type TakeoverBlockerReason string
 
 const (
@@ -133261,6 +135758,91 @@ func (v *VpaScaler) String() string {
 }
 
 var (
+	wakeOffHoursRequestFieldHours = big.NewInt(1 << 0)
+)
+
+type WakeOffHoursRequest struct {
+	// How long to stay awake: 1 to 4 hours
+	Hours int `json:"hours" url:"hours"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (w *WakeOffHoursRequest) GetHours() int {
+	if w == nil {
+		return 0
+	}
+	return w.Hours
+}
+
+func (w *WakeOffHoursRequest) GetExtraProperties() map[string]interface{} {
+	if w == nil {
+		return nil
+	}
+	return w.extraProperties
+}
+
+func (w *WakeOffHoursRequest) require(field *big.Int) {
+	if w.explicitFields == nil {
+		w.explicitFields = big.NewInt(0)
+	}
+	w.explicitFields.Or(w.explicitFields, field)
+}
+
+// SetHours sets the Hours field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WakeOffHoursRequest) SetHours(hours int) {
+	w.Hours = hours
+	w.require(wakeOffHoursRequestFieldHours)
+}
+
+func (w *WakeOffHoursRequest) UnmarshalJSON(data []byte) error {
+	type unmarshaler WakeOffHoursRequest
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*w = WakeOffHoursRequest(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *w)
+	if err != nil {
+		return err
+	}
+	w.extraProperties = extraProperties
+	w.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (w *WakeOffHoursRequest) MarshalJSON() ([]byte, error) {
+	type embed WakeOffHoursRequest
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*w),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, w.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (w *WakeOffHoursRequest) String() string {
+	if w == nil {
+		return "<nil>"
+	}
+	if len(w.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(w.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(w); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", w)
+}
+
+var (
 	wakeScaledObjectRequestFieldHours = big.NewInt(1 << 0)
 )
 
@@ -141002,6 +143584,237 @@ func (w *WorkloadVolume) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", w)
+}
+
+// A container LevelFour would resize in a namespace another tool keeps it out of, were it the one sizing it
+// (dashboard#1699): one of the worker's current candidates there.
+var (
+	wouldChangeFieldKind        = big.NewInt(1 << 0)
+	wouldChangeFieldName        = big.NewInt(1 << 1)
+	wouldChangeFieldContainer   = big.NewInt(1 << 2)
+	wouldChangeFieldSource      = big.NewInt(1 << 3)
+	wouldChangeFieldCPU         = big.NewInt(1 << 4)
+	wouldChangeFieldMemory      = big.NewInt(1 << 5)
+	wouldChangeFieldMonthly     = big.NewInt(1 << 6)
+	wouldChangeFieldOomKills14D = big.NewInt(1 << 7)
+)
+
+type WouldChange struct {
+	// The workload's kind: Deployment, StatefulSet, DaemonSet and so on
+	Kind string `json:"kind" url:"kind"`
+	// The workload's name
+	Name      string `json:"name" url:"name"`
+	Container string `json:"container" url:"container"`
+	// What the worker found: requests well above use, OOM kills, or CPU throttled at its limit
+	Source WouldChangeSource `json:"source" url:"source"`
+	// The CPU request it moves, or the CPU limit for cpu_throttling; null when it leaves CPU alone
+	CPU *SavingsRequestMove `json:"cpu,omitempty" url:"cpu,omitempty"`
+	// The memory request it moves; null when it leaves memory alone
+	Memory *SavingsRequestMove `json:"memory,omitempty" url:"memory,omitempty"`
+	// What it saves a month, in USD; below zero it costs more, as a raise does
+	Monthly *float64 `json:"monthly,omitempty" url:"monthly,omitempty"`
+	// With oom_kills, the OOM kills the container's last 14 days counted; null otherwise
+	OomKills14D *int `json:"oom_kills_14d,omitempty" url:"oom_kills_14d,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (w *WouldChange) GetKind() string {
+	if w == nil {
+		return ""
+	}
+	return w.Kind
+}
+
+func (w *WouldChange) GetName() string {
+	if w == nil {
+		return ""
+	}
+	return w.Name
+}
+
+func (w *WouldChange) GetContainer() string {
+	if w == nil {
+		return ""
+	}
+	return w.Container
+}
+
+func (w *WouldChange) GetSource() WouldChangeSource {
+	if w == nil {
+		return ""
+	}
+	return w.Source
+}
+
+func (w *WouldChange) GetCPU() *SavingsRequestMove {
+	if w == nil {
+		return nil
+	}
+	return w.CPU
+}
+
+func (w *WouldChange) GetMemory() *SavingsRequestMove {
+	if w == nil {
+		return nil
+	}
+	return w.Memory
+}
+
+func (w *WouldChange) GetMonthly() *float64 {
+	if w == nil {
+		return nil
+	}
+	return w.Monthly
+}
+
+func (w *WouldChange) GetOomKills14D() *int {
+	if w == nil {
+		return nil
+	}
+	return w.OomKills14D
+}
+
+func (w *WouldChange) GetExtraProperties() map[string]interface{} {
+	if w == nil {
+		return nil
+	}
+	return w.extraProperties
+}
+
+func (w *WouldChange) require(field *big.Int) {
+	if w.explicitFields == nil {
+		w.explicitFields = big.NewInt(0)
+	}
+	w.explicitFields.Or(w.explicitFields, field)
+}
+
+// SetKind sets the Kind field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WouldChange) SetKind(kind string) {
+	w.Kind = kind
+	w.require(wouldChangeFieldKind)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WouldChange) SetName(name string) {
+	w.Name = name
+	w.require(wouldChangeFieldName)
+}
+
+// SetContainer sets the Container field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WouldChange) SetContainer(container string) {
+	w.Container = container
+	w.require(wouldChangeFieldContainer)
+}
+
+// SetSource sets the Source field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WouldChange) SetSource(source WouldChangeSource) {
+	w.Source = source
+	w.require(wouldChangeFieldSource)
+}
+
+// SetCPU sets the CPU field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WouldChange) SetCPU(cpu *SavingsRequestMove) {
+	w.CPU = cpu
+	w.require(wouldChangeFieldCPU)
+}
+
+// SetMemory sets the Memory field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WouldChange) SetMemory(memory *SavingsRequestMove) {
+	w.Memory = memory
+	w.require(wouldChangeFieldMemory)
+}
+
+// SetMonthly sets the Monthly field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WouldChange) SetMonthly(monthly *float64) {
+	w.Monthly = monthly
+	w.require(wouldChangeFieldMonthly)
+}
+
+// SetOomKills14D sets the OomKills14D field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (w *WouldChange) SetOomKills14D(oomKills14D *int) {
+	w.OomKills14D = oomKills14D
+	w.require(wouldChangeFieldOomKills14D)
+}
+
+func (w *WouldChange) UnmarshalJSON(data []byte) error {
+	type unmarshaler WouldChange
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*w = WouldChange(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *w)
+	if err != nil {
+		return err
+	}
+	w.extraProperties = extraProperties
+	w.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (w *WouldChange) MarshalJSON() ([]byte, error) {
+	type embed WouldChange
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*w),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, w.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (w *WouldChange) String() string {
+	if w == nil {
+		return "<nil>"
+	}
+	if len(w.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(w.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(w); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", w)
+}
+
+// What the worker found: requests well above use, OOM kills, or CPU throttled at its limit
+type WouldChangeSource string
+
+const (
+	WouldChangeSourceContainerRightsizing WouldChangeSource = "container_rightsizing"
+	WouldChangeSourceOomKills             WouldChangeSource = "oom_kills"
+	WouldChangeSourceCPUThrottling        WouldChangeSource = "cpu_throttling"
+)
+
+func NewWouldChangeSourceFromString(s string) (WouldChangeSource, error) {
+	switch s {
+	case "container_rightsizing":
+		return WouldChangeSourceContainerRightsizing, nil
+	case "oom_kills":
+		return WouldChangeSourceOomKills, nil
+	case "cpu_throttling":
+		return WouldChangeSourceCPUThrottling, nil
+	}
+	var t WouldChangeSource
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (w WouldChangeSource) Ptr() *WouldChangeSource {
+	return &w
 }
 
 var (
