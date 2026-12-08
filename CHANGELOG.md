@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.26.0](https://github.com/LevelFourAI/levelfour-go/compare/v0.25.0...v0.26.0) (2026-12-08)
+
+
+### Features
+
+* sync generated Go SDK ([#300](https://github.com/LevelFourAI/levelfour-go/issues/300)) ([fa8e05e](https://github.com/LevelFourAI/levelfour-go/commit/fa8e05e30627f8e14c184d7327f83f19c48d6a14))
+
 ## [0.25.0](https://github.com/LevelFourAI/levelfour-go/compare/v0.24.0...v0.25.0) (2026-12-05)
 
 
