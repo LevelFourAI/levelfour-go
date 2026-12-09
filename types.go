@@ -3797,7 +3797,7 @@ type AutomationAction struct {
 	Trigger map[string]any `json:"trigger,omitempty" url:"trigger,omitempty"`
 	// The person whose opt-in the change acted on, as the dashboard verified them
 	ApprovedByEmail *string `json:"approved_by_email,omitempty" url:"approved_by_email,omitempty"`
-	// For a change an object turned on, the approver its levelfour.ai/approved-by annotation names: declared by whoever wrote the object, never verified
+	// For a change an object turned on, the approver its levelfour.ai/approved-by annotation names: declared by whoever wrote the object, never verified. Null where the object names no email
 	ApprovedByDeclared *string `json:"approved_by_declared,omitempty" url:"approved_by_declared,omitempty"`
 	// The object that turned the change on: {kind, namespace, name, generation}
 	TurnedOnByObject map[string]any `json:"turned_on_by_object,omitempty" url:"turned_on_by_object,omitempty"`
@@ -4844,7 +4844,7 @@ var (
 )
 
 type AutomationCaps struct {
-	// Changes the whole cluster may take in one hour
+	// Raises the whole cluster may take in one hour: throttling raises and rightsizing steps that raise a request. An OOM raise neither counts toward it nor waits on it
 	ClusterPerHour *int `json:"cluster_per_hour,omitempty" url:"cluster_per_hour,omitempty"`
 	// Changes one workload may take in one day
 	WorkloadPerDay *int `json:"workload_per_day,omitempty" url:"workload_per_day,omitempty"`
@@ -21322,7 +21322,7 @@ type ConfigObjectView struct {
 	Namespace  *string `json:"namespace,omitempty" url:"namespace,omitempty"`
 	Name       string  `json:"name" url:"name"`
 	Generation *int    `json:"generation,omitempty" url:"generation,omitempty"`
-	// The levelfour.ai/approved-by annotation
+	// The levelfour.ai/approved-by annotation, empty without one; optional from 0.8.11
 	ApprovedBy *string `json:"approved_by,omitempty" url:"approved_by,omitempty"`
 	// The workload a Workload kind configures
 	Target *ConfigTarget `json:"target,omitempty" url:"target,omitempty"`
@@ -54727,7 +54727,8 @@ var (
 	impactFieldSavedByPullRequest  = big.NewInt(1 << 16)
 	impactFieldAutomationSaved     = big.NewInt(1 << 17)
 	impactFieldSettled             = big.NewInt(1 << 18)
-	impactFieldSeries              = big.NewInt(1 << 19)
+	impactFieldBelowMinWaste       = big.NewInt(1 << 19)
+	impactFieldSeries              = big.NewInt(1 << 20)
 )
 
 type Impact struct {
@@ -54763,6 +54764,8 @@ type Impact struct {
 	AutomationSaved *float64 `json:"automation_saved,omitempty" url:"automation_saved,omitempty"`
 	// Set while the scope is off and a workload's measuring ended with nothing to change. Its figures count as measured wherever nothing changed
 	Settled *ImpactSettled `json:"settled,omitempty" url:"settled,omitempty"`
+	// The cuts the least waste a month stops in the scope, whatever its state: null where no cluster counts
+	BelowMinWaste *ImpactBelowMinWaste `json:"below_min_waste,omitempty" url:"below_min_waste,omitempty"`
 	// 90 days ending yesterday, oldest first, of the resource asked for. The only cluster asked about keeps the days it was watched once it stopped; null with nothing changed and nothing being measured
 	Series []*ImpactPoint `json:"series,omitempty" url:"series,omitempty"`
 
@@ -54904,6 +54907,13 @@ func (i *Impact) GetSettled() *ImpactSettled {
 		return nil
 	}
 	return i.Settled
+}
+
+func (i *Impact) GetBelowMinWaste() *ImpactBelowMinWaste {
+	if i == nil {
+		return nil
+	}
+	return i.BelowMinWaste
 }
 
 func (i *Impact) GetSeries() []*ImpactPoint {
@@ -55058,6 +55068,13 @@ func (i *Impact) SetAutomationSaved(automationSaved *float64) {
 func (i *Impact) SetSettled(settled *ImpactSettled) {
 	i.Settled = settled
 	i.require(impactFieldSettled)
+}
+
+// SetBelowMinWaste sets the BelowMinWaste field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *Impact) SetBelowMinWaste(belowMinWaste *ImpactBelowMinWaste) {
+	i.BelowMinWaste = belowMinWaste
+	i.require(impactFieldBelowMinWaste)
 }
 
 // SetSeries sets the Series field and marks it as non-optional;
@@ -55227,6 +55244,108 @@ func (i *ImpactBeforeNow) String() string {
 }
 
 var (
+	impactBelowMinWasteFieldContainers      = big.NewInt(1 << 0)
+	impactBelowMinWasteFieldMonthlyWasteUsd = big.NewInt(1 << 1)
+)
+
+type ImpactBelowMinWaste struct {
+	// The containers of the scope whose latest scan found a cut worth less a month than the least waste the guardrails set (the reason below_min_waste), walked or only shown, of workloads the cluster runs now
+	Containers int `json:"containers" url:"containers"`
+	// What those cuts would free a month together: the scan's estimate on the bill's net basis, else its amortized one; 0 where the minimum stops none
+	MonthlyWasteUsd float64 `json:"monthly_waste_usd" url:"monthly_waste_usd"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (i *ImpactBelowMinWaste) GetContainers() int {
+	if i == nil {
+		return 0
+	}
+	return i.Containers
+}
+
+func (i *ImpactBelowMinWaste) GetMonthlyWasteUsd() float64 {
+	if i == nil {
+		return 0
+	}
+	return i.MonthlyWasteUsd
+}
+
+func (i *ImpactBelowMinWaste) GetExtraProperties() map[string]interface{} {
+	if i == nil {
+		return nil
+	}
+	return i.extraProperties
+}
+
+func (i *ImpactBelowMinWaste) require(field *big.Int) {
+	if i.explicitFields == nil {
+		i.explicitFields = big.NewInt(0)
+	}
+	i.explicitFields.Or(i.explicitFields, field)
+}
+
+// SetContainers sets the Containers field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactBelowMinWaste) SetContainers(containers int) {
+	i.Containers = containers
+	i.require(impactBelowMinWasteFieldContainers)
+}
+
+// SetMonthlyWasteUsd sets the MonthlyWasteUsd field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactBelowMinWaste) SetMonthlyWasteUsd(monthlyWasteUsd float64) {
+	i.MonthlyWasteUsd = monthlyWasteUsd
+	i.require(impactBelowMinWasteFieldMonthlyWasteUsd)
+}
+
+func (i *ImpactBelowMinWaste) UnmarshalJSON(data []byte) error {
+	type unmarshaler ImpactBelowMinWaste
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*i = ImpactBelowMinWaste(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *i)
+	if err != nil {
+		return err
+	}
+	i.extraProperties = extraProperties
+	i.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (i *ImpactBelowMinWaste) MarshalJSON() ([]byte, error) {
+	type embed ImpactBelowMinWaste
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*i),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, i.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (i *ImpactBelowMinWaste) String() string {
+	if i == nil {
+		return "<nil>"
+	}
+	if len(i.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(i.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(i); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", i)
+}
+
+var (
 	impactChangeFieldID                 = big.NewInt(1 << 0)
 	impactChangeFieldActionID           = big.NewInt(1 << 1)
 	impactChangeFieldWhat               = big.NewInt(1 << 2)
@@ -55273,7 +55392,7 @@ type ImpactChange struct {
 	Status string `json:"status" url:"status"`
 	// The person LevelFour verified. Null on a way back
 	ApprovedBy *string `json:"approved_by,omitempty" url:"approved_by,omitempty"`
-	// Who the object that turned it on declares, which anyone who may write the object can set
+	// Who the object that turned it on declares, which anyone who may write the object can set. Null where it names no email
 	ApprovedByDeclared *string `json:"approved_by_declared,omitempty" url:"approved_by_declared,omitempty"`
 	// The event that opens the activity log at this row
 	EventID string `json:"event_id" url:"event_id"`
@@ -77430,7 +77549,7 @@ type NamespaceAutomation struct {
 	SizerRefusal *NamespaceAutomationSizerRefusal `json:"sizer_refusal,omitempty" url:"sizer_refusal,omitempty"`
 	// taken_over once an admin took it over from another rightsizer: new pods start at its containers' baselines whatever the mode
 	Takeover *NamespaceAutomationTakeover `json:"takeover,omitempty" url:"takeover,omitempty"`
-	// The admin who marked it taken over, or the approver the configuration object that declares it names in its levelfour.ai/approved-by annotation
+	// The admin who marked it taken over, or the approver the configuration object that declares it names in its levelfour.ai/approved-by annotation, or that object as Kind/name where it names no email
 	TakeoverSetBy *string `json:"takeover_set_by,omitempty" url:"takeover_set_by,omitempty"`
 	// The mark: when it was marked taken over
 	TakeoverSetAt *time.Time `json:"takeover_set_at,omitempty" url:"takeover_set_at,omitempty"`
@@ -90014,7 +90133,7 @@ type OffHours struct {
 	WritesFrom string `json:"writes_from" url:"writes_from"`
 	// What an accepted object says of offHours that the API cannot read, such as a time zone that is not IANA; the API leaves that much out and keeps the rest of the object
 	ObjectProblems []string `json:"object_problems,omitempty" url:"object_problems,omitempty"`
-	// The person the mode stands on: who raised it, or who the object says approved it
+	// The person the mode stands on: who raised it, or who the object says approved it. Null for a mode an object sets without a person's email
 	ModeSetBy *string `json:"mode_set_by,omitempty" url:"mode_set_by,omitempty"`
 	// A person woke the whole cluster early, while that lasts
 	Wake      *OffHoursWake `json:"wake,omitempty" url:"wake,omitempty"`
@@ -108696,7 +108815,7 @@ var (
 type RightSizeResource struct {
 	// What the pods request now: each container's live request, or its template's when the agent sent none, times its workload's pods running in the latest batch
 	Requested *int `json:"requested,omitempty" url:"requested,omitempty"`
-	// Each container's highest daily p95 use in the window, times its workload's running pods; null when no container was measured in the window
+	// The use each container's target was sized from, times its workload's running pods; for a target from a worker that does not record it, the container's highest daily p95 in the window. Null when no container was measured
 	UsedP95 *int `json:"used_p95,omitempty" url:"used_p95,omitempty"`
 	// What the pods would request at LevelFour's rightsizing targets, times the same pods. A container whose target leaves this resource alone counts at its live request
 	Target *int `json:"target,omitempty" url:"target,omitempty"`
