@@ -1288,6 +1288,7 @@ type (
 	IdleCandidate                                                                      = rootpkg.IdleCandidate
 	Impact                                                                             = rootpkg.Impact
 	ImpactBeforeNow                                                                    = rootpkg.ImpactBeforeNow
+	ImpactBelowMinWaste                                                                = rootpkg.ImpactBelowMinWaste
 	ImpactChange                                                                       = rootpkg.ImpactChange
 	ImpactChangeList                                                                   = rootpkg.ImpactChangeList
 	ImpactChangeListResponse                                                           = rootpkg.ImpactChangeListResponse
