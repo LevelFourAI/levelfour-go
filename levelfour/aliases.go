@@ -202,6 +202,7 @@ type (
 	AutomationActionKind                                                               = rootpkg.AutomationActionKind
 	AutomationActionKindVisitor                                                        = rootpkg.AutomationActionKindVisitor
 	AutomationActionKindZero                                                           = rootpkg.AutomationActionKindZero
+	AutomationActionObjectKind                                                         = rootpkg.AutomationActionObjectKind
 	AutomationActionRefusalReason                                                      = rootpkg.AutomationActionRefusalReason
 	AutomationActionStatus                                                             = rootpkg.AutomationActionStatus
 	AutomationBuilderOptions                                                           = rootpkg.AutomationBuilderOptions
@@ -628,6 +629,7 @@ type (
 	ContainerLimitRange                                                                = rootpkg.ContainerLimitRange
 	ContainerProbes                                                                    = rootpkg.ContainerProbes
 	ContainerResources                                                                 = rootpkg.ContainerResources
+	ContainerStartup                                                                   = rootpkg.ContainerStartup
 	ContainerVpa                                                                       = rootpkg.ContainerVpa
 	ContractLine                                                                       = rootpkg.ContractLine
 	ContractLineInput                                                                  = rootpkg.ContractLineInput
@@ -1281,6 +1283,8 @@ type (
 	HistoryEvent                                                                       = rootpkg.HistoryEvent
 	HistoryEventActor                                                                  = rootpkg.HistoryEventActor
 	HistoryEventType                                                                   = rootpkg.HistoryEventType
+	HpaMetric                                                                          = rootpkg.HpaMetric
+	HpaValues                                                                          = rootpkg.HpaValues
 	HubChoice                                                                          = rootpkg.HubChoice
 	HubFailure                                                                         = rootpkg.HubFailure
 	HubInstallLinks                                                                    = rootpkg.HubInstallLinks
@@ -2037,7 +2041,6 @@ type (
 	ReportRunFormat                                                                    = rootpkg.ReportRunFormat
 	ReportRunResponse                                                                  = rootpkg.ReportRunResponse
 	RepositoryMatch                                                                    = rootpkg.RepositoryMatch
-	RequestAmounts                                                                     = rootpkg.RequestAmounts
 	RequestExecutionBody                                                               = rootpkg.RequestExecutionBody
 	RequestsAverage                                                                    = rootpkg.RequestsAverage
 	ReservationProposal                                                                = rootpkg.ReservationProposal
@@ -2177,6 +2180,7 @@ type (
 	SearchResourcesTagsRequest                                                         = rootpkg.SearchResourcesTagsRequest
 	SecondKeyValue                                                                     = rootpkg.SecondKeyValue
 	SentFromNode                                                                       = rootpkg.SentFromNode
+	ServedStartup                                                                      = rootpkg.ServedStartup
 	ServerFault                                                                        = rootpkg.ServerFault
 	ServiceUtilization                                                                 = rootpkg.ServiceUtilization
 	SessionsAsked                                                                      = rootpkg.SessionsAsked
@@ -2200,9 +2204,6 @@ type (
 	SetTakeoverRequestTakeover                                                         = rootpkg.SetTakeoverRequestTakeover
 	SetWorkloadAutomationRequest                                                       = rootpkg.SetWorkloadAutomationRequest
 	SetWorkloadAutomationRequestMode                                                   = rootpkg.SetWorkloadAutomationRequestMode
-	SizedElsewhere                                                                     = rootpkg.SizedElsewhere
-	SizedElsewherePool                                                                 = rootpkg.SizedElsewherePool
-	SizedElsewhereResponse                                                             = rootpkg.SizedElsewhereResponse
 	SizerFlag                                                                          = rootpkg.SizerFlag
 	SizingEvidence                                                                     = rootpkg.SizingEvidence
 	SizingEvidenceKind                                                                 = rootpkg.SizingEvidenceKind
@@ -2664,6 +2665,7 @@ var (
 	NewAnthropicAdoptionPersonStatusFromString                                               = rootpkg.NewAnthropicAdoptionPersonStatusFromString
 	NewAutomatedSavingsInfoPermissionStatusFromString                                        = rootpkg.NewAutomatedSavingsInfoPermissionStatusFromString
 	NewAutomationActionKindZeroFromString                                                    = rootpkg.NewAutomationActionKindZeroFromString
+	NewAutomationActionObjectKindFromString                                                  = rootpkg.NewAutomationActionObjectKindFromString
 	NewAutomationActionRefusalReasonFromString                                               = rootpkg.NewAutomationActionRefusalReasonFromString
 	NewAutomationActionStatusFromString                                                      = rootpkg.NewAutomationActionStatusFromString
 	NewAutomationEventCategoryFromString                                                     = rootpkg.NewAutomationEventCategoryFromString
