@@ -3754,29 +3754,44 @@ func (a *AutomationAccountReach) String() string {
 var (
 	automationActionFieldID                 = big.NewInt(1 << 0)
 	automationActionFieldKind               = big.NewInt(1 << 1)
-	automationActionFieldPdbName            = big.NewInt(1 << 2)
-	automationActionFieldPdbUID             = big.NewInt(1 << 3)
-	automationActionFieldPoolName           = big.NewInt(1 << 4)
-	automationActionFieldPoolUID            = big.NewInt(1 << 5)
-	automationActionFieldPoolFrom           = big.NewInt(1 << 6)
-	automationActionFieldPoolTo             = big.NewInt(1 << 7)
-	automationActionFieldStatus             = big.NewInt(1 << 8)
-	automationActionFieldRefusalReason      = big.NewInt(1 << 9)
-	automationActionFieldBefore             = big.NewInt(1 << 10)
-	automationActionFieldAfter              = big.NewInt(1 << 11)
-	automationActionFieldTrigger            = big.NewInt(1 << 12)
-	automationActionFieldApprovedByEmail    = big.NewInt(1 << 13)
-	automationActionFieldApprovedByDeclared = big.NewInt(1 << 14)
-	automationActionFieldTurnedOnByObject   = big.NewInt(1 << 15)
-	automationActionFieldRecommendationID   = big.NewInt(1 << 16)
-	automationActionFieldRevertRequestedBy  = big.NewInt(1 << 17)
-	automationActionFieldRevertRequestedAt  = big.NewInt(1 << 18)
+	automationActionFieldObjectKind         = big.NewInt(1 << 2)
+	automationActionFieldObjectName         = big.NewInt(1 << 3)
+	automationActionFieldObjectUID          = big.NewInt(1 << 4)
+	automationActionFieldHpaFrom            = big.NewInt(1 << 5)
+	automationActionFieldHpaTo              = big.NewInt(1 << 6)
+	automationActionFieldPdbName            = big.NewInt(1 << 7)
+	automationActionFieldPdbUID             = big.NewInt(1 << 8)
+	automationActionFieldPoolName           = big.NewInt(1 << 9)
+	automationActionFieldPoolUID            = big.NewInt(1 << 10)
+	automationActionFieldPoolFrom           = big.NewInt(1 << 11)
+	automationActionFieldPoolTo             = big.NewInt(1 << 12)
+	automationActionFieldStatus             = big.NewInt(1 << 13)
+	automationActionFieldRefusalReason      = big.NewInt(1 << 14)
+	automationActionFieldBefore             = big.NewInt(1 << 15)
+	automationActionFieldAfter              = big.NewInt(1 << 16)
+	automationActionFieldTrigger            = big.NewInt(1 << 17)
+	automationActionFieldApprovedByEmail    = big.NewInt(1 << 18)
+	automationActionFieldApprovedByDeclared = big.NewInt(1 << 19)
+	automationActionFieldTurnedOnByObject   = big.NewInt(1 << 20)
+	automationActionFieldRecommendationID   = big.NewInt(1 << 21)
+	automationActionFieldRevertRequestedBy  = big.NewInt(1 << 22)
+	automationActionFieldRevertRequestedAt  = big.NewInt(1 << 23)
 )
 
 type AutomationAction struct {
 	ID string `json:"id" url:"id"`
-	// A container's change, pdb_unhealthy_policy for the PDB write, which names pdb_name and pdb_uid and has no before, after or container, or nodepool_consolidation for a delegated NodePool's write, which names pool_name and pool_uid, carries its values in pool_from and pool_to, and has no namespace, workload, container, before or after
+	// A container's change, pdb_unhealthy_policy for the PDB write, which names pdb_name and pdb_uid and has no before, after or container, nodepool_consolidation for a delegated NodePool's write, which names pool_name and pool_uid, carries its values in pool_from and pool_to, and has no namespace, workload, container, before or after, or hpa_settings for an HPA write, which names object_kind, object_name and object_uid, carries its values in hpa_from and hpa_to, and has no container, before or after
 	Kind *AutomationActionKind `json:"kind" url:"kind"`
+	// hpa or scaled_object for hpa_settings; null for the rest
+	ObjectKind *AutomationActionObjectKind `json:"object_kind,omitempty" url:"object_kind,omitempty"`
+	// The HPA or ScaledObject an hpa_settings writes
+	ObjectName *string `json:"object_name,omitempty" url:"object_name,omitempty"`
+	// Its metadata.uid; null for the rest
+	ObjectUID *string `json:"object_uid,omitempty" url:"object_uid,omitempty"`
+	// The values an hpa_settings read; null for the rest
+	HpaFrom *HpaValues `json:"hpa_from,omitempty" url:"hpa_from,omitempty"`
+	// What an hpa_settings writes, only what changes
+	HpaTo *HpaValues `json:"hpa_to,omitempty" url:"hpa_to,omitempty"`
 	// The PDB a pdb_unhealthy_policy action writes; null for the rest
 	PdbName *string `json:"pdb_name,omitempty" url:"pdb_name,omitempty"`
 	// Its metadata.uid; null for the rest
@@ -3793,7 +3808,7 @@ type AutomationAction struct {
 	RefusalReason *AutomationActionRefusalReason `json:"refusal_reason,omitempty" url:"refusal_reason,omitempty"`
 	Before        *ContainerResources            `json:"before,omitempty" url:"before,omitempty"`
 	After         *ContainerResources            `json:"after,omitempty" url:"after,omitempty"`
-	// What set the change off, as the component saw it: oom_kills_last_hour and crash_looping for a memory raise, measured_limit_milli and recommendation_id for a throttling raise
+	// What set the change off, as the component saw it: oom_kills_last_hour and crash_looping for a memory raise, with its reason from agent 0.8.13 (second_kill, crash_loop, levelfour_values, or history with history repeated_kills or peak_above_limit) and after_action_id when it follows an earlier raise of LevelFour's; measured_limit_milli and recommendation_id for a throttling raise
 	Trigger map[string]any `json:"trigger,omitempty" url:"trigger,omitempty"`
 	// The person whose opt-in the change acted on, as the dashboard verified them
 	ApprovedByEmail *string `json:"approved_by_email,omitempty" url:"approved_by_email,omitempty"`
@@ -3825,6 +3840,41 @@ func (a *AutomationAction) GetKind() *AutomationActionKind {
 		return nil
 	}
 	return a.Kind
+}
+
+func (a *AutomationAction) GetObjectKind() *AutomationActionObjectKind {
+	if a == nil {
+		return nil
+	}
+	return a.ObjectKind
+}
+
+func (a *AutomationAction) GetObjectName() *string {
+	if a == nil {
+		return nil
+	}
+	return a.ObjectName
+}
+
+func (a *AutomationAction) GetObjectUID() *string {
+	if a == nil {
+		return nil
+	}
+	return a.ObjectUID
+}
+
+func (a *AutomationAction) GetHpaFrom() *HpaValues {
+	if a == nil {
+		return nil
+	}
+	return a.HpaFrom
+}
+
+func (a *AutomationAction) GetHpaTo() *HpaValues {
+	if a == nil {
+		return nil
+	}
+	return a.HpaTo
 }
 
 func (a *AutomationAction) GetPdbName() *string {
@@ -3972,6 +4022,41 @@ func (a *AutomationAction) SetID(id string) {
 func (a *AutomationAction) SetKind(kind *AutomationActionKind) {
 	a.Kind = kind
 	a.require(automationActionFieldKind)
+}
+
+// SetObjectKind sets the ObjectKind field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationAction) SetObjectKind(objectKind *AutomationActionObjectKind) {
+	a.ObjectKind = objectKind
+	a.require(automationActionFieldObjectKind)
+}
+
+// SetObjectName sets the ObjectName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationAction) SetObjectName(objectName *string) {
+	a.ObjectName = objectName
+	a.require(automationActionFieldObjectName)
+}
+
+// SetObjectUID sets the ObjectUID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationAction) SetObjectUID(objectUID *string) {
+	a.ObjectUID = objectUID
+	a.require(automationActionFieldObjectUID)
+}
+
+// SetHpaFrom sets the HpaFrom field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationAction) SetHpaFrom(hpaFrom *HpaValues) {
+	a.HpaFrom = hpaFrom
+	a.require(automationActionFieldHpaFrom)
+}
+
+// SetHpaTo sets the HpaTo field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationAction) SetHpaTo(hpaTo *HpaValues) {
+	a.HpaTo = hpaTo
+	a.require(automationActionFieldHpaTo)
 }
 
 // SetPdbName sets the PdbName field and marks it as non-optional;
@@ -4143,11 +4228,12 @@ func (a *AutomationAction) String() string {
 	return fmt.Sprintf("%#v", a)
 }
 
-// A container's change, pdb_unhealthy_policy for the PDB write, which names pdb_name and pdb_uid and has no before, after or container, or nodepool_consolidation for a delegated NodePool's write, which names pool_name and pool_uid, carries its values in pool_from and pool_to, and has no namespace, workload, container, before or after
+// A container's change, pdb_unhealthy_policy for the PDB write, which names pdb_name and pdb_uid and has no before, after or container, nodepool_consolidation for a delegated NodePool's write, which names pool_name and pool_uid, carries its values in pool_from and pool_to, and has no namespace, workload, container, before or after, or hpa_settings for an HPA write, which names object_kind, object_name and object_uid, carries its values in hpa_from and hpa_to, and has no container, before or after
 type AutomationActionKind struct {
 	AutomationActionKindZero            AutomationActionKindZero
 	Pdb_unhealthy_policyStringLiteral   string
 	Nodepool_consolidationStringLiteral string
+	Hpa_settingsStringLiteral           string
 
 	typ string
 }
@@ -4158,6 +4244,10 @@ func NewAutomationActionKindWithPdb_unhealthy_policyStringLiteral() *AutomationA
 
 func NewAutomationActionKindWithNodepool_consolidationStringLiteral() *AutomationActionKind {
 	return &AutomationActionKind{typ: "Nodepool_consolidationStringLiteral", Nodepool_consolidationStringLiteral: "nodepool_consolidation"}
+}
+
+func NewAutomationActionKindWithHpa_settingsStringLiteral() *AutomationActionKind {
+	return &AutomationActionKind{typ: "Hpa_settingsStringLiteral", Hpa_settingsStringLiteral: "hpa_settings"}
 }
 
 func (a *AutomationActionKind) GetAutomationActionKindZero() AutomationActionKindZero {
@@ -4192,6 +4282,15 @@ func (a *AutomationActionKind) UnmarshalJSON(data []byte) error {
 		}
 		return nil
 	}
+	var valueHpa_settingsStringLiteral string
+	if err := json.Unmarshal(data, &valueHpa_settingsStringLiteral); err == nil {
+		a.typ = "Hpa_settingsStringLiteral"
+		a.Hpa_settingsStringLiteral = valueHpa_settingsStringLiteral
+		if a.Hpa_settingsStringLiteral != "hpa_settings" {
+			return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", a, "hpa_settings", valueHpa_settingsStringLiteral)
+		}
+		return nil
+	}
 	return fmt.Errorf("%s cannot be deserialized as a %T", data, a)
 }
 
@@ -4205,6 +4304,9 @@ func (a AutomationActionKind) MarshalJSON() ([]byte, error) {
 	if a.typ == "Nodepool_consolidationStringLiteral" || a.Nodepool_consolidationStringLiteral != "" {
 		return json.Marshal("nodepool_consolidation")
 	}
+	if a.typ == "Hpa_settingsStringLiteral" || a.Hpa_settingsStringLiteral != "" {
+		return json.Marshal("hpa_settings")
+	}
 	return nil, fmt.Errorf("type %T does not include a non-empty union type", a)
 }
 
@@ -4212,6 +4314,7 @@ type AutomationActionKindVisitor interface {
 	VisitAutomationActionKindZero(AutomationActionKindZero) error
 	VisitPdb_unhealthy_policyStringLiteral(string) error
 	VisitNodepool_consolidationStringLiteral(string) error
+	VisitHpa_settingsStringLiteral(string) error
 }
 
 func (a *AutomationActionKind) Accept(visitor AutomationActionKindVisitor) error {
@@ -4223,6 +4326,9 @@ func (a *AutomationActionKind) Accept(visitor AutomationActionKindVisitor) error
 	}
 	if a.typ == "Nodepool_consolidationStringLiteral" || a.Nodepool_consolidationStringLiteral != "" {
 		return visitor.VisitNodepool_consolidationStringLiteral(a.Nodepool_consolidationStringLiteral)
+	}
+	if a.typ == "Hpa_settingsStringLiteral" || a.Hpa_settingsStringLiteral != "" {
+		return visitor.VisitHpa_settingsStringLiteral(a.Hpa_settingsStringLiteral)
 	}
 	return fmt.Errorf("type %T does not include a non-empty union type", a)
 }
@@ -4252,6 +4358,28 @@ func NewAutomationActionKindZeroFromString(s string) (AutomationActionKindZero, 
 }
 
 func (a AutomationActionKindZero) Ptr() *AutomationActionKindZero {
+	return &a
+}
+
+type AutomationActionObjectKind string
+
+const (
+	AutomationActionObjectKindHpa          AutomationActionObjectKind = "hpa"
+	AutomationActionObjectKindScaledObject AutomationActionObjectKind = "scaled_object"
+)
+
+func NewAutomationActionObjectKindFromString(s string) (AutomationActionObjectKind, error) {
+	switch s {
+	case "hpa":
+		return AutomationActionObjectKindHpa, nil
+	case "scaled_object":
+		return AutomationActionObjectKindScaledObject, nil
+	}
+	var t AutomationActionObjectKind
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (a AutomationActionObjectKind) Ptr() *AutomationActionObjectKind {
 	return &a
 }
 
@@ -4298,6 +4426,13 @@ const (
 	AutomationActionRefusalReasonPoolTargetChanged    AutomationActionRefusalReason = "pool_target_changed"
 	AutomationActionRefusalReasonPoolPaced            AutomationActionRefusalReason = "pool_paced"
 	AutomationActionRefusalReasonPoolCap              AutomationActionRefusalReason = "pool_cap"
+	AutomationActionRefusalReasonHpaWriteOff          AutomationActionRefusalReason = "hpa_write_off"
+	AutomationActionRefusalReasonHpaAutomationOff     AutomationActionRefusalReason = "hpa_automation_off"
+	AutomationActionRefusalReasonHpaHandedBack        AutomationActionRefusalReason = "hpa_handed_back"
+	AutomationActionRefusalReasonHpaReturning         AutomationActionRefusalReason = "hpa_returning"
+	AutomationActionRefusalReasonHpaWaitsForScan      AutomationActionRefusalReason = "hpa_waits_for_scan"
+	AutomationActionRefusalReasonHpaRegressed         AutomationActionRefusalReason = "hpa_regressed"
+	AutomationActionRefusalReasonHpaInFlight          AutomationActionRefusalReason = "hpa_in_flight"
 )
 
 func NewAutomationActionRefusalReasonFromString(s string) (AutomationActionRefusalReason, error) {
@@ -4382,6 +4517,20 @@ func NewAutomationActionRefusalReasonFromString(s string) (AutomationActionRefus
 		return AutomationActionRefusalReasonPoolPaced, nil
 	case "pool_cap":
 		return AutomationActionRefusalReasonPoolCap, nil
+	case "hpa_write_off":
+		return AutomationActionRefusalReasonHpaWriteOff, nil
+	case "hpa_automation_off":
+		return AutomationActionRefusalReasonHpaAutomationOff, nil
+	case "hpa_handed_back":
+		return AutomationActionRefusalReasonHpaHandedBack, nil
+	case "hpa_returning":
+		return AutomationActionRefusalReasonHpaReturning, nil
+	case "hpa_waits_for_scan":
+		return AutomationActionRefusalReasonHpaWaitsForScan, nil
+	case "hpa_regressed":
+		return AutomationActionRefusalReasonHpaRegressed, nil
+	case "hpa_in_flight":
+		return AutomationActionRefusalReasonHpaInFlight, nil
 	}
 	var t AutomationActionRefusalReason
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -5396,7 +5545,7 @@ type AutomationEvent struct {
 	Pod          *string           `json:"pod,omitempty" url:"pod,omitempty"`
 	Action       *AutomationAction `json:"action,omitempty" url:"action,omitempty"`
 	Detail       map[string]any    `json:"detail" url:"detail"`
-	// The container's values before this event: the change's starting values, the raised values a revert or a rollback took back, or what the component reported. None for an event that moves nothing
+	// The container's values before this event: the change's starting values, the raised values a revert or a rollback took back, or what the component reported. A change's values leave out the CPU limit when the container's pods ran with none while its template sets one, in the event's hour or the last hour reported before it. None for an event that moves nothing
 	Before *ContainerResources `json:"before,omitempty" url:"before,omitempty"`
 	// The values this event left the container on, or would have, on the same reading as before
 	After *ContainerResources `json:"after,omitempty" url:"after,omitempty"`
@@ -30123,6 +30272,229 @@ func (c *ContainerResources) String() string {
 	return fmt.Sprintf("%#v", c)
 }
 
+// A container's own CPU for its start (levelfour-k8s-agent#207), only read: what the worker measured, what the sync
+// serves, and where the YAML settings come from. At most one of served, refused and eligible says something.
+var (
+	containerStartupFieldStartupCPUMilli = big.NewInt(1 << 0)
+	containerStartupFieldHeldCPUMilli    = big.NewInt(1 << 1)
+	containerStartupFieldStartupBoost    = big.NewInt(1 << 2)
+	containerStartupFieldServed          = big.NewInt(1 << 3)
+	containerStartupFieldRefused         = big.NewInt(1 << 4)
+	containerStartupFieldNewPodsCPUMilli = big.NewInt(1 << 5)
+	containerStartupFieldEligible        = big.NewInt(1 << 6)
+	containerStartupFieldEnabled         = big.NewInt(1 << 7)
+	containerStartupFieldPeriod          = big.NewInt(1 << 8)
+)
+
+type ContainerStartup struct {
+	// The p95 of the CPU its starts use, as the worker measured it; null with no start measured
+	StartupCPUMilli *int `json:"startup_cpu_milli,omitempty" url:"startup_cpu_milli,omitempty"`
+	// Today's value: the CPU target today's rules give, measured from the template, the one CPU of a pod that takes no start
+	HeldCPUMilli *int `json:"held_cpu_milli,omitempty" url:"held_cpu_milli,omitempty"`
+	// The worker sized the target without the margin it keeps for starts, for a container that takes its own start CPU
+	StartupBoost bool `json:"startup_boost" url:"startup_boost"`
+	// The start the sync serves now, while the walk's CPU request is below the spec's; null otherwise, and while the cluster is stopped
+	Served *ServedStartup `json:"served,omitempty" url:"served,omitempty"`
+	// Why the component cannot give the start to this template's pods, in its own word: restart_required, pod_level_resources, guard, startup_cpu_not_spec or tied_limit_before_1_35; a newer component's word is passed on as it is. Null without a refusal under today's template
+	Refused *string `json:"refused,omitempty" url:"refused,omitempty"`
+	// The CPU request new pods start on while no start is served: the bridge up to today's value, else the walk's request, else the template's; null while a start is served
+	NewPodsCPUMilli *int `json:"new_pods_cpu_milli,omitempty" url:"new_pods_cpu_milli,omitempty"`
+	// startup.enabled is off and every other check passes: the starts use 100m or more over the target (within the spec's request), the component is 0.8.13 or later and the server 1.33 or later (1.35 with a CPU limit equal to the request), LevelFour walks the container, it is no takeover's, and the spec's CPU request is within maximumCores and the install's hard limit
+	Eligible bool `json:"eligible" url:"eligible"`
+	// startup.enabled, as the most specific object or the default sets it
+	Enabled *SourcedValue `json:"enabled" url:"enabled"`
+	// startup.period, as the most specific object or the default sets it
+	Period *SourcedValue `json:"period" url:"period"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ContainerStartup) GetStartupCPUMilli() *int {
+	if c == nil {
+		return nil
+	}
+	return c.StartupCPUMilli
+}
+
+func (c *ContainerStartup) GetHeldCPUMilli() *int {
+	if c == nil {
+		return nil
+	}
+	return c.HeldCPUMilli
+}
+
+func (c *ContainerStartup) GetStartupBoost() bool {
+	if c == nil {
+		return false
+	}
+	return c.StartupBoost
+}
+
+func (c *ContainerStartup) GetServed() *ServedStartup {
+	if c == nil {
+		return nil
+	}
+	return c.Served
+}
+
+func (c *ContainerStartup) GetRefused() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Refused
+}
+
+func (c *ContainerStartup) GetNewPodsCPUMilli() *int {
+	if c == nil {
+		return nil
+	}
+	return c.NewPodsCPUMilli
+}
+
+func (c *ContainerStartup) GetEligible() bool {
+	if c == nil {
+		return false
+	}
+	return c.Eligible
+}
+
+func (c *ContainerStartup) GetEnabled() *SourcedValue {
+	if c == nil {
+		return nil
+	}
+	return c.Enabled
+}
+
+func (c *ContainerStartup) GetPeriod() *SourcedValue {
+	if c == nil {
+		return nil
+	}
+	return c.Period
+}
+
+func (c *ContainerStartup) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ContainerStartup) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetStartupCPUMilli sets the StartupCPUMilli field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ContainerStartup) SetStartupCPUMilli(startupCPUMilli *int) {
+	c.StartupCPUMilli = startupCPUMilli
+	c.require(containerStartupFieldStartupCPUMilli)
+}
+
+// SetHeldCPUMilli sets the HeldCPUMilli field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ContainerStartup) SetHeldCPUMilli(heldCPUMilli *int) {
+	c.HeldCPUMilli = heldCPUMilli
+	c.require(containerStartupFieldHeldCPUMilli)
+}
+
+// SetStartupBoost sets the StartupBoost field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ContainerStartup) SetStartupBoost(startupBoost bool) {
+	c.StartupBoost = startupBoost
+	c.require(containerStartupFieldStartupBoost)
+}
+
+// SetServed sets the Served field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ContainerStartup) SetServed(served *ServedStartup) {
+	c.Served = served
+	c.require(containerStartupFieldServed)
+}
+
+// SetRefused sets the Refused field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ContainerStartup) SetRefused(refused *string) {
+	c.Refused = refused
+	c.require(containerStartupFieldRefused)
+}
+
+// SetNewPodsCPUMilli sets the NewPodsCPUMilli field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ContainerStartup) SetNewPodsCPUMilli(newPodsCPUMilli *int) {
+	c.NewPodsCPUMilli = newPodsCPUMilli
+	c.require(containerStartupFieldNewPodsCPUMilli)
+}
+
+// SetEligible sets the Eligible field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ContainerStartup) SetEligible(eligible bool) {
+	c.Eligible = eligible
+	c.require(containerStartupFieldEligible)
+}
+
+// SetEnabled sets the Enabled field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ContainerStartup) SetEnabled(enabled *SourcedValue) {
+	c.Enabled = enabled
+	c.require(containerStartupFieldEnabled)
+}
+
+// SetPeriod sets the Period field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ContainerStartup) SetPeriod(period *SourcedValue) {
+	c.Period = period
+	c.require(containerStartupFieldPeriod)
+}
+
+func (c *ContainerStartup) UnmarshalJSON(data []byte) error {
+	type unmarshaler ContainerStartup
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ContainerStartup(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ContainerStartup) MarshalJSON() ([]byte, error) {
+	type embed ContainerStartup
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ContainerStartup) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
 var (
 	containerVpaFieldCPUMilli    = big.NewInt(1 << 0)
 	containerVpaFieldMemoryBytes = big.NewInt(1 << 1)
@@ -54159,6 +54531,243 @@ func (h *HeldWindow) String() string {
 	return fmt.Sprintf("%#v", h)
 }
 
+// One CPU or memory Utilization trigger: its key, which LevelFour never changes, and its utilization.
+var (
+	hpaMetricFieldType        = big.NewInt(1 << 0)
+	hpaMetricFieldResource    = big.NewInt(1 << 1)
+	hpaMetricFieldContainer   = big.NewInt(1 << 2)
+	hpaMetricFieldUtilization = big.NewInt(1 << 3)
+)
+
+type HpaMetric struct {
+	// Resource or ContainerResource, or a KEDA trigger's
+	Type     string `json:"type" url:"type"`
+	Resource string `json:"resource" url:"resource"`
+	// Empty for a trigger at pod level
+	Container   *string `json:"container,omitempty" url:"container,omitempty"`
+	Utilization int     `json:"utilization" url:"utilization"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (h *HpaMetric) GetType() string {
+	if h == nil {
+		return ""
+	}
+	return h.Type
+}
+
+func (h *HpaMetric) GetResource() string {
+	if h == nil {
+		return ""
+	}
+	return h.Resource
+}
+
+func (h *HpaMetric) GetContainer() *string {
+	if h == nil {
+		return nil
+	}
+	return h.Container
+}
+
+func (h *HpaMetric) GetUtilization() int {
+	if h == nil {
+		return 0
+	}
+	return h.Utilization
+}
+
+func (h *HpaMetric) GetExtraProperties() map[string]interface{} {
+	if h == nil {
+		return nil
+	}
+	return h.extraProperties
+}
+
+func (h *HpaMetric) require(field *big.Int) {
+	if h.explicitFields == nil {
+		h.explicitFields = big.NewInt(0)
+	}
+	h.explicitFields.Or(h.explicitFields, field)
+}
+
+// SetType sets the Type field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (h *HpaMetric) SetType(type_ string) {
+	h.Type = type_
+	h.require(hpaMetricFieldType)
+}
+
+// SetResource sets the Resource field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (h *HpaMetric) SetResource(resource string) {
+	h.Resource = resource
+	h.require(hpaMetricFieldResource)
+}
+
+// SetContainer sets the Container field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (h *HpaMetric) SetContainer(container *string) {
+	h.Container = container
+	h.require(hpaMetricFieldContainer)
+}
+
+// SetUtilization sets the Utilization field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (h *HpaMetric) SetUtilization(utilization int) {
+	h.Utilization = utilization
+	h.require(hpaMetricFieldUtilization)
+}
+
+func (h *HpaMetric) UnmarshalJSON(data []byte) error {
+	type unmarshaler HpaMetric
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*h = HpaMetric(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *h)
+	if err != nil {
+		return err
+	}
+	h.extraProperties = extraProperties
+	h.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (h *HpaMetric) MarshalJSON() ([]byte, error) {
+	type embed HpaMetric
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*h),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, h.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (h *HpaMetric) String() string {
+	if h == nil {
+		return "<nil>"
+	}
+	if len(h.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(h.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(h); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", h)
+}
+
+// An HPA's minReplicas (a ScaledObject's minReplicaCount), null when unset, and its CPU and memory Utilization
+// triggers. As a target, only what changes.
+var (
+	hpaValuesFieldMinReplicas = big.NewInt(1 << 0)
+	hpaValuesFieldMetrics     = big.NewInt(1 << 1)
+)
+
+type HpaValues struct {
+	MinReplicas *int         `json:"min_replicas,omitempty" url:"min_replicas,omitempty"`
+	Metrics     []*HpaMetric `json:"metrics,omitempty" url:"metrics,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (h *HpaValues) GetMinReplicas() *int {
+	if h == nil {
+		return nil
+	}
+	return h.MinReplicas
+}
+
+func (h *HpaValues) GetMetrics() []*HpaMetric {
+	if h == nil {
+		return nil
+	}
+	return h.Metrics
+}
+
+func (h *HpaValues) GetExtraProperties() map[string]interface{} {
+	if h == nil {
+		return nil
+	}
+	return h.extraProperties
+}
+
+func (h *HpaValues) require(field *big.Int) {
+	if h.explicitFields == nil {
+		h.explicitFields = big.NewInt(0)
+	}
+	h.explicitFields.Or(h.explicitFields, field)
+}
+
+// SetMinReplicas sets the MinReplicas field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (h *HpaValues) SetMinReplicas(minReplicas *int) {
+	h.MinReplicas = minReplicas
+	h.require(hpaValuesFieldMinReplicas)
+}
+
+// SetMetrics sets the Metrics field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (h *HpaValues) SetMetrics(metrics []*HpaMetric) {
+	h.Metrics = metrics
+	h.require(hpaValuesFieldMetrics)
+}
+
+func (h *HpaValues) UnmarshalJSON(data []byte) error {
+	type unmarshaler HpaValues
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*h = HpaValues(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *h)
+	if err != nil {
+		return err
+	}
+	h.extraProperties = extraProperties
+	h.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (h *HpaValues) MarshalJSON() ([]byte, error) {
+	type embed HpaValues
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*h),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, h.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (h *HpaValues) String() string {
+	if h == nil {
+		return "<nil>"
+	}
+	if len(h.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(h.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(h); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", h)
+}
+
 var (
 	hubChoiceFieldAccountID = big.NewInt(1 << 0)
 	hubChoiceFieldRegion    = big.NewInt(1 << 1)
@@ -55416,17 +56025,19 @@ var (
 	impactChangeFieldResource                 = big.NewInt(1 << 11)
 	impactChangeFieldBefore                   = big.NewInt(1 << 12)
 	impactChangeFieldAfter                    = big.NewInt(1 << 13)
-	impactChangeFieldReason                   = big.NewInt(1 << 14)
-	impactChangeFieldResult                   = big.NewInt(1 << 15)
-	impactChangeFieldStatus                   = big.NewInt(1 << 16)
-	impactChangeFieldApprovedBy               = big.NewInt(1 << 17)
-	impactChangeFieldApprovedByDeclared       = big.NewInt(1 << 18)
-	impactChangeFieldTurnedOnByObject         = big.NewInt(1 << 19)
-	impactChangeFieldEventID                  = big.NewInt(1 << 20)
-	impactChangeFieldRollbackTrigger          = big.NewInt(1 << 21)
-	impactChangeFieldRolledBackBy             = big.NewInt(1 << 22)
-	impactChangeFieldRollbackComponentVersion = big.NewInt(1 << 23)
-	impactChangeFieldRollbackNodesRemoved     = big.NewInt(1 << 24)
+	impactChangeFieldLimitBefore              = big.NewInt(1 << 14)
+	impactChangeFieldLimitAfter               = big.NewInt(1 << 15)
+	impactChangeFieldReason                   = big.NewInt(1 << 16)
+	impactChangeFieldResult                   = big.NewInt(1 << 17)
+	impactChangeFieldStatus                   = big.NewInt(1 << 18)
+	impactChangeFieldApprovedBy               = big.NewInt(1 << 19)
+	impactChangeFieldApprovedByDeclared       = big.NewInt(1 << 20)
+	impactChangeFieldTurnedOnByObject         = big.NewInt(1 << 21)
+	impactChangeFieldEventID                  = big.NewInt(1 << 22)
+	impactChangeFieldRollbackTrigger          = big.NewInt(1 << 23)
+	impactChangeFieldRolledBackBy             = big.NewInt(1 << 24)
+	impactChangeFieldRollbackComponentVersion = big.NewInt(1 << 25)
+	impactChangeFieldRollbackNodesRemoved     = big.NewInt(1 << 26)
 )
 
 type ImpactChange struct {
@@ -55446,6 +56057,10 @@ type ImpactChange struct {
 	Resource    ImpactChangeResource `json:"resource" url:"resource"`
 	Before      *int                 `json:"before,omitempty" url:"before,omitempty"`
 	After       *int                 `json:"after,omitempty" url:"after,omitempty"`
+	// The resource's limit before the change, in the unit of `resource`: an OOM raise and a throttling raise move it, often with the request kept. Null where the container had no limit
+	LimitBefore *int `json:"limit_before,omitempty" url:"limit_before,omitempty"`
+	// The resource's limit after the change. Null where it has none
+	LimitAfter *int `json:"limit_after,omitempty" url:"limit_after,omitempty"`
 	// Why it was asked for, by the code the activity log gives its event. Null on a way back
 	Reason *string            `json:"reason,omitempty" url:"reason,omitempty"`
 	Result ImpactChangeResult `json:"result" url:"result"`
@@ -55571,6 +56186,20 @@ func (i *ImpactChange) GetAfter() *int {
 		return nil
 	}
 	return i.After
+}
+
+func (i *ImpactChange) GetLimitBefore() *int {
+	if i == nil {
+		return nil
+	}
+	return i.LimitBefore
+}
+
+func (i *ImpactChange) GetLimitAfter() *int {
+	if i == nil {
+		return nil
+	}
+	return i.LimitAfter
 }
 
 func (i *ImpactChange) GetReason() *string {
@@ -55760,6 +56389,20 @@ func (i *ImpactChange) SetBefore(before *int) {
 func (i *ImpactChange) SetAfter(after *int) {
 	i.After = after
 	i.require(impactChangeFieldAfter)
+}
+
+// SetLimitBefore sets the LimitBefore field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactChange) SetLimitBefore(limitBefore *int) {
+	i.LimitBefore = limitBefore
+	i.require(impactChangeFieldLimitBefore)
+}
+
+// SetLimitAfter sets the LimitAfter field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (i *ImpactChange) SetLimitAfter(limitAfter *int) {
+	i.LimitAfter = limitAfter
+	i.require(impactChangeFieldLimitAfter)
 }
 
 // SetReason sets the Reason field and marks it as non-optional;
@@ -104968,108 +105611,6 @@ func (r *RepositoryMatch) String() string {
 }
 
 var (
-	requestAmountsFieldCPUMilli    = big.NewInt(1 << 0)
-	requestAmountsFieldMemoryBytes = big.NewInt(1 << 1)
-)
-
-type RequestAmounts struct {
-	// Millicores, summed over every pod
-	CPUMilli int `json:"cpu_milli" url:"cpu_milli"`
-	// Bytes, summed over every pod
-	MemoryBytes int `json:"memory_bytes" url:"memory_bytes"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (r *RequestAmounts) GetCPUMilli() int {
-	if r == nil {
-		return 0
-	}
-	return r.CPUMilli
-}
-
-func (r *RequestAmounts) GetMemoryBytes() int {
-	if r == nil {
-		return 0
-	}
-	return r.MemoryBytes
-}
-
-func (r *RequestAmounts) GetExtraProperties() map[string]interface{} {
-	if r == nil {
-		return nil
-	}
-	return r.extraProperties
-}
-
-func (r *RequestAmounts) require(field *big.Int) {
-	if r.explicitFields == nil {
-		r.explicitFields = big.NewInt(0)
-	}
-	r.explicitFields.Or(r.explicitFields, field)
-}
-
-// SetCPUMilli sets the CPUMilli field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (r *RequestAmounts) SetCPUMilli(cpuMilli int) {
-	r.CPUMilli = cpuMilli
-	r.require(requestAmountsFieldCPUMilli)
-}
-
-// SetMemoryBytes sets the MemoryBytes field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (r *RequestAmounts) SetMemoryBytes(memoryBytes int) {
-	r.MemoryBytes = memoryBytes
-	r.require(requestAmountsFieldMemoryBytes)
-}
-
-func (r *RequestAmounts) UnmarshalJSON(data []byte) error {
-	type unmarshaler RequestAmounts
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*r = RequestAmounts(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *r)
-	if err != nil {
-		return err
-	}
-	r.extraProperties = extraProperties
-	r.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (r *RequestAmounts) MarshalJSON() ([]byte, error) {
-	type embed RequestAmounts
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*r),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, r.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (r *RequestAmounts) String() string {
-	if r == nil {
-		return "<nil>"
-	}
-	if len(r.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(r.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(r); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", r)
-}
-
-var (
 	requestsAverageFieldCPUCores             = big.NewInt(1 << 0)
 	requestsAverageFieldMemoryGib            = big.NewInt(1 << 1)
 	requestsAverageFieldStorageGib           = big.NewInt(1 << 2)
@@ -109907,6 +110448,7 @@ var (
 	rightsizedContainerFieldNodeFreed         = big.NewInt(1 << 28)
 	rightsizedContainerFieldNoNodeFreedToday  = big.NewInt(1 << 29)
 	rightsizedContainerFieldWaste             = big.NewInt(1 << 30)
+	rightsizedContainerFieldStartup           = big.NewInt(1 << 31)
 )
 
 type RightsizedContainer struct {
@@ -109968,6 +110510,8 @@ type RightsizedContainer struct {
 	NoNodeFreedToday bool `json:"no_node_freed_today" url:"no_node_freed_today"`
 	// What the pods still reserve above the target, a month
 	Waste *CostPair `json:"waste" url:"waste"`
+	// Its own CPU for its start, only read; null where the worker measured no start for it and nothing is served or refused
+	Startup *ContainerStartup `json:"startup,omitempty" url:"startup,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -110184,6 +110728,13 @@ func (r *RightsizedContainer) GetWaste() *CostPair {
 		return nil
 	}
 	return r.Waste
+}
+
+func (r *RightsizedContainer) GetStartup() *ContainerStartup {
+	if r == nil {
+		return nil
+	}
+	return r.Startup
 }
 
 func (r *RightsizedContainer) GetExtraProperties() map[string]interface{} {
@@ -110417,6 +110968,13 @@ func (r *RightsizedContainer) SetWaste(waste *CostPair) {
 	r.require(rightsizedContainerFieldWaste)
 }
 
+// SetStartup sets the Startup field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RightsizedContainer) SetStartup(startup *ContainerStartup) {
+	r.Startup = startup
+	r.require(rightsizedContainerFieldStartup)
+}
+
 func (r *RightsizedContainer) UnmarshalJSON(data []byte) error {
 	type embed RightsizedContainer
 	var unmarshaler = struct {
@@ -110543,6 +111101,13 @@ const (
 	RightsizedContainerHeldByComponentPoolTargetChanged    RightsizedContainerHeldByComponent = "pool_target_changed"
 	RightsizedContainerHeldByComponentPoolPaced            RightsizedContainerHeldByComponent = "pool_paced"
 	RightsizedContainerHeldByComponentPoolCap              RightsizedContainerHeldByComponent = "pool_cap"
+	RightsizedContainerHeldByComponentHpaWriteOff          RightsizedContainerHeldByComponent = "hpa_write_off"
+	RightsizedContainerHeldByComponentHpaAutomationOff     RightsizedContainerHeldByComponent = "hpa_automation_off"
+	RightsizedContainerHeldByComponentHpaHandedBack        RightsizedContainerHeldByComponent = "hpa_handed_back"
+	RightsizedContainerHeldByComponentHpaReturning         RightsizedContainerHeldByComponent = "hpa_returning"
+	RightsizedContainerHeldByComponentHpaWaitsForScan      RightsizedContainerHeldByComponent = "hpa_waits_for_scan"
+	RightsizedContainerHeldByComponentHpaRegressed         RightsizedContainerHeldByComponent = "hpa_regressed"
+	RightsizedContainerHeldByComponentHpaInFlight          RightsizedContainerHeldByComponent = "hpa_in_flight"
 )
 
 func NewRightsizedContainerHeldByComponentFromString(s string) (RightsizedContainerHeldByComponent, error) {
@@ -110627,6 +111192,20 @@ func NewRightsizedContainerHeldByComponentFromString(s string) (RightsizedContai
 		return RightsizedContainerHeldByComponentPoolPaced, nil
 	case "pool_cap":
 		return RightsizedContainerHeldByComponentPoolCap, nil
+	case "hpa_write_off":
+		return RightsizedContainerHeldByComponentHpaWriteOff, nil
+	case "hpa_automation_off":
+		return RightsizedContainerHeldByComponentHpaAutomationOff, nil
+	case "hpa_handed_back":
+		return RightsizedContainerHeldByComponentHpaHandedBack, nil
+	case "hpa_returning":
+		return RightsizedContainerHeldByComponentHpaReturning, nil
+	case "hpa_waits_for_scan":
+		return RightsizedContainerHeldByComponentHpaWaitsForScan, nil
+	case "hpa_regressed":
+		return RightsizedContainerHeldByComponentHpaRegressed, nil
+	case "hpa_in_flight":
+		return RightsizedContainerHeldByComponentHpaInFlight, nil
 	}
 	var t RightsizedContainerHeldByComponent
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -117655,6 +118234,125 @@ func (s *SentFromNode) String() string {
 	return fmt.Sprintf("%#v", s)
 }
 
+var (
+	servedStartupFieldCPUMilli      = big.NewInt(1 << 0)
+	servedStartupFieldPeriodSeconds = big.NewInt(1 << 1)
+	servedStartupFieldThenCPUMilli  = big.NewInt(1 << 2)
+)
+
+type ServedStartup struct {
+	// The CPU request new pods start on: the spec's own
+	CPUMilli int `json:"cpu_milli" url:"cpu_milli"`
+	// How long after the container starts its pods move in place
+	PeriodSeconds int `json:"period_seconds" url:"period_seconds"`
+	// The CPU request they move to once the period ends: the walk's, served now
+	ThenCPUMilli int `json:"then_cpu_milli" url:"then_cpu_milli"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (s *ServedStartup) GetCPUMilli() int {
+	if s == nil {
+		return 0
+	}
+	return s.CPUMilli
+}
+
+func (s *ServedStartup) GetPeriodSeconds() int {
+	if s == nil {
+		return 0
+	}
+	return s.PeriodSeconds
+}
+
+func (s *ServedStartup) GetThenCPUMilli() int {
+	if s == nil {
+		return 0
+	}
+	return s.ThenCPUMilli
+}
+
+func (s *ServedStartup) GetExtraProperties() map[string]interface{} {
+	if s == nil {
+		return nil
+	}
+	return s.extraProperties
+}
+
+func (s *ServedStartup) require(field *big.Int) {
+	if s.explicitFields == nil {
+		s.explicitFields = big.NewInt(0)
+	}
+	s.explicitFields.Or(s.explicitFields, field)
+}
+
+// SetCPUMilli sets the CPUMilli field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *ServedStartup) SetCPUMilli(cpuMilli int) {
+	s.CPUMilli = cpuMilli
+	s.require(servedStartupFieldCPUMilli)
+}
+
+// SetPeriodSeconds sets the PeriodSeconds field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *ServedStartup) SetPeriodSeconds(periodSeconds int) {
+	s.PeriodSeconds = periodSeconds
+	s.require(servedStartupFieldPeriodSeconds)
+}
+
+// SetThenCPUMilli sets the ThenCPUMilli field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *ServedStartup) SetThenCPUMilli(thenCPUMilli int) {
+	s.ThenCPUMilli = thenCPUMilli
+	s.require(servedStartupFieldThenCPUMilli)
+}
+
+func (s *ServedStartup) UnmarshalJSON(data []byte) error {
+	type unmarshaler ServedStartup
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*s = ServedStartup(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *s)
+	if err != nil {
+		return err
+	}
+	s.extraProperties = extraProperties
+	s.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (s *ServedStartup) MarshalJSON() ([]byte, error) {
+	type embed ServedStartup
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*s),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (s *ServedStartup) String() string {
+	if s == nil {
+		return "<nil>"
+	}
+	if len(s.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(s); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", s)
+}
+
 type ServerFault = *ErrorResponse
 
 // A field an object in the cluster sets may not change: the save is refused with set_by_config_object.
@@ -119032,554 +119730,6 @@ func NewSetWorkloadAutomationRequestModeFromString(s string) (SetWorkloadAutomat
 
 func (s SetWorkloadAutomationRequestMode) Ptr() *SetWorkloadAutomationRequestMode {
 	return &s
-}
-
-var (
-	sizedElsewhereFieldComputedAt        = big.NewInt(1 << 0)
-	sizedElsewhereFieldWorkloads         = big.NewInt(1 << 1)
-	sizedElsewhereFieldNamespaces        = big.NewInt(1 << 2)
-	sizedElsewhereFieldMeasuredWorkloads = big.NewInt(1 << 3)
-	sizedElsewhereFieldCut               = big.NewInt(1 << 4)
-	sizedElsewhereFieldRaised            = big.NewInt(1 << 5)
-	sizedElsewhereFieldBillEffect        = big.NewInt(1 << 6)
-	sizedElsewhereFieldNodesFreed        = big.NewInt(1 << 7)
-	sizedElsewhereFieldPools             = big.NewInt(1 << 8)
-)
-
-type SizedElsewhere struct {
-	// When the daily scan last measured what the requests set at admission free; null before its first run
-	ComputedAt *time.Time `json:"computed_at,omitempty" url:"computed_at,omitempty"`
-	// The current workloads another tool sizes at admission
-	Workloads int `json:"workloads" url:"workloads"`
-	// The namespaces those workloads run in
-	Namespaces int `json:"namespaces" url:"namespaces"`
-	// Of those workloads, the ones the scan measured: running pods in a node pool it could fit
-	MeasuredWorkloads int `json:"measured_workloads" url:"measured_workloads"`
-	// What the tool took off the templates' requests, over every pool
-	Cut *RequestAmounts `json:"cut" url:"cut"`
-	// What it added over the templates' requests, over every pool
-	Raised *RequestAmounts `json:"raised" url:"raised"`
-	// What the cut takes off a month of the bill, over every pool; null until the scan measured one and while any pool it measured is unpriced. Already off the bill, so never part of potential savings
-	BillEffect *CostPair `json:"bill_effect,omitempty" url:"bill_effect,omitempty"`
-	// The nodes the cluster needs fewer than with the templates' requests
-	NodesFreed float64 `json:"nodes_freed" url:"nodes_freed"`
-	// By node pool, the largest bill effect first
-	Pools []*SizedElsewherePool `json:"pools" url:"pools"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (s *SizedElsewhere) GetComputedAt() *time.Time {
-	if s == nil {
-		return nil
-	}
-	return s.ComputedAt
-}
-
-func (s *SizedElsewhere) GetWorkloads() int {
-	if s == nil {
-		return 0
-	}
-	return s.Workloads
-}
-
-func (s *SizedElsewhere) GetNamespaces() int {
-	if s == nil {
-		return 0
-	}
-	return s.Namespaces
-}
-
-func (s *SizedElsewhere) GetMeasuredWorkloads() int {
-	if s == nil {
-		return 0
-	}
-	return s.MeasuredWorkloads
-}
-
-func (s *SizedElsewhere) GetCut() *RequestAmounts {
-	if s == nil {
-		return nil
-	}
-	return s.Cut
-}
-
-func (s *SizedElsewhere) GetRaised() *RequestAmounts {
-	if s == nil {
-		return nil
-	}
-	return s.Raised
-}
-
-func (s *SizedElsewhere) GetBillEffect() *CostPair {
-	if s == nil {
-		return nil
-	}
-	return s.BillEffect
-}
-
-func (s *SizedElsewhere) GetNodesFreed() float64 {
-	if s == nil {
-		return 0
-	}
-	return s.NodesFreed
-}
-
-func (s *SizedElsewhere) GetPools() []*SizedElsewherePool {
-	if s == nil {
-		return nil
-	}
-	return s.Pools
-}
-
-func (s *SizedElsewhere) GetExtraProperties() map[string]interface{} {
-	if s == nil {
-		return nil
-	}
-	return s.extraProperties
-}
-
-func (s *SizedElsewhere) require(field *big.Int) {
-	if s.explicitFields == nil {
-		s.explicitFields = big.NewInt(0)
-	}
-	s.explicitFields.Or(s.explicitFields, field)
-}
-
-// SetComputedAt sets the ComputedAt field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *SizedElsewhere) SetComputedAt(computedAt *time.Time) {
-	s.ComputedAt = computedAt
-	s.require(sizedElsewhereFieldComputedAt)
-}
-
-// SetWorkloads sets the Workloads field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *SizedElsewhere) SetWorkloads(workloads int) {
-	s.Workloads = workloads
-	s.require(sizedElsewhereFieldWorkloads)
-}
-
-// SetNamespaces sets the Namespaces field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *SizedElsewhere) SetNamespaces(namespaces int) {
-	s.Namespaces = namespaces
-	s.require(sizedElsewhereFieldNamespaces)
-}
-
-// SetMeasuredWorkloads sets the MeasuredWorkloads field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *SizedElsewhere) SetMeasuredWorkloads(measuredWorkloads int) {
-	s.MeasuredWorkloads = measuredWorkloads
-	s.require(sizedElsewhereFieldMeasuredWorkloads)
-}
-
-// SetCut sets the Cut field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *SizedElsewhere) SetCut(cut *RequestAmounts) {
-	s.Cut = cut
-	s.require(sizedElsewhereFieldCut)
-}
-
-// SetRaised sets the Raised field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *SizedElsewhere) SetRaised(raised *RequestAmounts) {
-	s.Raised = raised
-	s.require(sizedElsewhereFieldRaised)
-}
-
-// SetBillEffect sets the BillEffect field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *SizedElsewhere) SetBillEffect(billEffect *CostPair) {
-	s.BillEffect = billEffect
-	s.require(sizedElsewhereFieldBillEffect)
-}
-
-// SetNodesFreed sets the NodesFreed field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *SizedElsewhere) SetNodesFreed(nodesFreed float64) {
-	s.NodesFreed = nodesFreed
-	s.require(sizedElsewhereFieldNodesFreed)
-}
-
-// SetPools sets the Pools field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *SizedElsewhere) SetPools(pools []*SizedElsewherePool) {
-	s.Pools = pools
-	s.require(sizedElsewhereFieldPools)
-}
-
-func (s *SizedElsewhere) UnmarshalJSON(data []byte) error {
-	type embed SizedElsewhere
-	var unmarshaler = struct {
-		embed
-		ComputedAt *internal.DateTime `json:"computed_at,omitempty"`
-	}{
-		embed: embed(*s),
-	}
-	if err := json.Unmarshal(data, &unmarshaler); err != nil {
-		return err
-	}
-	*s = SizedElsewhere(unmarshaler.embed)
-	s.ComputedAt = unmarshaler.ComputedAt.TimePtr()
-	extraProperties, err := internal.ExtractExtraProperties(data, *s)
-	if err != nil {
-		return err
-	}
-	s.extraProperties = extraProperties
-	s.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (s *SizedElsewhere) MarshalJSON() ([]byte, error) {
-	type embed SizedElsewhere
-	var marshaler = struct {
-		embed
-		ComputedAt *internal.DateTime `json:"computed_at,omitempty"`
-	}{
-		embed:      embed(*s),
-		ComputedAt: internal.NewOptionalDateTime(s.ComputedAt),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (s *SizedElsewhere) String() string {
-	if s == nil {
-		return "<nil>"
-	}
-	if len(s.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(s); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", s)
-}
-
-var (
-	sizedElsewherePoolFieldNodePool          = big.NewInt(1 << 0)
-	sizedElsewherePoolFieldWorkloads         = big.NewInt(1 << 1)
-	sizedElsewherePoolFieldCut               = big.NewInt(1 << 2)
-	sizedElsewherePoolFieldRaised            = big.NewInt(1 << 3)
-	sizedElsewherePoolFieldBillEffect        = big.NewInt(1 << 4)
-	sizedElsewherePoolFieldNodesFreed        = big.NewInt(1 << 5)
-	sizedElsewherePoolFieldPriced            = big.NewInt(1 << 6)
-	sizedElsewherePoolFieldRequiresScaleDown = big.NewInt(1 << 7)
-)
-
-type SizedElsewherePool struct {
-	NodePool string `json:"node_pool" url:"node_pool"`
-	// The workloads another tool sizes at admission with pods in the pool
-	Workloads int `json:"workloads" url:"workloads"`
-	// What it took off their templates' requests
-	Cut *RequestAmounts `json:"cut" url:"cut"`
-	// What it added over their templates' requests
-	Raised *RequestAmounts `json:"raised" url:"raised"`
-	// A month of the nodes the cut frees, priced at the margin from the bill; null when the bill does not price the pool
-	BillEffect *CostPair `json:"bill_effect,omitempty" url:"bill_effect,omitempty"`
-	// The nodes the pool needs fewer than with the templates' requests
-	NodesFreed float64 `json:"nodes_freed" url:"nodes_freed"`
-	// The bill prices the pool, so bill_effect is set
-	Priced bool `json:"priced" url:"priced"`
-	// A node group no autoscaler shrinks: its freed nodes leave once someone lowers its size
-	RequiresScaleDown bool `json:"requires_scale_down" url:"requires_scale_down"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (s *SizedElsewherePool) GetNodePool() string {
-	if s == nil {
-		return ""
-	}
-	return s.NodePool
-}
-
-func (s *SizedElsewherePool) GetWorkloads() int {
-	if s == nil {
-		return 0
-	}
-	return s.Workloads
-}
-
-func (s *SizedElsewherePool) GetCut() *RequestAmounts {
-	if s == nil {
-		return nil
-	}
-	return s.Cut
-}
-
-func (s *SizedElsewherePool) GetRaised() *RequestAmounts {
-	if s == nil {
-		return nil
-	}
-	return s.Raised
-}
-
-func (s *SizedElsewherePool) GetBillEffect() *CostPair {
-	if s == nil {
-		return nil
-	}
-	return s.BillEffect
-}
-
-func (s *SizedElsewherePool) GetNodesFreed() float64 {
-	if s == nil {
-		return 0
-	}
-	return s.NodesFreed
-}
-
-func (s *SizedElsewherePool) GetPriced() bool {
-	if s == nil {
-		return false
-	}
-	return s.Priced
-}
-
-func (s *SizedElsewherePool) GetRequiresScaleDown() bool {
-	if s == nil {
-		return false
-	}
-	return s.RequiresScaleDown
-}
-
-func (s *SizedElsewherePool) GetExtraProperties() map[string]interface{} {
-	if s == nil {
-		return nil
-	}
-	return s.extraProperties
-}
-
-func (s *SizedElsewherePool) require(field *big.Int) {
-	if s.explicitFields == nil {
-		s.explicitFields = big.NewInt(0)
-	}
-	s.explicitFields.Or(s.explicitFields, field)
-}
-
-// SetNodePool sets the NodePool field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *SizedElsewherePool) SetNodePool(nodePool string) {
-	s.NodePool = nodePool
-	s.require(sizedElsewherePoolFieldNodePool)
-}
-
-// SetWorkloads sets the Workloads field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *SizedElsewherePool) SetWorkloads(workloads int) {
-	s.Workloads = workloads
-	s.require(sizedElsewherePoolFieldWorkloads)
-}
-
-// SetCut sets the Cut field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *SizedElsewherePool) SetCut(cut *RequestAmounts) {
-	s.Cut = cut
-	s.require(sizedElsewherePoolFieldCut)
-}
-
-// SetRaised sets the Raised field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *SizedElsewherePool) SetRaised(raised *RequestAmounts) {
-	s.Raised = raised
-	s.require(sizedElsewherePoolFieldRaised)
-}
-
-// SetBillEffect sets the BillEffect field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *SizedElsewherePool) SetBillEffect(billEffect *CostPair) {
-	s.BillEffect = billEffect
-	s.require(sizedElsewherePoolFieldBillEffect)
-}
-
-// SetNodesFreed sets the NodesFreed field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *SizedElsewherePool) SetNodesFreed(nodesFreed float64) {
-	s.NodesFreed = nodesFreed
-	s.require(sizedElsewherePoolFieldNodesFreed)
-}
-
-// SetPriced sets the Priced field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *SizedElsewherePool) SetPriced(priced bool) {
-	s.Priced = priced
-	s.require(sizedElsewherePoolFieldPriced)
-}
-
-// SetRequiresScaleDown sets the RequiresScaleDown field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *SizedElsewherePool) SetRequiresScaleDown(requiresScaleDown bool) {
-	s.RequiresScaleDown = requiresScaleDown
-	s.require(sizedElsewherePoolFieldRequiresScaleDown)
-}
-
-func (s *SizedElsewherePool) UnmarshalJSON(data []byte) error {
-	type unmarshaler SizedElsewherePool
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*s = SizedElsewherePool(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *s)
-	if err != nil {
-		return err
-	}
-	s.extraProperties = extraProperties
-	s.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (s *SizedElsewherePool) MarshalJSON() ([]byte, error) {
-	type embed SizedElsewherePool
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*s),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (s *SizedElsewherePool) String() string {
-	if s == nil {
-		return "<nil>"
-	}
-	if len(s.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(s); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", s)
-}
-
-var (
-	sizedElsewhereResponseFieldSuccess   = big.NewInt(1 << 0)
-	sizedElsewhereResponseFieldData      = big.NewInt(1 << 1)
-	sizedElsewhereResponseFieldTimestamp = big.NewInt(1 << 2)
-)
-
-type SizedElsewhereResponse struct {
-	Success   *bool           `json:"success,omitempty" url:"success,omitempty"`
-	Data      *SizedElsewhere `json:"data" url:"data"`
-	Timestamp string          `json:"timestamp" url:"timestamp"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (s *SizedElsewhereResponse) GetSuccess() *bool {
-	if s == nil {
-		return nil
-	}
-	return s.Success
-}
-
-func (s *SizedElsewhereResponse) GetData() *SizedElsewhere {
-	if s == nil {
-		return nil
-	}
-	return s.Data
-}
-
-func (s *SizedElsewhereResponse) GetTimestamp() string {
-	if s == nil {
-		return ""
-	}
-	return s.Timestamp
-}
-
-func (s *SizedElsewhereResponse) GetExtraProperties() map[string]interface{} {
-	if s == nil {
-		return nil
-	}
-	return s.extraProperties
-}
-
-func (s *SizedElsewhereResponse) require(field *big.Int) {
-	if s.explicitFields == nil {
-		s.explicitFields = big.NewInt(0)
-	}
-	s.explicitFields.Or(s.explicitFields, field)
-}
-
-// SetSuccess sets the Success field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *SizedElsewhereResponse) SetSuccess(success *bool) {
-	s.Success = success
-	s.require(sizedElsewhereResponseFieldSuccess)
-}
-
-// SetData sets the Data field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *SizedElsewhereResponse) SetData(data *SizedElsewhere) {
-	s.Data = data
-	s.require(sizedElsewhereResponseFieldData)
-}
-
-// SetTimestamp sets the Timestamp field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *SizedElsewhereResponse) SetTimestamp(timestamp string) {
-	s.Timestamp = timestamp
-	s.require(sizedElsewhereResponseFieldTimestamp)
-}
-
-func (s *SizedElsewhereResponse) UnmarshalJSON(data []byte) error {
-	type unmarshaler SizedElsewhereResponse
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*s = SizedElsewhereResponse(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *s)
-	if err != nil {
-		return err
-	}
-	s.extraProperties = extraProperties
-	s.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (s *SizedElsewhereResponse) MarshalJSON() ([]byte, error) {
-	type embed SizedElsewhereResponse
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*s),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (s *SizedElsewhereResponse) String() string {
-	if s == nil {
-		return "<nil>"
-	}
-	if len(s.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(s); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", s)
 }
 
 var (
@@ -140277,8 +140427,6 @@ var (
 	workloadItemFieldAPIVersion               = big.NewInt(1 << 61)
 	workloadItemFieldRevisionCount            = big.NewInt(1 << 62)
 	workloadItemFieldSizedBy                  = big.NewInt(0).Lsh(big.NewInt(1), 63)
-	workloadItemFieldCPUCutMilli              = big.NewInt(0).Lsh(big.NewInt(1), 64)
-	workloadItemFieldMemoryCutBytes           = big.NewInt(0).Lsh(big.NewInt(1), 65)
 )
 
 type WorkloadItem struct {
@@ -140365,7 +140513,7 @@ type WorkloadItem struct {
 	// The label_columns asked for, null where the row has no such label
 	LabelValues     map[string]*string          `json:"label_values" url:"label_values"`
 	Recommendations WorkloadItemRecommendations `json:"recommendations" url:"recommendations"`
-	// Why it has no published recommendation, the first that applies (levelfour-api#2201): published, one is on the savings list; namespace_system, a system namespace, never recommended; sized_by_other, another tool sizes its containers and would undo a recommendation (sized_by says which); in_review, the worker raised a candidate no operator published yet; namespace_off_by_label, the cluster's levelfour.ai/recommendations=disabled label on its namespace; namespace_not_reported, the agent sends no row for its namespace, so whether recommendations are on there is not known (dashboard#1688); namespace_off, its namespace's recommendations are off; workload_off, the label on the workload itself; usage_missing, the agent sends no usage for it at all, so the worker cannot size it, never learning (dashboard#1688); learning, the worker has less than 7 days of its usage in the last 15 (learning_days_left); usage_above_request, every container's p95 over the window passes each request it has, so a cut is not the move; `held`, the rightsizing target keeps it back (recommendation_held_reason); crash_looping, it crash-loops, so no cut rule judges its usage; memory_at_limit, a container's memory reached its limit or was OOM killed in the window, so its memory request is never cut; nothing_to_change, no request it has is over-provisioned by the rule right_sized_rule states; none, none of these is known
+	// Why it has no published recommendation, the first that applies (levelfour-api#2201): published, one is on the savings list; namespace_system, a system namespace, never recommended; in_review, the worker raised a candidate no operator published yet; namespace_off_by_label, the cluster's levelfour.ai/recommendations=disabled label on its namespace; namespace_not_reported, the agent sends no row for its namespace, so whether recommendations are on there is not known (dashboard#1688); namespace_off, its namespace's recommendations are off; workload_off, the label on the workload itself; usage_missing, the agent sends no usage for it at all, so the worker cannot size it, never learning (dashboard#1688); learning, the worker has less than 7 days of its usage in the last 15 (learning_days_left); usage_above_request, every container's p95 over the window passes each request it has, so a cut is not the move; `held`, the rightsizing target keeps it back (recommendation_held_reason); crash_looping, it crash-loops, so no cut rule judges its usage; memory_at_limit, a container's memory reached its limit or was OOM killed in the window, so its memory request is never cut; nothing_to_change, no request it has is over-provisioned by the rule right_sized_rule states; none, none of these is known
 	RecommendationState *WorkloadItemRecommendationState `json:"recommendation_state,omitempty" url:"recommendation_state,omitempty"`
 	// With nothing_to_change, the rule that found nothing to cut, as the code applies it (dashboard#1690); null otherwise
 	RightSizedRule *RightSizedRule `json:"right_sized_rule,omitempty" url:"right_sized_rule,omitempty"`
@@ -140379,10 +140527,6 @@ type WorkloadItem struct {
 	RevisionCount *int `json:"revision_count,omitempty" url:"revision_count,omitempty"`
 	// Who sizes its containers besides its template: vpa, a VPA that writes their requests; addon_resizer, an addon-resizer container beside them; admission, another tool that set what its pods run with as they were admitted or in place (a container's cpu_set_by or memory_set_by admission that neither a VPA nor LevelFour's own automation explains). Empty when only the template does, and for a workload gone from the cluster. Automation never acts in a namespace addon-resizer or another tool at admission sizes
 	SizedBy []WorkloadItemSizedByItem `json:"sized_by,omitempty" url:"sized_by,omitempty"`
-	// The CPU another tool cut from its requests at admission, in millicores over its pods, as the sized-elsewhere card sums it (a raise left out); null before the daily scan measures it, and in a system-scoped namespace
-	CPUCutMilli *int `json:"cpu_cut_milli,omitempty" url:"cpu_cut_milli,omitempty"`
-	// The memory another tool cut from its requests at admission, in bytes over its pods, as cpu_cut_milli
-	MemoryCutBytes *int `json:"memory_cut_bytes,omitempty" url:"memory_cut_bytes,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -140837,20 +140981,6 @@ func (w *WorkloadItem) GetSizedBy() []WorkloadItemSizedByItem {
 		return nil
 	}
 	return w.SizedBy
-}
-
-func (w *WorkloadItem) GetCPUCutMilli() *int {
-	if w == nil {
-		return nil
-	}
-	return w.CPUCutMilli
-}
-
-func (w *WorkloadItem) GetMemoryCutBytes() *int {
-	if w == nil {
-		return nil
-	}
-	return w.MemoryCutBytes
 }
 
 func (w *WorkloadItem) GetExtraProperties() map[string]interface{} {
@@ -141315,20 +141445,6 @@ func (w *WorkloadItem) SetSizedBy(sizedBy []WorkloadItemSizedByItem) {
 	w.require(workloadItemFieldSizedBy)
 }
 
-// SetCPUCutMilli sets the CPUCutMilli field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (w *WorkloadItem) SetCPUCutMilli(cpuCutMilli *int) {
-	w.CPUCutMilli = cpuCutMilli
-	w.require(workloadItemFieldCPUCutMilli)
-}
-
-// SetMemoryCutBytes sets the MemoryCutBytes field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (w *WorkloadItem) SetMemoryCutBytes(memoryCutBytes *int) {
-	w.MemoryCutBytes = memoryCutBytes
-	w.require(workloadItemFieldMemoryCutBytes)
-}
-
 func (w *WorkloadItem) UnmarshalJSON(data []byte) error {
 	type embed WorkloadItem
 	var unmarshaler = struct {
@@ -141482,7 +141598,6 @@ type WorkloadItemRecommendationState string
 const (
 	WorkloadItemRecommendationStatePublished            WorkloadItemRecommendationState = "published"
 	WorkloadItemRecommendationStateNamespaceSystem      WorkloadItemRecommendationState = "namespace_system"
-	WorkloadItemRecommendationStateSizedByOther         WorkloadItemRecommendationState = "sized_by_other"
 	WorkloadItemRecommendationStateInReview             WorkloadItemRecommendationState = "in_review"
 	WorkloadItemRecommendationStateNamespaceOffByLabel  WorkloadItemRecommendationState = "namespace_off_by_label"
 	WorkloadItemRecommendationStateNamespaceNotReported WorkloadItemRecommendationState = "namespace_not_reported"
@@ -141504,8 +141619,6 @@ func NewWorkloadItemRecommendationStateFromString(s string) (WorkloadItemRecomme
 		return WorkloadItemRecommendationStatePublished, nil
 	case "namespace_system":
 		return WorkloadItemRecommendationStateNamespaceSystem, nil
-	case "sized_by_other":
-		return WorkloadItemRecommendationStateSizedByOther, nil
 	case "in_review":
 		return WorkloadItemRecommendationStateInReview, nil
 	case "namespace_off_by_label":
@@ -142071,9 +142184,7 @@ var (
 	workloadListItemFieldAPIVersion               = big.NewInt(1 << 61)
 	workloadListItemFieldRevisionCount            = big.NewInt(1 << 62)
 	workloadListItemFieldSizedBy                  = big.NewInt(0).Lsh(big.NewInt(1), 63)
-	workloadListItemFieldCPUCutMilli              = big.NewInt(0).Lsh(big.NewInt(1), 64)
-	workloadListItemFieldMemoryCutBytes           = big.NewInt(0).Lsh(big.NewInt(1), 65)
-	workloadListItemFieldJvm                      = big.NewInt(0).Lsh(big.NewInt(1), 66)
+	workloadListItemFieldJvm                      = big.NewInt(0).Lsh(big.NewInt(1), 64)
 )
 
 type WorkloadListItem struct {
@@ -142160,7 +142271,7 @@ type WorkloadListItem struct {
 	// The label_columns asked for, null where the row has no such label
 	LabelValues     map[string]*string              `json:"label_values" url:"label_values"`
 	Recommendations WorkloadListItemRecommendations `json:"recommendations" url:"recommendations"`
-	// Why it has no published recommendation, the first that applies (levelfour-api#2201): published, one is on the savings list; namespace_system, a system namespace, never recommended; sized_by_other, another tool sizes its containers and would undo a recommendation (sized_by says which); in_review, the worker raised a candidate no operator published yet; namespace_off_by_label, the cluster's levelfour.ai/recommendations=disabled label on its namespace; namespace_not_reported, the agent sends no row for its namespace, so whether recommendations are on there is not known (dashboard#1688); namespace_off, its namespace's recommendations are off; workload_off, the label on the workload itself; usage_missing, the agent sends no usage for it at all, so the worker cannot size it, never learning (dashboard#1688); learning, the worker has less than 7 days of its usage in the last 15 (learning_days_left); usage_above_request, every container's p95 over the window passes each request it has, so a cut is not the move; `held`, the rightsizing target keeps it back (recommendation_held_reason); crash_looping, it crash-loops, so no cut rule judges its usage; memory_at_limit, a container's memory reached its limit or was OOM killed in the window, so its memory request is never cut; nothing_to_change, no request it has is over-provisioned by the rule right_sized_rule states; none, none of these is known
+	// Why it has no published recommendation, the first that applies (levelfour-api#2201): published, one is on the savings list; namespace_system, a system namespace, never recommended; in_review, the worker raised a candidate no operator published yet; namespace_off_by_label, the cluster's levelfour.ai/recommendations=disabled label on its namespace; namespace_not_reported, the agent sends no row for its namespace, so whether recommendations are on there is not known (dashboard#1688); namespace_off, its namespace's recommendations are off; workload_off, the label on the workload itself; usage_missing, the agent sends no usage for it at all, so the worker cannot size it, never learning (dashboard#1688); learning, the worker has less than 7 days of its usage in the last 15 (learning_days_left); usage_above_request, every container's p95 over the window passes each request it has, so a cut is not the move; `held`, the rightsizing target keeps it back (recommendation_held_reason); crash_looping, it crash-loops, so no cut rule judges its usage; memory_at_limit, a container's memory reached its limit or was OOM killed in the window, so its memory request is never cut; nothing_to_change, no request it has is over-provisioned by the rule right_sized_rule states; none, none of these is known
 	RecommendationState *WorkloadListItemRecommendationState `json:"recommendation_state,omitempty" url:"recommendation_state,omitempty"`
 	// With nothing_to_change, the rule that found nothing to cut, as the code applies it (dashboard#1690); null otherwise
 	RightSizedRule *RightSizedRule `json:"right_sized_rule,omitempty" url:"right_sized_rule,omitempty"`
@@ -142174,10 +142285,6 @@ type WorkloadListItem struct {
 	RevisionCount *int `json:"revision_count,omitempty" url:"revision_count,omitempty"`
 	// Who sizes its containers besides its template: vpa, a VPA that writes their requests; addon_resizer, an addon-resizer container beside them; admission, another tool that set what its pods run with as they were admitted or in place (a container's cpu_set_by or memory_set_by admission that neither a VPA nor LevelFour's own automation explains). Empty when only the template does, and for a workload gone from the cluster. Automation never acts in a namespace addon-resizer or another tool at admission sizes
 	SizedBy []WorkloadListItemSizedByItem `json:"sized_by,omitempty" url:"sized_by,omitempty"`
-	// The CPU another tool cut from its requests at admission, in millicores over its pods, as the sized-elsewhere card sums it (a raise left out); null before the daily scan measures it, and in a system-scoped namespace
-	CPUCutMilli *int `json:"cpu_cut_milli,omitempty" url:"cpu_cut_milli,omitempty"`
-	// The memory another tool cut from its requests at admission, in bytes over its pods, as cpu_cut_milli
-	MemoryCutBytes *int `json:"memory_cut_bytes,omitempty" url:"memory_cut_bytes,omitempty"`
 	// Null when none of its containers runs a JVM
 	Jvm *WorkloadJvm `json:"jvm,omitempty" url:"jvm,omitempty"`
 
@@ -142634,20 +142741,6 @@ func (w *WorkloadListItem) GetSizedBy() []WorkloadListItemSizedByItem {
 		return nil
 	}
 	return w.SizedBy
-}
-
-func (w *WorkloadListItem) GetCPUCutMilli() *int {
-	if w == nil {
-		return nil
-	}
-	return w.CPUCutMilli
-}
-
-func (w *WorkloadListItem) GetMemoryCutBytes() *int {
-	if w == nil {
-		return nil
-	}
-	return w.MemoryCutBytes
 }
 
 func (w *WorkloadListItem) GetJvm() *WorkloadJvm {
@@ -143119,20 +143212,6 @@ func (w *WorkloadListItem) SetSizedBy(sizedBy []WorkloadListItemSizedByItem) {
 	w.require(workloadListItemFieldSizedBy)
 }
 
-// SetCPUCutMilli sets the CPUCutMilli field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (w *WorkloadListItem) SetCPUCutMilli(cpuCutMilli *int) {
-	w.CPUCutMilli = cpuCutMilli
-	w.require(workloadListItemFieldCPUCutMilli)
-}
-
-// SetMemoryCutBytes sets the MemoryCutBytes field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (w *WorkloadListItem) SetMemoryCutBytes(memoryCutBytes *int) {
-	w.MemoryCutBytes = memoryCutBytes
-	w.require(workloadListItemFieldMemoryCutBytes)
-}
-
 // SetJvm sets the Jvm field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (w *WorkloadListItem) SetJvm(jvm *WorkloadJvm) {
@@ -143293,7 +143372,6 @@ type WorkloadListItemRecommendationState string
 const (
 	WorkloadListItemRecommendationStatePublished            WorkloadListItemRecommendationState = "published"
 	WorkloadListItemRecommendationStateNamespaceSystem      WorkloadListItemRecommendationState = "namespace_system"
-	WorkloadListItemRecommendationStateSizedByOther         WorkloadListItemRecommendationState = "sized_by_other"
 	WorkloadListItemRecommendationStateInReview             WorkloadListItemRecommendationState = "in_review"
 	WorkloadListItemRecommendationStateNamespaceOffByLabel  WorkloadListItemRecommendationState = "namespace_off_by_label"
 	WorkloadListItemRecommendationStateNamespaceNotReported WorkloadListItemRecommendationState = "namespace_not_reported"
@@ -143315,8 +143393,6 @@ func NewWorkloadListItemRecommendationStateFromString(s string) (WorkloadListIte
 		return WorkloadListItemRecommendationStatePublished, nil
 	case "namespace_system":
 		return WorkloadListItemRecommendationStateNamespaceSystem, nil
-	case "sized_by_other":
-		return WorkloadListItemRecommendationStateSizedByOther, nil
 	case "in_review":
 		return WorkloadListItemRecommendationStateInReview, nil
 	case "namespace_off_by_label":
