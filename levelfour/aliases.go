@@ -434,6 +434,10 @@ type (
 	ClusterFilterOptionsResponse                                                       = rootpkg.ClusterFilterOptionsResponse
 	ClusterFilterOptionsStatusesItem                                                   = rootpkg.ClusterFilterOptionsStatusesItem
 	ClusterHealth                                                                      = rootpkg.ClusterHealth
+	ClusterIssue                                                                       = rootpkg.ClusterIssue
+	ClusterIssueKind                                                                   = rootpkg.ClusterIssueKind
+	ClusterIssues                                                                      = rootpkg.ClusterIssues
+	ClusterIssuesResponse                                                              = rootpkg.ClusterIssuesResponse
 	ClusterItem                                                                        = rootpkg.ClusterItem
 	ClusterItemAutomationStatus                                                        = rootpkg.ClusterItemAutomationStatus
 	ClusterItemBillStatus                                                              = rootpkg.ClusterItemBillStatus
@@ -958,6 +962,8 @@ type (
 	DryRunChangeManagedBy                                                              = rootpkg.DryRunChangeManagedBy
 	DryRunChangeRecommendedMethod                                                      = rootpkg.DryRunChangeRecommendedMethod
 	DryRunUpcoming                                                                     = rootpkg.DryRunUpcoming
+	DyingContainer                                                                     = rootpkg.DyingContainer
+	DyingContainerAnswer                                                               = rootpkg.DyingContainerAnswer
 	DynamicToolApprovalRequestedPart                                                   = rootpkg.DynamicToolApprovalRequestedPart
 	DynamicToolApprovalRequestedPartApproval                                           = rootpkg.DynamicToolApprovalRequestedPartApproval
 	DynamicToolApprovalRequestedPartApprovalVisitor                                    = rootpkg.DynamicToolApprovalRequestedPartApprovalVisitor
@@ -1320,6 +1326,7 @@ type (
 	ImpactOff                                                                          = rootpkg.ImpactOff
 	ImpactOffObject                                                                    = rootpkg.ImpactOffObject
 	ImpactOffReason                                                                    = rootpkg.ImpactOffReason
+	ImpactOomRaises                                                                    = rootpkg.ImpactOomRaises
 	ImpactPace                                                                         = rootpkg.ImpactPace
 	ImpactPoint                                                                        = rootpkg.ImpactPoint
 	ImpactRequests                                                                     = rootpkg.ImpactRequests
@@ -1433,6 +1440,9 @@ type (
 	InvoicesData                                                                       = rootpkg.InvoicesData
 	InvoicesDataCredits                                                                = rootpkg.InvoicesDataCredits
 	InvoicesResponse                                                                   = rootpkg.InvoicesResponse
+	IssueObject                                                                        = rootpkg.IssueObject
+	IssueRow                                                                           = rootpkg.IssueRow
+	IssueRowReason                                                                     = rootpkg.IssueRowReason
 	JiraCompleteData                                                                   = rootpkg.JiraCompleteData
 	JiraCompleteRequest                                                                = rootpkg.JiraCompleteRequest
 	JiraCompleteResponse                                                               = rootpkg.JiraCompleteResponse
@@ -2595,6 +2605,8 @@ type (
 	WorkloadPairEnd                                                                    = rootpkg.WorkloadPairEnd
 	WorkloadPodEvent                                                                   = rootpkg.WorkloadPodEvent
 	WorkloadPodEventType                                                               = rootpkg.WorkloadPodEventType
+	WorkloadRaise                                                                      = rootpkg.WorkloadRaise
+	WorkloadRaiseState                                                                 = rootpkg.WorkloadRaiseState
 	WorkloadRef                                                                        = rootpkg.WorkloadRef
 	WorkloadScaler                                                                     = rootpkg.WorkloadScaler
 	WorkloadScalerKind                                                                 = rootpkg.WorkloadScalerKind
@@ -2737,6 +2749,7 @@ var (
 	NewClaudeTeamSummaryDataBillingCycleFromString                                           = rootpkg.NewClaudeTeamSummaryDataBillingCycleFromString
 	NewClaudeTeamSummaryDataCoverageFromString                                               = rootpkg.NewClaudeTeamSummaryDataCoverageFromString
 	NewClusterFilterOptionsStatusesItemFromString                                            = rootpkg.NewClusterFilterOptionsStatusesItemFromString
+	NewClusterIssueKindFromString                                                            = rootpkg.NewClusterIssueKindFromString
 	NewClusterItemAutomationStatusFromString                                                 = rootpkg.NewClusterItemAutomationStatusFromString
 	NewClusterItemBillStatusFromString                                                       = rootpkg.NewClusterItemBillStatusFromString
 	NewClusterItemCostBasisFromString                                                        = rootpkg.NewClusterItemCostBasisFromString
@@ -2868,6 +2881,7 @@ var (
 	NewDoWasteSignalsDataCostAttributionFromString                                           = rootpkg.NewDoWasteSignalsDataCostAttributionFromString
 	NewDryRunChangeManagedByFromString                                                       = rootpkg.NewDryRunChangeManagedByFromString
 	NewDryRunChangeRecommendedMethodFromString                                               = rootpkg.NewDryRunChangeRecommendedMethodFromString
+	NewDyingContainerAnswerFromString                                                        = rootpkg.NewDyingContainerAnswerFromString
 	NewEksClusterMatchedByFromString                                                         = rootpkg.NewEksClusterMatchedByFromString
 	NewEksClusterStateFromString                                                             = rootpkg.NewEksClusterStateFromString
 	NewExecutionLogEntryStatusFromString                                                     = rootpkg.NewExecutionLogEntryStatusFromString
@@ -3031,6 +3045,7 @@ var (
 	NewInvoiceSummarySourceFormatFromString                                                  = rootpkg.NewInvoiceSummarySourceFormatFromString
 	NewInvoiceSummaryStatusFromString                                                        = rootpkg.NewInvoiceSummaryStatusFromString
 	NewInvoicesDataCreditsFromString                                                         = rootpkg.NewInvoicesDataCreditsFromString
+	NewIssueRowReasonFromString                                                              = rootpkg.NewIssueRowReasonFromString
 	NewJvmFlagsRequestedCollectorFromString                                                  = rootpkg.NewJvmFlagsRequestedCollectorFromString
 	NewJvmMeasuredCollectorFromString                                                        = rootpkg.NewJvmMeasuredCollectorFromString
 	NewJvmReaderNodeHealthStateFromString                                                    = rootpkg.NewJvmReaderNodeHealthStateFromString
@@ -3355,6 +3370,7 @@ var (
 	NewWorkloadListItemRiskFromString                                                        = rootpkg.NewWorkloadListItemRiskFromString
 	NewWorkloadListItemSizedByItemFromString                                                 = rootpkg.NewWorkloadListItemSizedByItemFromString
 	NewWorkloadPodEventTypeFromString                                                        = rootpkg.NewWorkloadPodEventTypeFromString
+	NewWorkloadRaiseStateFromString                                                          = rootpkg.NewWorkloadRaiseStateFromString
 	NewWorkloadScalerKindFromString                                                          = rootpkg.NewWorkloadScalerKindFromString
 	NewWorkloadSourceKindFromString                                                          = rootpkg.NewWorkloadSourceKindFromString
 	NewWorkspaceStatusFromString                                                             = rootpkg.NewWorkspaceStatusFromString
