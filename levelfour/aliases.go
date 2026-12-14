@@ -207,7 +207,6 @@ type (
 	AutomationActionStatus                                                             = rootpkg.AutomationActionStatus
 	AutomationBuilderOptions                                                           = rootpkg.AutomationBuilderOptions
 	AutomationBuilderOptionsEnvelope                                                   = rootpkg.AutomationBuilderOptionsEnvelope
-	AutomationCaps                                                                     = rootpkg.AutomationCaps
 	AutomationComponent                                                                = rootpkg.AutomationComponent
 	AutomationDryRun                                                                   = rootpkg.AutomationDryRun
 	AutomationEvent                                                                    = rootpkg.AutomationEvent
