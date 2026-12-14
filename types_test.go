@@ -11142,159 +11142,6 @@ func TestSettersMarkExplicitAutomationBuilderOptionsEnvelope(t *testing.T) {
 
 }
 
-func TestSettersAutomationCaps(t *testing.T) {
-	t.Run("SetClusterPerHour", func(t *testing.T) {
-		obj := &AutomationCaps{}
-		var fernTestValueClusterPerHour *int
-		obj.SetClusterPerHour(fernTestValueClusterPerHour)
-		assert.Equal(t, fernTestValueClusterPerHour, obj.ClusterPerHour)
-		assert.NotNil(t, obj.explicitFields)
-	})
-
-	t.Run("SetWorkloadPerDay", func(t *testing.T) {
-		obj := &AutomationCaps{}
-		var fernTestValueWorkloadPerDay *int
-		obj.SetWorkloadPerDay(fernTestValueWorkloadPerDay)
-		assert.Equal(t, fernTestValueWorkloadPerDay, obj.WorkloadPerDay)
-		assert.NotNil(t, obj.explicitFields)
-	})
-
-}
-
-func TestGettersAutomationCaps(t *testing.T) {
-	t.Run("GetClusterPerHour", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &AutomationCaps{}
-		var expected *int
-		obj.ClusterPerHour = expected
-
-		// Act & Assert
-		assert.Equal(t, expected, obj.GetClusterPerHour(), "getter should return the property value")
-	})
-
-	t.Run("GetClusterPerHour_NilValue", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &AutomationCaps{}
-		obj.ClusterPerHour = nil
-
-		// Act & Assert
-		assert.Nil(t, obj.GetClusterPerHour(), "getter should return nil when property is nil")
-	})
-
-	t.Run("GetClusterPerHour_NilReceiver", func(t *testing.T) {
-		t.Parallel()
-		var obj *AutomationCaps
-		// Should not panic - getters should handle nil receiver gracefully
-		defer func() {
-			if r := recover(); r != nil {
-				t.Errorf("Getter panicked on nil receiver: %v", r)
-			}
-		}()
-		_ = obj.GetClusterPerHour() // Should return zero value
-	})
-
-	t.Run("GetWorkloadPerDay", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &AutomationCaps{}
-		var expected *int
-		obj.WorkloadPerDay = expected
-
-		// Act & Assert
-		assert.Equal(t, expected, obj.GetWorkloadPerDay(), "getter should return the property value")
-	})
-
-	t.Run("GetWorkloadPerDay_NilValue", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &AutomationCaps{}
-		obj.WorkloadPerDay = nil
-
-		// Act & Assert
-		assert.Nil(t, obj.GetWorkloadPerDay(), "getter should return nil when property is nil")
-	})
-
-	t.Run("GetWorkloadPerDay_NilReceiver", func(t *testing.T) {
-		t.Parallel()
-		var obj *AutomationCaps
-		// Should not panic - getters should handle nil receiver gracefully
-		defer func() {
-			if r := recover(); r != nil {
-				t.Errorf("Getter panicked on nil receiver: %v", r)
-			}
-		}()
-		_ = obj.GetWorkloadPerDay() // Should return zero value
-	})
-
-}
-
-func TestSettersMarkExplicitAutomationCaps(t *testing.T) {
-	t.Run("SetClusterPerHour_MarksExplicit", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &AutomationCaps{}
-		var fernTestValueClusterPerHour *int
-
-		// Act
-		obj.SetClusterPerHour(fernTestValueClusterPerHour)
-
-		// Assert - object with explicitly set field can be marshaled/unmarshaled
-		bytes, err := json.Marshal(obj)
-		require.NoError(t, err, "marshaling should succeed for test setup")
-
-		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
-		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
-		if len(bytes) > 0 && bytes[0] == '{' {
-			// JSON object - unmarshal into map
-			var unmarshaled map[string]interface{}
-			err = json.Unmarshal(bytes, &unmarshaled)
-			require.NoError(t, err, "unmarshaling should succeed for test verification")
-		} else {
-			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
-			var unmarshaled interface{}
-			err = json.Unmarshal(bytes, &unmarshaled)
-			require.NoError(t, err, "unmarshaling should succeed for test verification")
-		}
-
-		// Note: This does not explicitly assert the presence of a specific JSON field
-		// It verifies that setting a field via setter allows successful JSON round-trip
-	})
-
-	t.Run("SetWorkloadPerDay_MarksExplicit", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &AutomationCaps{}
-		var fernTestValueWorkloadPerDay *int
-
-		// Act
-		obj.SetWorkloadPerDay(fernTestValueWorkloadPerDay)
-
-		// Assert - object with explicitly set field can be marshaled/unmarshaled
-		bytes, err := json.Marshal(obj)
-		require.NoError(t, err, "marshaling should succeed for test setup")
-
-		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
-		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
-		if len(bytes) > 0 && bytes[0] == '{' {
-			// JSON object - unmarshal into map
-			var unmarshaled map[string]interface{}
-			err = json.Unmarshal(bytes, &unmarshaled)
-			require.NoError(t, err, "unmarshaling should succeed for test verification")
-		} else {
-			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
-			var unmarshaled interface{}
-			err = json.Unmarshal(bytes, &unmarshaled)
-			require.NoError(t, err, "unmarshaling should succeed for test verification")
-		}
-
-		// Note: This does not explicitly assert the presence of a specific JSON field
-		// It verifies that setting a field via setter allows successful JSON round-trip
-	})
-
-}
-
 func TestSettersAutomationComponent(t *testing.T) {
 	t.Run("SetVersion", func(t *testing.T) {
 		obj := &AutomationComponent{}
@@ -19215,14 +19062,6 @@ func TestSettersAutomationSettings(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
-	t.Run("SetCaps", func(t *testing.T) {
-		obj := &AutomationSettings{}
-		var fernTestValueCaps *AutomationCaps
-		obj.SetCaps(fernTestValueCaps)
-		assert.Equal(t, fernTestValueCaps, obj.Caps)
-		assert.NotNil(t, obj.explicitFields)
-	})
-
 	t.Run("SetSteps", func(t *testing.T) {
 		obj := &AutomationSettings{}
 		var fernTestValueSteps *AutomationSteps
@@ -19610,39 +19449,6 @@ func TestGettersAutomationSettings(t *testing.T) {
 			}
 		}()
 		_ = obj.GetRightsize() // Should return zero value
-	})
-
-	t.Run("GetCaps", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &AutomationSettings{}
-		var expected *AutomationCaps
-		obj.Caps = expected
-
-		// Act & Assert
-		assert.Equal(t, expected, obj.GetCaps(), "getter should return the property value")
-	})
-
-	t.Run("GetCaps_NilValue", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &AutomationSettings{}
-		obj.Caps = nil
-
-		// Act & Assert
-		assert.Nil(t, obj.GetCaps(), "getter should return nil when property is nil")
-	})
-
-	t.Run("GetCaps_NilReceiver", func(t *testing.T) {
-		t.Parallel()
-		var obj *AutomationSettings
-		// Should not panic - getters should handle nil receiver gracefully
-		defer func() {
-			if r := recover(); r != nil {
-				t.Errorf("Getter panicked on nil receiver: %v", r)
-			}
-		}()
-		_ = obj.GetCaps() // Should return zero value
 	})
 
 	t.Run("GetSteps", func(t *testing.T) {
@@ -20152,37 +19958,6 @@ func TestSettersMarkExplicitAutomationSettings(t *testing.T) {
 
 		// Act
 		obj.SetRightsize(fernTestValueRightsize)
-
-		// Assert - object with explicitly set field can be marshaled/unmarshaled
-		bytes, err := json.Marshal(obj)
-		require.NoError(t, err, "marshaling should succeed for test setup")
-
-		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
-		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
-		if len(bytes) > 0 && bytes[0] == '{' {
-			// JSON object - unmarshal into map
-			var unmarshaled map[string]interface{}
-			err = json.Unmarshal(bytes, &unmarshaled)
-			require.NoError(t, err, "unmarshaling should succeed for test verification")
-		} else {
-			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
-			var unmarshaled interface{}
-			err = json.Unmarshal(bytes, &unmarshaled)
-			require.NoError(t, err, "unmarshaling should succeed for test verification")
-		}
-
-		// Note: This does not explicitly assert the presence of a specific JSON field
-		// It verifies that setting a field via setter allows successful JSON round-trip
-	})
-
-	t.Run("SetCaps_MarksExplicit", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &AutomationSettings{}
-		var fernTestValueCaps *AutomationCaps
-
-		// Act
-		obj.SetCaps(fernTestValueCaps)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -266309,6 +266084,14 @@ func TestSettersSavingsItem(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetShareDays", func(t *testing.T) {
+		obj := &SavingsItem{}
+		var fernTestValueShareDays *int
+		obj.SetShareDays(fernTestValueShareDays)
+		assert.Equal(t, fernTestValueShareDays, obj.ShareDays)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetCapacityBytes", func(t *testing.T) {
 		obj := &SavingsItem{}
 		var fernTestValueCapacityBytes *int
@@ -267498,6 +267281,39 @@ func TestGettersSavingsItem(t *testing.T) {
 			}
 		}()
 		_ = obj.GetShare() // Should return zero value
+	})
+
+	t.Run("GetShareDays", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &SavingsItem{}
+		var expected *int
+		obj.ShareDays = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetShareDays(), "getter should return the property value")
+	})
+
+	t.Run("GetShareDays_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &SavingsItem{}
+		obj.ShareDays = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetShareDays(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetShareDays_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *SavingsItem
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetShareDays() // Should return zero value
 	})
 
 	t.Run("GetCapacityBytes", func(t *testing.T) {
@@ -268761,6 +268577,37 @@ func TestSettersMarkExplicitSavingsItem(t *testing.T) {
 
 		// Act
 		obj.SetShare(fernTestValueShare)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetShareDays_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &SavingsItem{}
+		var fernTestValueShareDays *int
+
+		// Act
+		obj.SetShareDays(fernTestValueShareDays)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -335322,39 +335169,6 @@ func TestJSONMarshalingAutomationBuilderOptionsEnvelope(t *testing.T) {
 	})
 }
 
-func TestJSONMarshalingAutomationCaps(t *testing.T) {
-	t.Run("MarshalUnmarshal", func(t *testing.T) {
-		t.Parallel()
-		// Arrange
-		obj := &AutomationCaps{}
-
-		// Act - Marshal to JSON
-		data, err := json.Marshal(obj)
-		require.NoError(t, err, "marshaling should succeed")
-		assert.NotNil(t, data, "marshaled data should not be nil")
-		assert.NotEmpty(t, data, "marshaled data should not be empty")
-
-		// Unmarshal back and verify round-trip
-		var unmarshaled AutomationCaps
-		err = json.Unmarshal(data, &unmarshaled)
-		assert.NoError(t, err, "round-trip unmarshal should succeed")
-	})
-
-	t.Run("UnmarshalInvalidJSON", func(t *testing.T) {
-		t.Parallel()
-		var obj AutomationCaps
-		err := json.Unmarshal([]byte(`{invalid json}`), &obj)
-		assert.Error(t, err, "unmarshaling invalid JSON should return an error")
-	})
-
-	t.Run("UnmarshalEmptyObject", func(t *testing.T) {
-		t.Parallel()
-		var obj AutomationCaps
-		err := json.Unmarshal([]byte(`{}`), &obj)
-		assert.NoError(t, err, "unmarshaling empty object should succeed")
-	})
-}
-
 func TestJSONMarshalingAutomationComponent(t *testing.T) {
 	t.Run("MarshalUnmarshal", func(t *testing.T) {
 		t.Parallel()
@@ -361370,22 +361184,6 @@ func TestStringAutomationBuilderOptionsEnvelope(t *testing.T) {
 	})
 }
 
-func TestStringAutomationCaps(t *testing.T) {
-	t.Run("StringMethod", func(t *testing.T) {
-		t.Parallel()
-		obj := &AutomationCaps{}
-		result := obj.String()
-		assert.NotEmpty(t, result, "String() should return a non-empty representation")
-	})
-
-	t.Run("StringMethod_NilReceiver", func(t *testing.T) {
-		t.Parallel()
-		var obj *AutomationCaps
-		result := obj.String()
-		assert.Equal(t, "<nil>", result, "String() should return <nil> for nil receiver")
-	})
-}
-
 func TestStringAutomationComponent(t *testing.T) {
 	t.Run("StringMethod", func(t *testing.T) {
 		t.Parallel()
@@ -374279,6 +374077,13 @@ func TestEnumAutomationActionRefusalReason(t *testing.T) {
 		assert.Equal(t, AutomationActionRefusalReason("other_rightsizer"), val, "enum value should match expected wire value")
 	})
 
+	t.Run("NewFromString_workloads_unreported", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewAutomationActionRefusalReasonFromString("workloads_unreported")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, AutomationActionRefusalReason("workloads_unreported"), val, "enum value should match expected wire value")
+	})
+
 	t.Run("NewFromString_sizer_not_known", func(t *testing.T) {
 		t.Parallel()
 		val, err := NewAutomationActionRefusalReasonFromString("sizer_not_known")
@@ -376428,6 +376233,13 @@ func TestEnumConsolidationBlockerAutoscaler(t *testing.T) {
 }
 
 func TestEnumConsolidationBlockerFix(t *testing.T) {
+	t.Run("NewFromString_fix_restarts", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewConsolidationBlockerFixFromString("fix_restarts")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, ConsolidationBlockerFix("fix_restarts"), val, "enum value should match expected wire value")
+	})
+
 	t.Run("NewFromString_fix_or_scale_to_zero", func(t *testing.T) {
 		t.Parallel()
 		val, err := NewConsolidationBlockerFixFromString("fix_or_scale_to_zero")
@@ -376462,7 +376274,7 @@ func TestEnumConsolidationBlockerFix(t *testing.T) {
 	})
 
 	t.Run("Ptr", func(t *testing.T) {
-		val, err := NewConsolidationBlockerFixFromString("fix_or_scale_to_zero")
+		val, err := NewConsolidationBlockerFixFromString("fix_restarts")
 		assert.NoError(t, err)
 		ptr := val.Ptr()
 		assert.NotNil(t, ptr)
@@ -376671,6 +376483,13 @@ func TestEnumConsolidationBlockerNodePricedBy(t *testing.T) {
 }
 
 func TestEnumConsolidationChangeDetailFix(t *testing.T) {
+	t.Run("NewFromString_fix_restarts", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewConsolidationChangeDetailFixFromString("fix_restarts")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, ConsolidationChangeDetailFix("fix_restarts"), val, "enum value should match expected wire value")
+	})
+
 	t.Run("NewFromString_fix_or_scale_to_zero", func(t *testing.T) {
 		t.Parallel()
 		val, err := NewConsolidationChangeDetailFixFromString("fix_or_scale_to_zero")
@@ -376705,7 +376524,7 @@ func TestEnumConsolidationChangeDetailFix(t *testing.T) {
 	})
 
 	t.Run("Ptr", func(t *testing.T) {
-		val, err := NewConsolidationChangeDetailFixFromString("fix_or_scale_to_zero")
+		val, err := NewConsolidationChangeDetailFixFromString("fix_restarts")
 		assert.NoError(t, err)
 		ptr := val.Ptr()
 		assert.NotNil(t, ptr)
@@ -376898,6 +376717,13 @@ func TestEnumConsolidationChangeDetailReasonsItem(t *testing.T) {
 }
 
 func TestEnumConsolidationChangeFix(t *testing.T) {
+	t.Run("NewFromString_fix_restarts", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewConsolidationChangeFixFromString("fix_restarts")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, ConsolidationChangeFix("fix_restarts"), val, "enum value should match expected wire value")
+	})
+
 	t.Run("NewFromString_fix_or_scale_to_zero", func(t *testing.T) {
 		t.Parallel()
 		val, err := NewConsolidationChangeFixFromString("fix_or_scale_to_zero")
@@ -376932,7 +376758,7 @@ func TestEnumConsolidationChangeFix(t *testing.T) {
 	})
 
 	t.Run("Ptr", func(t *testing.T) {
-		val, err := NewConsolidationChangeFixFromString("fix_or_scale_to_zero")
+		val, err := NewConsolidationChangeFixFromString("fix_restarts")
 		assert.NoError(t, err)
 		ptr := val.Ptr()
 		assert.NotNil(t, ptr)
@@ -378333,6 +378159,13 @@ func TestEnumFixSizedByKind(t *testing.T) {
 }
 
 func TestEnumFleetConsolidationChangeFix(t *testing.T) {
+	t.Run("NewFromString_fix_restarts", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewFleetConsolidationChangeFixFromString("fix_restarts")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, FleetConsolidationChangeFix("fix_restarts"), val, "enum value should match expected wire value")
+	})
+
 	t.Run("NewFromString_fix_or_scale_to_zero", func(t *testing.T) {
 		t.Parallel()
 		val, err := NewFleetConsolidationChangeFixFromString("fix_or_scale_to_zero")
@@ -378367,7 +378200,7 @@ func TestEnumFleetConsolidationChangeFix(t *testing.T) {
 	})
 
 	t.Run("Ptr", func(t *testing.T) {
-		val, err := NewFleetConsolidationChangeFixFromString("fix_or_scale_to_zero")
+		val, err := NewFleetConsolidationChangeFixFromString("fix_restarts")
 		assert.NoError(t, err)
 		ptr := val.Ptr()
 		assert.NotNil(t, ptr)
@@ -378695,11 +378528,11 @@ func TestEnumFleetNamespaceAutomationBlockedBy(t *testing.T) {
 		assert.Equal(t, FleetNamespaceAutomationBlockedBy("other_rightsizer"), val, "enum value should match expected wire value")
 	})
 
-	t.Run("NewFromString_sizer_not_known", func(t *testing.T) {
+	t.Run("NewFromString_workloads_unreported", func(t *testing.T) {
 		t.Parallel()
-		val, err := NewFleetNamespaceAutomationBlockedByFromString("sizer_not_known")
+		val, err := NewFleetNamespaceAutomationBlockedByFromString("workloads_unreported")
 		assert.NoError(t, err, "valid enum value should not return error")
-		assert.Equal(t, FleetNamespaceAutomationBlockedBy("sizer_not_known"), val, "enum value should match expected wire value")
+		assert.Equal(t, FleetNamespaceAutomationBlockedBy("workloads_unreported"), val, "enum value should match expected wire value")
 	})
 
 	t.Run("NewFromString_labelled_off", func(t *testing.T) {
@@ -379239,11 +379072,11 @@ func TestEnumFleetWorkloadAutomationRefusal(t *testing.T) {
 		assert.Equal(t, FleetWorkloadAutomationRefusal("other_rightsizer"), val, "enum value should match expected wire value")
 	})
 
-	t.Run("NewFromString_sizer_not_known", func(t *testing.T) {
+	t.Run("NewFromString_workloads_unreported", func(t *testing.T) {
 		t.Parallel()
-		val, err := NewFleetWorkloadAutomationRefusalFromString("sizer_not_known")
+		val, err := NewFleetWorkloadAutomationRefusalFromString("workloads_unreported")
 		assert.NoError(t, err, "valid enum value should not return error")
-		assert.Equal(t, FleetWorkloadAutomationRefusal("sizer_not_known"), val, "enum value should match expected wire value")
+		assert.Equal(t, FleetWorkloadAutomationRefusal("workloads_unreported"), val, "enum value should match expected wire value")
 	})
 
 	t.Run("NewFromString_Invalid", func(t *testing.T) {
@@ -379447,6 +379280,13 @@ func TestEnumGuardrailsHistoryEntryEventType(t *testing.T) {
 }
 
 func TestEnumHeldChangeFix(t *testing.T) {
+	t.Run("NewFromString_fix_restarts", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewHeldChangeFixFromString("fix_restarts")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, HeldChangeFix("fix_restarts"), val, "enum value should match expected wire value")
+	})
+
 	t.Run("NewFromString_fix_or_scale_to_zero", func(t *testing.T) {
 		t.Parallel()
 		val, err := NewHeldChangeFixFromString("fix_or_scale_to_zero")
@@ -379481,7 +379321,7 @@ func TestEnumHeldChangeFix(t *testing.T) {
 	})
 
 	t.Run("Ptr", func(t *testing.T) {
-		val, err := NewHeldChangeFixFromString("fix_or_scale_to_zero")
+		val, err := NewHeldChangeFixFromString("fix_restarts")
 		assert.NoError(t, err)
 		ptr := val.Ptr()
 		assert.NotNil(t, ptr)
@@ -379674,6 +379514,13 @@ func TestEnumHeldChangeReasonsItem(t *testing.T) {
 }
 
 func TestEnumHeldFixGroupFix(t *testing.T) {
+	t.Run("NewFromString_fix_restarts", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewHeldFixGroupFixFromString("fix_restarts")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, HeldFixGroupFix("fix_restarts"), val, "enum value should match expected wire value")
+	})
+
 	t.Run("NewFromString_fix_or_scale_to_zero", func(t *testing.T) {
 		t.Parallel()
 		val, err := NewHeldFixGroupFixFromString("fix_or_scale_to_zero")
@@ -379708,7 +379555,7 @@ func TestEnumHeldFixGroupFix(t *testing.T) {
 	})
 
 	t.Run("Ptr", func(t *testing.T) {
-		val, err := NewHeldFixGroupFixFromString("fix_or_scale_to_zero")
+		val, err := NewHeldFixGroupFixFromString("fix_restarts")
 		assert.NoError(t, err)
 		ptr := val.Ptr()
 		assert.NotNil(t, ptr)
@@ -380034,11 +379881,11 @@ func TestEnumImpactOffReason(t *testing.T) {
 		assert.Equal(t, ImpactOffReason("other_tool"), val, "enum value should match expected wire value")
 	})
 
-	t.Run("NewFromString_sizer_not_known", func(t *testing.T) {
+	t.Run("NewFromString_workloads_unreported", func(t *testing.T) {
 		t.Parallel()
-		val, err := NewImpactOffReasonFromString("sizer_not_known")
+		val, err := NewImpactOffReasonFromString("workloads_unreported")
 		assert.NoError(t, err, "valid enum value should not return error")
-		assert.Equal(t, ImpactOffReason("sizer_not_known"), val, "enum value should match expected wire value")
+		assert.Equal(t, ImpactOffReason("workloads_unreported"), val, "enum value should match expected wire value")
 	})
 
 	t.Run("NewFromString_object", func(t *testing.T) {
@@ -381988,11 +381835,11 @@ func TestEnumNamespaceAutomationAutomationBlockedBy(t *testing.T) {
 		assert.Equal(t, NamespaceAutomationAutomationBlockedBy("other_rightsizer"), val, "enum value should match expected wire value")
 	})
 
-	t.Run("NewFromString_sizer_not_known", func(t *testing.T) {
+	t.Run("NewFromString_workloads_unreported", func(t *testing.T) {
 		t.Parallel()
-		val, err := NewNamespaceAutomationAutomationBlockedByFromString("sizer_not_known")
+		val, err := NewNamespaceAutomationAutomationBlockedByFromString("workloads_unreported")
 		assert.NoError(t, err, "valid enum value should not return error")
-		assert.Equal(t, NamespaceAutomationAutomationBlockedBy("sizer_not_known"), val, "enum value should match expected wire value")
+		assert.Equal(t, NamespaceAutomationAutomationBlockedBy("workloads_unreported"), val, "enum value should match expected wire value")
 	})
 
 	t.Run("NewFromString_labelled_off", func(t *testing.T) {
@@ -382389,11 +382236,11 @@ func TestEnumNamespaceAutomationSizerRefusal(t *testing.T) {
 		assert.Equal(t, NamespaceAutomationSizerRefusal("other_rightsizer"), val, "enum value should match expected wire value")
 	})
 
-	t.Run("NewFromString_sizer_not_known", func(t *testing.T) {
+	t.Run("NewFromString_workloads_unreported", func(t *testing.T) {
 		t.Parallel()
-		val, err := NewNamespaceAutomationSizerRefusalFromString("sizer_not_known")
+		val, err := NewNamespaceAutomationSizerRefusalFromString("workloads_unreported")
 		assert.NoError(t, err, "valid enum value should not return error")
-		assert.Equal(t, NamespaceAutomationSizerRefusal("sizer_not_known"), val, "enum value should match expected wire value")
+		assert.Equal(t, NamespaceAutomationSizerRefusal("workloads_unreported"), val, "enum value should match expected wire value")
 	})
 
 	t.Run("NewFromString_Invalid", func(t *testing.T) {
@@ -382525,11 +382372,11 @@ func TestEnumNamespaceItemAutomationBlockedBy(t *testing.T) {
 		assert.Equal(t, NamespaceItemAutomationBlockedBy("other_rightsizer"), val, "enum value should match expected wire value")
 	})
 
-	t.Run("NewFromString_sizer_not_known", func(t *testing.T) {
+	t.Run("NewFromString_workloads_unreported", func(t *testing.T) {
 		t.Parallel()
-		val, err := NewNamespaceItemAutomationBlockedByFromString("sizer_not_known")
+		val, err := NewNamespaceItemAutomationBlockedByFromString("workloads_unreported")
 		assert.NoError(t, err, "valid enum value should not return error")
-		assert.Equal(t, NamespaceItemAutomationBlockedBy("sizer_not_known"), val, "enum value should match expected wire value")
+		assert.Equal(t, NamespaceItemAutomationBlockedBy("workloads_unreported"), val, "enum value should match expected wire value")
 	})
 
 	t.Run("NewFromString_labelled_off", func(t *testing.T) {
@@ -384940,6 +384787,13 @@ func TestEnumRightsizedContainerHeldByComponent(t *testing.T) {
 		val, err := NewRightsizedContainerHeldByComponentFromString("other_rightsizer")
 		assert.NoError(t, err, "valid enum value should not return error")
 		assert.Equal(t, RightsizedContainerHeldByComponent("other_rightsizer"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_workloads_unreported", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewRightsizedContainerHeldByComponentFromString("workloads_unreported")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, RightsizedContainerHeldByComponent("workloads_unreported"), val, "enum value should match expected wire value")
 	})
 
 	t.Run("NewFromString_sizer_not_known", func(t *testing.T) {
@@ -388779,29 +388633,6 @@ func TestExtraPropertiesAutomationBuilderOptionsEnvelope(t *testing.T) {
 	t.Run("GetExtraProperties_NilReceiver", func(t *testing.T) {
 		t.Parallel()
 		var obj *AutomationBuilderOptionsEnvelope
-		extraProps := obj.GetExtraProperties()
-		assert.Nil(t, extraProps, "nil receiver should return nil without panicking")
-	})
-}
-
-func TestExtraPropertiesAutomationCaps(t *testing.T) {
-	t.Run("GetExtraProperties", func(t *testing.T) {
-		t.Parallel()
-		obj := &AutomationCaps{}
-		// Should not panic when calling GetExtraProperties()
-		defer func() {
-			if r := recover(); r != nil {
-				t.Errorf("GetExtraProperties() panicked: %v", r)
-			}
-		}()
-		extraProps := obj.GetExtraProperties()
-		// Result can be nil or an empty/non-empty map
-		_ = extraProps
-	})
-
-	t.Run("GetExtraProperties_NilReceiver", func(t *testing.T) {
-		t.Parallel()
-		var obj *AutomationCaps
 		extraProps := obj.GetExtraProperties()
 		assert.Nil(t, extraProps, "nil receiver should return nil without panicking")
 	})

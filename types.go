@@ -4418,6 +4418,7 @@ const (
 	AutomationActionRefusalReasonTooSoon              AutomationActionRefusalReason = "too_soon"
 	AutomationActionRefusalReasonRolloutInProgress    AutomationActionRefusalReason = "rollout_in_progress"
 	AutomationActionRefusalReasonOtherRightsizer      AutomationActionRefusalReason = "other_rightsizer"
+	AutomationActionRefusalReasonWorkloadsUnreported  AutomationActionRefusalReason = "workloads_unreported"
 	AutomationActionRefusalReasonSizerNotKnown        AutomationActionRefusalReason = "sizer_not_known"
 	AutomationActionRefusalReasonPdbWriteOff          AutomationActionRefusalReason = "pdb_write_off"
 	AutomationActionRefusalReasonPdbNotCandidate      AutomationActionRefusalReason = "pdb_not_candidate"
@@ -4501,6 +4502,8 @@ func NewAutomationActionRefusalReasonFromString(s string) (AutomationActionRefus
 		return AutomationActionRefusalReasonRolloutInProgress, nil
 	case "other_rightsizer":
 		return AutomationActionRefusalReasonOtherRightsizer, nil
+	case "workloads_unreported":
+		return AutomationActionRefusalReasonWorkloadsUnreported, nil
 	case "sizer_not_known":
 		return AutomationActionRefusalReasonSizerNotKnown, nil
 	case "pdb_write_off":
@@ -4988,108 +4991,6 @@ func (a *AutomationBuilderOptionsEnvelope) String() string {
 }
 
 var (
-	automationCapsFieldClusterPerHour = big.NewInt(1 << 0)
-	automationCapsFieldWorkloadPerDay = big.NewInt(1 << 1)
-)
-
-type AutomationCaps struct {
-	// Raises the whole cluster may take in one hour: throttling raises and rightsizing steps that raise a request. An OOM raise neither counts toward it nor waits on it
-	ClusterPerHour *int `json:"cluster_per_hour,omitempty" url:"cluster_per_hour,omitempty"`
-	// Changes one workload may take in one day
-	WorkloadPerDay *int `json:"workload_per_day,omitempty" url:"workload_per_day,omitempty"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (a *AutomationCaps) GetClusterPerHour() *int {
-	if a == nil {
-		return nil
-	}
-	return a.ClusterPerHour
-}
-
-func (a *AutomationCaps) GetWorkloadPerDay() *int {
-	if a == nil {
-		return nil
-	}
-	return a.WorkloadPerDay
-}
-
-func (a *AutomationCaps) GetExtraProperties() map[string]interface{} {
-	if a == nil {
-		return nil
-	}
-	return a.extraProperties
-}
-
-func (a *AutomationCaps) require(field *big.Int) {
-	if a.explicitFields == nil {
-		a.explicitFields = big.NewInt(0)
-	}
-	a.explicitFields.Or(a.explicitFields, field)
-}
-
-// SetClusterPerHour sets the ClusterPerHour field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (a *AutomationCaps) SetClusterPerHour(clusterPerHour *int) {
-	a.ClusterPerHour = clusterPerHour
-	a.require(automationCapsFieldClusterPerHour)
-}
-
-// SetWorkloadPerDay sets the WorkloadPerDay field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (a *AutomationCaps) SetWorkloadPerDay(workloadPerDay *int) {
-	a.WorkloadPerDay = workloadPerDay
-	a.require(automationCapsFieldWorkloadPerDay)
-}
-
-func (a *AutomationCaps) UnmarshalJSON(data []byte) error {
-	type unmarshaler AutomationCaps
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*a = AutomationCaps(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *a)
-	if err != nil {
-		return err
-	}
-	a.extraProperties = extraProperties
-	a.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (a *AutomationCaps) MarshalJSON() ([]byte, error) {
-	type embed AutomationCaps
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*a),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (a *AutomationCaps) String() string {
-	if a == nil {
-		return "<nil>"
-	}
-	if len(a.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(a); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", a)
-}
-
-var (
 	automationComponentFieldVersion                 = big.NewInt(1 << 0)
 	automationComponentFieldServerVersion           = big.NewInt(1 << 1)
 	automationComponentFieldLastSeenAt              = big.NewInt(1 << 2)
@@ -5553,7 +5454,7 @@ type AutomationEvent struct {
 	Reason *string `json:"reason,omitempty" url:"reason,omitempty"`
 	// One plain sentence for the PDB write's events (pdb_policy_set, pdb_policy_refused, pdb_policy_released, pdb_policy_taken, pdb_policy_removed_by_deploy), with no dollar figure: the node it frees already counts as the stopped workload's; and for a delegated NodePool's (nodepool_delegation_updated and the component's nodepool_ events), also with no dollar figure. Null for every other event
 	Summary *string `json:"summary,omitempty" url:"summary,omitempty"`
-	// With the refusal reason sizer_not_known, why nobody knows whether another tool sizes the namespace: remembered, a live batch before the latest one showed a tool there and nothing cleared it since; list_unread, no batch has read the cluster's workloads list for more than a day. Null for every other event
+	// On a refusal stored before levelfour-api#2588 with the reason sizer_not_known, why: remembered, a live batch before the latest one showed a tool there; list_unread, no batch had read the cluster's workloads list for more than a day. Null for every other event, and on every refusal since
 	SizerCause *AutomationEventSizerCause `json:"sizer_cause,omitempty" url:"sizer_cause,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -8697,12 +8598,11 @@ var (
 	automationSettingsFieldRevertRequestedAt = big.NewInt(1 << 9)
 	automationSettingsFieldWindow            = big.NewInt(1 << 10)
 	automationSettingsFieldRightsize         = big.NewInt(1 << 11)
-	automationSettingsFieldCaps              = big.NewInt(1 << 12)
-	automationSettingsFieldSteps             = big.NewInt(1 << 13)
-	automationSettingsFieldPullRequests      = big.NewInt(1 << 14)
-	automationSettingsFieldVersion           = big.NewInt(1 << 15)
-	automationSettingsFieldUpdatedBy         = big.NewInt(1 << 16)
-	automationSettingsFieldUpdatedAt         = big.NewInt(1 << 17)
+	automationSettingsFieldSteps             = big.NewInt(1 << 12)
+	automationSettingsFieldPullRequests      = big.NewInt(1 << 13)
+	automationSettingsFieldVersion           = big.NewInt(1 << 14)
+	automationSettingsFieldUpdatedBy         = big.NewInt(1 << 15)
+	automationSettingsFieldUpdatedAt         = big.NewInt(1 << 16)
 )
 
 type AutomationSettings struct {
@@ -8724,8 +8624,6 @@ type AutomationSettings struct {
 	// When it may act, in UTC; empty is any time
 	Window    []*MaintenanceWindow `json:"window" url:"window"`
 	Rightsize *RightsizeGuardrails `json:"rightsize" url:"rightsize"`
-	// The loop's fixed pace, read only, for dashboards from before the configuration objects
-	Caps *AutomationCaps `json:"caps" url:"caps"`
 	// The largest raise in one change, read only, for dashboards from before the configuration objects
 	Steps *AutomationSteps `json:"steps" url:"steps"`
 	// What the Kubernetes pull request generator does for this cluster and its caps, read only for now
@@ -8824,13 +8722,6 @@ func (a *AutomationSettings) GetRightsize() *RightsizeGuardrails {
 		return nil
 	}
 	return a.Rightsize
-}
-
-func (a *AutomationSettings) GetCaps() *AutomationCaps {
-	if a == nil {
-		return nil
-	}
-	return a.Caps
 }
 
 func (a *AutomationSettings) GetSteps() *AutomationSteps {
@@ -8964,13 +8855,6 @@ func (a *AutomationSettings) SetWindow(window []*MaintenanceWindow) {
 func (a *AutomationSettings) SetRightsize(rightsize *RightsizeGuardrails) {
 	a.Rightsize = rightsize
 	a.require(automationSettingsFieldRightsize)
-}
-
-// SetCaps sets the Caps field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (a *AutomationSettings) SetCaps(caps *AutomationCaps) {
-	a.Caps = caps
-	a.require(automationSettingsFieldCaps)
 }
 
 // SetSteps sets the Steps field and marks it as non-optional;
@@ -10948,9 +10832,9 @@ var (
 type BlockedNamespace struct {
 	ClusterID string `json:"cluster_id" url:"cluster_id"`
 	Namespace string `json:"namespace" url:"namespace"`
-	// Why a namespace set to Automated does not act: the cluster's reason (no_component, component_silent, cluster_off) or the namespace's (other_rightsizer, sizer_not_known, labelled_off, not_permitted, approver_left). other_rightsizer: the latest batch shows another tool sizing a workload there; sizer_not_known: only a live batch before it did, or no batch has read the cluster's workloads list for more than a day, so nobody knows whether one does. The namespaces lists give their own (levelfour-api#2288)
+	// Why a namespace set to Automated does not act: the cluster's reason (no_component, component_silent, cluster_off) or the namespace's (other_rightsizer, workloads_unreported, labelled_off, not_permitted, approver_left). other_rightsizer: the evidence shows another tool sizing a workload there; workloads_unreported: no batch has read the cluster's workloads list for more than a day. The namespaces lists give their own (levelfour-api#2288)
 	Code string `json:"code" url:"code"`
-	// With other_rightsizer or sizer_not_known, the tools that size the namespace's workloads, now or as a live batch last showed them, and how many each sizes, so the reason can name the tool; empty otherwise, for a takeover under way, which is refused as another tool's, and for sizer_not_known with the workloads list unread and no tool remembered there
+	// With other_rightsizer, the tools that size the namespace's workloads, as the evidence shows them, and how many each sizes, so the reason can name the tool; empty otherwise, and for a takeover under way, which is refused as another tool's
 	OtherRightsizers []*OtherRightsizer `json:"other_rightsizers,omitempty" url:"other_rightsizers,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -15232,7 +15116,7 @@ type ClusterAutomation struct {
 	Component *AutomationComponent `json:"component,omitempty" url:"component,omitempty"`
 	// Every current namespace but the system ones
 	Namespaces []*NamespaceAutomation `json:"namespaces" url:"namespaces"`
-	// While no batch has read the cluster's workloads list for more than a day, counted to now (the agent sent it as null, or its batches stopped while it heartbeats), the last batch that read it: nobody knows whether another tool sizes the workloads, so every namespace no tool refuses reads sizer_not_known and is frozen: the sync moves no walk and forgets none, hands out no step, and approves a raise only on a container LevelFour serves below its spec, until a batch reads the list again. Only while the automation component synced in the last day; null while the list is known
+	// While no batch has read the cluster's workloads list for more than a day, counted to now (the agent sent it as null, or its batches stopped while it heartbeats), the last batch that read it: the evidence is that old, so every namespace no tool refuses reads workloads_unreported and is frozen: the sync moves no walk and forgets none, hands out no step, and approves a raise only on a container LevelFour serves below its spec or whose pods still run LevelFour's own cut, until a batch reads the list again. Only while the automation component synced in the last day; null while the list is known
 	SizerNotKnownSince *time.Time     `json:"sizer_not_known_since,omitempty" url:"sizer_not_known_since,omitempty"`
 	Config             *ClusterConfig `json:"config" url:"config"`
 	Kubelets           *KubeletResize `json:"kubelets" url:"kubelets"`
@@ -17293,7 +17177,7 @@ type ClusterItem struct {
 	AutomationStatus *ClusterItemAutomationStatus `json:"automation_status,omitempty" url:"automation_status,omitempty"`
 	// The current workloads with no ready replica now, a crash loop and a workload that never started included
 	WorkloadsNotReady *int `json:"workloads_not_ready,omitempty" url:"workloads_not_ready,omitempty"`
-	// What can be saved now a month, GET /savings' totals.monthly for the same clusters, read from the same items (levelfour-api#2217): the available recommendations (as the savings page's Available tab counts them), the workloads that want replicas and have had none ready for a day, the nodes only they block and the orphaned claims the bill prices now. The nodes other pods block are not in it (levelfour-api#2203)
+	// What can be saved now a month, GET /savings' totals.monthly for the same clusters, read from the same items (levelfour-api#2217): the available recommendations (as the savings page's Available tab counts them), the workloads that want replicas and have had none ready for a day with no restart since the day before, the nodes only they block and the orphaned claims the bill prices now. The nodes other pods block are not in it (levelfour-api#2203)
 	AvailableSavingsMonthly *float64 `json:"available_savings_monthly,omitempty" url:"available_savings_monthly,omitempty"`
 	// The same, net of the enterprise discount: GET /savings' totals.monthly_net, which its cost_monthly_net divides
 	AvailableSavingsMonthlyNet *float64 `json:"available_savings_monthly_net,omitempty" url:"available_savings_monthly_net,omitempty"`
@@ -19092,7 +18976,7 @@ var (
 )
 
 type ClusterSummary struct {
-	// What can be saved now a month, GET /savings' totals.monthly for the same clusters, read from the same items (levelfour-api#2217): the available recommendations (as the savings page's Available tab counts them), the workloads that want replicas and have had none ready for a day, the nodes only they block and the orphaned claims the bill prices now. The nodes other pods block are not in it (levelfour-api#2203)
+	// What can be saved now a month, GET /savings' totals.monthly for the same clusters, read from the same items (levelfour-api#2217): the available recommendations (as the savings page's Available tab counts them), the workloads that want replicas and have had none ready for a day with no restart since the day before, the nodes only they block and the orphaned claims the bill prices now. The nodes other pods block are not in it (levelfour-api#2203)
 	AvailableSavingsMonthly *float64 `json:"available_savings_monthly,omitempty" url:"available_savings_monthly,omitempty"`
 	// The same, net of the enterprise discount: GET /savings' totals.monthly_net, which its cost_monthly_net divides
 	AvailableSavingsMonthlyNet *float64       `json:"available_savings_monthly_net,omitempty" url:"available_savings_monthly_net,omitempty"`
@@ -25166,7 +25050,7 @@ type ConsolidationBlocker struct {
 	Scaler *WorkloadScaler `json:"scaler,omitempty" url:"scaler,omitempty"`
 	// static_pod alone for a static pod, which goes with its node
 	Reasons []*BlockingReason `json:"reasons" url:"reasons"`
-	// The one fix the change needs, the first that applies: fix_or_scale_to_zero when its Deployment or StatefulSet wants replicas and has none ready; pdb_allows_no_eviction when a PodDisruptionBudget lets none of its pods leave; do_not_disrupt for Karpenter's annotation; other for the rest (affinity, taints, local storage, no controller). The pod's change, its workload or the pod itself, as the blocking changes list decides it, so a drawer shows the fix the list does (dashboard#1689)
+	// The one fix the change needs, the first that applies: fix_restarts when its Deployment or StatefulSet wants replicas, has none ready and its pods restarted, were OOM killed or backed off within the day before (failing, never to scale to zero, levelfour-api#2679); fix_or_scale_to_zero when it wants replicas and has none ready; pdb_allows_no_eviction when a PodDisruptionBudget lets none of its pods leave; do_not_disrupt for Karpenter's annotation; other for the rest (affinity, taints, local storage, no controller). The pod's change, its workload or the pod itself, as the blocking changes list decides it, so a drawer shows the fix the list does (dashboard#1689)
 	Fix ConsolidationBlockerFix `json:"fix" url:"fix"`
 	// With the fix other, the reason its sentence names: the first of its reasons in BlockerReason's order (do_not_disrupt, pdb, node_affinity, anti_affinity, topology_spread, taints, local_storage, safe_to_evict, kube_system, no_controller); null with any other fix, which names its own cause (dashboard#1689)
 	FixReason *ConsolidationBlockerFixReason `json:"fix_reason,omitempty" url:"fix_reason,omitempty"`
@@ -25691,10 +25575,11 @@ func (c ConsolidationBlockerAutoscaler) Ptr() *ConsolidationBlockerAutoscaler {
 	return &c
 }
 
-// The one fix the change needs, the first that applies: fix_or_scale_to_zero when its Deployment or StatefulSet wants replicas and has none ready; pdb_allows_no_eviction when a PodDisruptionBudget lets none of its pods leave; do_not_disrupt for Karpenter's annotation; other for the rest (affinity, taints, local storage, no controller). The pod's change, its workload or the pod itself, as the blocking changes list decides it, so a drawer shows the fix the list does (dashboard#1689)
+// The one fix the change needs, the first that applies: fix_restarts when its Deployment or StatefulSet wants replicas, has none ready and its pods restarted, were OOM killed or backed off within the day before (failing, never to scale to zero, levelfour-api#2679); fix_or_scale_to_zero when it wants replicas and has none ready; pdb_allows_no_eviction when a PodDisruptionBudget lets none of its pods leave; do_not_disrupt for Karpenter's annotation; other for the rest (affinity, taints, local storage, no controller). The pod's change, its workload or the pod itself, as the blocking changes list decides it, so a drawer shows the fix the list does (dashboard#1689)
 type ConsolidationBlockerFix string
 
 const (
+	ConsolidationBlockerFixFixRestarts         ConsolidationBlockerFix = "fix_restarts"
 	ConsolidationBlockerFixFixOrScaleToZero    ConsolidationBlockerFix = "fix_or_scale_to_zero"
 	ConsolidationBlockerFixPdbAllowsNoEviction ConsolidationBlockerFix = "pdb_allows_no_eviction"
 	ConsolidationBlockerFixDoNotDisrupt        ConsolidationBlockerFix = "do_not_disrupt"
@@ -25703,6 +25588,8 @@ const (
 
 func NewConsolidationBlockerFixFromString(s string) (ConsolidationBlockerFix, error) {
 	switch s {
+	case "fix_restarts":
+		return ConsolidationBlockerFixFixRestarts, nil
 	case "fix_or_scale_to_zero":
 		return ConsolidationBlockerFixFixOrScaleToZero, nil
 	case "pdb_allows_no_eviction":
@@ -26119,7 +26006,7 @@ type ConsolidationChange struct {
 	Kind string `json:"kind" url:"kind"`
 	// The workload's name, or the pod's
 	Name string `json:"name" url:"name"`
-	// The one fix the change needs, the first that applies: fix_or_scale_to_zero when its Deployment or StatefulSet wants replicas and has none ready; pdb_allows_no_eviction when a PodDisruptionBudget lets none of its pods leave; do_not_disrupt for Karpenter's annotation; other for the rest (affinity, taints, local storage, no controller)
+	// The one fix the change needs, the first that applies: fix_restarts when its Deployment or StatefulSet wants replicas, has none ready and its pods restarted, were OOM killed or backed off within the day before (failing, never to scale to zero, levelfour-api#2679); fix_or_scale_to_zero when it wants replicas and has none ready; pdb_allows_no_eviction when a PodDisruptionBudget lets none of its pods leave; do_not_disrupt for Karpenter's annotation; other for the rest (affinity, taints, local storage, no controller)
 	Fix ConsolidationChangeFix `json:"fix" url:"fix"`
 	// With the fix other, the reason its sentence names: the first of its reasons in BlockerReason's order (do_not_disrupt, pdb, node_affinity, anti_affinity, topology_spread, taints, local_storage, safe_to_evict, kube_system, no_controller); null with any other fix, which names its own cause (dashboard#1689)
 	FixReason *ConsolidationChangeFixReason `json:"fix_reason,omitempty" url:"fix_reason,omitempty"`
@@ -26469,7 +26356,7 @@ type ConsolidationChangeDetail struct {
 	Kind string `json:"kind" url:"kind"`
 	// The workload's name, or the pod's
 	Name string `json:"name" url:"name"`
-	// The one fix the change needs, the first that applies: fix_or_scale_to_zero when its Deployment or StatefulSet wants replicas and has none ready; pdb_allows_no_eviction when a PodDisruptionBudget lets none of its pods leave; do_not_disrupt for Karpenter's annotation; other for the rest (affinity, taints, local storage, no controller)
+	// The one fix the change needs, the first that applies: fix_restarts when its Deployment or StatefulSet wants replicas, has none ready and its pods restarted, were OOM killed or backed off within the day before (failing, never to scale to zero, levelfour-api#2679); fix_or_scale_to_zero when it wants replicas and has none ready; pdb_allows_no_eviction when a PodDisruptionBudget lets none of its pods leave; do_not_disrupt for Karpenter's annotation; other for the rest (affinity, taints, local storage, no controller)
 	Fix ConsolidationChangeDetailFix `json:"fix" url:"fix"`
 	// With the fix other, the reason its sentence names: the first of its reasons in BlockerReason's order (do_not_disrupt, pdb, node_affinity, anti_affinity, topology_spread, taints, local_storage, safe_to_evict, kube_system, no_controller); null with any other fix, which names its own cause (dashboard#1689)
 	FixReason *ConsolidationChangeDetailFixReason `json:"fix_reason,omitempty" url:"fix_reason,omitempty"`
@@ -26839,10 +26726,11 @@ func (c *ConsolidationChangeDetail) String() string {
 	return fmt.Sprintf("%#v", c)
 }
 
-// The one fix the change needs, the first that applies: fix_or_scale_to_zero when its Deployment or StatefulSet wants replicas and has none ready; pdb_allows_no_eviction when a PodDisruptionBudget lets none of its pods leave; do_not_disrupt for Karpenter's annotation; other for the rest (affinity, taints, local storage, no controller)
+// The one fix the change needs, the first that applies: fix_restarts when its Deployment or StatefulSet wants replicas, has none ready and its pods restarted, were OOM killed or backed off within the day before (failing, never to scale to zero, levelfour-api#2679); fix_or_scale_to_zero when it wants replicas and has none ready; pdb_allows_no_eviction when a PodDisruptionBudget lets none of its pods leave; do_not_disrupt for Karpenter's annotation; other for the rest (affinity, taints, local storage, no controller)
 type ConsolidationChangeDetailFix string
 
 const (
+	ConsolidationChangeDetailFixFixRestarts         ConsolidationChangeDetailFix = "fix_restarts"
 	ConsolidationChangeDetailFixFixOrScaleToZero    ConsolidationChangeDetailFix = "fix_or_scale_to_zero"
 	ConsolidationChangeDetailFixPdbAllowsNoEviction ConsolidationChangeDetailFix = "pdb_allows_no_eviction"
 	ConsolidationChangeDetailFixDoNotDisrupt        ConsolidationChangeDetailFix = "do_not_disrupt"
@@ -26851,6 +26739,8 @@ const (
 
 func NewConsolidationChangeDetailFixFromString(s string) (ConsolidationChangeDetailFix, error) {
 	switch s {
+	case "fix_restarts":
+		return ConsolidationChangeDetailFixFixRestarts, nil
 	case "fix_or_scale_to_zero":
 		return ConsolidationChangeDetailFixFixOrScaleToZero, nil
 	case "pdb_allows_no_eviction":
@@ -26966,10 +26856,11 @@ func (c ConsolidationChangeDetailReasonsItem) Ptr() *ConsolidationChangeDetailRe
 	return &c
 }
 
-// The one fix the change needs, the first that applies: fix_or_scale_to_zero when its Deployment or StatefulSet wants replicas and has none ready; pdb_allows_no_eviction when a PodDisruptionBudget lets none of its pods leave; do_not_disrupt for Karpenter's annotation; other for the rest (affinity, taints, local storage, no controller)
+// The one fix the change needs, the first that applies: fix_restarts when its Deployment or StatefulSet wants replicas, has none ready and its pods restarted, were OOM killed or backed off within the day before (failing, never to scale to zero, levelfour-api#2679); fix_or_scale_to_zero when it wants replicas and has none ready; pdb_allows_no_eviction when a PodDisruptionBudget lets none of its pods leave; do_not_disrupt for Karpenter's annotation; other for the rest (affinity, taints, local storage, no controller)
 type ConsolidationChangeFix string
 
 const (
+	ConsolidationChangeFixFixRestarts         ConsolidationChangeFix = "fix_restarts"
 	ConsolidationChangeFixFixOrScaleToZero    ConsolidationChangeFix = "fix_or_scale_to_zero"
 	ConsolidationChangeFixPdbAllowsNoEviction ConsolidationChangeFix = "pdb_allows_no_eviction"
 	ConsolidationChangeFixDoNotDisrupt        ConsolidationChangeFix = "do_not_disrupt"
@@ -26978,6 +26869,8 @@ const (
 
 func NewConsolidationChangeFixFromString(s string) (ConsolidationChangeFix, error) {
 	switch s {
+	case "fix_restarts":
+		return ConsolidationChangeFixFixRestarts, nil
 	case "fix_or_scale_to_zero":
 		return ConsolidationChangeFixFixOrScaleToZero, nil
 	case "pdb_allows_no_eviction":
@@ -44646,7 +44539,7 @@ type FleetConsolidationChange struct {
 	Kind string `json:"kind" url:"kind"`
 	// The workload's name, or the pod's
 	Name string `json:"name" url:"name"`
-	// The one fix the change needs, the first that applies: fix_or_scale_to_zero when its Deployment or StatefulSet wants replicas and has none ready; pdb_allows_no_eviction when a PodDisruptionBudget lets none of its pods leave; do_not_disrupt for Karpenter's annotation; other for the rest (affinity, taints, local storage, no controller)
+	// The one fix the change needs, the first that applies: fix_restarts when its Deployment or StatefulSet wants replicas, has none ready and its pods restarted, were OOM killed or backed off within the day before (failing, never to scale to zero, levelfour-api#2679); fix_or_scale_to_zero when it wants replicas and has none ready; pdb_allows_no_eviction when a PodDisruptionBudget lets none of its pods leave; do_not_disrupt for Karpenter's annotation; other for the rest (affinity, taints, local storage, no controller)
 	Fix FleetConsolidationChangeFix `json:"fix" url:"fix"`
 	// With the fix other, the reason its sentence names: the first of its reasons in BlockerReason's order (do_not_disrupt, pdb, node_affinity, anti_affinity, topology_spread, taints, local_storage, safe_to_evict, kube_system, no_controller); null with any other fix, which names its own cause (dashboard#1689)
 	FixReason *FleetConsolidationChangeFixReason `json:"fix_reason,omitempty" url:"fix_reason,omitempty"`
@@ -44998,10 +44891,11 @@ func (f *FleetConsolidationChange) String() string {
 	return fmt.Sprintf("%#v", f)
 }
 
-// The one fix the change needs, the first that applies: fix_or_scale_to_zero when its Deployment or StatefulSet wants replicas and has none ready; pdb_allows_no_eviction when a PodDisruptionBudget lets none of its pods leave; do_not_disrupt for Karpenter's annotation; other for the rest (affinity, taints, local storage, no controller)
+// The one fix the change needs, the first that applies: fix_restarts when its Deployment or StatefulSet wants replicas, has none ready and its pods restarted, were OOM killed or backed off within the day before (failing, never to scale to zero, levelfour-api#2679); fix_or_scale_to_zero when it wants replicas and has none ready; pdb_allows_no_eviction when a PodDisruptionBudget lets none of its pods leave; do_not_disrupt for Karpenter's annotation; other for the rest (affinity, taints, local storage, no controller)
 type FleetConsolidationChangeFix string
 
 const (
+	FleetConsolidationChangeFixFixRestarts         FleetConsolidationChangeFix = "fix_restarts"
 	FleetConsolidationChangeFixFixOrScaleToZero    FleetConsolidationChangeFix = "fix_or_scale_to_zero"
 	FleetConsolidationChangeFixPdbAllowsNoEviction FleetConsolidationChangeFix = "pdb_allows_no_eviction"
 	FleetConsolidationChangeFixDoNotDisrupt        FleetConsolidationChangeFix = "do_not_disrupt"
@@ -45010,6 +44904,8 @@ const (
 
 func NewFleetConsolidationChangeFixFromString(s string) (FleetConsolidationChangeFix, error) {
 	switch s {
+	case "fix_restarts":
+		return FleetConsolidationChangeFixFixRestarts, nil
 	case "fix_or_scale_to_zero":
 		return FleetConsolidationChangeFixFixOrScaleToZero, nil
 	case "pdb_allows_no_eviction":
@@ -46882,7 +46778,7 @@ type FleetNamespace struct {
 	AutomationStep *FleetNamespaceAutomationStep `json:"automation_step,omitempty" url:"automation_step,omitempty"`
 	// The namespace's automation, on or off, and the object, the dashboard or the default that set it (levelfour-api#2552); null where automation_step is
 	Automation *NamespaceAutomationMode `json:"automation,omitempty" url:"automation,omitempty"`
-	// Why a blocked step cannot act: no automation component, a component that stopped reporting, the cluster's rightsizing off or paused (cluster_off), its steps stopped (cluster_stopped), the dashboard's switch off under what the dashboard turned on while a cluster object turns some kind on (dashboard_off), an object's settings that let no change through (settings_forbid), an automation object the component follows and LevelFour cannot read (unreadable_object), another tool the latest batch shows sizing the namespace (other_rightsizer), not known whether one does, since only a batch before it showed one or no batch has read the cluster's workloads list for more than a day (sizer_not_known), the levelfour.ai/automation=off label, the Helm install's namespaces leaving it out, every workload turned on taken out, labelled off or resized by EKS Auto Mode (workload_excluded), the approver gone, or no workload there yet (no_workload); null unless blocked
+	// Why a blocked step cannot act: no automation component, a component that stopped reporting, the cluster's rightsizing off or paused (cluster_off), its steps stopped (cluster_stopped), the dashboard's switch off under what the dashboard turned on while a cluster object turns some kind on (dashboard_off), an object's settings that let no change through (settings_forbid), an automation object the component follows and LevelFour cannot read (unreadable_object), another tool the evidence shows sizing the namespace (other_rightsizer), the cluster's workloads list unread for more than a day (workloads_unreported), the levelfour.ai/automation=off label, the Helm install's namespaces leaving it out, every workload turned on taken out, labelled off or resized by EKS Auto Mode (workload_excluded), the approver gone, or no workload there yet (no_workload); null unless blocked
 	AutomationBlockedBy *FleetNamespaceAutomationBlockedBy `json:"automation_blocked_by,omitempty" url:"automation_blocked_by,omitempty"`
 	// The object behind unreadable_object, {kind, namespace, name}: one the component reports ready and LevelFour cannot read (InvalidSpec). Null for every other reason
 	AutomationBlockedObject map[string]*string `json:"automation_blocked_object,omitempty" url:"automation_blocked_object,omitempty"`
@@ -47716,20 +47612,20 @@ func (f *FleetNamespace) String() string {
 type FleetNamespaceAutomationBlockedBy string
 
 const (
-	FleetNamespaceAutomationBlockedByNoComponent      FleetNamespaceAutomationBlockedBy = "no_component"
-	FleetNamespaceAutomationBlockedByComponentSilent  FleetNamespaceAutomationBlockedBy = "component_silent"
-	FleetNamespaceAutomationBlockedByClusterOff       FleetNamespaceAutomationBlockedBy = "cluster_off"
-	FleetNamespaceAutomationBlockedByClusterStopped   FleetNamespaceAutomationBlockedBy = "cluster_stopped"
-	FleetNamespaceAutomationBlockedByUnreadableObject FleetNamespaceAutomationBlockedBy = "unreadable_object"
-	FleetNamespaceAutomationBlockedByDashboardOff     FleetNamespaceAutomationBlockedBy = "dashboard_off"
-	FleetNamespaceAutomationBlockedBySettingsForbid   FleetNamespaceAutomationBlockedBy = "settings_forbid"
-	FleetNamespaceAutomationBlockedByOtherRightsizer  FleetNamespaceAutomationBlockedBy = "other_rightsizer"
-	FleetNamespaceAutomationBlockedBySizerNotKnown    FleetNamespaceAutomationBlockedBy = "sizer_not_known"
-	FleetNamespaceAutomationBlockedByLabelledOff      FleetNamespaceAutomationBlockedBy = "labelled_off"
-	FleetNamespaceAutomationBlockedByNotPermitted     FleetNamespaceAutomationBlockedBy = "not_permitted"
-	FleetNamespaceAutomationBlockedByWorkloadExcluded FleetNamespaceAutomationBlockedBy = "workload_excluded"
-	FleetNamespaceAutomationBlockedByApproverLeft     FleetNamespaceAutomationBlockedBy = "approver_left"
-	FleetNamespaceAutomationBlockedByNoWorkload       FleetNamespaceAutomationBlockedBy = "no_workload"
+	FleetNamespaceAutomationBlockedByNoComponent         FleetNamespaceAutomationBlockedBy = "no_component"
+	FleetNamespaceAutomationBlockedByComponentSilent     FleetNamespaceAutomationBlockedBy = "component_silent"
+	FleetNamespaceAutomationBlockedByClusterOff          FleetNamespaceAutomationBlockedBy = "cluster_off"
+	FleetNamespaceAutomationBlockedByClusterStopped      FleetNamespaceAutomationBlockedBy = "cluster_stopped"
+	FleetNamespaceAutomationBlockedByUnreadableObject    FleetNamespaceAutomationBlockedBy = "unreadable_object"
+	FleetNamespaceAutomationBlockedByDashboardOff        FleetNamespaceAutomationBlockedBy = "dashboard_off"
+	FleetNamespaceAutomationBlockedBySettingsForbid      FleetNamespaceAutomationBlockedBy = "settings_forbid"
+	FleetNamespaceAutomationBlockedByOtherRightsizer     FleetNamespaceAutomationBlockedBy = "other_rightsizer"
+	FleetNamespaceAutomationBlockedByWorkloadsUnreported FleetNamespaceAutomationBlockedBy = "workloads_unreported"
+	FleetNamespaceAutomationBlockedByLabelledOff         FleetNamespaceAutomationBlockedBy = "labelled_off"
+	FleetNamespaceAutomationBlockedByNotPermitted        FleetNamespaceAutomationBlockedBy = "not_permitted"
+	FleetNamespaceAutomationBlockedByWorkloadExcluded    FleetNamespaceAutomationBlockedBy = "workload_excluded"
+	FleetNamespaceAutomationBlockedByApproverLeft        FleetNamespaceAutomationBlockedBy = "approver_left"
+	FleetNamespaceAutomationBlockedByNoWorkload          FleetNamespaceAutomationBlockedBy = "no_workload"
 )
 
 func NewFleetNamespaceAutomationBlockedByFromString(s string) (FleetNamespaceAutomationBlockedBy, error) {
@@ -47750,8 +47646,8 @@ func NewFleetNamespaceAutomationBlockedByFromString(s string) (FleetNamespaceAut
 		return FleetNamespaceAutomationBlockedBySettingsForbid, nil
 	case "other_rightsizer":
 		return FleetNamespaceAutomationBlockedByOtherRightsizer, nil
-	case "sizer_not_known":
-		return FleetNamespaceAutomationBlockedBySizerNotKnown, nil
+	case "workloads_unreported":
+		return FleetNamespaceAutomationBlockedByWorkloadsUnreported, nil
 	case "labelled_off":
 		return FleetNamespaceAutomationBlockedByLabelledOff, nil
 	case "not_permitted":
@@ -49803,7 +49699,7 @@ var (
 )
 
 type FleetSummary struct {
-	// What can be saved now a month, GET /savings' totals.monthly for the same clusters, read from the same items (levelfour-api#2217): the available recommendations (as the savings page's Available tab counts them), the workloads that want replicas and have had none ready for a day, the nodes only they block and the orphaned claims the bill prices now. The nodes other pods block are not in it (levelfour-api#2203), added up over the connected clusters but one whose agent stopped reporting (dashboard#1689); null when none has any
+	// What can be saved now a month, GET /savings' totals.monthly for the same clusters, read from the same items (levelfour-api#2217): the available recommendations (as the savings page's Available tab counts them), the workloads that want replicas and have had none ready for a day with no restart since the day before, the nodes only they block and the orphaned claims the bill prices now. The nodes other pods block are not in it (levelfour-api#2203), added up over the connected clusters but one whose agent stopped reporting (dashboard#1689); null when none has any
 	AvailableSavingsMonthly *float64 `json:"available_savings_monthly,omitempty" url:"available_savings_monthly,omitempty"`
 	// The same, net of the enterprise discount: GET /savings' totals.monthly_net, which its cost_monthly_net divides, added up over the connected clusters but one whose agent stopped reporting (dashboard#1689); null when none has any
 	AvailableSavingsMonthlyNet *float64     `json:"available_savings_monthly_net,omitempty" url:"available_savings_monthly_net,omitempty"`
@@ -51694,7 +51590,7 @@ type FleetWorkload struct {
 	FixState *FleetWorkloadFixState `json:"fix_state,omitempty" url:"fix_state,omitempty"`
 	// With fix_state off: the object that keeps it off, as the Impact reads' off names it (reason object); null otherwise
 	Off *ImpactOff `json:"off,omitempty" url:"off,omitempty"`
-	// Why the automation leaves it alone for another tool, whatever is set (levelfour-api#2500): other_rightsizer when the latest batch shows a tool at admission sizing it, addon-resizer in its namespace, or a takeover under way there; sizer_not_known when only a live batch before the latest one showed such a tool, or nobody knows whether one sizes the cluster's workloads; null when neither, a neighbour of a workload a tool at admission sizes included
+	// Why the automation leaves it alone for another tool, whatever is set (levelfour-api#2500): other_rightsizer when the evidence shows a tool at admission sizing it, addon-resizer in its namespace, or a takeover under way there; workloads_unreported when the cluster's workloads list has gone unread for more than a day; null when neither, a neighbour of a workload a tool at admission sizes included
 	AutomationRefusal *FleetWorkloadAutomationRefusal `json:"automation_refusal,omitempty" url:"automation_refusal,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -52079,16 +51975,16 @@ func (f *FleetWorkload) String() string {
 type FleetWorkloadAutomationRefusal string
 
 const (
-	FleetWorkloadAutomationRefusalOtherRightsizer FleetWorkloadAutomationRefusal = "other_rightsizer"
-	FleetWorkloadAutomationRefusalSizerNotKnown   FleetWorkloadAutomationRefusal = "sizer_not_known"
+	FleetWorkloadAutomationRefusalOtherRightsizer     FleetWorkloadAutomationRefusal = "other_rightsizer"
+	FleetWorkloadAutomationRefusalWorkloadsUnreported FleetWorkloadAutomationRefusal = "workloads_unreported"
 )
 
 func NewFleetWorkloadAutomationRefusalFromString(s string) (FleetWorkloadAutomationRefusal, error) {
 	switch s {
 	case "other_rightsizer":
 		return FleetWorkloadAutomationRefusalOtherRightsizer, nil
-	case "sizer_not_known":
-		return FleetWorkloadAutomationRefusalSizerNotKnown, nil
+	case "workloads_unreported":
+		return FleetWorkloadAutomationRefusalWorkloadsUnreported, nil
 	}
 	var t FleetWorkloadAutomationRefusal
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -53986,7 +53882,7 @@ type HeldChange struct {
 	Kind string `json:"kind" url:"kind"`
 	// The workload's name, or the pod's
 	Name string `json:"name" url:"name"`
-	// The one fix the change needs, the first that applies: fix_or_scale_to_zero when its Deployment or StatefulSet wants replicas and has none ready; pdb_allows_no_eviction when a PodDisruptionBudget lets none of its pods leave; do_not_disrupt for Karpenter's annotation; other for the rest (affinity, taints, local storage, no controller)
+	// The one fix the change needs, the first that applies: fix_restarts when its Deployment or StatefulSet wants replicas, has none ready and its pods restarted, were OOM killed or backed off within the day before (failing, never to scale to zero, levelfour-api#2679); fix_or_scale_to_zero when it wants replicas and has none ready; pdb_allows_no_eviction when a PodDisruptionBudget lets none of its pods leave; do_not_disrupt for Karpenter's annotation; other for the rest (affinity, taints, local storage, no controller)
 	Fix HeldChangeFix `json:"fix" url:"fix"`
 	// With the fix other, the reason its sentence names: the first of its reasons in BlockerReason's order (do_not_disrupt, pdb, node_affinity, anti_affinity, topology_spread, taints, local_storage, safe_to_evict, kube_system, no_controller); null with any other fix, which names its own cause (dashboard#1689)
 	FixReason *HeldChangeFixReason `json:"fix_reason,omitempty" url:"fix_reason,omitempty"`
@@ -54260,10 +54156,11 @@ func (h *HeldChange) String() string {
 	return fmt.Sprintf("%#v", h)
 }
 
-// The one fix the change needs, the first that applies: fix_or_scale_to_zero when its Deployment or StatefulSet wants replicas and has none ready; pdb_allows_no_eviction when a PodDisruptionBudget lets none of its pods leave; do_not_disrupt for Karpenter's annotation; other for the rest (affinity, taints, local storage, no controller)
+// The one fix the change needs, the first that applies: fix_restarts when its Deployment or StatefulSet wants replicas, has none ready and its pods restarted, were OOM killed or backed off within the day before (failing, never to scale to zero, levelfour-api#2679); fix_or_scale_to_zero when it wants replicas and has none ready; pdb_allows_no_eviction when a PodDisruptionBudget lets none of its pods leave; do_not_disrupt for Karpenter's annotation; other for the rest (affinity, taints, local storage, no controller)
 type HeldChangeFix string
 
 const (
+	HeldChangeFixFixRestarts         HeldChangeFix = "fix_restarts"
 	HeldChangeFixFixOrScaleToZero    HeldChangeFix = "fix_or_scale_to_zero"
 	HeldChangeFixPdbAllowsNoEviction HeldChangeFix = "pdb_allows_no_eviction"
 	HeldChangeFixDoNotDisrupt        HeldChangeFix = "do_not_disrupt"
@@ -54272,6 +54169,8 @@ const (
 
 func NewHeldChangeFixFromString(s string) (HeldChangeFix, error) {
 	switch s {
+	case "fix_restarts":
+		return HeldChangeFixFixRestarts, nil
 	case "fix_or_scale_to_zero":
 		return HeldChangeFixFixOrScaleToZero, nil
 	case "pdb_allows_no_eviction":
@@ -54527,6 +54426,7 @@ func (h *HeldFixGroup) String() string {
 type HeldFixGroupFix string
 
 const (
+	HeldFixGroupFixFixRestarts         HeldFixGroupFix = "fix_restarts"
 	HeldFixGroupFixFixOrScaleToZero    HeldFixGroupFix = "fix_or_scale_to_zero"
 	HeldFixGroupFixPdbAllowsNoEviction HeldFixGroupFix = "pdb_allows_no_eviction"
 	HeldFixGroupFixDoNotDisrupt        HeldFixGroupFix = "do_not_disrupt"
@@ -54535,6 +54435,8 @@ const (
 
 func NewHeldFixGroupFixFromString(s string) (HeldFixGroupFix, error) {
 	switch s {
+	case "fix_restarts":
+		return HeldFixGroupFixFixRestarts, nil
 	case "fix_or_scale_to_zero":
 		return HeldFixGroupFixFixOrScaleToZero, nil
 	case "pdb_allows_no_eviction":
@@ -59485,7 +59387,7 @@ var (
 )
 
 type ImpactOff struct {
-	// The first that applies: label, levelfour.ai/automation=off on the workload or on its namespace; taken_out, a person took it out of its namespace's automation; other_tool, another tool sizes its namespace's workloads; sizer_not_known, nobody knows whether another tool sizes them, as a live batch before the latest one showed one there or the cluster's workloads list has gone unread for more than a day; object, a configuration object's label selectors leave it out, or every container of it takes the object's automationMode Disabled; namespace, its namespace's automation changes nothing, raising in place included, and no object turns the workload itself on
+	// The first that applies: label, levelfour.ai/automation=off on the workload or on its namespace; taken_out, a person took it out of its namespace's automation; other_tool, another tool sizes its namespace's workloads; workloads_unreported, the cluster's workloads list has gone unread for more than a day; object, a configuration object's label selectors leave it out, or every container of it takes the object's automationMode Disabled; namespace, its namespace's automation changes nothing, raising in place included, and no object turns the workload itself on
 	Reason ImpactOffReason `json:"reason" url:"reason"`
 	// Who took it out or turned its namespace off, as LevelFour recorded them: an email, or an API key's id. Null where nobody's change was recorded
 	By *string `json:"by,omitempty" url:"by,omitempty"`
@@ -59738,16 +59640,16 @@ func (i *ImpactOffObject) String() string {
 	return fmt.Sprintf("%#v", i)
 }
 
-// The first that applies: label, levelfour.ai/automation=off on the workload or on its namespace; taken_out, a person took it out of its namespace's automation; other_tool, another tool sizes its namespace's workloads; sizer_not_known, nobody knows whether another tool sizes them, as a live batch before the latest one showed one there or the cluster's workloads list has gone unread for more than a day; object, a configuration object's label selectors leave it out, or every container of it takes the object's automationMode Disabled; namespace, its namespace's automation changes nothing, raising in place included, and no object turns the workload itself on
+// The first that applies: label, levelfour.ai/automation=off on the workload or on its namespace; taken_out, a person took it out of its namespace's automation; other_tool, another tool sizes its namespace's workloads; workloads_unreported, the cluster's workloads list has gone unread for more than a day; object, a configuration object's label selectors leave it out, or every container of it takes the object's automationMode Disabled; namespace, its namespace's automation changes nothing, raising in place included, and no object turns the workload itself on
 type ImpactOffReason string
 
 const (
-	ImpactOffReasonLabel         ImpactOffReason = "label"
-	ImpactOffReasonTakenOut      ImpactOffReason = "taken_out"
-	ImpactOffReasonOtherTool     ImpactOffReason = "other_tool"
-	ImpactOffReasonSizerNotKnown ImpactOffReason = "sizer_not_known"
-	ImpactOffReasonObject        ImpactOffReason = "object"
-	ImpactOffReasonNamespace     ImpactOffReason = "namespace"
+	ImpactOffReasonLabel               ImpactOffReason = "label"
+	ImpactOffReasonTakenOut            ImpactOffReason = "taken_out"
+	ImpactOffReasonOtherTool           ImpactOffReason = "other_tool"
+	ImpactOffReasonWorkloadsUnreported ImpactOffReason = "workloads_unreported"
+	ImpactOffReasonObject              ImpactOffReason = "object"
+	ImpactOffReasonNamespace           ImpactOffReason = "namespace"
 )
 
 func NewImpactOffReasonFromString(s string) (ImpactOffReason, error) {
@@ -59758,8 +59660,8 @@ func NewImpactOffReasonFromString(s string) (ImpactOffReason, error) {
 		return ImpactOffReasonTakenOut, nil
 	case "other_tool":
 		return ImpactOffReasonOtherTool, nil
-	case "sizer_not_known":
-		return ImpactOffReasonSizerNotKnown, nil
+	case "workloads_unreported":
+		return ImpactOffReasonWorkloadsUnreported, nil
 	case "object":
 		return ImpactOffReasonObject, nil
 	case "namespace":
@@ -79608,7 +79510,7 @@ type NamespaceAutomation struct {
 	ResizeEnabled bool               `json:"resize_enabled" url:"resize_enabled"`
 	// The person who turned in-place resize on
 	ResizeEnabledBy *string `json:"resize_enabled_by,omitempty" url:"resize_enabled_by,omitempty"`
-	// Who turned in-place resize on in this namespace: object (a configuration object turned on a workload of it), dashboard, or off. Same rule as the answer to the component's sync, so it is off wherever the sync leaves the namespace out: automation paused, recommendations off, the levelfour.ai/automation=off label, another tool sizing it, or a takeover not finished. A namespace frozen because nobody knows whether another tool sizes the workloads stays listed for raises, so it reads dashboard or object. With the cluster's switch off, only an object counts. An object LevelFour can't read is left out, though the component still follows it. permitted says whether the component may act in the namespace. Null while the component is not reporting, and on every other route
+	// Who turned in-place resize on in this namespace: object (a configuration object turned on a workload of it), dashboard, or off. Same rule as the answer to the component's sync, so it is off wherever the sync leaves the namespace out: automation paused, recommendations off, the levelfour.ai/automation=off label, another tool sizing it, or a takeover not finished. A namespace frozen while the workloads list goes unread for more than a day stays listed for raises, so it reads dashboard or object. With the cluster's switch off, only an object counts. An object LevelFour can't read is left out, though the component still follows it. permitted says whether the component may act in the namespace. Null while the component is not reporting, and on every other route
 	ResizeInForce *NamespaceAutomationResizeInForce `json:"resize_in_force,omitempty" url:"resize_in_force,omitempty"`
 	// The configuration objects that turn a workload of the namespace on, {kind, namespace, name}, in the order of the workloads they turn on: who resize_in_force object means. Empty unless resize_in_force is object, and on every other route
 	ResizeTurnedOnBy []map[string]string `json:"resize_turned_on_by,omitempty" url:"resize_turned_on_by,omitempty"`
@@ -79645,11 +79547,11 @@ type NamespaceAutomation struct {
 	TurnedOnAt *time.Time `json:"turned_on_at,omitempty" url:"turned_on_at,omitempty"`
 	// It carries levelfour.ai/automation=off, so the component never acts there whatever is set here
 	BlockedByLabel bool `json:"blocked_by_label" url:"blocked_by_label"`
-	// The tools besides LevelFour sizing its workloads, now or as a live batch last showed them, so the component never acts there whatever is set here; empty when none does
+	// The tools besides LevelFour sizing its workloads, as the latest evidence shows them, so the component never acts there whatever is set here; empty when none does
 	OtherRightsizers []*OtherRightsizer `json:"other_rightsizers" url:"other_rightsizers"`
-	// Why the component never acts there for another tool, whatever is set here: other_rightsizer when the latest batch shows one in other_rightsizers (seen_now), or while a takeover is under way; sizer_not_known when only a live batch before it showed one, or no batch has read the cluster's workloads list for more than a day (sizer_not_known_since), so nobody knows whether one does; null when neither. sizer_refusal_scope says how much of the namespace it covers
+	// Why the component never acts there for another tool, whatever is set here: other_rightsizer when the evidence shows one in other_rightsizers, or while a takeover is under way; workloads_unreported when no batch has read the cluster's workloads list for more than a day (sizer_not_known_since); null when neither. sizer_refusal_scope says how much of the namespace it covers
 	SizerRefusal *NamespaceAutomationSizerRefusal `json:"sizer_refusal,omitempty" url:"sizer_refusal,omitempty"`
-	// With sizer_refusal: namespace where the component stays out of the whole namespace (addon-resizer, a takeover under way, or nobody knowing whether a tool sizes the cluster's workloads); workloads where it stays out only of the workloads a tool at admission sizes, each with its automation_refusal on the workload lists, and acts on the rest (levelfour-api#2500); null without sizer_refusal
+	// With sizer_refusal: namespace where the component stays out of the whole namespace (addon-resizer, a takeover under way, or the cluster's workloads list unread for more than a day); workloads where it stays out only of the workloads a tool at admission sizes, each with its automation_refusal on the workload lists, and acts on the rest (levelfour-api#2500); null without sizer_refusal
 	SizerRefusalScope *NamespaceAutomationSizerRefusalScope `json:"sizer_refusal_scope,omitempty" url:"sizer_refusal_scope,omitempty"`
 	// taken_over once an admin took it over from another rightsizer: new pods start at its containers' baselines whatever the mode
 	Takeover *NamespaceAutomationTakeover `json:"takeover,omitempty" url:"takeover,omitempty"`
@@ -80312,20 +80214,20 @@ func (n *NamespaceAutomation) String() string {
 type NamespaceAutomationAutomationBlockedBy string
 
 const (
-	NamespaceAutomationAutomationBlockedByNoComponent      NamespaceAutomationAutomationBlockedBy = "no_component"
-	NamespaceAutomationAutomationBlockedByComponentSilent  NamespaceAutomationAutomationBlockedBy = "component_silent"
-	NamespaceAutomationAutomationBlockedByClusterOff       NamespaceAutomationAutomationBlockedBy = "cluster_off"
-	NamespaceAutomationAutomationBlockedByClusterStopped   NamespaceAutomationAutomationBlockedBy = "cluster_stopped"
-	NamespaceAutomationAutomationBlockedByUnreadableObject NamespaceAutomationAutomationBlockedBy = "unreadable_object"
-	NamespaceAutomationAutomationBlockedByDashboardOff     NamespaceAutomationAutomationBlockedBy = "dashboard_off"
-	NamespaceAutomationAutomationBlockedBySettingsForbid   NamespaceAutomationAutomationBlockedBy = "settings_forbid"
-	NamespaceAutomationAutomationBlockedByOtherRightsizer  NamespaceAutomationAutomationBlockedBy = "other_rightsizer"
-	NamespaceAutomationAutomationBlockedBySizerNotKnown    NamespaceAutomationAutomationBlockedBy = "sizer_not_known"
-	NamespaceAutomationAutomationBlockedByLabelledOff      NamespaceAutomationAutomationBlockedBy = "labelled_off"
-	NamespaceAutomationAutomationBlockedByNotPermitted     NamespaceAutomationAutomationBlockedBy = "not_permitted"
-	NamespaceAutomationAutomationBlockedByWorkloadExcluded NamespaceAutomationAutomationBlockedBy = "workload_excluded"
-	NamespaceAutomationAutomationBlockedByApproverLeft     NamespaceAutomationAutomationBlockedBy = "approver_left"
-	NamespaceAutomationAutomationBlockedByNoWorkload       NamespaceAutomationAutomationBlockedBy = "no_workload"
+	NamespaceAutomationAutomationBlockedByNoComponent         NamespaceAutomationAutomationBlockedBy = "no_component"
+	NamespaceAutomationAutomationBlockedByComponentSilent     NamespaceAutomationAutomationBlockedBy = "component_silent"
+	NamespaceAutomationAutomationBlockedByClusterOff          NamespaceAutomationAutomationBlockedBy = "cluster_off"
+	NamespaceAutomationAutomationBlockedByClusterStopped      NamespaceAutomationAutomationBlockedBy = "cluster_stopped"
+	NamespaceAutomationAutomationBlockedByUnreadableObject    NamespaceAutomationAutomationBlockedBy = "unreadable_object"
+	NamespaceAutomationAutomationBlockedByDashboardOff        NamespaceAutomationAutomationBlockedBy = "dashboard_off"
+	NamespaceAutomationAutomationBlockedBySettingsForbid      NamespaceAutomationAutomationBlockedBy = "settings_forbid"
+	NamespaceAutomationAutomationBlockedByOtherRightsizer     NamespaceAutomationAutomationBlockedBy = "other_rightsizer"
+	NamespaceAutomationAutomationBlockedByWorkloadsUnreported NamespaceAutomationAutomationBlockedBy = "workloads_unreported"
+	NamespaceAutomationAutomationBlockedByLabelledOff         NamespaceAutomationAutomationBlockedBy = "labelled_off"
+	NamespaceAutomationAutomationBlockedByNotPermitted        NamespaceAutomationAutomationBlockedBy = "not_permitted"
+	NamespaceAutomationAutomationBlockedByWorkloadExcluded    NamespaceAutomationAutomationBlockedBy = "workload_excluded"
+	NamespaceAutomationAutomationBlockedByApproverLeft        NamespaceAutomationAutomationBlockedBy = "approver_left"
+	NamespaceAutomationAutomationBlockedByNoWorkload          NamespaceAutomationAutomationBlockedBy = "no_workload"
 )
 
 func NewNamespaceAutomationAutomationBlockedByFromString(s string) (NamespaceAutomationAutomationBlockedBy, error) {
@@ -80346,8 +80248,8 @@ func NewNamespaceAutomationAutomationBlockedByFromString(s string) (NamespaceAut
 		return NamespaceAutomationAutomationBlockedBySettingsForbid, nil
 	case "other_rightsizer":
 		return NamespaceAutomationAutomationBlockedByOtherRightsizer, nil
-	case "sizer_not_known":
-		return NamespaceAutomationAutomationBlockedBySizerNotKnown, nil
+	case "workloads_unreported":
+		return NamespaceAutomationAutomationBlockedByWorkloadsUnreported, nil
 	case "labelled_off":
 		return NamespaceAutomationAutomationBlockedByLabelledOff, nil
 	case "not_permitted":
@@ -80894,16 +80796,16 @@ func (n NamespaceAutomationScopeSource) Ptr() *NamespaceAutomationScopeSource {
 type NamespaceAutomationSizerRefusal string
 
 const (
-	NamespaceAutomationSizerRefusalOtherRightsizer NamespaceAutomationSizerRefusal = "other_rightsizer"
-	NamespaceAutomationSizerRefusalSizerNotKnown   NamespaceAutomationSizerRefusal = "sizer_not_known"
+	NamespaceAutomationSizerRefusalOtherRightsizer     NamespaceAutomationSizerRefusal = "other_rightsizer"
+	NamespaceAutomationSizerRefusalWorkloadsUnreported NamespaceAutomationSizerRefusal = "workloads_unreported"
 )
 
 func NewNamespaceAutomationSizerRefusalFromString(s string) (NamespaceAutomationSizerRefusal, error) {
 	switch s {
 	case "other_rightsizer":
 		return NamespaceAutomationSizerRefusalOtherRightsizer, nil
-	case "sizer_not_known":
-		return NamespaceAutomationSizerRefusalSizerNotKnown, nil
+	case "workloads_unreported":
+		return NamespaceAutomationSizerRefusalWorkloadsUnreported, nil
 	}
 	var t NamespaceAutomationSizerRefusal
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -81418,7 +81320,7 @@ type NamespaceItem struct {
 	AutomationStep *NamespaceItemAutomationStep `json:"automation_step,omitempty" url:"automation_step,omitempty"`
 	// The namespace's automation, on or off, and the object, the dashboard or the default that set it (levelfour-api#2552); null where automation_step is
 	Automation *NamespaceAutomationMode `json:"automation,omitempty" url:"automation,omitempty"`
-	// Why a blocked step cannot act: no automation component, a component that stopped reporting, the cluster's rightsizing off or paused (cluster_off), its steps stopped (cluster_stopped), the dashboard's switch off under what the dashboard turned on while a cluster object turns some kind on (dashboard_off), an object's settings that let no change through (settings_forbid), an automation object the component follows and LevelFour cannot read (unreadable_object), another tool the latest batch shows sizing the namespace (other_rightsizer), not known whether one does, since only a batch before it showed one or no batch has read the cluster's workloads list for more than a day (sizer_not_known), the levelfour.ai/automation=off label, the Helm install's namespaces leaving it out, every workload turned on taken out, labelled off or resized by EKS Auto Mode (workload_excluded), the approver gone, or no workload there yet (no_workload); null unless blocked
+	// Why a blocked step cannot act: no automation component, a component that stopped reporting, the cluster's rightsizing off or paused (cluster_off), its steps stopped (cluster_stopped), the dashboard's switch off under what the dashboard turned on while a cluster object turns some kind on (dashboard_off), an object's settings that let no change through (settings_forbid), an automation object the component follows and LevelFour cannot read (unreadable_object), another tool the evidence shows sizing the namespace (other_rightsizer), the cluster's workloads list unread for more than a day (workloads_unreported), the levelfour.ai/automation=off label, the Helm install's namespaces leaving it out, every workload turned on taken out, labelled off or resized by EKS Auto Mode (workload_excluded), the approver gone, or no workload there yet (no_workload); null unless blocked
 	AutomationBlockedBy *NamespaceItemAutomationBlockedBy `json:"automation_blocked_by,omitempty" url:"automation_blocked_by,omitempty"`
 	// The object behind unreadable_object, {kind, namespace, name}: one the component reports ready and LevelFour cannot read (InvalidSpec). Null for every other reason
 	AutomationBlockedObject map[string]*string `json:"automation_blocked_object,omitempty" url:"automation_blocked_object,omitempty"`
@@ -82206,20 +82108,20 @@ func (n *NamespaceItem) String() string {
 type NamespaceItemAutomationBlockedBy string
 
 const (
-	NamespaceItemAutomationBlockedByNoComponent      NamespaceItemAutomationBlockedBy = "no_component"
-	NamespaceItemAutomationBlockedByComponentSilent  NamespaceItemAutomationBlockedBy = "component_silent"
-	NamespaceItemAutomationBlockedByClusterOff       NamespaceItemAutomationBlockedBy = "cluster_off"
-	NamespaceItemAutomationBlockedByClusterStopped   NamespaceItemAutomationBlockedBy = "cluster_stopped"
-	NamespaceItemAutomationBlockedByUnreadableObject NamespaceItemAutomationBlockedBy = "unreadable_object"
-	NamespaceItemAutomationBlockedByDashboardOff     NamespaceItemAutomationBlockedBy = "dashboard_off"
-	NamespaceItemAutomationBlockedBySettingsForbid   NamespaceItemAutomationBlockedBy = "settings_forbid"
-	NamespaceItemAutomationBlockedByOtherRightsizer  NamespaceItemAutomationBlockedBy = "other_rightsizer"
-	NamespaceItemAutomationBlockedBySizerNotKnown    NamespaceItemAutomationBlockedBy = "sizer_not_known"
-	NamespaceItemAutomationBlockedByLabelledOff      NamespaceItemAutomationBlockedBy = "labelled_off"
-	NamespaceItemAutomationBlockedByNotPermitted     NamespaceItemAutomationBlockedBy = "not_permitted"
-	NamespaceItemAutomationBlockedByWorkloadExcluded NamespaceItemAutomationBlockedBy = "workload_excluded"
-	NamespaceItemAutomationBlockedByApproverLeft     NamespaceItemAutomationBlockedBy = "approver_left"
-	NamespaceItemAutomationBlockedByNoWorkload       NamespaceItemAutomationBlockedBy = "no_workload"
+	NamespaceItemAutomationBlockedByNoComponent         NamespaceItemAutomationBlockedBy = "no_component"
+	NamespaceItemAutomationBlockedByComponentSilent     NamespaceItemAutomationBlockedBy = "component_silent"
+	NamespaceItemAutomationBlockedByClusterOff          NamespaceItemAutomationBlockedBy = "cluster_off"
+	NamespaceItemAutomationBlockedByClusterStopped      NamespaceItemAutomationBlockedBy = "cluster_stopped"
+	NamespaceItemAutomationBlockedByUnreadableObject    NamespaceItemAutomationBlockedBy = "unreadable_object"
+	NamespaceItemAutomationBlockedByDashboardOff        NamespaceItemAutomationBlockedBy = "dashboard_off"
+	NamespaceItemAutomationBlockedBySettingsForbid      NamespaceItemAutomationBlockedBy = "settings_forbid"
+	NamespaceItemAutomationBlockedByOtherRightsizer     NamespaceItemAutomationBlockedBy = "other_rightsizer"
+	NamespaceItemAutomationBlockedByWorkloadsUnreported NamespaceItemAutomationBlockedBy = "workloads_unreported"
+	NamespaceItemAutomationBlockedByLabelledOff         NamespaceItemAutomationBlockedBy = "labelled_off"
+	NamespaceItemAutomationBlockedByNotPermitted        NamespaceItemAutomationBlockedBy = "not_permitted"
+	NamespaceItemAutomationBlockedByWorkloadExcluded    NamespaceItemAutomationBlockedBy = "workload_excluded"
+	NamespaceItemAutomationBlockedByApproverLeft        NamespaceItemAutomationBlockedBy = "approver_left"
+	NamespaceItemAutomationBlockedByNoWorkload          NamespaceItemAutomationBlockedBy = "no_workload"
 )
 
 func NewNamespaceItemAutomationBlockedByFromString(s string) (NamespaceItemAutomationBlockedBy, error) {
@@ -82240,8 +82142,8 @@ func NewNamespaceItemAutomationBlockedByFromString(s string) (NamespaceItemAutom
 		return NamespaceItemAutomationBlockedBySettingsForbid, nil
 	case "other_rightsizer":
 		return NamespaceItemAutomationBlockedByOtherRightsizer, nil
-	case "sizer_not_known":
-		return NamespaceItemAutomationBlockedBySizerNotKnown, nil
+	case "workloads_unreported":
+		return NamespaceItemAutomationBlockedByWorkloadsUnreported, nil
 	case "labelled_off":
 		return NamespaceItemAutomationBlockedByLabelledOff, nil
 	case "not_permitted":
@@ -94725,11 +94627,11 @@ var (
 type OtherRightsizer struct {
 	// addon_resizer: a container runs addon-resizer; admission: another tool set the requests pods run with as they were admitted or in place
 	Kind OtherRightsizerKind `json:"kind" url:"kind"`
-	// How many of the namespace's workloads it sizes, now or as a live batch last showed it: addon-resizer from its first sighting, a tool at admission from its second in a later hour, with only batches that say nothing about it in between, and never within 2 hours of a change to the container's template. It keeps the namespace refused until 24 complete batches in a row show it gone (addon-resizer only once its container or workload is gone; a batch with no pod of the workload counts for nothing), or a takeover freezes there after it was last seen
+	// How many of the namespace's workloads it sizes, as the latest batch shows it, or the last batch that read the workloads list where the latest one carried it. Nothing is remembered from an earlier sighting (levelfour-api#2588)
 	Workloads int `json:"workloads" url:"workloads"`
-	// Whether the cluster's latest batch read the workloads list and shows it sizing a workload of the namespace. False when only a live batch before it did, a list it sent as null whose rows ingest carried included: nobody knows whether it still does, and the namespace reads sizer_not_known unless another tool is seen now
+	// Whether the cluster's latest batch read the workloads list and shows it sizing a workload of the namespace. False when the latest batch sent the list as null and ingest carried the rows of the last batch that read it: that read's evidence still refuses, as other_rightsizer
 	SeenNow bool `json:"seen_now" url:"seen_now"`
-	// When a live batch last showed it in the namespace, while the latest one does not; null when seen_now
+	// When the batch that last read the workloads list showed it in the namespace, while the latest one carried that list; null when seen_now
 	LastSeenAt *time.Time `json:"last_seen_at,omitempty" url:"last_seen_at,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -112417,6 +112319,7 @@ const (
 	RightsizedContainerHeldByComponentTooSoon              RightsizedContainerHeldByComponent = "too_soon"
 	RightsizedContainerHeldByComponentRolloutInProgress    RightsizedContainerHeldByComponent = "rollout_in_progress"
 	RightsizedContainerHeldByComponentOtherRightsizer      RightsizedContainerHeldByComponent = "other_rightsizer"
+	RightsizedContainerHeldByComponentWorkloadsUnreported  RightsizedContainerHeldByComponent = "workloads_unreported"
 	RightsizedContainerHeldByComponentSizerNotKnown        RightsizedContainerHeldByComponent = "sizer_not_known"
 	RightsizedContainerHeldByComponentPdbWriteOff          RightsizedContainerHeldByComponent = "pdb_write_off"
 	RightsizedContainerHeldByComponentPdbNotCandidate      RightsizedContainerHeldByComponent = "pdb_not_candidate"
@@ -112500,6 +112403,8 @@ func NewRightsizedContainerHeldByComponentFromString(s string) (RightsizedContai
 		return RightsizedContainerHeldByComponentRolloutInProgress, nil
 	case "other_rightsizer":
 		return RightsizedContainerHeldByComponentOtherRightsizer, nil
+	case "workloads_unreported":
+		return RightsizedContainerHeldByComponentWorkloadsUnreported, nil
 	case "sizer_not_known":
 		return RightsizedContainerHeldByComponentSizerNotKnown, nil
 	case "pdb_write_off":
@@ -117106,11 +117011,12 @@ var (
 	savingsItemFieldChanges            = big.NewInt(1 << 33)
 	savingsItemFieldEstimated          = big.NewInt(1 << 34)
 	savingsItemFieldShare              = big.NewInt(1 << 35)
-	savingsItemFieldCapacityBytes      = big.NewInt(1 << 36)
-	savingsItemFieldStorageClass       = big.NewInt(1 << 37)
-	savingsItemFieldReclaimPolicy      = big.NewInt(1 << 38)
-	savingsItemFieldCreatedAt          = big.NewInt(1 << 39)
-	savingsItemFieldUnpricedReason     = big.NewInt(1 << 40)
+	savingsItemFieldShareDays          = big.NewInt(1 << 36)
+	savingsItemFieldCapacityBytes      = big.NewInt(1 << 37)
+	savingsItemFieldStorageClass       = big.NewInt(1 << 38)
+	savingsItemFieldReclaimPolicy      = big.NewInt(1 << 39)
+	savingsItemFieldCreatedAt          = big.NewInt(1 << 40)
+	savingsItemFieldUnpricedReason     = big.NewInt(1 << 41)
 )
 
 type SavingsItem struct {
@@ -117118,7 +117024,7 @@ type SavingsItem struct {
 	ID          string `json:"id" url:"id"`
 	ClusterID   string `json:"cluster_id" url:"cluster_id"`
 	ClusterName string `json:"cluster_name" url:"cluster_name"`
-	// What found it: the worker's detector for a published recommendation (container_rightsizing, idle_workload, orphaned_pvc and so on, recommendation when none is known), or no_ready_replica for a workload read live that wants replicas and has had none ready for 24 hours
+	// What found it: the worker's detector for a published recommendation (container_rightsizing, idle_workload, orphaned_pvc and so on, recommendation when none is known), or no_ready_replica for a workload read live that wants replicas and has had none ready for 24 hours, with no container restart, OOM kill or pod back-off since the UTC day before (one that restarts is failing, not stopped: levelfour-api#2679)
 	Source           string  `json:"source" url:"source"`
 	RecommendationID *string `json:"recommendation_id,omitempty" url:"recommendation_id,omitempty"`
 	// The recommendation's status
@@ -117167,10 +117073,12 @@ type SavingsItem struct {
 	NodeMonthlyCostNet *float64 `json:"node_monthly_cost_net,omitempty" url:"node_monthly_cost_net,omitempty"`
 	// nodes: the stopped workloads blocking it, every one to scale to zero
 	Changes []*SavingsChangeRef `json:"changes,omitempty" url:"changes,omitempty"`
-	// nodes: an estimate while its cluster has fewer than 14 days of hourly checks, from 3 (levelfour-api#2453): the NodePool or node group was removable in at least 75% of the hours read so far (share), and is worth its median such hour made 30 days. It comes after the items that count, and no total adds it: the section's totals carry it apart, in estimated_monthly
+	// nodes: listed apart, and no total adds it. While its cluster has 3 to 13 days of hourly checks, an estimate (levelfour-api#2453): the NodePool or node group was removable in at least 75% of the hours read so far (share). From 14 days, one removable in at least 75% of the hours read but not in all of them (levelfour-api#2691). Either is worth its median such hour made 30 days and comes after the items that count: the section's totals carry it apart, in estimated_monthly
 	Estimated *bool `json:"estimated,omitempty" url:"estimated,omitempty"`
-	// nodes, on an estimate: the share of the hours read so far that found it removable, 0 to 1
+	// nodes, listed apart: the share of the hours read that found it removable, 0 to 1
 	Share *float64 `json:"share,omitempty" url:"share,omitempty"`
+	// nodes, listed apart: the whole days of hourly checks its share is over, 14 from day 14 (levelfour-api#2691)
+	ShareDays *int `json:"share_days,omitempty" url:"share_days,omitempty"`
 	// volumes: the claim's capacity
 	CapacityBytes *int    `json:"capacity_bytes,omitempty" url:"capacity_bytes,omitempty"`
 	StorageClass  *string `json:"storage_class,omitempty" url:"storage_class,omitempty"`
@@ -117438,6 +117346,13 @@ func (s *SavingsItem) GetShare() *float64 {
 		return nil
 	}
 	return s.Share
+}
+
+func (s *SavingsItem) GetShareDays() *int {
+	if s == nil {
+		return nil
+	}
+	return s.ShareDays
 }
 
 func (s *SavingsItem) GetCapacityBytes() *int {
@@ -117739,6 +117654,13 @@ func (s *SavingsItem) SetEstimated(estimated *bool) {
 func (s *SavingsItem) SetShare(share *float64) {
 	s.Share = share
 	s.require(savingsItemFieldShare)
+}
+
+// SetShareDays sets the ShareDays field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SavingsItem) SetShareDays(shareDays *int) {
+	s.ShareDays = shareDays
+	s.require(savingsItemFieldShareDays)
 }
 
 // SetCapacityBytes sets the CapacityBytes field and marks it as non-optional;
@@ -119028,9 +118950,9 @@ type SavingsTotals struct {
 	MonthlyNet *float64 `json:"monthly_net,omitempty" url:"monthly_net,omitempty"`
 	// The worker's candidates that would save and nobody published: no dollar
 	InReview *int `json:"in_review,omitempty" url:"in_review,omitempty"`
-	// nodes: the estimates it lists after the items that count; 0 elsewhere
+	// nodes: the items it lists apart (estimated) after the items that count; 0 elsewhere
 	EstimatedItems *int `json:"estimated_items,omitempty" url:"estimated_items,omitempty"`
-	// nodes: what the estimates are worth a month, added up apart from monthly; null with none
+	// nodes: what the items listed apart are worth a month, added up apart from monthly; null with none
 	EstimatedMonthly *float64 `json:"estimated_monthly,omitempty" url:"estimated_monthly,omitempty"`
 	// The same after the enterprise discount and the commitments; a day rolled up before the net basis counts at its amortized cost
 	EstimatedMonthlyNet *float64 `json:"estimated_monthly_net,omitempty" url:"estimated_monthly_net,omitempty"`
