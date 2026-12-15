@@ -100,7 +100,7 @@ func (c *Client) GetCostByTag(
 	return response.Body, nil
 }
 
-// Returns showback coverage for a tag key: total, tagged, untagged, coverage percentage, and a per-value breakdown.
+// Returns showback coverage for a tag key: total, tagged, untagged, coverage percentage, and a per-value breakdown. AWS amounts are before credits whatever `credits` asks, because AWS books a credit with no tag.
 func (c *Client) GetAllocation(
 	ctx context.Context,
 	request *levelfour.GetAllocationAPIV1CostsAllocationGetRequest,
