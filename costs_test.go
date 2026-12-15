@@ -950,6 +950,14 @@ func TestSettersGetForecastAPIV1CostsForecastGetRequest(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetAwsCredits", func(t *testing.T) {
+		obj := &GetForecastAPIV1CostsForecastGetRequest{}
+		var fernTestValueAwsCredits *GetForecastAPIV1CostsForecastGetRequestAwsCredits
+		obj.SetAwsCredits(fernTestValueAwsCredits)
+		assert.Equal(t, fernTestValueAwsCredits, obj.AwsCredits)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetShowCostAs", func(t *testing.T) {
 		obj := &GetForecastAPIV1CostsForecastGetRequest{}
 		var fernTestValueShowCostAs *GetForecastAPIV1CostsForecastGetRequestShowCostAs
@@ -1031,6 +1039,37 @@ func TestSettersMarkExplicitGetForecastAPIV1CostsForecastGetRequest(t *testing.T
 
 		// Act
 		obj.SetCredits(fernTestValueCredits)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetAwsCredits_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &GetForecastAPIV1CostsForecastGetRequest{}
+		var fernTestValueAwsCredits *GetForecastAPIV1CostsForecastGetRequestAwsCredits
+
+		// Act
+		obj.SetAwsCredits(fernTestValueAwsCredits)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -1645,6 +1684,14 @@ func TestSettersGetDailyCostsCostsRequest(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetAwsCredits", func(t *testing.T) {
+		obj := &GetDailyCostsCostsRequest{}
+		var fernTestValueAwsCredits *GetDailyCostsCostsRequestAwsCredits
+		obj.SetAwsCredits(fernTestValueAwsCredits)
+		assert.Equal(t, fernTestValueAwsCredits, obj.AwsCredits)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetShowCostAs", func(t *testing.T) {
 		obj := &GetDailyCostsCostsRequest{}
 		var fernTestValueShowCostAs *GetDailyCostsCostsRequestShowCostAs
@@ -1757,6 +1804,37 @@ func TestSettersMarkExplicitGetDailyCostsCostsRequest(t *testing.T) {
 
 		// Act
 		obj.SetCredits(fernTestValueCredits)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetAwsCredits_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &GetDailyCostsCostsRequest{}
+		var fernTestValueAwsCredits *GetDailyCostsCostsRequestAwsCredits
+
+		// Act
+		obj.SetAwsCredits(fernTestValueAwsCredits)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -4890,6 +4968,14 @@ func TestSettersGetSummaryCostsRequest(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetAwsCredits", func(t *testing.T) {
+		obj := &GetSummaryCostsRequest{}
+		var fernTestValueAwsCredits *GetSummaryCostsRequestAwsCredits
+		obj.SetAwsCredits(fernTestValueAwsCredits)
+		assert.Equal(t, fernTestValueAwsCredits, obj.AwsCredits)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetShowCostAs", func(t *testing.T) {
 		obj := &GetSummaryCostsRequest{}
 		var fernTestValueShowCostAs *GetSummaryCostsRequestShowCostAs
@@ -4940,6 +5026,37 @@ func TestSettersMarkExplicitGetSummaryCostsRequest(t *testing.T) {
 
 		// Act
 		obj.SetCredits(fernTestValueCredits)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetAwsCredits_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &GetSummaryCostsRequest{}
+		var fernTestValueAwsCredits *GetSummaryCostsRequestAwsCredits
+
+		// Act
+		obj.SetAwsCredits(fernTestValueAwsCredits)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -5957,6 +6074,14 @@ func TestSettersListByProviderCostsRequest(t *testing.T) {
 		var fernTestValueCredits *ListByProviderCostsRequestCredits
 		obj.SetCredits(fernTestValueCredits)
 		assert.Equal(t, fernTestValueCredits, obj.Credits)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetAwsCredits", func(t *testing.T) {
+		obj := &ListByProviderCostsRequest{}
+		var fernTestValueAwsCredits *ListByProviderCostsRequestAwsCredits
+		obj.SetAwsCredits(fernTestValueAwsCredits)
+		assert.Equal(t, fernTestValueAwsCredits, obj.AwsCredits)
 		assert.NotNil(t, obj.explicitFields)
 	})
 
@@ -8249,6 +8374,37 @@ func TestSettersMarkExplicitListByProviderCostsRequest(t *testing.T) {
 		// It verifies that setting a field via setter allows successful JSON round-trip
 	})
 
+	t.Run("SetAwsCredits_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ListByProviderCostsRequest{}
+		var fernTestValueAwsCredits *ListByProviderCostsRequestAwsCredits
+
+		// Act
+		obj.SetAwsCredits(fernTestValueAwsCredits)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
 	t.Run("SetMeasure_MarksExplicit", func(t *testing.T) {
 		t.Parallel()
 		// Arrange
@@ -10450,6 +10606,263 @@ func TestSettersMarkExplicitAllocationValueItem(t *testing.T) {
 
 		// Act
 		obj.SetPct(fernTestValuePct)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+}
+
+func TestSettersAwsCreditsLine(t *testing.T) {
+	t.Run("SetMonthToDate", func(t *testing.T) {
+		obj := &AwsCreditsLine{}
+		var fernTestValueMonthToDate float64
+		obj.SetMonthToDate(fernTestValueMonthToDate)
+		assert.Equal(t, fernTestValueMonthToDate, obj.MonthToDate)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetLastMonth", func(t *testing.T) {
+		obj := &AwsCreditsLine{}
+		var fernTestValueLastMonth float64
+		obj.SetLastMonth(fernTestValueLastMonth)
+		assert.Equal(t, fernTestValueLastMonth, obj.LastMonth)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetMonthToDateIsMaterial", func(t *testing.T) {
+		obj := &AwsCreditsLine{}
+		var fernTestValueMonthToDateIsMaterial bool
+		obj.SetMonthToDateIsMaterial(fernTestValueMonthToDateIsMaterial)
+		assert.Equal(t, fernTestValueMonthToDateIsMaterial, obj.MonthToDateIsMaterial)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+	t.Run("SetLastMonthIsMaterial", func(t *testing.T) {
+		obj := &AwsCreditsLine{}
+		var fernTestValueLastMonthIsMaterial bool
+		obj.SetLastMonthIsMaterial(fernTestValueLastMonthIsMaterial)
+		assert.Equal(t, fernTestValueLastMonthIsMaterial, obj.LastMonthIsMaterial)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+}
+
+func TestGettersAwsCreditsLine(t *testing.T) {
+	t.Run("GetMonthToDate", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &AwsCreditsLine{}
+		var expected float64
+		obj.MonthToDate = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetMonthToDate(), "getter should return the property value")
+	})
+
+	t.Run("GetMonthToDate_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *AwsCreditsLine
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetMonthToDate() // Should return zero value
+	})
+
+	t.Run("GetLastMonth", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &AwsCreditsLine{}
+		var expected float64
+		obj.LastMonth = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetLastMonth(), "getter should return the property value")
+	})
+
+	t.Run("GetLastMonth_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *AwsCreditsLine
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetLastMonth() // Should return zero value
+	})
+
+	t.Run("GetMonthToDateIsMaterial", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &AwsCreditsLine{}
+		var expected bool
+		obj.MonthToDateIsMaterial = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetMonthToDateIsMaterial(), "getter should return the property value")
+	})
+
+	t.Run("GetMonthToDateIsMaterial_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *AwsCreditsLine
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetMonthToDateIsMaterial() // Should return zero value
+	})
+
+	t.Run("GetLastMonthIsMaterial", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &AwsCreditsLine{}
+		var expected bool
+		obj.LastMonthIsMaterial = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetLastMonthIsMaterial(), "getter should return the property value")
+	})
+
+	t.Run("GetLastMonthIsMaterial_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *AwsCreditsLine
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetLastMonthIsMaterial() // Should return zero value
+	})
+
+}
+
+func TestSettersMarkExplicitAwsCreditsLine(t *testing.T) {
+	t.Run("SetMonthToDate_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &AwsCreditsLine{}
+		var fernTestValueMonthToDate float64
+
+		// Act
+		obj.SetMonthToDate(fernTestValueMonthToDate)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetLastMonth_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &AwsCreditsLine{}
+		var fernTestValueLastMonth float64
+
+		// Act
+		obj.SetLastMonth(fernTestValueLastMonth)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetMonthToDateIsMaterial_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &AwsCreditsLine{}
+		var fernTestValueMonthToDateIsMaterial bool
+
+		// Act
+		obj.SetMonthToDateIsMaterial(fernTestValueMonthToDateIsMaterial)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetLastMonthIsMaterial_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &AwsCreditsLine{}
+		var fernTestValueLastMonthIsMaterial bool
+
+		// Act
+		obj.SetLastMonthIsMaterial(fernTestValueLastMonthIsMaterial)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -16028,6 +16441,14 @@ func TestSettersForecastData(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetAwsCredits", func(t *testing.T) {
+		obj := &ForecastData{}
+		var fernTestValueAwsCredits *AwsCreditsLine
+		obj.SetAwsCredits(fernTestValueAwsCredits)
+		assert.Equal(t, fernTestValueAwsCredits, obj.AwsCredits)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetShowCostAs", func(t *testing.T) {
 		obj := &ForecastData{}
 		var fernTestValueShowCostAs *ForecastDataShowCostAs
@@ -16548,6 +16969,39 @@ func TestGettersForecastData(t *testing.T) {
 			}
 		}()
 		_ = obj.GetCredits() // Should return zero value
+	})
+
+	t.Run("GetAwsCredits", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ForecastData{}
+		var expected *AwsCreditsLine
+		obj.AwsCredits = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetAwsCredits(), "getter should return the property value")
+	})
+
+	t.Run("GetAwsCredits_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ForecastData{}
+		obj.AwsCredits = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetAwsCredits(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetAwsCredits_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *ForecastData
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetAwsCredits() // Should return zero value
 	})
 
 	t.Run("GetShowCostAs", func(t *testing.T) {
@@ -17090,6 +17544,37 @@ func TestSettersMarkExplicitForecastData(t *testing.T) {
 
 		// Act
 		obj.SetCredits(fernTestValueCredits)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetAwsCredits_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ForecastData{}
+		var fernTestValueAwsCredits *AwsCreditsLine
+
+		// Act
+		obj.SetAwsCredits(fernTestValueAwsCredits)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -25406,6 +25891,14 @@ func TestSettersSpendingSummaryData(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetAwsCredits", func(t *testing.T) {
+		obj := &SpendingSummaryData{}
+		var fernTestValueAwsCredits *AwsCreditsLine
+		obj.SetAwsCredits(fernTestValueAwsCredits)
+		assert.Equal(t, fernTestValueAwsCredits, obj.AwsCredits)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetShowCostAs", func(t *testing.T) {
 		obj := &SpendingSummaryData{}
 		var fernTestValueShowCostAs *SpendingSummaryDataShowCostAs
@@ -25761,6 +26254,39 @@ func TestGettersSpendingSummaryData(t *testing.T) {
 			}
 		}()
 		_ = obj.GetCredits() // Should return zero value
+	})
+
+	t.Run("GetAwsCredits", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &SpendingSummaryData{}
+		var expected *AwsCreditsLine
+		obj.AwsCredits = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetAwsCredits(), "getter should return the property value")
+	})
+
+	t.Run("GetAwsCredits_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &SpendingSummaryData{}
+		obj.AwsCredits = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetAwsCredits(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetAwsCredits_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *SpendingSummaryData
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetAwsCredits() // Should return zero value
 	})
 
 	t.Run("GetShowCostAs", func(t *testing.T) {
@@ -26148,6 +26674,37 @@ func TestSettersMarkExplicitSpendingSummaryData(t *testing.T) {
 
 		// Act
 		obj.SetCredits(fernTestValueCredits)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetAwsCredits_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &SpendingSummaryData{}
+		var fernTestValueAwsCredits *AwsCreditsLine
+
+		// Act
+		obj.SetAwsCredits(fernTestValueAwsCredits)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -32306,6 +32863,39 @@ func TestJSONMarshalingAllocationValueItem(t *testing.T) {
 	})
 }
 
+func TestJSONMarshalingAwsCreditsLine(t *testing.T) {
+	t.Run("MarshalUnmarshal", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &AwsCreditsLine{}
+
+		// Act - Marshal to JSON
+		data, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed")
+		assert.NotNil(t, data, "marshaled data should not be nil")
+		assert.NotEmpty(t, data, "marshaled data should not be empty")
+
+		// Unmarshal back and verify round-trip
+		var unmarshaled AwsCreditsLine
+		err = json.Unmarshal(data, &unmarshaled)
+		assert.NoError(t, err, "round-trip unmarshal should succeed")
+	})
+
+	t.Run("UnmarshalInvalidJSON", func(t *testing.T) {
+		t.Parallel()
+		var obj AwsCreditsLine
+		err := json.Unmarshal([]byte(`{invalid json}`), &obj)
+		assert.Error(t, err, "unmarshaling invalid JSON should return an error")
+	})
+
+	t.Run("UnmarshalEmptyObject", func(t *testing.T) {
+		t.Parallel()
+		var obj AwsCreditsLine
+		err := json.Unmarshal([]byte(`{}`), &obj)
+		assert.NoError(t, err, "unmarshaling empty object should succeed")
+	})
+}
+
 func TestJSONMarshalingCostBreakdownData(t *testing.T) {
 	t.Run("MarshalUnmarshal", func(t *testing.T) {
 		t.Parallel()
@@ -34284,6 +34874,22 @@ func TestStringAllocationValueItem(t *testing.T) {
 	})
 }
 
+func TestStringAwsCreditsLine(t *testing.T) {
+	t.Run("StringMethod", func(t *testing.T) {
+		t.Parallel()
+		obj := &AwsCreditsLine{}
+		result := obj.String()
+		assert.NotEmpty(t, result, "String() should return a non-empty representation")
+	})
+
+	t.Run("StringMethod_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *AwsCreditsLine
+		result := obj.String()
+		assert.Equal(t, "<nil>", result, "String() should return <nil> for nil receiver")
+	})
+}
+
 func TestStringCostBreakdownData(t *testing.T) {
 	t.Run("StringMethod", func(t *testing.T) {
 		t.Parallel()
@@ -35566,6 +36172,35 @@ func TestEnumGetCostByTagAPIV1CostsByTagGetRequestShowCostAs(t *testing.T) {
 	})
 }
 
+func TestEnumGetDailyCostsCostsRequestAwsCredits(t *testing.T) {
+	t.Run("NewFromString_before", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewGetDailyCostsCostsRequestAwsCreditsFromString("before")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, GetDailyCostsCostsRequestAwsCredits("before"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_after", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewGetDailyCostsCostsRequestAwsCreditsFromString("after")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, GetDailyCostsCostsRequestAwsCredits("after"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_Invalid", func(t *testing.T) {
+		_, err := NewGetDailyCostsCostsRequestAwsCreditsFromString("invalid_value_that_does_not_exist")
+		assert.Error(t, err)
+	})
+
+	t.Run("Ptr", func(t *testing.T) {
+		val, err := NewGetDailyCostsCostsRequestAwsCreditsFromString("before")
+		assert.NoError(t, err)
+		ptr := val.Ptr()
+		assert.NotNil(t, ptr)
+		assert.Equal(t, val, *ptr)
+	})
+}
+
 func TestEnumGetDailyCostsCostsRequestCredits(t *testing.T) {
 	t.Run("NewFromString_before", func(t *testing.T) {
 		t.Parallel()
@@ -35624,6 +36259,35 @@ func TestEnumGetDailyCostsCostsRequestShowCostAs(t *testing.T) {
 
 	t.Run("Ptr", func(t *testing.T) {
 		val, err := NewGetDailyCostsCostsRequestShowCostAsFromString("unblended")
+		assert.NoError(t, err)
+		ptr := val.Ptr()
+		assert.NotNil(t, ptr)
+		assert.Equal(t, val, *ptr)
+	})
+}
+
+func TestEnumGetForecastAPIV1CostsForecastGetRequestAwsCredits(t *testing.T) {
+	t.Run("NewFromString_before", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewGetForecastAPIV1CostsForecastGetRequestAwsCreditsFromString("before")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, GetForecastAPIV1CostsForecastGetRequestAwsCredits("before"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_after", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewGetForecastAPIV1CostsForecastGetRequestAwsCreditsFromString("after")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, GetForecastAPIV1CostsForecastGetRequestAwsCredits("after"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_Invalid", func(t *testing.T) {
+		_, err := NewGetForecastAPIV1CostsForecastGetRequestAwsCreditsFromString("invalid_value_that_does_not_exist")
+		assert.Error(t, err)
+	})
+
+	t.Run("Ptr", func(t *testing.T) {
+		val, err := NewGetForecastAPIV1CostsForecastGetRequestAwsCreditsFromString("before")
 		assert.NoError(t, err)
 		ptr := val.Ptr()
 		assert.NotNil(t, ptr)
@@ -36711,6 +37375,35 @@ func TestEnumGetProviderSummaryCostsRequestCredits(t *testing.T) {
 	})
 }
 
+func TestEnumGetSummaryCostsRequestAwsCredits(t *testing.T) {
+	t.Run("NewFromString_before", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewGetSummaryCostsRequestAwsCreditsFromString("before")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, GetSummaryCostsRequestAwsCredits("before"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_after", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewGetSummaryCostsRequestAwsCreditsFromString("after")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, GetSummaryCostsRequestAwsCredits("after"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_Invalid", func(t *testing.T) {
+		_, err := NewGetSummaryCostsRequestAwsCreditsFromString("invalid_value_that_does_not_exist")
+		assert.Error(t, err)
+	})
+
+	t.Run("Ptr", func(t *testing.T) {
+		val, err := NewGetSummaryCostsRequestAwsCreditsFromString("before")
+		assert.NoError(t, err)
+		ptr := val.Ptr()
+		assert.NotNil(t, ptr)
+		assert.Equal(t, val, *ptr)
+	})
+}
+
 func TestEnumGetSummaryCostsRequestCredits(t *testing.T) {
 	t.Run("NewFromString_before", func(t *testing.T) {
 		t.Parallel()
@@ -37029,6 +37722,35 @@ func TestEnumListByProviderCostsRequestAvailabilityZoneMode(t *testing.T) {
 
 	t.Run("Ptr", func(t *testing.T) {
 		val, err := NewListByProviderCostsRequestAvailabilityZoneModeFromString("include")
+		assert.NoError(t, err)
+		ptr := val.Ptr()
+		assert.NotNil(t, ptr)
+		assert.Equal(t, val, *ptr)
+	})
+}
+
+func TestEnumListByProviderCostsRequestAwsCredits(t *testing.T) {
+	t.Run("NewFromString_before", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewListByProviderCostsRequestAwsCreditsFromString("before")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, ListByProviderCostsRequestAwsCredits("before"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_after", func(t *testing.T) {
+		t.Parallel()
+		val, err := NewListByProviderCostsRequestAwsCreditsFromString("after")
+		assert.NoError(t, err, "valid enum value should not return error")
+		assert.Equal(t, ListByProviderCostsRequestAwsCredits("after"), val, "enum value should match expected wire value")
+	})
+
+	t.Run("NewFromString_Invalid", func(t *testing.T) {
+		_, err := NewListByProviderCostsRequestAwsCreditsFromString("invalid_value_that_does_not_exist")
+		assert.Error(t, err)
+	})
+
+	t.Run("Ptr", func(t *testing.T) {
+		val, err := NewListByProviderCostsRequestAwsCreditsFromString("before")
 		assert.NoError(t, err)
 		ptr := val.Ptr()
 		assert.NotNil(t, ptr)
@@ -38572,6 +39294,29 @@ func TestExtraPropertiesAllocationValueItem(t *testing.T) {
 	t.Run("GetExtraProperties_NilReceiver", func(t *testing.T) {
 		t.Parallel()
 		var obj *AllocationValueItem
+		extraProps := obj.GetExtraProperties()
+		assert.Nil(t, extraProps, "nil receiver should return nil without panicking")
+	})
+}
+
+func TestExtraPropertiesAwsCreditsLine(t *testing.T) {
+	t.Run("GetExtraProperties", func(t *testing.T) {
+		t.Parallel()
+		obj := &AwsCreditsLine{}
+		// Should not panic when calling GetExtraProperties()
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("GetExtraProperties() panicked: %v", r)
+			}
+		}()
+		extraProps := obj.GetExtraProperties()
+		// Result can be nil or an empty/non-empty map
+		_ = extraProps
+	})
+
+	t.Run("GetExtraProperties_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *AwsCreditsLine
 		extraProps := obj.GetExtraProperties()
 		assert.Nil(t, extraProps, "nil receiver should return nil without panicking")
 	})

@@ -280,7 +280,8 @@ var (
 	getForecastAPIV1CostsForecastGetRequestFieldProvider   = big.NewInt(1 << 0)
 	getForecastAPIV1CostsForecastGetRequestFieldHorizon    = big.NewInt(1 << 1)
 	getForecastAPIV1CostsForecastGetRequestFieldCredits    = big.NewInt(1 << 2)
-	getForecastAPIV1CostsForecastGetRequestFieldShowCostAs = big.NewInt(1 << 3)
+	getForecastAPIV1CostsForecastGetRequestFieldAwsCredits = big.NewInt(1 << 3)
+	getForecastAPIV1CostsForecastGetRequestFieldShowCostAs = big.NewInt(1 << 4)
 )
 
 type GetForecastAPIV1CostsForecastGetRequest struct {
@@ -290,6 +291,8 @@ type GetForecastAPIV1CostsForecastGetRequest struct {
 	Horizon *string `json:"-" url:"horizon,omitempty"`
 	// Cost basis for Google Cloud: after credits (default) or before them. AWS stays on its invoiced basis.
 	Credits *GetForecastAPIV1CostsForecastGetRequestCredits `json:"-" url:"credits,omitempty"`
+	// Cost basis for AWS: after the credits AWS applies to the bill (default), or before them. Before them, every percentage compares usage alone: no credits, tax or support. Other providers are not affected.
+	AwsCredits *GetForecastAPIV1CostsForecastGetRequestAwsCredits `json:"-" url:"aws_credits,omitempty"`
 	// Cost type: unblended (default), amortized, or usage_value (usage priced at list price, an estimate). Anything but unblended needs one provider that declares it in its cost dimensions.
 	ShowCostAs *GetForecastAPIV1CostsForecastGetRequestShowCostAs `json:"-" url:"show_cost_as,omitempty"`
 
@@ -323,6 +326,13 @@ func (g *GetForecastAPIV1CostsForecastGetRequest) SetHorizon(horizon *string) {
 func (g *GetForecastAPIV1CostsForecastGetRequest) SetCredits(credits *GetForecastAPIV1CostsForecastGetRequestCredits) {
 	g.Credits = credits
 	g.require(getForecastAPIV1CostsForecastGetRequestFieldCredits)
+}
+
+// SetAwsCredits sets the AwsCredits field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetForecastAPIV1CostsForecastGetRequest) SetAwsCredits(awsCredits *GetForecastAPIV1CostsForecastGetRequestAwsCredits) {
+	g.AwsCredits = awsCredits
+	g.require(getForecastAPIV1CostsForecastGetRequestFieldAwsCredits)
 }
 
 // SetShowCostAs sets the ShowCostAs field and marks it as non-optional;
@@ -510,7 +520,8 @@ var (
 	getDailyCostsCostsRequestFieldEnd        = big.NewInt(1 << 1)
 	getDailyCostsCostsRequestFieldProviderID = big.NewInt(1 << 2)
 	getDailyCostsCostsRequestFieldCredits    = big.NewInt(1 << 3)
-	getDailyCostsCostsRequestFieldShowCostAs = big.NewInt(1 << 4)
+	getDailyCostsCostsRequestFieldAwsCredits = big.NewInt(1 << 4)
+	getDailyCostsCostsRequestFieldShowCostAs = big.NewInt(1 << 5)
 )
 
 type GetDailyCostsCostsRequest struct {
@@ -522,6 +533,8 @@ type GetDailyCostsCostsRequest struct {
 	ProviderID *string `json:"-" url:"providerId,omitempty"`
 	// Cost basis for Google Cloud: after credits (default) or before them. AWS stays on its invoiced basis.
 	Credits *GetDailyCostsCostsRequestCredits `json:"-" url:"credits,omitempty"`
+	// Cost basis for AWS: after the credits AWS applies to the bill (default), or before them. Before them, every percentage compares usage alone: no credits, tax or support. Other providers are not affected.
+	AwsCredits *GetDailyCostsCostsRequestAwsCredits `json:"-" url:"aws_credits,omitempty"`
 	// Cost type: unblended (default), amortized, or usage_value (usage priced at list price, an estimate). Anything but unblended needs one provider that declares it in its cost dimensions.
 	ShowCostAs *GetDailyCostsCostsRequestShowCostAs `json:"-" url:"show_cost_as,omitempty"`
 
@@ -562,6 +575,13 @@ func (g *GetDailyCostsCostsRequest) SetProviderID(providerID *string) {
 func (g *GetDailyCostsCostsRequest) SetCredits(credits *GetDailyCostsCostsRequestCredits) {
 	g.Credits = credits
 	g.require(getDailyCostsCostsRequestFieldCredits)
+}
+
+// SetAwsCredits sets the AwsCredits field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetDailyCostsCostsRequest) SetAwsCredits(awsCredits *GetDailyCostsCostsRequestAwsCredits) {
+	g.AwsCredits = awsCredits
+	g.require(getDailyCostsCostsRequestFieldAwsCredits)
 }
 
 // SetShowCostAs sets the ShowCostAs field and marks it as non-optional;
@@ -1347,7 +1367,8 @@ func (g *GetProviderTimelineCostsRequest) SetGranularity(granularity *string) {
 var (
 	getSummaryCostsRequestFieldProviderID = big.NewInt(1 << 0)
 	getSummaryCostsRequestFieldCredits    = big.NewInt(1 << 1)
-	getSummaryCostsRequestFieldShowCostAs = big.NewInt(1 << 2)
+	getSummaryCostsRequestFieldAwsCredits = big.NewInt(1 << 2)
+	getSummaryCostsRequestFieldShowCostAs = big.NewInt(1 << 3)
 )
 
 type GetSummaryCostsRequest struct {
@@ -1355,6 +1376,8 @@ type GetSummaryCostsRequest struct {
 	ProviderID *string `json:"-" url:"providerId,omitempty"`
 	// Cost basis for Google Cloud: after credits (default) or before them. AWS stays on its invoiced basis.
 	Credits *GetSummaryCostsRequestCredits `json:"-" url:"credits,omitempty"`
+	// Cost basis for AWS: after the credits AWS applies to the bill (default), or before them. Before them, every percentage compares usage alone: no credits, tax or support. Other providers are not affected.
+	AwsCredits *GetSummaryCostsRequestAwsCredits `json:"-" url:"aws_credits,omitempty"`
 	// Cost type: unblended (default), amortized, or usage_value (usage priced at list price, an estimate). Anything but unblended needs one provider that declares it in its cost dimensions.
 	ShowCostAs *GetSummaryCostsRequestShowCostAs `json:"-" url:"show_cost_as,omitempty"`
 
@@ -1381,6 +1404,13 @@ func (g *GetSummaryCostsRequest) SetProviderID(providerID *string) {
 func (g *GetSummaryCostsRequest) SetCredits(credits *GetSummaryCostsRequestCredits) {
 	g.Credits = credits
 	g.require(getSummaryCostsRequestFieldCredits)
+}
+
+// SetAwsCredits sets the AwsCredits field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetSummaryCostsRequest) SetAwsCredits(awsCredits *GetSummaryCostsRequestAwsCredits) {
+	g.AwsCredits = awsCredits
+	g.require(getSummaryCostsRequestFieldAwsCredits)
 }
 
 // SetShowCostAs sets the ShowCostAs field and marks it as non-optional;
@@ -1583,36 +1613,37 @@ var (
 	listByProviderCostsRequestFieldSkuMode               = big.NewInt(0).Lsh(big.NewInt(1), 63)
 	listByProviderCostsRequestFieldSearch                = big.NewInt(0).Lsh(big.NewInt(1), 64)
 	listByProviderCostsRequestFieldCredits               = big.NewInt(0).Lsh(big.NewInt(1), 65)
-	listByProviderCostsRequestFieldMeasure               = big.NewInt(0).Lsh(big.NewInt(1), 66)
-	listByProviderCostsRequestFieldUnit                  = big.NewInt(0).Lsh(big.NewInt(1), 67)
-	listByProviderCostsRequestFieldForecastHorizon       = big.NewInt(0).Lsh(big.NewInt(1), 68)
-	listByProviderCostsRequestFieldMeterName             = big.NewInt(0).Lsh(big.NewInt(1), 69)
-	listByProviderCostsRequestFieldMeterNameMode         = big.NewInt(0).Lsh(big.NewInt(1), 70)
-	listByProviderCostsRequestFieldMeterSubcategory      = big.NewInt(0).Lsh(big.NewInt(1), 71)
-	listByProviderCostsRequestFieldMeterSubcategoryMode  = big.NewInt(0).Lsh(big.NewInt(1), 72)
-	listByProviderCostsRequestFieldServiceFamily         = big.NewInt(0).Lsh(big.NewInt(1), 73)
-	listByProviderCostsRequestFieldServiceFamilyMode     = big.NewInt(0).Lsh(big.NewInt(1), 74)
-	listByProviderCostsRequestFieldPublisherType         = big.NewInt(0).Lsh(big.NewInt(1), 75)
-	listByProviderCostsRequestFieldPublisherTypeMode     = big.NewInt(0).Lsh(big.NewInt(1), 76)
-	listByProviderCostsRequestFieldBenefitName           = big.NewInt(0).Lsh(big.NewInt(1), 77)
-	listByProviderCostsRequestFieldBenefitNameMode       = big.NewInt(0).Lsh(big.NewInt(1), 78)
-	listByProviderCostsRequestFieldProduct               = big.NewInt(0).Lsh(big.NewInt(1), 79)
-	listByProviderCostsRequestFieldProductMode           = big.NewInt(0).Lsh(big.NewInt(1), 80)
-	listByProviderCostsRequestFieldBillingProfile        = big.NewInt(0).Lsh(big.NewInt(1), 81)
-	listByProviderCostsRequestFieldBillingProfileMode    = big.NewInt(0).Lsh(big.NewInt(1), 82)
-	listByProviderCostsRequestFieldInvoiceSection        = big.NewInt(0).Lsh(big.NewInt(1), 83)
-	listByProviderCostsRequestFieldInvoiceSectionMode    = big.NewInt(0).Lsh(big.NewInt(1), 84)
-	listByProviderCostsRequestFieldClusterID             = big.NewInt(0).Lsh(big.NewInt(1), 85)
-	listByProviderCostsRequestFieldCluster               = big.NewInt(0).Lsh(big.NewInt(1), 86)
-	listByProviderCostsRequestFieldClusterMode           = big.NewInt(0).Lsh(big.NewInt(1), 87)
-	listByProviderCostsRequestFieldNamespace             = big.NewInt(0).Lsh(big.NewInt(1), 88)
-	listByProviderCostsRequestFieldNamespaceMode         = big.NewInt(0).Lsh(big.NewInt(1), 89)
-	listByProviderCostsRequestFieldWorkload              = big.NewInt(0).Lsh(big.NewInt(1), 90)
-	listByProviderCostsRequestFieldWorkloadMode          = big.NewInt(0).Lsh(big.NewInt(1), 91)
-	listByProviderCostsRequestFieldNodePool              = big.NewInt(0).Lsh(big.NewInt(1), 92)
-	listByProviderCostsRequestFieldNodePoolMode          = big.NewInt(0).Lsh(big.NewInt(1), 93)
-	listByProviderCostsRequestFieldNode                  = big.NewInt(0).Lsh(big.NewInt(1), 94)
-	listByProviderCostsRequestFieldNodeMode              = big.NewInt(0).Lsh(big.NewInt(1), 95)
+	listByProviderCostsRequestFieldAwsCredits            = big.NewInt(0).Lsh(big.NewInt(1), 66)
+	listByProviderCostsRequestFieldMeasure               = big.NewInt(0).Lsh(big.NewInt(1), 67)
+	listByProviderCostsRequestFieldUnit                  = big.NewInt(0).Lsh(big.NewInt(1), 68)
+	listByProviderCostsRequestFieldForecastHorizon       = big.NewInt(0).Lsh(big.NewInt(1), 69)
+	listByProviderCostsRequestFieldMeterName             = big.NewInt(0).Lsh(big.NewInt(1), 70)
+	listByProviderCostsRequestFieldMeterNameMode         = big.NewInt(0).Lsh(big.NewInt(1), 71)
+	listByProviderCostsRequestFieldMeterSubcategory      = big.NewInt(0).Lsh(big.NewInt(1), 72)
+	listByProviderCostsRequestFieldMeterSubcategoryMode  = big.NewInt(0).Lsh(big.NewInt(1), 73)
+	listByProviderCostsRequestFieldServiceFamily         = big.NewInt(0).Lsh(big.NewInt(1), 74)
+	listByProviderCostsRequestFieldServiceFamilyMode     = big.NewInt(0).Lsh(big.NewInt(1), 75)
+	listByProviderCostsRequestFieldPublisherType         = big.NewInt(0).Lsh(big.NewInt(1), 76)
+	listByProviderCostsRequestFieldPublisherTypeMode     = big.NewInt(0).Lsh(big.NewInt(1), 77)
+	listByProviderCostsRequestFieldBenefitName           = big.NewInt(0).Lsh(big.NewInt(1), 78)
+	listByProviderCostsRequestFieldBenefitNameMode       = big.NewInt(0).Lsh(big.NewInt(1), 79)
+	listByProviderCostsRequestFieldProduct               = big.NewInt(0).Lsh(big.NewInt(1), 80)
+	listByProviderCostsRequestFieldProductMode           = big.NewInt(0).Lsh(big.NewInt(1), 81)
+	listByProviderCostsRequestFieldBillingProfile        = big.NewInt(0).Lsh(big.NewInt(1), 82)
+	listByProviderCostsRequestFieldBillingProfileMode    = big.NewInt(0).Lsh(big.NewInt(1), 83)
+	listByProviderCostsRequestFieldInvoiceSection        = big.NewInt(0).Lsh(big.NewInt(1), 84)
+	listByProviderCostsRequestFieldInvoiceSectionMode    = big.NewInt(0).Lsh(big.NewInt(1), 85)
+	listByProviderCostsRequestFieldClusterID             = big.NewInt(0).Lsh(big.NewInt(1), 86)
+	listByProviderCostsRequestFieldCluster               = big.NewInt(0).Lsh(big.NewInt(1), 87)
+	listByProviderCostsRequestFieldClusterMode           = big.NewInt(0).Lsh(big.NewInt(1), 88)
+	listByProviderCostsRequestFieldNamespace             = big.NewInt(0).Lsh(big.NewInt(1), 89)
+	listByProviderCostsRequestFieldNamespaceMode         = big.NewInt(0).Lsh(big.NewInt(1), 90)
+	listByProviderCostsRequestFieldWorkload              = big.NewInt(0).Lsh(big.NewInt(1), 91)
+	listByProviderCostsRequestFieldWorkloadMode          = big.NewInt(0).Lsh(big.NewInt(1), 92)
+	listByProviderCostsRequestFieldNodePool              = big.NewInt(0).Lsh(big.NewInt(1), 93)
+	listByProviderCostsRequestFieldNodePoolMode          = big.NewInt(0).Lsh(big.NewInt(1), 94)
+	listByProviderCostsRequestFieldNode                  = big.NewInt(0).Lsh(big.NewInt(1), 95)
+	listByProviderCostsRequestFieldNodeMode              = big.NewInt(0).Lsh(big.NewInt(1), 96)
 )
 
 type ListByProviderCostsRequest struct {
@@ -1724,6 +1755,8 @@ type ListByProviderCostsRequest struct {
 	Search *string `json:"-" url:"search,omitempty"`
 	// Cost basis for Google Cloud: after credits (default) or before them. AWS stays on its invoiced basis.
 	Credits *ListByProviderCostsRequestCredits `json:"-" url:"credits,omitempty"`
+	// Chart format. Cost basis for AWS: after the credits AWS applies to the bill (default), or before them. Before them, every percentage compares usage alone: no credits, tax or support. Other providers are not affected. The response's aws_credits says whether it applied.
+	AwsCredits *ListByProviderCostsRequestAwsCredits `json:"-" url:"aws_credits,omitempty"`
 	// What to measure. usage returns quantities in unit rather than cost, on the table and the chart, for a provider whose /costs/dimensions lists it
 	Measure *ListByProviderCostsRequestMeasure `json:"-" url:"measure,omitempty"`
 	// With measure=usage, the unit to measure in, one of the provider's filter-options units. Usage in any other unit is left out, never converted
@@ -2243,6 +2276,13 @@ func (l *ListByProviderCostsRequest) SetSearch(search *string) {
 func (l *ListByProviderCostsRequest) SetCredits(credits *ListByProviderCostsRequestCredits) {
 	l.Credits = credits
 	l.require(listByProviderCostsRequestFieldCredits)
+}
+
+// SetAwsCredits sets the AwsCredits field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListByProviderCostsRequest) SetAwsCredits(awsCredits *ListByProviderCostsRequestAwsCredits) {
+	l.AwsCredits = awsCredits
+	l.require(listByProviderCostsRequestFieldAwsCredits)
 }
 
 // SetMeasure sets the Measure field and marks it as non-optional;
@@ -3089,6 +3129,143 @@ func (a *AllocationValueItem) MarshalJSON() ([]byte, error) {
 }
 
 func (a *AllocationValueItem) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+// The credits AWS took off the bill, for figures read before them
+var (
+	awsCreditsLineFieldMonthToDate           = big.NewInt(1 << 0)
+	awsCreditsLineFieldLastMonth             = big.NewInt(1 << 1)
+	awsCreditsLineFieldMonthToDateIsMaterial = big.NewInt(1 << 2)
+	awsCreditsLineFieldLastMonthIsMaterial   = big.NewInt(1 << 3)
+)
+
+type AwsCreditsLine struct {
+	// AWS credits booked this month, zero or below. Add it to the cost
+	MonthToDate float64 `json:"month_to_date" url:"month_to_date"`
+	// AWS credits booked in the previous fully closed month, zero or below
+	LastMonth float64 `json:"last_month" url:"last_month"`
+	// Whether this month's credits pass 1% of its AWS spend
+	MonthToDateIsMaterial bool `json:"month_to_date_is_material" url:"month_to_date_is_material"`
+	// Whether last month's credits pass 1% of its AWS spend
+	LastMonthIsMaterial bool `json:"last_month_is_material" url:"last_month_is_material"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *AwsCreditsLine) GetMonthToDate() float64 {
+	if a == nil {
+		return 0
+	}
+	return a.MonthToDate
+}
+
+func (a *AwsCreditsLine) GetLastMonth() float64 {
+	if a == nil {
+		return 0
+	}
+	return a.LastMonth
+}
+
+func (a *AwsCreditsLine) GetMonthToDateIsMaterial() bool {
+	if a == nil {
+		return false
+	}
+	return a.MonthToDateIsMaterial
+}
+
+func (a *AwsCreditsLine) GetLastMonthIsMaterial() bool {
+	if a == nil {
+		return false
+	}
+	return a.LastMonthIsMaterial
+}
+
+func (a *AwsCreditsLine) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *AwsCreditsLine) require(field *big.Int) {
+	if a.explicitFields == nil {
+		a.explicitFields = big.NewInt(0)
+	}
+	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetMonthToDate sets the MonthToDate field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AwsCreditsLine) SetMonthToDate(monthToDate float64) {
+	a.MonthToDate = monthToDate
+	a.require(awsCreditsLineFieldMonthToDate)
+}
+
+// SetLastMonth sets the LastMonth field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AwsCreditsLine) SetLastMonth(lastMonth float64) {
+	a.LastMonth = lastMonth
+	a.require(awsCreditsLineFieldLastMonth)
+}
+
+// SetMonthToDateIsMaterial sets the MonthToDateIsMaterial field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AwsCreditsLine) SetMonthToDateIsMaterial(monthToDateIsMaterial bool) {
+	a.MonthToDateIsMaterial = monthToDateIsMaterial
+	a.require(awsCreditsLineFieldMonthToDateIsMaterial)
+}
+
+// SetLastMonthIsMaterial sets the LastMonthIsMaterial field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AwsCreditsLine) SetLastMonthIsMaterial(lastMonthIsMaterial bool) {
+	a.LastMonthIsMaterial = lastMonthIsMaterial
+	a.require(awsCreditsLineFieldLastMonthIsMaterial)
+}
+
+func (a *AwsCreditsLine) UnmarshalJSON(data []byte) error {
+	type unmarshaler AwsCreditsLine
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*a = AwsCreditsLine(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *AwsCreditsLine) MarshalJSON() ([]byte, error) {
+	type embed AwsCreditsLine
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *AwsCreditsLine) String() string {
 	if a == nil {
 		return "<nil>"
 	}
@@ -5747,7 +5924,8 @@ var (
 	forecastDataFieldDailyRateThinDays   = big.NewInt(1 << 14)
 	forecastDataFieldDailyRateWindowDays = big.NewInt(1 << 15)
 	forecastDataFieldCredits             = big.NewInt(1 << 16)
-	forecastDataFieldShowCostAs          = big.NewInt(1 << 17)
+	forecastDataFieldAwsCredits          = big.NewInt(1 << 17)
+	forecastDataFieldShowCostAs          = big.NewInt(1 << 18)
 )
 
 type ForecastData struct {
@@ -5785,6 +5963,8 @@ type ForecastData struct {
 	DailyRateWindowDays *int `json:"daily_rate_window_days,omitempty" url:"daily_rate_window_days,omitempty"`
 	// Cost basis applied: after or before Google Cloud credits
 	Credits *ForecastDataCredits `json:"credits,omitempty" url:"credits,omitempty"`
+	// Sent with aws_credits=before. The figures are then before AWS credits and every percentage compares usage alone: no credits, tax or support. Null when the figures are after credits or hold no AWS spend. The forecast then adds the tax and support AWS has still to book this month, and assumes no credit on the days to come.
+	AwsCredits *AwsCreditsLine `json:"aws_credits,omitempty" url:"aws_credits,omitempty"`
 	// The cost type these figures are: unblended, amortized, or usage_value, usage priced at the vendor's list price. usage_value is an estimate, never the bill, and is never added to another provider's cost.
 	ShowCostAs *ForecastDataShowCostAs `json:"show_cost_as,omitempty" url:"show_cost_as,omitempty"`
 
@@ -5912,6 +6092,13 @@ func (f *ForecastData) GetCredits() *ForecastDataCredits {
 		return nil
 	}
 	return f.Credits
+}
+
+func (f *ForecastData) GetAwsCredits() *AwsCreditsLine {
+	if f == nil {
+		return nil
+	}
+	return f.AwsCredits
 }
 
 func (f *ForecastData) GetShowCostAs() *ForecastDataShowCostAs {
@@ -6052,6 +6239,13 @@ func (f *ForecastData) SetDailyRateWindowDays(dailyRateWindowDays *int) {
 func (f *ForecastData) SetCredits(credits *ForecastDataCredits) {
 	f.Credits = credits
 	f.require(forecastDataFieldCredits)
+}
+
+// SetAwsCredits sets the AwsCredits field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *ForecastData) SetAwsCredits(awsCredits *AwsCreditsLine) {
+	f.AwsCredits = awsCredits
+	f.require(forecastDataFieldAwsCredits)
 }
 
 // SetShowCostAs sets the ShowCostAs field and marks it as non-optional;
@@ -9489,7 +9683,8 @@ var (
 	spendingSummaryDataFieldProviders                        = big.NewInt(1 << 9)
 	spendingSummaryDataFieldSpendSplit                       = big.NewInt(1 << 10)
 	spendingSummaryDataFieldCredits                          = big.NewInt(1 << 11)
-	spendingSummaryDataFieldShowCostAs                       = big.NewInt(1 << 12)
+	spendingSummaryDataFieldAwsCredits                       = big.NewInt(1 << 12)
+	spendingSummaryDataFieldShowCostAs                       = big.NewInt(1 << 13)
 )
 
 type SpendingSummaryData struct {
@@ -9517,6 +9712,8 @@ type SpendingSummaryData struct {
 	SpendSplit *SpendSplitData `json:"spend_split,omitempty" url:"spend_split,omitempty"`
 	// Cost basis applied: after or before Google Cloud credits
 	Credits *SpendingSummaryDataCredits `json:"credits,omitempty" url:"credits,omitempty"`
+	// Sent with aws_credits=before. The figures are then before AWS credits and every percentage compares usage alone: no credits, tax or support. Null when the figures are after credits or hold no AWS spend.
+	AwsCredits *AwsCreditsLine `json:"aws_credits,omitempty" url:"aws_credits,omitempty"`
 	// The cost type these figures are: unblended, amortized, or usage_value, usage priced at the vendor's list price. usage_value is an estimate, never the bill, and is never added to another provider's cost.
 	ShowCostAs *SpendingSummaryDataShowCostAs `json:"show_cost_as,omitempty" url:"show_cost_as,omitempty"`
 
@@ -9609,6 +9806,13 @@ func (s *SpendingSummaryData) GetCredits() *SpendingSummaryDataCredits {
 		return nil
 	}
 	return s.Credits
+}
+
+func (s *SpendingSummaryData) GetAwsCredits() *AwsCreditsLine {
+	if s == nil {
+		return nil
+	}
+	return s.AwsCredits
 }
 
 func (s *SpendingSummaryData) GetShowCostAs() *SpendingSummaryDataShowCostAs {
@@ -9714,6 +9918,13 @@ func (s *SpendingSummaryData) SetSpendSplit(spendSplit *SpendSplitData) {
 func (s *SpendingSummaryData) SetCredits(credits *SpendingSummaryDataCredits) {
 	s.Credits = credits
 	s.require(spendingSummaryDataFieldCredits)
+}
+
+// SetAwsCredits sets the AwsCredits field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SpendingSummaryData) SetAwsCredits(awsCredits *AwsCreditsLine) {
+	s.AwsCredits = awsCredits
+	s.require(spendingSummaryDataFieldAwsCredits)
 }
 
 // SetShowCostAs sets the ShowCostAs field and marks it as non-optional;
@@ -12772,6 +12983,29 @@ func (g GetCostByTagAPIV1CostsByTagGetRequestShowCostAs) Ptr() *GetCostByTagAPIV
 	return &g
 }
 
+// Cost basis for AWS: after the credits AWS applies to the bill (default), or before them. Before them, every percentage compares usage alone: no credits, tax or support. Other providers are not affected.
+type GetDailyCostsCostsRequestAwsCredits string
+
+const (
+	GetDailyCostsCostsRequestAwsCreditsBefore GetDailyCostsCostsRequestAwsCredits = "before"
+	GetDailyCostsCostsRequestAwsCreditsAfter  GetDailyCostsCostsRequestAwsCredits = "after"
+)
+
+func NewGetDailyCostsCostsRequestAwsCreditsFromString(s string) (GetDailyCostsCostsRequestAwsCredits, error) {
+	switch s {
+	case "before":
+		return GetDailyCostsCostsRequestAwsCreditsBefore, nil
+	case "after":
+		return GetDailyCostsCostsRequestAwsCreditsAfter, nil
+	}
+	var t GetDailyCostsCostsRequestAwsCredits
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (g GetDailyCostsCostsRequestAwsCredits) Ptr() *GetDailyCostsCostsRequestAwsCredits {
+	return &g
+}
+
 // Cost basis for Google Cloud: after credits (default) or before them. AWS stays on its invoiced basis.
 type GetDailyCostsCostsRequestCredits string
 
@@ -12818,6 +13052,29 @@ func NewGetDailyCostsCostsRequestShowCostAsFromString(s string) (GetDailyCostsCo
 }
 
 func (g GetDailyCostsCostsRequestShowCostAs) Ptr() *GetDailyCostsCostsRequestShowCostAs {
+	return &g
+}
+
+// Cost basis for AWS: after the credits AWS applies to the bill (default), or before them. Before them, every percentage compares usage alone: no credits, tax or support. Other providers are not affected.
+type GetForecastAPIV1CostsForecastGetRequestAwsCredits string
+
+const (
+	GetForecastAPIV1CostsForecastGetRequestAwsCreditsBefore GetForecastAPIV1CostsForecastGetRequestAwsCredits = "before"
+	GetForecastAPIV1CostsForecastGetRequestAwsCreditsAfter  GetForecastAPIV1CostsForecastGetRequestAwsCredits = "after"
+)
+
+func NewGetForecastAPIV1CostsForecastGetRequestAwsCreditsFromString(s string) (GetForecastAPIV1CostsForecastGetRequestAwsCredits, error) {
+	switch s {
+	case "before":
+		return GetForecastAPIV1CostsForecastGetRequestAwsCreditsBefore, nil
+	case "after":
+		return GetForecastAPIV1CostsForecastGetRequestAwsCreditsAfter, nil
+	}
+	var t GetForecastAPIV1CostsForecastGetRequestAwsCredits
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (g GetForecastAPIV1CostsForecastGetRequestAwsCredits) Ptr() *GetForecastAPIV1CostsForecastGetRequestAwsCredits {
 	return &g
 }
 
@@ -13641,6 +13898,29 @@ func (g GetProviderSummaryCostsRequestCredits) Ptr() *GetProviderSummaryCostsReq
 	return &g
 }
 
+// Cost basis for AWS: after the credits AWS applies to the bill (default), or before them. Before them, every percentage compares usage alone: no credits, tax or support. Other providers are not affected.
+type GetSummaryCostsRequestAwsCredits string
+
+const (
+	GetSummaryCostsRequestAwsCreditsBefore GetSummaryCostsRequestAwsCredits = "before"
+	GetSummaryCostsRequestAwsCreditsAfter  GetSummaryCostsRequestAwsCredits = "after"
+)
+
+func NewGetSummaryCostsRequestAwsCreditsFromString(s string) (GetSummaryCostsRequestAwsCredits, error) {
+	switch s {
+	case "before":
+		return GetSummaryCostsRequestAwsCreditsBefore, nil
+	case "after":
+		return GetSummaryCostsRequestAwsCreditsAfter, nil
+	}
+	var t GetSummaryCostsRequestAwsCredits
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (g GetSummaryCostsRequestAwsCredits) Ptr() *GetSummaryCostsRequestAwsCredits {
+	return &g
+}
+
 // Cost basis for Google Cloud: after credits (default) or before them. AWS stays on its invoiced basis.
 type GetSummaryCostsRequestCredits string
 
@@ -13879,6 +14159,29 @@ func NewListByProviderCostsRequestAvailabilityZoneModeFromString(s string) (List
 }
 
 func (l ListByProviderCostsRequestAvailabilityZoneMode) Ptr() *ListByProviderCostsRequestAvailabilityZoneMode {
+	return &l
+}
+
+// Chart format. Cost basis for AWS: after the credits AWS applies to the bill (default), or before them. Before them, every percentage compares usage alone: no credits, tax or support. Other providers are not affected. The response's aws_credits says whether it applied.
+type ListByProviderCostsRequestAwsCredits string
+
+const (
+	ListByProviderCostsRequestAwsCreditsBefore ListByProviderCostsRequestAwsCredits = "before"
+	ListByProviderCostsRequestAwsCreditsAfter  ListByProviderCostsRequestAwsCredits = "after"
+)
+
+func NewListByProviderCostsRequestAwsCreditsFromString(s string) (ListByProviderCostsRequestAwsCredits, error) {
+	switch s {
+	case "before":
+		return ListByProviderCostsRequestAwsCreditsBefore, nil
+	case "after":
+		return ListByProviderCostsRequestAwsCreditsAfter, nil
+	}
+	var t ListByProviderCostsRequestAwsCredits
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (l ListByProviderCostsRequestAwsCredits) Ptr() *ListByProviderCostsRequestAwsCredits {
 	return &l
 }
 

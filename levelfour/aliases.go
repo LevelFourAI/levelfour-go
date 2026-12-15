@@ -253,6 +253,8 @@ type (
 	AutoscalingResponse                                                                = rootpkg.AutoscalingResponse
 	AvailableReposData                                                                 = rootpkg.AvailableReposData
 	AvailableReposResponse                                                             = rootpkg.AvailableReposResponse
+	AwsCreditsLine                                                                     = rootpkg.AwsCreditsLine
+	AwsCreditsTotal                                                                    = rootpkg.AwsCreditsTotal
 	AzureAccessCheckItem                                                               = rootpkg.AzureAccessCheckItem
 	AzureAccessCheckItemScopeType                                                      = rootpkg.AzureAccessCheckItemScopeType
 	AzureAccessCheckItemSource                                                         = rootpkg.AzureAccessCheckItemSource
@@ -388,6 +390,8 @@ type (
 	ClaimBillRate                                                                      = rootpkg.ClaimBillRate
 	ClaimDay                                                                           = rootpkg.ClaimDay
 	ClaimOwner                                                                         = rootpkg.ClaimOwner
+	ClassSwitch                                                                        = rootpkg.ClassSwitch
+	ClassSwitchTo                                                                      = rootpkg.ClassSwitchTo
 	ClaudeTeamAdoption                                                                 = rootpkg.ClaudeTeamAdoption
 	ClaudeTeamAdoptionDay                                                              = rootpkg.ClaudeTeamAdoptionDay
 	ClaudeTeamArea                                                                     = rootpkg.ClaudeTeamArea
@@ -428,6 +432,9 @@ type (
 	ClusterCreatedResponse                                                             = rootpkg.ClusterCreatedResponse
 	ClusterDisconnected                                                                = rootpkg.ClusterDisconnected
 	ClusterDisconnectedResponse                                                        = rootpkg.ClusterDisconnectedResponse
+	ClusterEnvironment                                                                 = rootpkg.ClusterEnvironment
+	ClusterEnvironmentSuggested                                                        = rootpkg.ClusterEnvironmentSuggested
+	ClusterEnvironmentValue                                                            = rootpkg.ClusterEnvironmentValue
 	ClusterFacets                                                                      = rootpkg.ClusterFacets
 	ClusterFilterOptions                                                               = rootpkg.ClusterFilterOptions
 	ClusterFilterOptionsResponse                                                       = rootpkg.ClusterFilterOptionsResponse
@@ -1126,6 +1133,7 @@ type (
 	GetCoverageRatesAPIV1CommitmentsCoverageRatesGetRequest                            = rootpkg.GetCoverageRatesAPIV1CommitmentsCoverageRatesGetRequest
 	GetCoverageTagsRequest                                                             = rootpkg.GetCoverageTagsRequest
 	GetDailyCostsCostsRequest                                                          = rootpkg.GetDailyCostsCostsRequest
+	GetDailyCostsCostsRequestAwsCredits                                                = rootpkg.GetDailyCostsCostsRequestAwsCredits
 	GetDailyCostsCostsRequestCredits                                                   = rootpkg.GetDailyCostsCostsRequestCredits
 	GetDailyCostsCostsRequestShowCostAs                                                = rootpkg.GetDailyCostsCostsRequestShowCostAs
 	GetDataReportsRequest                                                              = rootpkg.GetDataReportsRequest
@@ -1137,6 +1145,7 @@ type (
 	GetDimensionsTagsRequest                                                           = rootpkg.GetDimensionsTagsRequest
 	GetEsrAPIV1CommitmentsEsrGetRequest                                                = rootpkg.GetEsrAPIV1CommitmentsEsrGetRequest
 	GetForecastAPIV1CostsForecastGetRequest                                            = rootpkg.GetForecastAPIV1CostsForecastGetRequest
+	GetForecastAPIV1CostsForecastGetRequestAwsCredits                                  = rootpkg.GetForecastAPIV1CostsForecastGetRequestAwsCredits
 	GetForecastAPIV1CostsForecastGetRequestCredits                                     = rootpkg.GetForecastAPIV1CostsForecastGetRequestCredits
 	GetForecastAPIV1CostsForecastGetRequestShowCostAs                                  = rootpkg.GetForecastAPIV1CostsForecastGetRequestShowCostAs
 	GetInventoryAPIV1CommitmentsInventoryGetRequest                                    = rootpkg.GetInventoryAPIV1CommitmentsInventoryGetRequest
@@ -1209,6 +1218,7 @@ type (
 	GetRenewalOptionsAPIV1CommitmentsRenewalOptionsCommitmentIDGetRequest              = rootpkg.GetRenewalOptionsAPIV1CommitmentsRenewalOptionsCommitmentIDGetRequest
 	GetSummaryAPIV1AnomaliesSummaryGetRequest                                          = rootpkg.GetSummaryAPIV1AnomaliesSummaryGetRequest
 	GetSummaryCostsRequest                                                             = rootpkg.GetSummaryCostsRequest
+	GetSummaryCostsRequestAwsCredits                                                   = rootpkg.GetSummaryCostsRequestAwsCredits
 	GetSummaryCostsRequestCredits                                                      = rootpkg.GetSummaryCostsRequestCredits
 	GetSummaryCostsRequestShowCostAs                                                   = rootpkg.GetSummaryCostsRequestShowCostAs
 	GetTagKeysAPIV1CostsByTagKeysGetRequest                                            = rootpkg.GetTagKeysAPIV1CostsByTagKeysGetRequest
@@ -1539,6 +1549,7 @@ type (
 	ListByProviderCostsRequestAPIOperationMode                                         = rootpkg.ListByProviderCostsRequestAPIOperationMode
 	ListByProviderCostsRequestAccountIDMode                                            = rootpkg.ListByProviderCostsRequestAccountIDMode
 	ListByProviderCostsRequestAvailabilityZoneMode                                     = rootpkg.ListByProviderCostsRequestAvailabilityZoneMode
+	ListByProviderCostsRequestAwsCredits                                               = rootpkg.ListByProviderCostsRequestAwsCredits
 	ListByProviderCostsRequestBenefitNameMode                                          = rootpkg.ListByProviderCostsRequestBenefitNameMode
 	ListByProviderCostsRequestBillingEntityMode                                        = rootpkg.ListByProviderCostsRequestBillingEntityMode
 	ListByProviderCostsRequestBillingProfileMode                                       = rootpkg.ListByProviderCostsRequestBillingProfileMode
@@ -2125,6 +2136,7 @@ type (
 	RightsizedContainer                                                                = rootpkg.RightsizedContainer
 	RightsizedContainerExcludedReason                                                  = rootpkg.RightsizedContainerExcludedReason
 	RightsizedContainerHeldByComponent                                                 = rootpkg.RightsizedContainerHeldByComponent
+	RightsizedContainerHeldBySettings                                                  = rootpkg.RightsizedContainerHeldBySettings
 	RightsizedContainerHeldCause                                                       = rootpkg.RightsizedContainerHeldCause
 	RightsizedContainerHeldReason                                                      = rootpkg.RightsizedContainerHeldReason
 	RightsizedContainerList                                                            = rootpkg.RightsizedContainerList
@@ -2184,6 +2196,8 @@ type (
 	SavingsSection                                                                     = rootpkg.SavingsSection
 	SavingsSectionKind                                                                 = rootpkg.SavingsSectionKind
 	SavingsTotals                                                                      = rootpkg.SavingsTotals
+	SavingsVolumeChange                                                                = rootpkg.SavingsVolumeChange
+	SavingsVolumeMove                                                                  = rootpkg.SavingsVolumeMove
 	ScalingHour                                                                        = rootpkg.ScalingHour
 	ScalingHourKind                                                                    = rootpkg.ScalingHourKind
 	SearchResourcesTagsRequest                                                         = rootpkg.SearchResourcesTagsRequest
@@ -2194,6 +2208,7 @@ type (
 	ServiceUtilization                                                                 = rootpkg.ServiceUtilization
 	SessionsAsked                                                                      = rootpkg.SessionsAsked
 	SetAutomationRequest                                                               = rootpkg.SetAutomationRequest
+	SetAutomationRequestEnvironment                                                    = rootpkg.SetAutomationRequestEnvironment
 	SetNamespaceAutomationRequest                                                      = rootpkg.SetNamespaceAutomationRequest
 	SetNamespaceAutomationRequestAutomergeClassesItem                                  = rootpkg.SetNamespaceAutomationRequestAutomergeClassesItem
 	SetNamespaceAutomationRequestMode                                                  = rootpkg.SetNamespaceAutomationRequestMode
@@ -2540,11 +2555,14 @@ type (
 	VirtualTagKeyOption                                                                = rootpkg.VirtualTagKeyOption
 	VirtualTagReplaceRequest                                                           = rootpkg.VirtualTagReplaceRequest
 	VirtualTagUpdateRequest                                                            = rootpkg.VirtualTagUpdateRequest
+	VolumeAtLimit                                                                      = rootpkg.VolumeAtLimit
 	VolumeDay                                                                          = rootpkg.VolumeDay
 	VolumeDetail                                                                       = rootpkg.VolumeDetail
 	VolumeDetailNotResizableReason                                                     = rootpkg.VolumeDetailNotResizableReason
 	VolumeDetailResponse                                                               = rootpkg.VolumeDetailResponse
 	VolumeFacets                                                                       = rootpkg.VolumeFacets
+	VolumeFilling                                                                      = rootpkg.VolumeFilling
+	VolumeFillingNotResizableReason                                                    = rootpkg.VolumeFillingNotResizableReason
 	VolumeItem                                                                         = rootpkg.VolumeItem
 	VolumeItemCostUnknownReason                                                        = rootpkg.VolumeItemCostUnknownReason
 	VolumeItemUseUnknownReason                                                         = rootpkg.VolumeItemUseUnknownReason
@@ -2740,6 +2758,7 @@ var (
 	NewChangesParamsOutputMeasureFromString                                                  = rootpkg.NewChangesParamsOutputMeasureFromString
 	NewCheckedObjectKindFromString                                                           = rootpkg.NewCheckedObjectKindFromString
 	NewCheckedObjectStateFromString                                                          = rootpkg.NewCheckedObjectStateFromString
+	NewClassSwitchToFromString                                                               = rootpkg.NewClassSwitchToFromString
 	NewClaudeTeamPersonRecommendationFromString                                              = rootpkg.NewClaudeTeamPersonRecommendationFromString
 	NewClaudeTeamPersonSeatFromString                                                        = rootpkg.NewClaudeTeamPersonSeatFromString
 	NewClaudeTeamPersonStatesItemFromString                                                  = rootpkg.NewClaudeTeamPersonStatesItemFromString
@@ -2747,6 +2766,8 @@ var (
 	NewClaudeTeamSettingsDataBillingCycleFromString                                          = rootpkg.NewClaudeTeamSettingsDataBillingCycleFromString
 	NewClaudeTeamSummaryDataBillingCycleFromString                                           = rootpkg.NewClaudeTeamSummaryDataBillingCycleFromString
 	NewClaudeTeamSummaryDataCoverageFromString                                               = rootpkg.NewClaudeTeamSummaryDataCoverageFromString
+	NewClusterEnvironmentSuggestedFromString                                                 = rootpkg.NewClusterEnvironmentSuggestedFromString
+	NewClusterEnvironmentValueFromString                                                     = rootpkg.NewClusterEnvironmentValueFromString
 	NewClusterFilterOptionsStatusesItemFromString                                            = rootpkg.NewClusterFilterOptionsStatusesItemFromString
 	NewClusterIssueKindFromString                                                            = rootpkg.NewClusterIssueKindFromString
 	NewClusterItemAutomationStatusFromString                                                 = rootpkg.NewClusterItemAutomationStatusFromString
@@ -2919,12 +2940,14 @@ var (
 	NewGetCostByLabelsAPIV1CostsByLabelsGetRequestCreditsFromString                          = rootpkg.NewGetCostByLabelsAPIV1CostsByLabelsGetRequestCreditsFromString
 	NewGetCostByTagAPIV1CostsByTagGetRequestCreditsFromString                                = rootpkg.NewGetCostByTagAPIV1CostsByTagGetRequestCreditsFromString
 	NewGetCostByTagAPIV1CostsByTagGetRequestShowCostAsFromString                             = rootpkg.NewGetCostByTagAPIV1CostsByTagGetRequestShowCostAsFromString
+	NewGetDailyCostsCostsRequestAwsCreditsFromString                                         = rootpkg.NewGetDailyCostsCostsRequestAwsCreditsFromString
 	NewGetDailyCostsCostsRequestCreditsFromString                                            = rootpkg.NewGetDailyCostsCostsRequestCreditsFromString
 	NewGetDailyCostsCostsRequestShowCostAsFromString                                         = rootpkg.NewGetDailyCostsCostsRequestShowCostAsFromString
 	NewGetDataReportsRequestForecastHorizonFromString                                        = rootpkg.NewGetDataReportsRequestForecastHorizonFromString
 	NewGetDataReportsRequestFormatFromString                                                 = rootpkg.NewGetDataReportsRequestFormatFromString
 	NewGetDataReportsRequestGranularityFromString                                            = rootpkg.NewGetDataReportsRequestGranularityFromString
 	NewGetDimensionValuesTagsRequestDimensionFromString                                      = rootpkg.NewGetDimensionValuesTagsRequestDimensionFromString
+	NewGetForecastAPIV1CostsForecastGetRequestAwsCreditsFromString                           = rootpkg.NewGetForecastAPIV1CostsForecastGetRequestAwsCreditsFromString
 	NewGetForecastAPIV1CostsForecastGetRequestCreditsFromString                              = rootpkg.NewGetForecastAPIV1CostsForecastGetRequestCreditsFromString
 	NewGetForecastAPIV1CostsForecastGetRequestShowCostAsFromString                           = rootpkg.NewGetForecastAPIV1CostsForecastGetRequestShowCostAsFromString
 	NewGetInventoryBreakdownAPIV1ProvidersAzureInventoryBreakdownGetRequestByFromString      = rootpkg.NewGetInventoryBreakdownAPIV1ProvidersAzureInventoryBreakdownGetRequestByFromString
@@ -2973,6 +2996,7 @@ var (
 	NewGetProviderSummaryCostsRequestCreditsFromString                                       = rootpkg.NewGetProviderSummaryCostsRequestCreditsFromString
 	NewGetPurchaseSimulationAPIV1CommitmentsPurchaseSimulationGetRequestPlanTypeFromString   = rootpkg.NewGetPurchaseSimulationAPIV1CommitmentsPurchaseSimulationGetRequestPlanTypeFromString
 	NewGetRenewalAPIV1ProvidersDatadogRenewalGetRequestFormatFromString                      = rootpkg.NewGetRenewalAPIV1ProvidersDatadogRenewalGetRequestFormatFromString
+	NewGetSummaryCostsRequestAwsCreditsFromString                                            = rootpkg.NewGetSummaryCostsRequestAwsCreditsFromString
 	NewGetSummaryCostsRequestCreditsFromString                                               = rootpkg.NewGetSummaryCostsRequestCreditsFromString
 	NewGetSummaryCostsRequestShowCostAsFromString                                            = rootpkg.NewGetSummaryCostsRequestShowCostAsFromString
 	NewGetTeamCoverageAPIV1ProvidersDatadogTeamCoverageGetRequestOrderFromString             = rootpkg.NewGetTeamCoverageAPIV1ProvidersDatadogTeamCoverageGetRequestOrderFromString
@@ -3067,6 +3091,7 @@ var (
 	NewListByProviderCostsRequestAPIOperationModeFromString                                  = rootpkg.NewListByProviderCostsRequestAPIOperationModeFromString
 	NewListByProviderCostsRequestAccountIDModeFromString                                     = rootpkg.NewListByProviderCostsRequestAccountIDModeFromString
 	NewListByProviderCostsRequestAvailabilityZoneModeFromString                              = rootpkg.NewListByProviderCostsRequestAvailabilityZoneModeFromString
+	NewListByProviderCostsRequestAwsCreditsFromString                                        = rootpkg.NewListByProviderCostsRequestAwsCreditsFromString
 	NewListByProviderCostsRequestBenefitNameModeFromString                                   = rootpkg.NewListByProviderCostsRequestBenefitNameModeFromString
 	NewListByProviderCostsRequestBillingEntityModeFromString                                 = rootpkg.NewListByProviderCostsRequestBillingEntityModeFromString
 	NewListByProviderCostsRequestBillingProfileModeFromString                                = rootpkg.NewListByProviderCostsRequestBillingProfileModeFromString
@@ -3263,6 +3288,7 @@ var (
 	NewReviewFindingSeverityFromString                                                       = rootpkg.NewReviewFindingSeverityFromString
 	NewRightsizedContainerExcludedReasonFromString                                           = rootpkg.NewRightsizedContainerExcludedReasonFromString
 	NewRightsizedContainerHeldByComponentFromString                                          = rootpkg.NewRightsizedContainerHeldByComponentFromString
+	NewRightsizedContainerHeldBySettingsFromString                                           = rootpkg.NewRightsizedContainerHeldBySettingsFromString
 	NewRightsizedContainerHeldCauseFromString                                                = rootpkg.NewRightsizedContainerHeldCauseFromString
 	NewRightsizedContainerHeldReasonFromString                                               = rootpkg.NewRightsizedContainerHeldReasonFromString
 	NewRightsizedContainerModeFromString                                                     = rootpkg.NewRightsizedContainerModeFromString
@@ -3280,6 +3306,7 @@ var (
 	NewSavingsNowCostBaseCoversItemFromString                                                = rootpkg.NewSavingsNowCostBaseCoversItemFromString
 	NewSavingsSectionKindFromString                                                          = rootpkg.NewSavingsSectionKindFromString
 	NewScalingHourKindFromString                                                             = rootpkg.NewScalingHourKindFromString
+	NewSetAutomationRequestEnvironmentFromString                                             = rootpkg.NewSetAutomationRequestEnvironmentFromString
 	NewSetNamespaceAutomationRequestAutomergeClassesItemFromString                           = rootpkg.NewSetNamespaceAutomationRequestAutomergeClassesItemFromString
 	NewSetNamespaceAutomationRequestModeFromString                                           = rootpkg.NewSetNamespaceAutomationRequestModeFromString
 	NewSetNamespaceAutomationRequestPdbWriteFromString                                       = rootpkg.NewSetNamespaceAutomationRequestPdbWriteFromString
@@ -3346,6 +3373,7 @@ var (
 	NewUtilizationTargetAgainstTargetReasonFromString                                        = rootpkg.NewUtilizationTargetAgainstTargetReasonFromString
 	NewUtilizationTargetTargetBandFromString                                                 = rootpkg.NewUtilizationTargetTargetBandFromString
 	NewVolumeDetailNotResizableReasonFromString                                              = rootpkg.NewVolumeDetailNotResizableReasonFromString
+	NewVolumeFillingNotResizableReasonFromString                                             = rootpkg.NewVolumeFillingNotResizableReasonFromString
 	NewVolumeItemCostUnknownReasonFromString                                                 = rootpkg.NewVolumeItemCostUnknownReasonFromString
 	NewVolumeItemUseUnknownReasonFromString                                                  = rootpkg.NewVolumeItemUseUnknownReasonFromString
 	NewWasteSignalKindFromString                                                             = rootpkg.NewWasteSignalKindFromString

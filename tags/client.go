@@ -48,6 +48,7 @@ func (c *Client) ListKeys(
 	return response.Body, nil
 }
 
+// Returns the share of spend and of resources that carries a tag, from provider tags alone and with virtual tags. AWS spend is before credits, because AWS books a credit with no tag.
 func (c *Client) GetCoverage(
 	ctx context.Context,
 	request *levelfour.GetCoverageTagsRequest,

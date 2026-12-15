@@ -8598,11 +8598,12 @@ var (
 	automationSettingsFieldRevertRequestedAt = big.NewInt(1 << 9)
 	automationSettingsFieldWindow            = big.NewInt(1 << 10)
 	automationSettingsFieldRightsize         = big.NewInt(1 << 11)
-	automationSettingsFieldSteps             = big.NewInt(1 << 12)
-	automationSettingsFieldPullRequests      = big.NewInt(1 << 13)
-	automationSettingsFieldVersion           = big.NewInt(1 << 14)
-	automationSettingsFieldUpdatedBy         = big.NewInt(1 << 15)
-	automationSettingsFieldUpdatedAt         = big.NewInt(1 << 16)
+	automationSettingsFieldEnvironment       = big.NewInt(1 << 12)
+	automationSettingsFieldSteps             = big.NewInt(1 << 13)
+	automationSettingsFieldPullRequests      = big.NewInt(1 << 14)
+	automationSettingsFieldVersion           = big.NewInt(1 << 15)
+	automationSettingsFieldUpdatedBy         = big.NewInt(1 << 16)
+	automationSettingsFieldUpdatedAt         = big.NewInt(1 << 17)
 )
 
 type AutomationSettings struct {
@@ -8624,6 +8625,8 @@ type AutomationSettings struct {
 	// When it may act, in UTC; empty is any time
 	Window    []*MaintenanceWindow `json:"window" url:"window"`
 	Rightsize *RightsizeGuardrails `json:"rightsize" url:"rightsize"`
+	// Production or non-production, which picks the default minimum waste: US$ 1 non-production, US$ 5 production
+	Environment *ClusterEnvironment `json:"environment" url:"environment"`
 	// The largest raise in one change, read only, for dashboards from before the configuration objects
 	Steps *AutomationSteps `json:"steps" url:"steps"`
 	// What the Kubernetes pull request generator does for this cluster and its caps, read only for now
@@ -8722,6 +8725,13 @@ func (a *AutomationSettings) GetRightsize() *RightsizeGuardrails {
 		return nil
 	}
 	return a.Rightsize
+}
+
+func (a *AutomationSettings) GetEnvironment() *ClusterEnvironment {
+	if a == nil {
+		return nil
+	}
+	return a.Environment
 }
 
 func (a *AutomationSettings) GetSteps() *AutomationSteps {
@@ -8855,6 +8865,13 @@ func (a *AutomationSettings) SetWindow(window []*MaintenanceWindow) {
 func (a *AutomationSettings) SetRightsize(rightsize *RightsizeGuardrails) {
 	a.Rightsize = rightsize
 	a.require(automationSettingsFieldRightsize)
+}
+
+// SetEnvironment sets the Environment field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationSettings) SetEnvironment(environment *ClusterEnvironment) {
+	a.Environment = environment
+	a.require(automationSettingsFieldEnvironment)
 }
 
 // SetSteps sets the Steps field and marks it as non-optional;
@@ -10564,6 +10581,109 @@ func (a *AutoscalingResponse) MarshalJSON() ([]byte, error) {
 }
 
 func (a *AutoscalingResponse) String() string {
+	if a == nil {
+		return "<nil>"
+	}
+	if len(a.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(a.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(a); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", a)
+}
+
+// The AWS credits inside a breakdown's window and filters, for a chart read before them
+var (
+	awsCreditsTotalFieldTotal      = big.NewInt(1 << 0)
+	awsCreditsTotalFieldIsMaterial = big.NewInt(1 << 1)
+)
+
+type AwsCreditsTotal struct {
+	// AWS credits booked in the window, zero or below
+	Total float64 `json:"total" url:"total"`
+	// Whether they pass 1% of the spend charted
+	IsMaterial bool `json:"is_material" url:"is_material"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (a *AwsCreditsTotal) GetTotal() float64 {
+	if a == nil {
+		return 0
+	}
+	return a.Total
+}
+
+func (a *AwsCreditsTotal) GetIsMaterial() bool {
+	if a == nil {
+		return false
+	}
+	return a.IsMaterial
+}
+
+func (a *AwsCreditsTotal) GetExtraProperties() map[string]interface{} {
+	if a == nil {
+		return nil
+	}
+	return a.extraProperties
+}
+
+func (a *AwsCreditsTotal) require(field *big.Int) {
+	if a.explicitFields == nil {
+		a.explicitFields = big.NewInt(0)
+	}
+	a.explicitFields.Or(a.explicitFields, field)
+}
+
+// SetTotal sets the Total field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AwsCreditsTotal) SetTotal(total float64) {
+	a.Total = total
+	a.require(awsCreditsTotalFieldTotal)
+}
+
+// SetIsMaterial sets the IsMaterial field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AwsCreditsTotal) SetIsMaterial(isMaterial bool) {
+	a.IsMaterial = isMaterial
+	a.require(awsCreditsTotalFieldIsMaterial)
+}
+
+func (a *AwsCreditsTotal) UnmarshalJSON(data []byte) error {
+	type unmarshaler AwsCreditsTotal
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*a = AwsCreditsTotal(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *a)
+	if err != nil {
+		return err
+	}
+	a.extraProperties = extraProperties
+	a.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (a *AwsCreditsTotal) MarshalJSON() ([]byte, error) {
+	type embed AwsCreditsTotal
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*a),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (a *AwsCreditsTotal) String() string {
 	if a == nil {
 		return "<nil>"
 	}
@@ -14851,6 +14971,181 @@ func (c *ClaimOwner) String() string {
 	return fmt.Sprintf("%#v", c)
 }
 
+// What marking the cluster the other class would change in its cuts, by the latest scan.
+var (
+	classSwitchFieldTo               = big.NewInt(1 << 0)
+	classSwitchFieldMinWasteUsdMonth = big.NewInt(1 << 1)
+	classSwitchFieldContainers       = big.NewInt(1 << 2)
+	classSwitchFieldWorkloads        = big.NewInt(1 << 3)
+	classSwitchFieldMonthlyWasteUsd  = big.NewInt(1 << 4)
+)
+
+type ClassSwitch struct {
+	To ClassSwitchTo `json:"to" url:"to"`
+	// The default the other class picks
+	MinWasteUsdMonth float64 `json:"min_waste_usd_month" url:"min_waste_usd_month"`
+	// Containers a cut is added for (to non_production) or no longer made for
+	Containers int `json:"containers" url:"containers"`
+	// Their workloads. A cut resizes their running pods in place, one pod at a time, without a restart
+	Workloads int `json:"workloads" url:"workloads"`
+	// What those cuts free a month together, the scan's estimate
+	MonthlyWasteUsd float64 `json:"monthly_waste_usd" url:"monthly_waste_usd"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClassSwitch) GetTo() ClassSwitchTo {
+	if c == nil {
+		return ""
+	}
+	return c.To
+}
+
+func (c *ClassSwitch) GetMinWasteUsdMonth() float64 {
+	if c == nil {
+		return 0
+	}
+	return c.MinWasteUsdMonth
+}
+
+func (c *ClassSwitch) GetContainers() int {
+	if c == nil {
+		return 0
+	}
+	return c.Containers
+}
+
+func (c *ClassSwitch) GetWorkloads() int {
+	if c == nil {
+		return 0
+	}
+	return c.Workloads
+}
+
+func (c *ClassSwitch) GetMonthlyWasteUsd() float64 {
+	if c == nil {
+		return 0
+	}
+	return c.MonthlyWasteUsd
+}
+
+func (c *ClassSwitch) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClassSwitch) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetTo sets the To field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClassSwitch) SetTo(to ClassSwitchTo) {
+	c.To = to
+	c.require(classSwitchFieldTo)
+}
+
+// SetMinWasteUsdMonth sets the MinWasteUsdMonth field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClassSwitch) SetMinWasteUsdMonth(minWasteUsdMonth float64) {
+	c.MinWasteUsdMonth = minWasteUsdMonth
+	c.require(classSwitchFieldMinWasteUsdMonth)
+}
+
+// SetContainers sets the Containers field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClassSwitch) SetContainers(containers int) {
+	c.Containers = containers
+	c.require(classSwitchFieldContainers)
+}
+
+// SetWorkloads sets the Workloads field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClassSwitch) SetWorkloads(workloads int) {
+	c.Workloads = workloads
+	c.require(classSwitchFieldWorkloads)
+}
+
+// SetMonthlyWasteUsd sets the MonthlyWasteUsd field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClassSwitch) SetMonthlyWasteUsd(monthlyWasteUsd float64) {
+	c.MonthlyWasteUsd = monthlyWasteUsd
+	c.require(classSwitchFieldMonthlyWasteUsd)
+}
+
+func (c *ClassSwitch) UnmarshalJSON(data []byte) error {
+	type unmarshaler ClassSwitch
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ClassSwitch(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClassSwitch) MarshalJSON() ([]byte, error) {
+	type embed ClassSwitch
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClassSwitch) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+type ClassSwitchTo string
+
+const (
+	ClassSwitchToProduction    ClassSwitchTo = "production"
+	ClassSwitchToNonProduction ClassSwitchTo = "non_production"
+)
+
+func NewClassSwitchToFromString(s string) (ClassSwitchTo, error) {
+	switch s {
+	case "production":
+		return ClassSwitchToProduction, nil
+	case "non_production":
+		return ClassSwitchToNonProduction, nil
+	}
+	var t ClassSwitchTo
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c ClassSwitchTo) Ptr() *ClassSwitchTo {
+	return &c
+}
+
 var (
 	claudeTeamAreasSavedFieldTagID  = big.NewInt(1 << 0)
 	claudeTeamAreasSavedFieldKey    = big.NewInt(1 << 1)
@@ -16068,6 +16363,169 @@ func (c *ClusterDisconnectedResponse) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	clusterEnvironmentFieldValue     = big.NewInt(1 << 0)
+	clusterEnvironmentFieldSuggested = big.NewInt(1 << 1)
+	clusterEnvironmentFieldSwitch    = big.NewInt(1 << 2)
+)
+
+type ClusterEnvironment struct {
+	// As a person marked the cluster; null, never marked, reads as production (levelfour-api#2686)
+	Value *ClusterEnvironmentValue `json:"value,omitempty" url:"value,omitempty"`
+	// The class the cluster's name suggests (stg, staging, dev, qa, test, sandbox, hml, preview read as non_production; prod, prd as production); null where it names neither. Only a person applies it
+	Suggested *ClusterEnvironmentSuggested `json:"suggested,omitempty" url:"suggested,omitempty"`
+	// What marking it the other class changes; null where a minimum waste saved for the cluster wins over either default, so the class changes nothing
+	Switch *ClassSwitch `json:"switch,omitempty" url:"switch,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ClusterEnvironment) GetValue() *ClusterEnvironmentValue {
+	if c == nil {
+		return nil
+	}
+	return c.Value
+}
+
+func (c *ClusterEnvironment) GetSuggested() *ClusterEnvironmentSuggested {
+	if c == nil {
+		return nil
+	}
+	return c.Suggested
+}
+
+func (c *ClusterEnvironment) GetSwitch() *ClassSwitch {
+	if c == nil {
+		return nil
+	}
+	return c.Switch
+}
+
+func (c *ClusterEnvironment) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ClusterEnvironment) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetValue sets the Value field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClusterEnvironment) SetValue(value *ClusterEnvironmentValue) {
+	c.Value = value
+	c.require(clusterEnvironmentFieldValue)
+}
+
+// SetSuggested sets the Suggested field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClusterEnvironment) SetSuggested(suggested *ClusterEnvironmentSuggested) {
+	c.Suggested = suggested
+	c.require(clusterEnvironmentFieldSuggested)
+}
+
+// SetSwitch sets the Switch field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ClusterEnvironment) SetSwitch(switch_ *ClassSwitch) {
+	c.Switch = switch_
+	c.require(clusterEnvironmentFieldSwitch)
+}
+
+func (c *ClusterEnvironment) UnmarshalJSON(data []byte) error {
+	type unmarshaler ClusterEnvironment
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ClusterEnvironment(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ClusterEnvironment) MarshalJSON() ([]byte, error) {
+	type embed ClusterEnvironment
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ClusterEnvironment) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+type ClusterEnvironmentSuggested string
+
+const (
+	ClusterEnvironmentSuggestedProduction    ClusterEnvironmentSuggested = "production"
+	ClusterEnvironmentSuggestedNonProduction ClusterEnvironmentSuggested = "non_production"
+)
+
+func NewClusterEnvironmentSuggestedFromString(s string) (ClusterEnvironmentSuggested, error) {
+	switch s {
+	case "production":
+		return ClusterEnvironmentSuggestedProduction, nil
+	case "non_production":
+		return ClusterEnvironmentSuggestedNonProduction, nil
+	}
+	var t ClusterEnvironmentSuggested
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c ClusterEnvironmentSuggested) Ptr() *ClusterEnvironmentSuggested {
+	return &c
+}
+
+type ClusterEnvironmentValue string
+
+const (
+	ClusterEnvironmentValueProduction    ClusterEnvironmentValue = "production"
+	ClusterEnvironmentValueNonProduction ClusterEnvironmentValue = "non_production"
+)
+
+func NewClusterEnvironmentValueFromString(s string) (ClusterEnvironmentValue, error) {
+	switch s {
+	case "production":
+		return ClusterEnvironmentValueProduction, nil
+	case "non_production":
+		return ClusterEnvironmentValueNonProduction, nil
+	}
+	var t ClusterEnvironmentValue
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c ClusterEnvironmentValue) Ptr() *ClusterEnvironmentValue {
+	return &c
 }
 
 var (
@@ -39919,7 +40377,7 @@ type DyingContainer struct {
 	Container    string `json:"container" url:"container"`
 	// raises: the API refuses a raise only because automation is not on for the container, so turning it on is the fix; cant: the API refuses it for another reason; raised_still_dying: LevelFour raised it and the component stopped raising it
 	Answer DyingContainerAnswer `json:"answer" url:"answer"`
-	// For raises, what keeps automation off (not_permitted where the Helm list leaves the namespace out); for cant, the raise's refusal reason; for raised_still_dying, kubelet_without_fix where a node its pods ran on cannot resize a stopped container in place, else null
+	// For raises, what keeps automation off (not_permitted where the Helm list leaves the namespace out); for cant, the raise's refusal reason, or where the latest raise of the last 24 hours ended when no pod took it (deferred_timeout, infeasible, rejected); for raised_still_dying, kubelet_without_fix where a node its pods ran on cannot resize a stopped container in place, else null
 	Reason *string `json:"reason,omitempty" url:"reason,omitempty"`
 	// The last 24 hours with 2 or more OOM kills
 	Hours int `json:"hours" url:"hours"`
@@ -99061,6 +99519,7 @@ var (
 	providerServiceCostsBreakdownDataFieldGroupLabels         = big.NewInt(1 << 10)
 	providerServiceCostsBreakdownDataFieldDataCompleteThrough = big.NewInt(1 << 11)
 	providerServiceCostsBreakdownDataFieldForecast            = big.NewInt(1 << 12)
+	providerServiceCostsBreakdownDataFieldAwsCredits          = big.NewInt(1 << 13)
 )
 
 type ProviderServiceCostsBreakdownData struct {
@@ -99090,6 +99549,8 @@ type ProviderServiceCostsBreakdownData struct {
 	DataCompleteThrough *string `json:"data_complete_through,omitempty" url:"data_complete_through,omitempty"`
 	// Present when forecast_horizon was sent and the trailing 30 days hold spend to project from
 	Forecast *ChartForecast `json:"forecast,omitempty" url:"forecast,omitempty"`
+	// Present when the chart is before AWS credits: aws_credits=before was sent and the rows it reads keep credits apart, which grouping by service, account or region does. Null means after credits.
+	AwsCredits *AwsCreditsTotal `json:"aws_credits,omitempty" url:"aws_credits,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -99187,6 +99648,13 @@ func (p *ProviderServiceCostsBreakdownData) GetForecast() *ChartForecast {
 		return nil
 	}
 	return p.Forecast
+}
+
+func (p *ProviderServiceCostsBreakdownData) GetAwsCredits() *AwsCreditsTotal {
+	if p == nil {
+		return nil
+	}
+	return p.AwsCredits
 }
 
 func (p *ProviderServiceCostsBreakdownData) GetExtraProperties() map[string]interface{} {
@@ -99292,6 +99760,13 @@ func (p *ProviderServiceCostsBreakdownData) SetDataCompleteThrough(dataCompleteT
 func (p *ProviderServiceCostsBreakdownData) SetForecast(forecast *ChartForecast) {
 	p.Forecast = forecast
 	p.require(providerServiceCostsBreakdownDataFieldForecast)
+}
+
+// SetAwsCredits sets the AwsCredits field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *ProviderServiceCostsBreakdownData) SetAwsCredits(awsCredits *AwsCreditsTotal) {
+	p.AwsCredits = awsCredits
+	p.require(providerServiceCostsBreakdownDataFieldAwsCredits)
 }
 
 func (p *ProviderServiceCostsBreakdownData) UnmarshalJSON(data []byte) error {
@@ -105215,12 +105690,14 @@ func (r *ReliabilityGroup) String() string {
 }
 
 var (
-	reliabilityLensFieldThresholds = big.NewInt(1 << 0)
-	reliabilityLensFieldTotals     = big.NewInt(1 << 1)
-	reliabilityLensFieldIndicators = big.NewInt(1 << 2)
-	reliabilityLensFieldDays       = big.NewInt(1 << 3)
-	reliabilityLensFieldRaises     = big.NewInt(1 << 4)
-	reliabilityLensFieldGroups     = big.NewInt(1 << 5)
+	reliabilityLensFieldThresholds     = big.NewInt(1 << 0)
+	reliabilityLensFieldTotals         = big.NewInt(1 << 1)
+	reliabilityLensFieldIndicators     = big.NewInt(1 << 2)
+	reliabilityLensFieldDays           = big.NewInt(1 << 3)
+	reliabilityLensFieldRaises         = big.NewInt(1 << 4)
+	reliabilityLensFieldVolumesFilling = big.NewInt(1 << 5)
+	reliabilityLensFieldVolumesAtLimit = big.NewInt(1 << 6)
+	reliabilityLensFieldGroups         = big.NewInt(1 << 7)
 )
 
 type ReliabilityLens struct {
@@ -105232,6 +105709,10 @@ type ReliabilityLens struct {
 	Days       []*ReliabilityDay  `json:"days" url:"days"`
 	// What LevelFour's OOM raises in scope did, by the hour and with today's hours (api#2640)
 	Raises *ImpactOomRaises `json:"raises,omitempty" url:"raises,omitempty"`
+	// The scope's claims that fill within 30 days, fewest days left first, each with the size to grow it to and what that adds a month; a workload's are the claims it mounts
+	VolumesFilling []*VolumeFilling `json:"volumes_filling,omitempty" url:"volumes_filling,omitempty"`
+	// The scope's claims whose EBS volume went past its IOPS or throughput in the last 7 days, most minutes past first, each with the raise and what it adds a month; empty before migration 276
+	VolumesAtLimit []*VolumeAtLimit `json:"volumes_at_limit,omitempty" url:"volumes_at_limit,omitempty"`
 	// With group_by, each cluster or namespace with an event shown in the window, most restarts, evictions and drained pods first as its days show them, then most OOM kills; a namespace sums across the clusters in scope. Their OOM kills, restarts and evictions add up to days. Their drained pods do too on a day days counts them; on a day days reads null, a namespace reads null as well, and a cluster that measured the day shows its own count
 	Groups []*ReliabilityGroup `json:"groups,omitempty" url:"groups,omitempty"`
 
@@ -105275,6 +105756,20 @@ func (r *ReliabilityLens) GetRaises() *ImpactOomRaises {
 		return nil
 	}
 	return r.Raises
+}
+
+func (r *ReliabilityLens) GetVolumesFilling() []*VolumeFilling {
+	if r == nil {
+		return nil
+	}
+	return r.VolumesFilling
+}
+
+func (r *ReliabilityLens) GetVolumesAtLimit() []*VolumeAtLimit {
+	if r == nil {
+		return nil
+	}
+	return r.VolumesAtLimit
 }
 
 func (r *ReliabilityLens) GetGroups() []*ReliabilityGroup {
@@ -105331,6 +105826,20 @@ func (r *ReliabilityLens) SetDays(days []*ReliabilityDay) {
 func (r *ReliabilityLens) SetRaises(raises *ImpactOomRaises) {
 	r.Raises = raises
 	r.require(reliabilityLensFieldRaises)
+}
+
+// SetVolumesFilling sets the VolumesFilling field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *ReliabilityLens) SetVolumesFilling(volumesFilling []*VolumeFilling) {
+	r.VolumesFilling = volumesFilling
+	r.require(reliabilityLensFieldVolumesFilling)
+}
+
+// SetVolumesAtLimit sets the VolumesAtLimit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *ReliabilityLens) SetVolumesAtLimit(volumesAtLimit []*VolumeAtLimit) {
+	r.VolumesAtLimit = volumesAtLimit
+	r.require(reliabilityLensFieldVolumesAtLimit)
 }
 
 // SetGroups sets the Groups field and marks it as non-optional;
@@ -111439,12 +111948,15 @@ func (r *RightSizedRule) String() string {
 // The loop settings a person saves; the pace of the loop is the API's own.
 var (
 	rightsizeGuardrailsFieldMinWasteUsdMonth     = big.NewInt(1 << 0)
-	rightsizeGuardrailsFieldCustomTimeWindowDays = big.NewInt(1 << 1)
+	rightsizeGuardrailsFieldMinWasteDefault      = big.NewInt(1 << 1)
+	rightsizeGuardrailsFieldCustomTimeWindowDays = big.NewInt(1 << 2)
 )
 
 type RightsizeGuardrails struct {
-	// A container wasting less a month is left where it is; workloadMinWasteUSDPerMonth in an object
+	// A container wasting less a month is left where it is; workloadMinWasteUSDPerMonth in an object. The value in force for the cluster before any object: the saved one, else the default its class picks (environment)
 	MinWasteUsdMonth *float64 `json:"min_waste_usd_month,omitempty" url:"min_waste_usd_month,omitempty"`
+	// The value is the class default (US$ 1 non-production, US$ 5 production), none saved
+	MinWasteDefault *bool `json:"min_waste_default,omitempty" url:"min_waste_default,omitempty"`
 	// Days of measured use a target reads. A container's first steps wait for part of them, counted from the later of its first hour of usage and the last change to its template's requests or limits: a day for the CPU, three days for a memory raise and seven for a memory cut. A shorter window only ever shortens those waits; customTimeWindowDays in an object
 	CustomTimeWindowDays *int `json:"custom_time_window_days,omitempty" url:"custom_time_window_days,omitempty"`
 
@@ -111460,6 +111972,13 @@ func (r *RightsizeGuardrails) GetMinWasteUsdMonth() *float64 {
 		return nil
 	}
 	return r.MinWasteUsdMonth
+}
+
+func (r *RightsizeGuardrails) GetMinWasteDefault() *bool {
+	if r == nil {
+		return nil
+	}
+	return r.MinWasteDefault
 }
 
 func (r *RightsizeGuardrails) GetCustomTimeWindowDays() *int {
@@ -111488,6 +112007,13 @@ func (r *RightsizeGuardrails) require(field *big.Int) {
 func (r *RightsizeGuardrails) SetMinWasteUsdMonth(minWasteUsdMonth *float64) {
 	r.MinWasteUsdMonth = minWasteUsdMonth
 	r.require(rightsizeGuardrailsFieldMinWasteUsdMonth)
+}
+
+// SetMinWasteDefault sets the MinWasteDefault field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RightsizeGuardrails) SetMinWasteDefault(minWasteDefault *bool) {
+	r.MinWasteDefault = minWasteDefault
+	r.require(rightsizeGuardrailsFieldMinWasteDefault)
 }
 
 // SetCustomTimeWindowDays sets the CustomTimeWindowDays field and marks it as non-optional;
@@ -111546,7 +112072,7 @@ var (
 )
 
 type RightsizeGuardrailsChange struct {
-	// A container wasting less a month is left where it is; workloadMinWasteUSDPerMonth in an object
+	// A container wasting less a month is left where it is; workloadMinWasteUSDPerMonth in an object. Named, it is the cluster's own and wins over the class default; left out, the class default keeps applying
 	MinWasteUsdMonth *float64 `json:"min_waste_usd_month,omitempty" url:"min_waste_usd_month,omitempty"`
 	// Days of measured use a target reads. A container's first steps wait for part of them, counted from the later of its first hour of usage and the last change to its template's requests or limits: a day for the CPU, three days for a memory raise and seven for a memory cut. A shorter window only ever shortens those waits; customTimeWindowDays in an object
 	CustomTimeWindowDays *int `json:"custom_time_window_days,omitempty" url:"custom_time_window_days,omitempty"`
@@ -111708,8 +112234,8 @@ type RightsizedContainer struct {
 	HeldReason *RightsizedContainerHeldReason `json:"held_reason,omitempty" url:"held_reason,omitempty"`
 	// What keeps the walk where it is when held_reason alone does not say: at_used_memory, the walk settled at the memory the pods use, above the target, which is no target met (held_reason then reads nothing_to_move); learning_memory, the memory alone still learns while the CPU walks (held_reason then reads learning). Null otherwise
 	HeldCause *RightsizedContainerHeldCause `json:"held_cause,omitempty" url:"held_cause,omitempty"`
-	// Why the merged settings keep it short of its target: guaranteed_memory_limit when its memory request equals its limit and lowering the memory limit is off (memoryManagement.limit.decreaseEnabled)
-	HeldBySettings *string `json:"held_by_settings,omitempty" url:"held_by_settings,omitempty"`
+	// Why the merged settings keep it short of its target: guaranteed_memory_limit when its memory request equals its limit and lowering the memory limit is off (memoryManagement.limit.decreaseEnabled); guaranteed_cpu_limit when its template sets the CPU request equal to its limit, where a cut would lower the limit too, so LevelFour does not cut that CPU
+	HeldBySettings *RightsizedContainerHeldBySettings `json:"held_by_settings,omitempty" url:"held_by_settings,omitempty"`
 	// Why the component itself kept its last change back, reported in the last two and a half hours (the component repeats it every two while it lasts) and not followed by a change since: rollout_in_progress while the workload rolls out, or what its objects forbid
 	HeldByComponent *RightsizedContainerHeldByComponent `json:"held_by_component,omitempty" url:"held_by_component,omitempty"`
 	// How much usage the target stands on
@@ -111863,6 +112389,13 @@ func (r *RightsizedContainer) GetHeldCause() *RightsizedContainerHeldCause {
 		return nil
 	}
 	return r.HeldCause
+}
+
+func (r *RightsizedContainer) GetHeldBySettings() *RightsizedContainerHeldBySettings {
+	if r == nil {
+		return nil
+	}
+	return r.HeldBySettings
 }
 
 func (r *RightsizedContainer) GetHeldByComponent() *RightsizedContainerHeldByComponent {
@@ -112098,7 +112631,7 @@ func (r *RightsizedContainer) SetHeldCause(heldCause *RightsizedContainerHeldCau
 
 // SetHeldBySettings sets the HeldBySettings field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (r *RightsizedContainer) SetHeldBySettings(heldBySettings *string) {
+func (r *RightsizedContainer) SetHeldBySettings(heldBySettings *RightsizedContainerHeldBySettings) {
 	r.HeldBySettings = heldBySettings
 	r.require(rightsizedContainerFieldHeldBySettings)
 }
@@ -112441,6 +112974,28 @@ func NewRightsizedContainerHeldByComponentFromString(s string) (RightsizedContai
 }
 
 func (r RightsizedContainerHeldByComponent) Ptr() *RightsizedContainerHeldByComponent {
+	return &r
+}
+
+type RightsizedContainerHeldBySettings string
+
+const (
+	RightsizedContainerHeldBySettingsGuaranteedMemoryLimit RightsizedContainerHeldBySettings = "guaranteed_memory_limit"
+	RightsizedContainerHeldBySettingsGuaranteedCPULimit    RightsizedContainerHeldBySettings = "guaranteed_cpu_limit"
+)
+
+func NewRightsizedContainerHeldBySettingsFromString(s string) (RightsizedContainerHeldBySettings, error) {
+	switch s {
+	case "guaranteed_memory_limit":
+		return RightsizedContainerHeldBySettingsGuaranteedMemoryLimit, nil
+	case "guaranteed_cpu_limit":
+		return RightsizedContainerHeldBySettingsGuaranteedCPULimit, nil
+	}
+	var t RightsizedContainerHeldBySettings
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (r RightsizedContainerHeldBySettings) Ptr() *RightsizedContainerHeldBySettings {
 	return &r
 }
 
@@ -117016,7 +117571,8 @@ var (
 	savingsItemFieldStorageClass       = big.NewInt(1 << 38)
 	savingsItemFieldReclaimPolicy      = big.NewInt(1 << 39)
 	savingsItemFieldCreatedAt          = big.NewInt(1 << 40)
-	savingsItemFieldUnpricedReason     = big.NewInt(1 << 41)
+	savingsItemFieldVolumeChange       = big.NewInt(1 << 41)
+	savingsItemFieldUnpricedReason     = big.NewInt(1 << 42)
 )
 
 type SavingsItem struct {
@@ -117086,6 +117642,8 @@ type SavingsItem struct {
 	ReclaimPolicy *string `json:"reclaim_policy,omitempty" url:"reclaim_policy,omitempty"`
 	// volumes: when the claim was made
 	CreatedAt *time.Time `json:"created_at,omitempty" url:"created_at,omitempty"`
+	// volumes: what a resize or an IOPS and throughput cut moves; null for an orphaned claim
+	VolumeChange *SavingsVolumeChange `json:"volume_change,omitempty" url:"volume_change,omitempty"`
 	// Why monthly is null, on a volume: awaiting_bill while its cluster's first bill has not arrived, not_on_bill once the bill arrives and names no line for it (dashboard#1688); null when it is priced
 	UnpricedReason *string `json:"unpriced_reason,omitempty" url:"unpriced_reason,omitempty"`
 
@@ -117381,6 +117939,13 @@ func (s *SavingsItem) GetCreatedAt() *time.Time {
 		return nil
 	}
 	return s.CreatedAt
+}
+
+func (s *SavingsItem) GetVolumeChange() *SavingsVolumeChange {
+	if s == nil {
+		return nil
+	}
+	return s.VolumeChange
 }
 
 func (s *SavingsItem) GetUnpricedReason() *string {
@@ -117689,6 +118254,13 @@ func (s *SavingsItem) SetReclaimPolicy(reclaimPolicy *string) {
 func (s *SavingsItem) SetCreatedAt(createdAt *time.Time) {
 	s.CreatedAt = createdAt
 	s.require(savingsItemFieldCreatedAt)
+}
+
+// SetVolumeChange sets the VolumeChange field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SavingsItem) SetVolumeChange(volumeChange *SavingsVolumeChange) {
+	s.VolumeChange = volumeChange
+	s.require(savingsItemFieldVolumeChange)
 }
 
 // SetUnpricedReason sets the UnpricedReason field and marks it as non-optional;
@@ -119118,6 +119690,262 @@ func (s *SavingsTotals) String() string {
 	return fmt.Sprintf("%#v", s)
 }
 
+// What a recommendation moves on a claim's volume: its size, or its IOPS and throughput, with the busiest minute
+// the cut keeps 20% above (levelfour-k8s-recommendations#150). Reads and writes past the new values wait.
+var (
+	savingsVolumeChangeFieldCapacityBytes       = big.NewInt(1 << 0)
+	savingsVolumeChangeFieldIops                = big.NewInt(1 << 1)
+	savingsVolumeChangeFieldThroughputMibps     = big.NewInt(1 << 2)
+	savingsVolumeChangeFieldPeakIops            = big.NewInt(1 << 3)
+	savingsVolumeChangeFieldPeakThroughputMibps = big.NewInt(1 << 4)
+)
+
+type SavingsVolumeChange struct {
+	// Null for an IOPS and throughput cut
+	CapacityBytes *SavingsVolumeMove `json:"capacity_bytes,omitempty" url:"capacity_bytes,omitempty"`
+	// Null for a claim resize
+	Iops *SavingsVolumeMove `json:"iops,omitempty" url:"iops,omitempty"`
+	// In MiB/s; null for a claim resize
+	ThroughputMibps *SavingsVolumeMove `json:"throughput_mibps,omitempty" url:"throughput_mibps,omitempty"`
+	// The busiest minute's IOPS over the days the cut was sized from
+	PeakIops *int `json:"peak_iops,omitempty" url:"peak_iops,omitempty"`
+	// The same minute's reading for throughput, in MiB/s
+	PeakThroughputMibps *float64 `json:"peak_throughput_mibps,omitempty" url:"peak_throughput_mibps,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (s *SavingsVolumeChange) GetCapacityBytes() *SavingsVolumeMove {
+	if s == nil {
+		return nil
+	}
+	return s.CapacityBytes
+}
+
+func (s *SavingsVolumeChange) GetIops() *SavingsVolumeMove {
+	if s == nil {
+		return nil
+	}
+	return s.Iops
+}
+
+func (s *SavingsVolumeChange) GetThroughputMibps() *SavingsVolumeMove {
+	if s == nil {
+		return nil
+	}
+	return s.ThroughputMibps
+}
+
+func (s *SavingsVolumeChange) GetPeakIops() *int {
+	if s == nil {
+		return nil
+	}
+	return s.PeakIops
+}
+
+func (s *SavingsVolumeChange) GetPeakThroughputMibps() *float64 {
+	if s == nil {
+		return nil
+	}
+	return s.PeakThroughputMibps
+}
+
+func (s *SavingsVolumeChange) GetExtraProperties() map[string]interface{} {
+	if s == nil {
+		return nil
+	}
+	return s.extraProperties
+}
+
+func (s *SavingsVolumeChange) require(field *big.Int) {
+	if s.explicitFields == nil {
+		s.explicitFields = big.NewInt(0)
+	}
+	s.explicitFields.Or(s.explicitFields, field)
+}
+
+// SetCapacityBytes sets the CapacityBytes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SavingsVolumeChange) SetCapacityBytes(capacityBytes *SavingsVolumeMove) {
+	s.CapacityBytes = capacityBytes
+	s.require(savingsVolumeChangeFieldCapacityBytes)
+}
+
+// SetIops sets the Iops field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SavingsVolumeChange) SetIops(iops *SavingsVolumeMove) {
+	s.Iops = iops
+	s.require(savingsVolumeChangeFieldIops)
+}
+
+// SetThroughputMibps sets the ThroughputMibps field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SavingsVolumeChange) SetThroughputMibps(throughputMibps *SavingsVolumeMove) {
+	s.ThroughputMibps = throughputMibps
+	s.require(savingsVolumeChangeFieldThroughputMibps)
+}
+
+// SetPeakIops sets the PeakIops field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SavingsVolumeChange) SetPeakIops(peakIops *int) {
+	s.PeakIops = peakIops
+	s.require(savingsVolumeChangeFieldPeakIops)
+}
+
+// SetPeakThroughputMibps sets the PeakThroughputMibps field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SavingsVolumeChange) SetPeakThroughputMibps(peakThroughputMibps *float64) {
+	s.PeakThroughputMibps = peakThroughputMibps
+	s.require(savingsVolumeChangeFieldPeakThroughputMibps)
+}
+
+func (s *SavingsVolumeChange) UnmarshalJSON(data []byte) error {
+	type unmarshaler SavingsVolumeChange
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*s = SavingsVolumeChange(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *s)
+	if err != nil {
+		return err
+	}
+	s.extraProperties = extraProperties
+	s.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (s *SavingsVolumeChange) MarshalJSON() ([]byte, error) {
+	type embed SavingsVolumeChange
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*s),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (s *SavingsVolumeChange) String() string {
+	if s == nil {
+		return "<nil>"
+	}
+	if len(s.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(s); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", s)
+}
+
+var (
+	savingsVolumeMoveFieldFrom = big.NewInt(1 << 0)
+	savingsVolumeMoveFieldTo   = big.NewInt(1 << 1)
+)
+
+type SavingsVolumeMove struct {
+	// Null where the recommendation did not record it
+	From *int `json:"from,omitempty" url:"from,omitempty"`
+	To   int  `json:"to" url:"to"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (s *SavingsVolumeMove) GetFrom() *int {
+	if s == nil {
+		return nil
+	}
+	return s.From
+}
+
+func (s *SavingsVolumeMove) GetTo() int {
+	if s == nil {
+		return 0
+	}
+	return s.To
+}
+
+func (s *SavingsVolumeMove) GetExtraProperties() map[string]interface{} {
+	if s == nil {
+		return nil
+	}
+	return s.extraProperties
+}
+
+func (s *SavingsVolumeMove) require(field *big.Int) {
+	if s.explicitFields == nil {
+		s.explicitFields = big.NewInt(0)
+	}
+	s.explicitFields.Or(s.explicitFields, field)
+}
+
+// SetFrom sets the From field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SavingsVolumeMove) SetFrom(from *int) {
+	s.From = from
+	s.require(savingsVolumeMoveFieldFrom)
+}
+
+// SetTo sets the To field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SavingsVolumeMove) SetTo(to int) {
+	s.To = to
+	s.require(savingsVolumeMoveFieldTo)
+}
+
+func (s *SavingsVolumeMove) UnmarshalJSON(data []byte) error {
+	type unmarshaler SavingsVolumeMove
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*s = SavingsVolumeMove(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *s)
+	if err != nil {
+		return err
+	}
+	s.extraProperties = extraProperties
+	s.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (s *SavingsVolumeMove) MarshalJSON() ([]byte, error) {
+	type embed SavingsVolumeMove
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*s),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (s *SavingsVolumeMove) String() string {
+	if s == nil {
+		return "<nil>"
+	}
+	if len(s.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(s); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", s)
+}
+
 var (
 	scalingHourFieldHour         = big.NewInt(1 << 0)
 	scalingHourFieldKind         = big.NewInt(1 << 1)
@@ -119603,10 +120431,11 @@ type ServerFault = *ErrorResponse
 
 // A field an object in the cluster sets may not change: the save is refused with set_by_config_object.
 var (
-	setAutomationRequestFieldEnabled   = big.NewInt(1 << 0)
-	setAutomationRequestFieldWindow    = big.NewInt(1 << 1)
-	setAutomationRequestFieldRightsize = big.NewInt(1 << 2)
-	setAutomationRequestFieldVersion   = big.NewInt(1 << 3)
+	setAutomationRequestFieldEnabled     = big.NewInt(1 << 0)
+	setAutomationRequestFieldWindow      = big.NewInt(1 << 1)
+	setAutomationRequestFieldRightsize   = big.NewInt(1 << 2)
+	setAutomationRequestFieldEnvironment = big.NewInt(1 << 3)
+	setAutomationRequestFieldVersion     = big.NewInt(1 << 4)
 )
 
 type SetAutomationRequest struct {
@@ -119614,7 +120443,9 @@ type SetAutomationRequest struct {
 	Window  []*MaintenanceWindow `json:"window,omitempty" url:"window,omitempty"`
 	// The least waste and the days of history; left out, the saved ones stay
 	Rightsize *RightsizeGuardrailsChange `json:"rightsize,omitempty" url:"rightsize,omitempty"`
-	Version   int                        `json:"version" url:"version"`
+	// Production or non-production, which picks the default minimum waste; left out, the saved one stays. Marking non-production lowers it, so it takes what turning automation on takes
+	Environment *SetAutomationRequestEnvironment `json:"environment,omitempty" url:"environment,omitempty"`
+	Version     int                              `json:"version" url:"version"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -119642,6 +120473,13 @@ func (s *SetAutomationRequest) GetRightsize() *RightsizeGuardrailsChange {
 		return nil
 	}
 	return s.Rightsize
+}
+
+func (s *SetAutomationRequest) GetEnvironment() *SetAutomationRequestEnvironment {
+	if s == nil {
+		return nil
+	}
+	return s.Environment
 }
 
 func (s *SetAutomationRequest) GetVersion() int {
@@ -119684,6 +120522,13 @@ func (s *SetAutomationRequest) SetWindow(window []*MaintenanceWindow) {
 func (s *SetAutomationRequest) SetRightsize(rightsize *RightsizeGuardrailsChange) {
 	s.Rightsize = rightsize
 	s.require(setAutomationRequestFieldRightsize)
+}
+
+// SetEnvironment sets the Environment field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SetAutomationRequest) SetEnvironment(environment *SetAutomationRequestEnvironment) {
+	s.Environment = environment
+	s.require(setAutomationRequestFieldEnvironment)
 }
 
 // SetVersion sets the Version field and marks it as non-optional;
@@ -119733,6 +120578,28 @@ func (s *SetAutomationRequest) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", s)
+}
+
+type SetAutomationRequestEnvironment string
+
+const (
+	SetAutomationRequestEnvironmentProduction    SetAutomationRequestEnvironment = "production"
+	SetAutomationRequestEnvironmentNonProduction SetAutomationRequestEnvironment = "non_production"
+)
+
+func NewSetAutomationRequestEnvironmentFromString(s string) (SetAutomationRequestEnvironment, error) {
+	switch s {
+	case "production":
+		return SetAutomationRequestEnvironmentProduction, nil
+	case "non_production":
+		return SetAutomationRequestEnvironmentNonProduction, nil
+	}
+	var t SetAutomationRequestEnvironment
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (s SetAutomationRequestEnvironment) Ptr() *SetAutomationRequestEnvironment {
+	return &s
 }
 
 var (
@@ -136682,6 +137549,361 @@ func (v *ViewEvent) String() string {
 	return fmt.Sprintf("%#v", v)
 }
 
+// A claim a pod mounts whose EBS volume went past its IOPS or its throughput in a minute of the last 7 days, as
+// CloudWatch's exceeded checks counted them (levelfour-k8s-recommendations#150). A volume at its limit makes every
+// read and write past it wait. The raise is 20% above each limit it reached, since a volume at its limit never shows
+// how much more it wanted; on gp3, throughput past 0.25 MiB/s per IOPS raises the IOPS with it.
+var (
+	volumeAtLimitFieldClusterID                  = big.NewInt(1 << 0)
+	volumeAtLimitFieldClusterName                = big.NewInt(1 << 1)
+	volumeAtLimitFieldNamespace                  = big.NewInt(1 << 2)
+	volumeAtLimitFieldName                       = big.NewInt(1 << 3)
+	volumeAtLimitFieldStorageClass               = big.NewInt(1 << 4)
+	volumeAtLimitFieldVolumeType                 = big.NewInt(1 << 5)
+	volumeAtLimitFieldMountedBy                  = big.NewInt(1 << 6)
+	volumeAtLimitFieldProvisionedIops            = big.NewInt(1 << 7)
+	volumeAtLimitFieldProvisionedThroughputMibps = big.NewInt(1 << 8)
+	volumeAtLimitFieldPeakIops                   = big.NewInt(1 << 9)
+	volumeAtLimitFieldPeakThroughputMibps        = big.NewInt(1 << 10)
+	volumeAtLimitFieldIopsExceededMinutes        = big.NewInt(1 << 11)
+	volumeAtLimitFieldThroughputExceededMinutes  = big.NewInt(1 << 12)
+	volumeAtLimitFieldRaiseIops                  = big.NewInt(1 << 13)
+	volumeAtLimitFieldRaiseThroughputMibps       = big.NewInt(1 << 14)
+	volumeAtLimitFieldAddedMonthlyCost           = big.NewInt(1 << 15)
+	volumeAtLimitFieldAddedMonthlyCostEstimated  = big.NewInt(1 << 16)
+)
+
+type VolumeAtLimit struct {
+	ClusterID   string `json:"cluster_id" url:"cluster_id"`
+	ClusterName string `json:"cluster_name" url:"cluster_name"`
+	Namespace   string `json:"namespace" url:"namespace"`
+	// The claim's name
+	Name         string  `json:"name" url:"name"`
+	StorageClass *string `json:"storage_class,omitempty" url:"storage_class,omitempty"`
+	// The EBS volume type (gp3, io2 and so on), as DescribeVolumes answered
+	VolumeType      string         `json:"volume_type" url:"volume_type"`
+	MountedBy       []*WorkloadRef `json:"mounted_by" url:"mounted_by"`
+	ProvisionedIops *int           `json:"provisioned_iops,omitempty" url:"provisioned_iops,omitempty"`
+	// Null for a type that sets no throughput
+	ProvisionedThroughputMibps *int `json:"provisioned_throughput_mibps,omitempty" url:"provisioned_throughput_mibps,omitempty"`
+	// Its busiest minute's IOPS in the 7 days
+	PeakIops int `json:"peak_iops" url:"peak_iops"`
+	// Its busiest minute's throughput in the 7 days, in MiB/s
+	PeakThroughputMibps float64 `json:"peak_throughput_mibps" url:"peak_throughput_mibps"`
+	// The minutes it went past its IOPS; null where not measured
+	IopsExceededMinutes *int `json:"iops_exceeded_minutes,omitempty" url:"iops_exceeded_minutes,omitempty"`
+	// The minutes it went past its throughput; null where not measured
+	ThroughputExceededMinutes *int `json:"throughput_exceeded_minutes,omitempty" url:"throughput_exceeded_minutes,omitempty"`
+	// The IOPS to give it
+	RaiseIops *int `json:"raise_iops,omitempty" url:"raise_iops,omitempty"`
+	// The throughput to give it, in MiB/s
+	RaiseThroughputMibps *int `json:"raise_throughput_mibps,omitempty" url:"raise_throughput_mibps,omitempty"`
+	// What gp3 bills a month for the IOPS and throughput added above what its price includes; null for any other type
+	AddedMonthlyCost *float64 `json:"added_monthly_cost,omitempty" url:"added_monthly_cost,omitempty"`
+	// True when added_monthly_cost comes from AWS's list price, since the bill cannot show a charge the volume does not have yet
+	AddedMonthlyCostEstimated bool `json:"added_monthly_cost_estimated" url:"added_monthly_cost_estimated"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (v *VolumeAtLimit) GetClusterID() string {
+	if v == nil {
+		return ""
+	}
+	return v.ClusterID
+}
+
+func (v *VolumeAtLimit) GetClusterName() string {
+	if v == nil {
+		return ""
+	}
+	return v.ClusterName
+}
+
+func (v *VolumeAtLimit) GetNamespace() string {
+	if v == nil {
+		return ""
+	}
+	return v.Namespace
+}
+
+func (v *VolumeAtLimit) GetName() string {
+	if v == nil {
+		return ""
+	}
+	return v.Name
+}
+
+func (v *VolumeAtLimit) GetStorageClass() *string {
+	if v == nil {
+		return nil
+	}
+	return v.StorageClass
+}
+
+func (v *VolumeAtLimit) GetVolumeType() string {
+	if v == nil {
+		return ""
+	}
+	return v.VolumeType
+}
+
+func (v *VolumeAtLimit) GetMountedBy() []*WorkloadRef {
+	if v == nil {
+		return nil
+	}
+	return v.MountedBy
+}
+
+func (v *VolumeAtLimit) GetProvisionedIops() *int {
+	if v == nil {
+		return nil
+	}
+	return v.ProvisionedIops
+}
+
+func (v *VolumeAtLimit) GetProvisionedThroughputMibps() *int {
+	if v == nil {
+		return nil
+	}
+	return v.ProvisionedThroughputMibps
+}
+
+func (v *VolumeAtLimit) GetPeakIops() int {
+	if v == nil {
+		return 0
+	}
+	return v.PeakIops
+}
+
+func (v *VolumeAtLimit) GetPeakThroughputMibps() float64 {
+	if v == nil {
+		return 0
+	}
+	return v.PeakThroughputMibps
+}
+
+func (v *VolumeAtLimit) GetIopsExceededMinutes() *int {
+	if v == nil {
+		return nil
+	}
+	return v.IopsExceededMinutes
+}
+
+func (v *VolumeAtLimit) GetThroughputExceededMinutes() *int {
+	if v == nil {
+		return nil
+	}
+	return v.ThroughputExceededMinutes
+}
+
+func (v *VolumeAtLimit) GetRaiseIops() *int {
+	if v == nil {
+		return nil
+	}
+	return v.RaiseIops
+}
+
+func (v *VolumeAtLimit) GetRaiseThroughputMibps() *int {
+	if v == nil {
+		return nil
+	}
+	return v.RaiseThroughputMibps
+}
+
+func (v *VolumeAtLimit) GetAddedMonthlyCost() *float64 {
+	if v == nil {
+		return nil
+	}
+	return v.AddedMonthlyCost
+}
+
+func (v *VolumeAtLimit) GetAddedMonthlyCostEstimated() bool {
+	if v == nil {
+		return false
+	}
+	return v.AddedMonthlyCostEstimated
+}
+
+func (v *VolumeAtLimit) GetExtraProperties() map[string]interface{} {
+	if v == nil {
+		return nil
+	}
+	return v.extraProperties
+}
+
+func (v *VolumeAtLimit) require(field *big.Int) {
+	if v.explicitFields == nil {
+		v.explicitFields = big.NewInt(0)
+	}
+	v.explicitFields.Or(v.explicitFields, field)
+}
+
+// SetClusterID sets the ClusterID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumeAtLimit) SetClusterID(clusterID string) {
+	v.ClusterID = clusterID
+	v.require(volumeAtLimitFieldClusterID)
+}
+
+// SetClusterName sets the ClusterName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumeAtLimit) SetClusterName(clusterName string) {
+	v.ClusterName = clusterName
+	v.require(volumeAtLimitFieldClusterName)
+}
+
+// SetNamespace sets the Namespace field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumeAtLimit) SetNamespace(namespace string) {
+	v.Namespace = namespace
+	v.require(volumeAtLimitFieldNamespace)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumeAtLimit) SetName(name string) {
+	v.Name = name
+	v.require(volumeAtLimitFieldName)
+}
+
+// SetStorageClass sets the StorageClass field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumeAtLimit) SetStorageClass(storageClass *string) {
+	v.StorageClass = storageClass
+	v.require(volumeAtLimitFieldStorageClass)
+}
+
+// SetVolumeType sets the VolumeType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumeAtLimit) SetVolumeType(volumeType string) {
+	v.VolumeType = volumeType
+	v.require(volumeAtLimitFieldVolumeType)
+}
+
+// SetMountedBy sets the MountedBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumeAtLimit) SetMountedBy(mountedBy []*WorkloadRef) {
+	v.MountedBy = mountedBy
+	v.require(volumeAtLimitFieldMountedBy)
+}
+
+// SetProvisionedIops sets the ProvisionedIops field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumeAtLimit) SetProvisionedIops(provisionedIops *int) {
+	v.ProvisionedIops = provisionedIops
+	v.require(volumeAtLimitFieldProvisionedIops)
+}
+
+// SetProvisionedThroughputMibps sets the ProvisionedThroughputMibps field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumeAtLimit) SetProvisionedThroughputMibps(provisionedThroughputMibps *int) {
+	v.ProvisionedThroughputMibps = provisionedThroughputMibps
+	v.require(volumeAtLimitFieldProvisionedThroughputMibps)
+}
+
+// SetPeakIops sets the PeakIops field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumeAtLimit) SetPeakIops(peakIops int) {
+	v.PeakIops = peakIops
+	v.require(volumeAtLimitFieldPeakIops)
+}
+
+// SetPeakThroughputMibps sets the PeakThroughputMibps field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumeAtLimit) SetPeakThroughputMibps(peakThroughputMibps float64) {
+	v.PeakThroughputMibps = peakThroughputMibps
+	v.require(volumeAtLimitFieldPeakThroughputMibps)
+}
+
+// SetIopsExceededMinutes sets the IopsExceededMinutes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumeAtLimit) SetIopsExceededMinutes(iopsExceededMinutes *int) {
+	v.IopsExceededMinutes = iopsExceededMinutes
+	v.require(volumeAtLimitFieldIopsExceededMinutes)
+}
+
+// SetThroughputExceededMinutes sets the ThroughputExceededMinutes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumeAtLimit) SetThroughputExceededMinutes(throughputExceededMinutes *int) {
+	v.ThroughputExceededMinutes = throughputExceededMinutes
+	v.require(volumeAtLimitFieldThroughputExceededMinutes)
+}
+
+// SetRaiseIops sets the RaiseIops field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumeAtLimit) SetRaiseIops(raiseIops *int) {
+	v.RaiseIops = raiseIops
+	v.require(volumeAtLimitFieldRaiseIops)
+}
+
+// SetRaiseThroughputMibps sets the RaiseThroughputMibps field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumeAtLimit) SetRaiseThroughputMibps(raiseThroughputMibps *int) {
+	v.RaiseThroughputMibps = raiseThroughputMibps
+	v.require(volumeAtLimitFieldRaiseThroughputMibps)
+}
+
+// SetAddedMonthlyCost sets the AddedMonthlyCost field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumeAtLimit) SetAddedMonthlyCost(addedMonthlyCost *float64) {
+	v.AddedMonthlyCost = addedMonthlyCost
+	v.require(volumeAtLimitFieldAddedMonthlyCost)
+}
+
+// SetAddedMonthlyCostEstimated sets the AddedMonthlyCostEstimated field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumeAtLimit) SetAddedMonthlyCostEstimated(addedMonthlyCostEstimated bool) {
+	v.AddedMonthlyCostEstimated = addedMonthlyCostEstimated
+	v.require(volumeAtLimitFieldAddedMonthlyCostEstimated)
+}
+
+func (v *VolumeAtLimit) UnmarshalJSON(data []byte) error {
+	type unmarshaler VolumeAtLimit
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*v = VolumeAtLimit(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *v)
+	if err != nil {
+		return err
+	}
+	v.extraProperties = extraProperties
+	v.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (v *VolumeAtLimit) MarshalJSON() ([]byte, error) {
+	type embed VolumeAtLimit
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*v),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, v.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (v *VolumeAtLimit) String() string {
+	if v == nil {
+		return "<nil>"
+	}
+	if len(v.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(v.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(v); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", v)
+}
+
 var (
 	volumeDayFieldDay            = big.NewInt(1 << 0)
 	volumeDayFieldRequestedBytes = big.NewInt(1 << 1)
@@ -137308,6 +138530,383 @@ func (v *VolumeFacets) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", v)
+}
+
+// A claim a pod mounts whose use reaches its size within 30 days, growing as it grew over the last 15 days
+// (levelfour-k8s-recommendations#150). The size to grow it to is the one PVC rightsizing gives a claim: the peak used
+// plus 30 days of that growth, 30% above, rounded up to the GiB.
+var (
+	volumeFillingFieldClusterID           = big.NewInt(1 << 0)
+	volumeFillingFieldClusterName         = big.NewInt(1 << 1)
+	volumeFillingFieldNamespace           = big.NewInt(1 << 2)
+	volumeFillingFieldName                = big.NewInt(1 << 3)
+	volumeFillingFieldStorageClass        = big.NewInt(1 << 4)
+	volumeFillingFieldVolumeType          = big.NewInt(1 << 5)
+	volumeFillingFieldMountedBy           = big.NewInt(1 << 6)
+	volumeFillingFieldSizeBytes           = big.NewInt(1 << 7)
+	volumeFillingFieldUsedBytes           = big.NewInt(1 << 8)
+	volumeFillingFieldGrowthBytesPerDay   = big.NewInt(1 << 9)
+	volumeFillingFieldDaysLeft            = big.NewInt(1 << 10)
+	volumeFillingFieldReadingHours        = big.NewInt(1 << 11)
+	volumeFillingFieldGrowToBytes         = big.NewInt(1 << 12)
+	volumeFillingFieldResizable           = big.NewInt(1 << 13)
+	volumeFillingFieldNotResizableReason  = big.NewInt(1 << 14)
+	volumeFillingFieldAddedMonthlyCost    = big.NewInt(1 << 15)
+	volumeFillingFieldAddedMonthlyCostNet = big.NewInt(1 << 16)
+)
+
+type VolumeFilling struct {
+	ClusterID   string `json:"cluster_id" url:"cluster_id"`
+	ClusterName string `json:"cluster_name" url:"cluster_name"`
+	Namespace   string `json:"namespace" url:"namespace"`
+	// The claim's name
+	Name         string  `json:"name" url:"name"`
+	StorageClass *string `json:"storage_class,omitempty" url:"storage_class,omitempty"`
+	// Its StorageClass's volume type (gp3, io2 and so on)
+	VolumeType *string        `json:"volume_type,omitempty" url:"volume_type,omitempty"`
+	MountedBy  []*WorkloadRef `json:"mounted_by" url:"mounted_by"`
+	// Its provisioned capacity, else the size the claim asked for
+	SizeBytes int `json:"size_bytes" url:"size_bytes"`
+	// Its use at the last read
+	UsedBytes int `json:"used_bytes" url:"used_bytes"`
+	// The least-squares growth of its hourly use over the last 15 days
+	GrowthBytesPerDay int `json:"growth_bytes_per_day" url:"growth_bytes_per_day"`
+	// (size - used) / growth: the days until its use reaches its size
+	DaysLeft float64 `json:"days_left" url:"days_left"`
+	// The hours of use read over the last 15 days, at least 7 days of them
+	ReadingHours int `json:"reading_hours" url:"reading_hours"`
+	// The size with room for 30 more days of that growth, 30% above
+	GrowToBytes int `json:"grow_to_bytes" url:"grow_to_bytes"`
+	// Whether its StorageClass can grow it in place; null until agent 0.3.0 reports the class
+	Resizable *bool `json:"resizable,omitempty" url:"resizable,omitempty"`
+	// in_tree_provisioner for a kubernetes.io/ provisioner, expansion_off without expansion
+	NotResizableReason *VolumeFillingNotResizableReason `json:"not_resizable_reason,omitempty" url:"not_resizable_reason,omitempty"`
+	// What the bill would charge a month for the GiB growing it adds, at the bill's rate for its volume type in its cluster's region over the last 30 days; null when the bill has no such rate
+	AddedMonthlyCost *float64 `json:"added_monthly_cost,omitempty" url:"added_monthly_cost,omitempty"`
+	// The same after the enterprise discount and the commitments; a day rolled up before the net basis counts at its amortized cost
+	AddedMonthlyCostNet *float64 `json:"added_monthly_cost_net,omitempty" url:"added_monthly_cost_net,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (v *VolumeFilling) GetClusterID() string {
+	if v == nil {
+		return ""
+	}
+	return v.ClusterID
+}
+
+func (v *VolumeFilling) GetClusterName() string {
+	if v == nil {
+		return ""
+	}
+	return v.ClusterName
+}
+
+func (v *VolumeFilling) GetNamespace() string {
+	if v == nil {
+		return ""
+	}
+	return v.Namespace
+}
+
+func (v *VolumeFilling) GetName() string {
+	if v == nil {
+		return ""
+	}
+	return v.Name
+}
+
+func (v *VolumeFilling) GetStorageClass() *string {
+	if v == nil {
+		return nil
+	}
+	return v.StorageClass
+}
+
+func (v *VolumeFilling) GetVolumeType() *string {
+	if v == nil {
+		return nil
+	}
+	return v.VolumeType
+}
+
+func (v *VolumeFilling) GetMountedBy() []*WorkloadRef {
+	if v == nil {
+		return nil
+	}
+	return v.MountedBy
+}
+
+func (v *VolumeFilling) GetSizeBytes() int {
+	if v == nil {
+		return 0
+	}
+	return v.SizeBytes
+}
+
+func (v *VolumeFilling) GetUsedBytes() int {
+	if v == nil {
+		return 0
+	}
+	return v.UsedBytes
+}
+
+func (v *VolumeFilling) GetGrowthBytesPerDay() int {
+	if v == nil {
+		return 0
+	}
+	return v.GrowthBytesPerDay
+}
+
+func (v *VolumeFilling) GetDaysLeft() float64 {
+	if v == nil {
+		return 0
+	}
+	return v.DaysLeft
+}
+
+func (v *VolumeFilling) GetReadingHours() int {
+	if v == nil {
+		return 0
+	}
+	return v.ReadingHours
+}
+
+func (v *VolumeFilling) GetGrowToBytes() int {
+	if v == nil {
+		return 0
+	}
+	return v.GrowToBytes
+}
+
+func (v *VolumeFilling) GetResizable() *bool {
+	if v == nil {
+		return nil
+	}
+	return v.Resizable
+}
+
+func (v *VolumeFilling) GetNotResizableReason() *VolumeFillingNotResizableReason {
+	if v == nil {
+		return nil
+	}
+	return v.NotResizableReason
+}
+
+func (v *VolumeFilling) GetAddedMonthlyCost() *float64 {
+	if v == nil {
+		return nil
+	}
+	return v.AddedMonthlyCost
+}
+
+func (v *VolumeFilling) GetAddedMonthlyCostNet() *float64 {
+	if v == nil {
+		return nil
+	}
+	return v.AddedMonthlyCostNet
+}
+
+func (v *VolumeFilling) GetExtraProperties() map[string]interface{} {
+	if v == nil {
+		return nil
+	}
+	return v.extraProperties
+}
+
+func (v *VolumeFilling) require(field *big.Int) {
+	if v.explicitFields == nil {
+		v.explicitFields = big.NewInt(0)
+	}
+	v.explicitFields.Or(v.explicitFields, field)
+}
+
+// SetClusterID sets the ClusterID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumeFilling) SetClusterID(clusterID string) {
+	v.ClusterID = clusterID
+	v.require(volumeFillingFieldClusterID)
+}
+
+// SetClusterName sets the ClusterName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumeFilling) SetClusterName(clusterName string) {
+	v.ClusterName = clusterName
+	v.require(volumeFillingFieldClusterName)
+}
+
+// SetNamespace sets the Namespace field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumeFilling) SetNamespace(namespace string) {
+	v.Namespace = namespace
+	v.require(volumeFillingFieldNamespace)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumeFilling) SetName(name string) {
+	v.Name = name
+	v.require(volumeFillingFieldName)
+}
+
+// SetStorageClass sets the StorageClass field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumeFilling) SetStorageClass(storageClass *string) {
+	v.StorageClass = storageClass
+	v.require(volumeFillingFieldStorageClass)
+}
+
+// SetVolumeType sets the VolumeType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumeFilling) SetVolumeType(volumeType *string) {
+	v.VolumeType = volumeType
+	v.require(volumeFillingFieldVolumeType)
+}
+
+// SetMountedBy sets the MountedBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumeFilling) SetMountedBy(mountedBy []*WorkloadRef) {
+	v.MountedBy = mountedBy
+	v.require(volumeFillingFieldMountedBy)
+}
+
+// SetSizeBytes sets the SizeBytes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumeFilling) SetSizeBytes(sizeBytes int) {
+	v.SizeBytes = sizeBytes
+	v.require(volumeFillingFieldSizeBytes)
+}
+
+// SetUsedBytes sets the UsedBytes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumeFilling) SetUsedBytes(usedBytes int) {
+	v.UsedBytes = usedBytes
+	v.require(volumeFillingFieldUsedBytes)
+}
+
+// SetGrowthBytesPerDay sets the GrowthBytesPerDay field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumeFilling) SetGrowthBytesPerDay(growthBytesPerDay int) {
+	v.GrowthBytesPerDay = growthBytesPerDay
+	v.require(volumeFillingFieldGrowthBytesPerDay)
+}
+
+// SetDaysLeft sets the DaysLeft field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumeFilling) SetDaysLeft(daysLeft float64) {
+	v.DaysLeft = daysLeft
+	v.require(volumeFillingFieldDaysLeft)
+}
+
+// SetReadingHours sets the ReadingHours field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumeFilling) SetReadingHours(readingHours int) {
+	v.ReadingHours = readingHours
+	v.require(volumeFillingFieldReadingHours)
+}
+
+// SetGrowToBytes sets the GrowToBytes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumeFilling) SetGrowToBytes(growToBytes int) {
+	v.GrowToBytes = growToBytes
+	v.require(volumeFillingFieldGrowToBytes)
+}
+
+// SetResizable sets the Resizable field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumeFilling) SetResizable(resizable *bool) {
+	v.Resizable = resizable
+	v.require(volumeFillingFieldResizable)
+}
+
+// SetNotResizableReason sets the NotResizableReason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumeFilling) SetNotResizableReason(notResizableReason *VolumeFillingNotResizableReason) {
+	v.NotResizableReason = notResizableReason
+	v.require(volumeFillingFieldNotResizableReason)
+}
+
+// SetAddedMonthlyCost sets the AddedMonthlyCost field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumeFilling) SetAddedMonthlyCost(addedMonthlyCost *float64) {
+	v.AddedMonthlyCost = addedMonthlyCost
+	v.require(volumeFillingFieldAddedMonthlyCost)
+}
+
+// SetAddedMonthlyCostNet sets the AddedMonthlyCostNet field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (v *VolumeFilling) SetAddedMonthlyCostNet(addedMonthlyCostNet *float64) {
+	v.AddedMonthlyCostNet = addedMonthlyCostNet
+	v.require(volumeFillingFieldAddedMonthlyCostNet)
+}
+
+func (v *VolumeFilling) UnmarshalJSON(data []byte) error {
+	type unmarshaler VolumeFilling
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*v = VolumeFilling(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *v)
+	if err != nil {
+		return err
+	}
+	v.extraProperties = extraProperties
+	v.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (v *VolumeFilling) MarshalJSON() ([]byte, error) {
+	type embed VolumeFilling
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*v),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, v.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (v *VolumeFilling) String() string {
+	if v == nil {
+		return "<nil>"
+	}
+	if len(v.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(v.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(v); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", v)
+}
+
+type VolumeFillingNotResizableReason string
+
+const (
+	VolumeFillingNotResizableReasonInTreeProvisioner VolumeFillingNotResizableReason = "in_tree_provisioner"
+	VolumeFillingNotResizableReasonExpansionOff      VolumeFillingNotResizableReason = "expansion_off"
+)
+
+func NewVolumeFillingNotResizableReasonFromString(s string) (VolumeFillingNotResizableReason, error) {
+	switch s {
+	case "in_tree_provisioner":
+		return VolumeFillingNotResizableReasonInTreeProvisioner, nil
+	case "expansion_off":
+		return VolumeFillingNotResizableReasonExpansionOff, nil
+	}
+	var t VolumeFillingNotResizableReason
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (v VolumeFillingNotResizableReason) Ptr() *VolumeFillingNotResizableReason {
+	return &v
 }
 
 var (
@@ -145370,7 +146969,8 @@ func (w WorkloadPodEventType) Ptr() *WorkloadPodEventType {
 	return &w
 }
 
-// What LevelFour's OOM raises of one container did (api#2640), as the Impact tab's OOM figure adds them up.
+// What LevelFour's OOM raises of one container did (api#2640): where its latest raise left it, and its OOM kills
+// after that one. The Impact tab's OOM figure compares the same containers from their first raise.
 var (
 	workloadRaiseFieldContainer     = big.NewInt(1 << 0)
 	workloadRaiseFieldRaisedAt      = big.NewInt(1 << 1)
@@ -145385,19 +146985,19 @@ var (
 
 type WorkloadRaise struct {
 	Container string `json:"container" url:"container"`
-	// When its first raise within the last 30 days reached a pod
+	// When its latest raise within the last 30 days reached a pod
 	RaisedAt time.Time `json:"raised_at" url:"raised_at"`
-	// Its OOM raises that reached a pod
+	// Its OOM raises within the last 30 days that reached a pod
 	Raises int `json:"raises" url:"raises"`
-	// Its memory request before the first raise, in bytes
+	// Its memory limit before the first raise, in bytes, or its request where it has no limit
 	MemoryBefore *int `json:"memory_before,omitempty" url:"memory_before,omitempty"`
-	// Its memory request after the latest raise, in bytes
+	// Its memory limit after the latest raise, in bytes, or its request where it has no limit
 	MemoryAfter *int `json:"memory_after,omitempty" url:"memory_after,omitempty"`
 	// Its OOM kills an hour over the hours watched in the 24 hours before the first raise
 	PerHourBefore *float64 `json:"per_hour_before,omitempty" url:"per_hour_before,omitempty"`
-	// Its OOM kills in the whole hours since, today's included
+	// Its OOM kills in the whole hours after the latest raise, today's included
 	KillsSince int `json:"kills_since" url:"kills_since"`
-	// The whole hours watched since
+	// The whole hours watched after the latest raise
 	HoursSince int `json:"hours_since" url:"hours_since"`
 	// fixed, being_fixed or killed by the day its latest raise reached a pod: an OOM kill on a later day is killed; none and a whole day after it watched is fixed; none so far is being_fixed
 	State WorkloadRaiseState `json:"state" url:"state"`
