@@ -2139,6 +2139,8 @@ type (
 	RightsizedContainerHeldBySettings                                                  = rootpkg.RightsizedContainerHeldBySettings
 	RightsizedContainerHeldCause                                                       = rootpkg.RightsizedContainerHeldCause
 	RightsizedContainerHeldReason                                                      = rootpkg.RightsizedContainerHeldReason
+	RightsizedContainerHeldSettingValue                                                = rootpkg.RightsizedContainerHeldSettingValue
+	RightsizedContainerHeldSettingValueVisitor                                         = rootpkg.RightsizedContainerHeldSettingValueVisitor
 	RightsizedContainerList                                                            = rootpkg.RightsizedContainerList
 	RightsizedContainerListResponse                                                    = rootpkg.RightsizedContainerListResponse
 	RightsizedContainerMode                                                            = rootpkg.RightsizedContainerMode

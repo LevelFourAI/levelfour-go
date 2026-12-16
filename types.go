@@ -5415,19 +5415,21 @@ var (
 	automationEventFieldType         = big.NewInt(1 << 1)
 	automationEventFieldCategory     = big.NewInt(1 << 2)
 	automationEventFieldOccurredAt   = big.NewInt(1 << 3)
-	automationEventFieldActor        = big.NewInt(1 << 4)
-	automationEventFieldNamespace    = big.NewInt(1 << 5)
-	automationEventFieldWorkloadKind = big.NewInt(1 << 6)
-	automationEventFieldWorkloadName = big.NewInt(1 << 7)
-	automationEventFieldContainer    = big.NewInt(1 << 8)
-	automationEventFieldPod          = big.NewInt(1 << 9)
-	automationEventFieldAction       = big.NewInt(1 << 10)
-	automationEventFieldDetail       = big.NewInt(1 << 11)
-	automationEventFieldBefore       = big.NewInt(1 << 12)
-	automationEventFieldAfter        = big.NewInt(1 << 13)
-	automationEventFieldReason       = big.NewInt(1 << 14)
-	automationEventFieldSummary      = big.NewInt(1 << 15)
-	automationEventFieldSizerCause   = big.NewInt(1 << 16)
+	automationEventFieldTimes        = big.NewInt(1 << 4)
+	automationEventFieldFirstAt      = big.NewInt(1 << 5)
+	automationEventFieldActor        = big.NewInt(1 << 6)
+	automationEventFieldNamespace    = big.NewInt(1 << 7)
+	automationEventFieldWorkloadKind = big.NewInt(1 << 8)
+	automationEventFieldWorkloadName = big.NewInt(1 << 9)
+	automationEventFieldContainer    = big.NewInt(1 << 10)
+	automationEventFieldPod          = big.NewInt(1 << 11)
+	automationEventFieldAction       = big.NewInt(1 << 12)
+	automationEventFieldDetail       = big.NewInt(1 << 13)
+	automationEventFieldBefore       = big.NewInt(1 << 14)
+	automationEventFieldAfter        = big.NewInt(1 << 15)
+	automationEventFieldReason       = big.NewInt(1 << 16)
+	automationEventFieldSummary      = big.NewInt(1 << 17)
+	automationEventFieldSizerCause   = big.NewInt(1 << 18)
 )
 
 type AutomationEvent struct {
@@ -5435,8 +5437,13 @@ type AutomationEvent struct {
 	// What the component reported (revert_finished, with no pod, ends a revert with detail.outcome and its pod counts), what a person changed, or what LevelFour recorded on its own: in_place_ceiling_reached each time a rightsizing walk gets to the most the component sets in place for a request, twice the template's value, while its target is higher, with detail.resource, detail.reached, detail.wanted (the values the workload's spec needs) and detail.recommendation_id, the newest open pull request recommendation for the container, which changes its spec, read with the page, null with none; and hard_limit_exceeded each time a walk would take a step that leaves a request or a limit above the install's hard limits, which the component refuses, with the same fields and detail.hard_limit
 	Type string `json:"type" url:"type"`
 	// raise or cut for a step's events by the way it moves the request, rollback for a rollback or revert, settings for what a person changed, other for the rest
-	Category   AutomationEventCategory `json:"category" url:"category"`
-	OccurredAt time.Time               `json:"occurred_at" url:"occurred_at"`
+	Category AutomationEventCategory `json:"category" url:"category"`
+	// When it happened, the latest time where it reads several events
+	OccurredAt time.Time `json:"occurred_at" url:"occurred_at"`
+	// How many times the same change of the same object was recorded that UTC day with this type and outcome, for the events that repeat (action_refused, resize_deferred_timeout, resize_infeasible, resize_rejected): those read as one item, the latest ask's. An ask several pods reported counts once, and a refusal is recorded at most every ten minutes, so for action_refused it is the least. 1 for every other event
+	Times *int `json:"times,omitempty" url:"times,omitempty"`
+	// When the first of those happened
+	FirstAt *time.Time `json:"first_at,omitempty" url:"first_at,omitempty"`
 	// A person's email, levelfour-automation for the component, levelfour for what LevelFour decided on its own (a refusal, the in-place ceiling, the hard limit), or levelfour-takeover (automatic) for a takeover's freeze, whose detail names the admin who marked it
 	Actor        *string           `json:"actor,omitempty" url:"actor,omitempty"`
 	Namespace    *string           `json:"namespace,omitempty" url:"namespace,omitempty"`
@@ -5490,6 +5497,20 @@ func (a *AutomationEvent) GetOccurredAt() time.Time {
 		return time.Time{}
 	}
 	return a.OccurredAt
+}
+
+func (a *AutomationEvent) GetTimes() *int {
+	if a == nil {
+		return nil
+	}
+	return a.Times
+}
+
+func (a *AutomationEvent) GetFirstAt() *time.Time {
+	if a == nil {
+		return nil
+	}
+	return a.FirstAt
 }
 
 func (a *AutomationEvent) GetActor() *string {
@@ -5625,6 +5646,20 @@ func (a *AutomationEvent) SetOccurredAt(occurredAt time.Time) {
 	a.require(automationEventFieldOccurredAt)
 }
 
+// SetTimes sets the Times field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationEvent) SetTimes(times *int) {
+	a.Times = times
+	a.require(automationEventFieldTimes)
+}
+
+// SetFirstAt sets the FirstAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (a *AutomationEvent) SetFirstAt(firstAt *time.Time) {
+	a.FirstAt = firstAt
+	a.require(automationEventFieldFirstAt)
+}
+
 // SetActor sets the Actor field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (a *AutomationEvent) SetActor(actor *string) {
@@ -5721,6 +5756,7 @@ func (a *AutomationEvent) UnmarshalJSON(data []byte) error {
 	var unmarshaler = struct {
 		embed
 		OccurredAt *internal.DateTime `json:"occurred_at"`
+		FirstAt    *internal.DateTime `json:"first_at,omitempty"`
 	}{
 		embed: embed(*a),
 	}
@@ -5729,6 +5765,7 @@ func (a *AutomationEvent) UnmarshalJSON(data []byte) error {
 	}
 	*a = AutomationEvent(unmarshaler.embed)
 	a.OccurredAt = unmarshaler.OccurredAt.Time()
+	a.FirstAt = unmarshaler.FirstAt.TimePtr()
 	extraProperties, err := internal.ExtractExtraProperties(data, *a)
 	if err != nil {
 		return err
@@ -5743,9 +5780,11 @@ func (a *AutomationEvent) MarshalJSON() ([]byte, error) {
 	var marshaler = struct {
 		embed
 		OccurredAt *internal.DateTime `json:"occurred_at"`
+		FirstAt    *internal.DateTime `json:"first_at,omitempty"`
 	}{
 		embed:      embed(*a),
 		OccurredAt: internal.NewDateTime(a.OccurredAt),
+		FirstAt:    internal.NewOptionalDateTime(a.FirstAt),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, a.explicitFields)
 	return json.Marshal(explicitMarshaler)
@@ -5811,7 +5850,7 @@ type AutomationEventList struct {
 	// Newest first unless sort=at
 	Items      []*AutomationEvent `json:"items" url:"items"`
 	Pagination *PaginationMeta    `json:"pagination" url:"pagination"`
-	// The events of each action status under every filter but status and attention
+	// The items of each action status under every filter but status and attention
 	StatusCounts map[string]int `json:"status_counts" url:"status_counts"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -15713,7 +15752,7 @@ var (
 )
 
 type ClusterConfig struct {
-	// For Deployment, StatefulSet and DaemonSet, each automation field by its path under spec.automation.operational, as the cluster object, the dashboard or the default sets it
+	// For Deployment, StatefulSet and DaemonSet, and under a component from 0.8.17 for Job, CronJob and Rollout too, each automation field by its path under spec.automation.operational, as the cluster object, the dashboard or the default sets it
 	WorkloadTypes map[string]map[string]*SourcedValue `json:"workload_types" url:"workload_types"`
 	// The sizing policy, by its field under spec.policies
 	Policies map[string]*SourcedValue `json:"policies" url:"policies"`
@@ -22562,6 +22601,9 @@ const (
 	ConfigTargetKindDeployment  ConfigTargetKind = "Deployment"
 	ConfigTargetKindStatefulSet ConfigTargetKind = "StatefulSet"
 	ConfigTargetKindDaemonSet   ConfigTargetKind = "DaemonSet"
+	ConfigTargetKindJob         ConfigTargetKind = "Job"
+	ConfigTargetKindCronJob     ConfigTargetKind = "CronJob"
+	ConfigTargetKindRollout     ConfigTargetKind = "Rollout"
 )
 
 func NewConfigTargetKindFromString(s string) (ConfigTargetKind, error) {
@@ -22572,6 +22614,12 @@ func NewConfigTargetKindFromString(s string) (ConfigTargetKind, error) {
 		return ConfigTargetKindStatefulSet, nil
 	case "DaemonSet":
 		return ConfigTargetKindDaemonSet, nil
+	case "Job":
+		return ConfigTargetKindJob, nil
+	case "CronJob":
+		return ConfigTargetKindCronJob, nil
+	case "Rollout":
+		return ConfigTargetKindRollout, nil
 	}
 	var t ConfigTargetKind
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -57096,7 +57144,7 @@ type ImpactChange struct {
 	TurnedOnByObject map[string]any `json:"turned_on_by_object,omitempty" url:"turned_on_by_object,omitempty"`
 	// The event that opens the activity log at this row
 	EventID string `json:"event_id" url:"event_id"`
-	// Why it went back, on a way back: the trigger the component's rollback sent (ready_drop, restarts, oom_kill, eviction, or throttling from 0.8.11; a code LevelFour does not know yet as sent), or stopped for a raise a stop asked to put back. Null on a change, and where the event names none
+	// Why it went back, on a way back: the trigger the component's rollback sent (ready_drop, restarts, oom_kill, eviction, throttling from 0.8.11, or no_run from 0.8.17, a Job's or a CronJob's step no run took in eight days; a code LevelFour does not know yet as sent), or stopped for a raise a stop asked to put back. Null on a change, and where the event names none
 	RollbackTrigger *string `json:"rollback_trigger,omitempty" url:"rollback_trigger,omitempty"`
 	// Who put it back: {kind: component} where the component did, {kind: person, email} for a raise a person's stop asked to put back. Null on a change, for an object's cleanup and otherwise
 	RolledBackBy *RolledBackBy `json:"rolled_back_by,omitempty" url:"rolled_back_by,omitempty"`
@@ -80834,7 +80882,7 @@ type NamespaceAutomationMode struct {
 	Value NamespaceAutomationModeValue `json:"value" url:"value"`
 	// "default", "dashboard", or the object that sets it: {kind, namespace, name}
 	Source *NamespaceAutomationModeSource `json:"source" url:"source"`
-	// Each kind of workload's own value and source, only where they differ; then value and source are those of the first kind, in the order Deployment, StatefulSet, DaemonSet, whose value is the namespace's
+	// Each kind of workload's own value and source, only where they differ; then value and source are those of the first kind, in the order Deployment, StatefulSet, DaemonSet, then Job, CronJob and Rollout under a component from 0.8.17, whose value is the namespace's
 	Kinds map[string]*SourcedOnOff `json:"kinds,omitempty" url:"kinds,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -112186,21 +112234,25 @@ var (
 	rightsizedContainerFieldPhase             = big.NewInt(1 << 14)
 	rightsizedContainerFieldHeldReason        = big.NewInt(1 << 15)
 	rightsizedContainerFieldHeldCause         = big.NewInt(1 << 16)
-	rightsizedContainerFieldHeldBySettings    = big.NewInt(1 << 17)
-	rightsizedContainerFieldHeldByComponent   = big.NewInt(1 << 18)
-	rightsizedContainerFieldConfidence        = big.NewInt(1 << 19)
-	rightsizedContainerFieldDataSince         = big.NewInt(1 << 20)
-	rightsizedContainerFieldComputedAt        = big.NewInt(1 << 21)
-	rightsizedContainerFieldTemplateChangedAt = big.NewInt(1 << 22)
-	rightsizedContainerFieldBillEffect        = big.NewInt(1 << 23)
-	rightsizedContainerFieldBillEffects       = big.NewInt(1 << 24)
-	rightsizedContainerFieldPriced            = big.NewInt(1 << 25)
-	rightsizedContainerFieldNodesFreed        = big.NewInt(1 << 26)
-	rightsizedContainerFieldUnpricedReason    = big.NewInt(1 << 27)
-	rightsizedContainerFieldNodeFreed         = big.NewInt(1 << 28)
-	rightsizedContainerFieldNoNodeFreedToday  = big.NewInt(1 << 29)
-	rightsizedContainerFieldWaste             = big.NewInt(1 << 30)
-	rightsizedContainerFieldStartup           = big.NewInt(1 << 31)
+	rightsizedContainerFieldHeldSetting       = big.NewInt(1 << 17)
+	rightsizedContainerFieldHeldSettingValue  = big.NewInt(1 << 18)
+	rightsizedContainerFieldMinWasteUsdMonth  = big.NewInt(1 << 19)
+	rightsizedContainerFieldHeldUntil         = big.NewInt(1 << 20)
+	rightsizedContainerFieldHeldBySettings    = big.NewInt(1 << 21)
+	rightsizedContainerFieldHeldByComponent   = big.NewInt(1 << 22)
+	rightsizedContainerFieldConfidence        = big.NewInt(1 << 23)
+	rightsizedContainerFieldDataSince         = big.NewInt(1 << 24)
+	rightsizedContainerFieldComputedAt        = big.NewInt(1 << 25)
+	rightsizedContainerFieldTemplateChangedAt = big.NewInt(1 << 26)
+	rightsizedContainerFieldBillEffect        = big.NewInt(1 << 27)
+	rightsizedContainerFieldBillEffects       = big.NewInt(1 << 28)
+	rightsizedContainerFieldPriced            = big.NewInt(1 << 29)
+	rightsizedContainerFieldNodesFreed        = big.NewInt(1 << 30)
+	rightsizedContainerFieldUnpricedReason    = big.NewInt(1 << 31)
+	rightsizedContainerFieldNodeFreed         = big.NewInt(1 << 32)
+	rightsizedContainerFieldNoNodeFreedToday  = big.NewInt(1 << 33)
+	rightsizedContainerFieldWaste             = big.NewInt(1 << 34)
+	rightsizedContainerFieldStartup           = big.NewInt(1 << 35)
 )
 
 type RightsizedContainer struct {
@@ -112216,9 +112268,9 @@ type RightsizedContainer struct {
 	Walked bool `json:"walked" url:"walked"`
 	// Who sizes the container today besides its template: vpa, a VPA that writes its requests; addon_resizer, an addon-resizer container in its pod; admission, another tool that set what its pods run with as they were admitted or in place, which neither a VPA nor LevelFour's own automation explains. Empty when only the template does
 	SizedBy []RightsizedContainerSizedByItem `json:"sized_by,omitempty" url:"sized_by,omitempty"`
-	// Why the loop leaves it alone: workload_off when a person took the workload out, label_off when it carries levelfour.ai/automation=off, job for a Job or CronJob
+	// Why the loop leaves it alone: workload_off when a person took the workload out, label_off when it carries levelfour.ai/automation=off, job for a Job or CronJob under a component before 0.8.17, which serves neither
 	ExcludedReason *RightsizedContainerExcludedReason `json:"excluded_reason,omitempty" url:"excluded_reason,omitempty"`
-	// The configuration object that turns this container off, as {kind, namespace, name}: its automationMode is Disabled, or its label selectors leave the workload out. LevelFour reads the labels of the pod template, the component those of the pod. Read from the component's last report. Null when none does, for a Job or CronJob, and for a workload missing from the latest batch. An object the component did not accept, one LevelFour can't read included, is named where its automationMode Disabled still keeps the container off; one that leaves the workload out by its label selectors alone is not named
+	// The configuration object that turns this container off, as {kind, namespace, name}: its automationMode is Disabled, or its label selectors leave the workload out. LevelFour reads the labels of the pod template, the component those of the pod. Read from the component's last report. Null when none does, for a Job or CronJob under a component before 0.8.17, and for a workload missing from the latest batch. An object the component did not accept, one LevelFour can't read included, is named where its automationMode Disabled still keeps the container off; one that leaves the workload out by its label selectors alone is not named
 	DisabledBy map[string]*string `json:"disabled_by,omitempty" url:"disabled_by,omitempty"`
 	// What the owner's template sets
 	Manifest *ContainerResources `json:"manifest" url:"manifest"`
@@ -112232,8 +112284,16 @@ type RightsizedContainer struct {
 	Phase *RightsizedContainerPhase `json:"phase,omitempty" url:"phase,omitempty"`
 	// Why the target is kept where it is
 	HeldReason *RightsizedContainerHeldReason `json:"held_reason,omitempty" url:"held_reason,omitempty"`
-	// What keeps the walk where it is when held_reason alone does not say: at_used_memory, the walk settled at the memory the pods use, above the target, which is no target met (held_reason then reads nothing_to_move); learning_memory, the memory alone still learns while the CPU walks (held_reason then reads learning). Null otherwise
+	// What keeps the walk where it is when held_reason alone does not say. at_used_memory: it stopped above its target at the memory the pods use (held_reason then reads nothing_to_move). learning_memory: the memory alone still learns while the CPU walks (held_reason then reads learning, or null while the CPU has a step to take). learning_cpu: the CPU alone still learns while the memory walks, as a Job's or a CronJob's cut waits for its runs (held_reason then reads learning). The others, beside a null held_reason, keep a walk that takes no step away from its target, the first that applies: needs_spec_change, a step would pass what the component may set in place, the chart's own maximum included, and any cut waits behind it; raises_off and cuts_off, the merged settings turn raises or cuts of the CPU or the memory request off; settings_maximum and settings_minimum, it reached the most or the least request they allow; start_cpu, the pods' starts need the CPU and no start CPU is served; floor, a rollback or an OOM raise keeps the request until held_until; cpu_sized_by_other, another tool sizes the workload's CPU alone, so no step moves it while its memory walks by the rules before this one. Null otherwise
 	HeldCause *RightsizedContainerHeldCause `json:"held_cause,omitempty" url:"held_cause,omitempty"`
+	// The setting behind held_cause, as its owner writes it, where held_cause is raises_off, settings_maximum, cuts_off or settings_minimum: a field of the configuration objects, such as memoryManagement.request.minimumGiB or memoryManagement.limit.maximumGiB, or of the chart's values, automation.hardLimits.maximumCores or automation.hardLimits.maximumGiB. Null where nobody set it, a default of LevelFour's, and for any other cause
+	HeldSetting *string `json:"held_setting,omitempty" url:"held_setting,omitempty"`
+	// What held_setting is set to, in its own unit: cores, GiB, or false. Null where held_setting is
+	HeldSettingValue *RightsizedContainerHeldSettingValue `json:"held_setting_value,omitempty" url:"held_setting_value,omitempty"`
+	// The least waste a month a cut of this container needs, in US dollars, as its merged settings give it, where held_reason is below_min_waste. Null for any other reason, and where the settings ask for none
+	MinWasteUsdMonth *float64 `json:"min_waste_usd_month,omitempty" url:"min_waste_usd_month,omitempty"`
+	// When the floor ends and the walk may cut again, where held_cause is floor; null otherwise
+	HeldUntil *time.Time `json:"held_until,omitempty" url:"held_until,omitempty"`
 	// Why the merged settings keep it short of its target: guaranteed_memory_limit when its memory request equals its limit and lowering the memory limit is off (memoryManagement.limit.decreaseEnabled); guaranteed_cpu_limit when its template sets the CPU request equal to its limit, where a cut would lower the limit too, so LevelFour does not cut that CPU
 	HeldBySettings *RightsizedContainerHeldBySettings `json:"held_by_settings,omitempty" url:"held_by_settings,omitempty"`
 	// Why the component itself kept its last change back, reported in the last two and a half hours (the component repeats it every two while it lasts) and not followed by a change since: rollout_in_progress while the workload rolls out, or what its objects forbid
@@ -112389,6 +112449,34 @@ func (r *RightsizedContainer) GetHeldCause() *RightsizedContainerHeldCause {
 		return nil
 	}
 	return r.HeldCause
+}
+
+func (r *RightsizedContainer) GetHeldSetting() *string {
+	if r == nil {
+		return nil
+	}
+	return r.HeldSetting
+}
+
+func (r *RightsizedContainer) GetHeldSettingValue() *RightsizedContainerHeldSettingValue {
+	if r == nil {
+		return nil
+	}
+	return r.HeldSettingValue
+}
+
+func (r *RightsizedContainer) GetMinWasteUsdMonth() *float64 {
+	if r == nil {
+		return nil
+	}
+	return r.MinWasteUsdMonth
+}
+
+func (r *RightsizedContainer) GetHeldUntil() *time.Time {
+	if r == nil {
+		return nil
+	}
+	return r.HeldUntil
 }
 
 func (r *RightsizedContainer) GetHeldBySettings() *RightsizedContainerHeldBySettings {
@@ -112629,6 +112717,34 @@ func (r *RightsizedContainer) SetHeldCause(heldCause *RightsizedContainerHeldCau
 	r.require(rightsizedContainerFieldHeldCause)
 }
 
+// SetHeldSetting sets the HeldSetting field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RightsizedContainer) SetHeldSetting(heldSetting *string) {
+	r.HeldSetting = heldSetting
+	r.require(rightsizedContainerFieldHeldSetting)
+}
+
+// SetHeldSettingValue sets the HeldSettingValue field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RightsizedContainer) SetHeldSettingValue(heldSettingValue *RightsizedContainerHeldSettingValue) {
+	r.HeldSettingValue = heldSettingValue
+	r.require(rightsizedContainerFieldHeldSettingValue)
+}
+
+// SetMinWasteUsdMonth sets the MinWasteUsdMonth field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RightsizedContainer) SetMinWasteUsdMonth(minWasteUsdMonth *float64) {
+	r.MinWasteUsdMonth = minWasteUsdMonth
+	r.require(rightsizedContainerFieldMinWasteUsdMonth)
+}
+
+// SetHeldUntil sets the HeldUntil field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RightsizedContainer) SetHeldUntil(heldUntil *time.Time) {
+	r.HeldUntil = heldUntil
+	r.require(rightsizedContainerFieldHeldUntil)
+}
+
 // SetHeldBySettings sets the HeldBySettings field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (r *RightsizedContainer) SetHeldBySettings(heldBySettings *RightsizedContainerHeldBySettings) {
@@ -112738,6 +112854,7 @@ func (r *RightsizedContainer) UnmarshalJSON(data []byte) error {
 	type embed RightsizedContainer
 	var unmarshaler = struct {
 		embed
+		HeldUntil         *internal.DateTime `json:"held_until,omitempty"`
 		DataSince         *internal.DateTime `json:"data_since,omitempty"`
 		ComputedAt        *internal.DateTime `json:"computed_at,omitempty"`
 		TemplateChangedAt *internal.DateTime `json:"template_changed_at,omitempty"`
@@ -112748,6 +112865,7 @@ func (r *RightsizedContainer) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	*r = RightsizedContainer(unmarshaler.embed)
+	r.HeldUntil = unmarshaler.HeldUntil.TimePtr()
 	r.DataSince = unmarshaler.DataSince.TimePtr()
 	r.ComputedAt = unmarshaler.ComputedAt.TimePtr()
 	r.TemplateChangedAt = unmarshaler.TemplateChangedAt.TimePtr()
@@ -112764,11 +112882,13 @@ func (r *RightsizedContainer) MarshalJSON() ([]byte, error) {
 	type embed RightsizedContainer
 	var marshaler = struct {
 		embed
+		HeldUntil         *internal.DateTime `json:"held_until,omitempty"`
 		DataSince         *internal.DateTime `json:"data_since,omitempty"`
 		ComputedAt        *internal.DateTime `json:"computed_at,omitempty"`
 		TemplateChangedAt *internal.DateTime `json:"template_changed_at,omitempty"`
 	}{
 		embed:             embed(*r),
+		HeldUntil:         internal.NewOptionalDateTime(r.HeldUntil),
 		DataSince:         internal.NewOptionalDateTime(r.DataSince),
 		ComputedAt:        internal.NewOptionalDateTime(r.ComputedAt),
 		TemplateChangedAt: internal.NewOptionalDateTime(r.TemplateChangedAt),
@@ -113002,8 +113122,17 @@ func (r RightsizedContainerHeldBySettings) Ptr() *RightsizedContainerHeldBySetti
 type RightsizedContainerHeldCause string
 
 const (
-	RightsizedContainerHeldCauseAtUsedMemory   RightsizedContainerHeldCause = "at_used_memory"
-	RightsizedContainerHeldCauseLearningMemory RightsizedContainerHeldCause = "learning_memory"
+	RightsizedContainerHeldCauseAtUsedMemory    RightsizedContainerHeldCause = "at_used_memory"
+	RightsizedContainerHeldCauseLearningMemory  RightsizedContainerHeldCause = "learning_memory"
+	RightsizedContainerHeldCauseLearningCPU     RightsizedContainerHeldCause = "learning_cpu"
+	RightsizedContainerHeldCauseCPUSizedByOther RightsizedContainerHeldCause = "cpu_sized_by_other"
+	RightsizedContainerHeldCauseNeedsSpecChange RightsizedContainerHeldCause = "needs_spec_change"
+	RightsizedContainerHeldCauseRaisesOff       RightsizedContainerHeldCause = "raises_off"
+	RightsizedContainerHeldCauseSettingsMaximum RightsizedContainerHeldCause = "settings_maximum"
+	RightsizedContainerHeldCauseCutsOff         RightsizedContainerHeldCause = "cuts_off"
+	RightsizedContainerHeldCauseSettingsMinimum RightsizedContainerHeldCause = "settings_minimum"
+	RightsizedContainerHeldCauseStartCPU        RightsizedContainerHeldCause = "start_cpu"
+	RightsizedContainerHeldCauseFloor           RightsizedContainerHeldCause = "floor"
 )
 
 func NewRightsizedContainerHeldCauseFromString(s string) (RightsizedContainerHeldCause, error) {
@@ -113012,6 +113141,24 @@ func NewRightsizedContainerHeldCauseFromString(s string) (RightsizedContainerHel
 		return RightsizedContainerHeldCauseAtUsedMemory, nil
 	case "learning_memory":
 		return RightsizedContainerHeldCauseLearningMemory, nil
+	case "learning_cpu":
+		return RightsizedContainerHeldCauseLearningCPU, nil
+	case "cpu_sized_by_other":
+		return RightsizedContainerHeldCauseCPUSizedByOther, nil
+	case "needs_spec_change":
+		return RightsizedContainerHeldCauseNeedsSpecChange, nil
+	case "raises_off":
+		return RightsizedContainerHeldCauseRaisesOff, nil
+	case "settings_maximum":
+		return RightsizedContainerHeldCauseSettingsMaximum, nil
+	case "cuts_off":
+		return RightsizedContainerHeldCauseCutsOff, nil
+	case "settings_minimum":
+		return RightsizedContainerHeldCauseSettingsMinimum, nil
+	case "start_cpu":
+		return RightsizedContainerHeldCauseStartCPU, nil
+	case "floor":
+		return RightsizedContainerHeldCauseFloor, nil
 	}
 	var t RightsizedContainerHeldCause
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -113056,6 +113203,69 @@ func NewRightsizedContainerHeldReasonFromString(s string) (RightsizedContainerHe
 
 func (r RightsizedContainerHeldReason) Ptr() *RightsizedContainerHeldReason {
 	return &r
+}
+
+// What held_setting is set to, in its own unit: cores, GiB, or false. Null where held_setting is
+type RightsizedContainerHeldSettingValue struct {
+	Boolean bool
+	Double  float64
+
+	typ string
+}
+
+func (r *RightsizedContainerHeldSettingValue) GetBoolean() bool {
+	if r == nil {
+		return false
+	}
+	return r.Boolean
+}
+
+func (r *RightsizedContainerHeldSettingValue) GetDouble() float64 {
+	if r == nil {
+		return 0
+	}
+	return r.Double
+}
+
+func (r *RightsizedContainerHeldSettingValue) UnmarshalJSON(data []byte) error {
+	var valueBoolean bool
+	if err := json.Unmarshal(data, &valueBoolean); err == nil {
+		r.typ = "Boolean"
+		r.Boolean = valueBoolean
+		return nil
+	}
+	var valueDouble float64
+	if err := json.Unmarshal(data, &valueDouble); err == nil {
+		r.typ = "Double"
+		r.Double = valueDouble
+		return nil
+	}
+	return fmt.Errorf("%s cannot be deserialized as a %T", data, r)
+}
+
+func (r RightsizedContainerHeldSettingValue) MarshalJSON() ([]byte, error) {
+	if r.typ == "Boolean" || r.Boolean != false {
+		return json.Marshal(r.Boolean)
+	}
+	if r.typ == "Double" || r.Double != 0 {
+		return json.Marshal(r.Double)
+	}
+	return nil, fmt.Errorf("type %T does not include a non-empty union type", r)
+}
+
+type RightsizedContainerHeldSettingValueVisitor interface {
+	VisitBoolean(bool) error
+	VisitDouble(float64) error
+}
+
+func (r *RightsizedContainerHeldSettingValue) Accept(visitor RightsizedContainerHeldSettingValueVisitor) error {
+	if r.typ == "Boolean" || r.Boolean != false {
+		return visitor.VisitBoolean(r.Boolean)
+	}
+	if r.typ == "Double" || r.Double != 0 {
+		return visitor.VisitDouble(r.Double)
+	}
+	return fmt.Errorf("type %T does not include a non-empty union type", r)
 }
 
 var (
