@@ -4419,6 +4419,7 @@ const (
 	AutomationActionRefusalReasonRolloutInProgress    AutomationActionRefusalReason = "rollout_in_progress"
 	AutomationActionRefusalReasonOtherRightsizer      AutomationActionRefusalReason = "other_rightsizer"
 	AutomationActionRefusalReasonWorkloadsUnreported  AutomationActionRefusalReason = "workloads_unreported"
+	AutomationActionRefusalReasonInstallExcluded      AutomationActionRefusalReason = "install_excluded"
 	AutomationActionRefusalReasonSizerNotKnown        AutomationActionRefusalReason = "sizer_not_known"
 	AutomationActionRefusalReasonPdbWriteOff          AutomationActionRefusalReason = "pdb_write_off"
 	AutomationActionRefusalReasonPdbNotCandidate      AutomationActionRefusalReason = "pdb_not_candidate"
@@ -4504,6 +4505,8 @@ func NewAutomationActionRefusalReasonFromString(s string) (AutomationActionRefus
 		return AutomationActionRefusalReasonOtherRightsizer, nil
 	case "workloads_unreported":
 		return AutomationActionRefusalReasonWorkloadsUnreported, nil
+	case "install_excluded":
+		return AutomationActionRefusalReasonInstallExcluded, nil
 	case "sizer_not_known":
 		return AutomationActionRefusalReasonSizerNotKnown, nil
 	case "pdb_write_off":
@@ -5024,7 +5027,7 @@ type AutomationComponent struct {
 	StopDocumentsUnreadable *int `json:"stop_documents_unreadable,omitempty" url:"stop_documents_unreadable,omitempty"`
 	// The namespaces labelled levelfour.ai/automation=off
 	BlockedNamespaces []string `json:"blocked_namespaces" url:"blocked_namespaces"`
-	// The namespaces carrying a label the install names in automation.webhook.excludedNamespaceLabels, those another tool still sizes pods in; null while it reports none, as when the install names no such label or an older component, so a takeover that names no label of its own is refused (label_not_reported)
+	// The namespaces carrying a label the install names in automation.webhook.excludedNamespaceLabels, those another tool still sizes pods in, as the component last reported them: a later null keeps the list, and it is null until the component first reports one, as when the install names no such label or an older component. Each one reads install_excluded (levelfour-api#2586)
 	ExcludedNamespaces []string `json:"excluded_namespaces,omitempty" url:"excluded_namespaces,omitempty"`
 	// It synced in the last five minutes
 	Connected bool `json:"connected" url:"connected"`
@@ -5444,7 +5447,7 @@ type AutomationEvent struct {
 	Times *int `json:"times,omitempty" url:"times,omitempty"`
 	// When the first of those happened
 	FirstAt *time.Time `json:"first_at,omitempty" url:"first_at,omitempty"`
-	// A person's email, levelfour-automation for the component, levelfour for what LevelFour decided on its own (a refusal, the in-place ceiling, the hard limit), or levelfour-takeover (automatic) for a takeover's freeze, whose detail names the admin who marked it
+	// A person's email, levelfour-automation for the component, levelfour for what LevelFour decided on its own (a refusal, the in-place ceiling, the hard limit), or levelfour-takeover (automatic) on a takeover's freeze recorded before api#2589, whose detail names the admin who marked it
 	Actor        *string           `json:"actor,omitempty" url:"actor,omitempty"`
 	Namespace    *string           `json:"namespace,omitempty" url:"namespace,omitempty"`
 	WorkloadKind *string           `json:"workload_kind,omitempty" url:"workload_kind,omitempty"`
@@ -10991,9 +10994,9 @@ var (
 type BlockedNamespace struct {
 	ClusterID string `json:"cluster_id" url:"cluster_id"`
 	Namespace string `json:"namespace" url:"namespace"`
-	// Why a namespace set to Automated does not act: the cluster's reason (no_component, component_silent, cluster_off) or the namespace's (other_rightsizer, workloads_unreported, labelled_off, not_permitted, approver_left). other_rightsizer: the evidence shows another tool sizing a workload there; workloads_unreported: no batch has read the cluster's workloads list for more than a day. The namespaces lists give their own (levelfour-api#2288)
+	// Why a namespace set to Automated does not act: the cluster's reason (no_component, component_silent, cluster_off) or the namespace's (install_excluded, workloads_unreported, labelled_off, not_permitted, approver_left). install_excluded: it carries a label the install's excludedNamespaceLabels names (levelfour-api#2586); workloads_unreported: no batch has read the cluster's workloads list for more than a day. The namespaces lists give their own (levelfour-api#2288)
 	Code string `json:"code" url:"code"`
-	// With other_rightsizer, the tools that size the namespace's workloads, as the evidence shows them, and how many each sizes, so the reason can name the tool; empty otherwise, and for a takeover under way, which is refused as another tool's
+	// With other_rightsizer, the tools that size the namespace's workloads, as the evidence shows them, and how many each sizes, so the reason can name the tool; empty otherwise
 	OtherRightsizers []*OtherRightsizer `json:"other_rightsizers,omitempty" url:"other_rightsizers,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -19484,7 +19487,7 @@ type ClusterSummary struct {
 	Realized *KubernetesRealized `json:"realized,omitempty" url:"realized,omitempty"`
 	// The namespaces set to Automated, whether or not they act (dashboard#1699)
 	AutomationNamespacesSet *int `json:"automation_namespaces_set,omitempty" url:"automation_namespaces_set,omitempty"`
-	// Namespaces where the automation changes pods by itself: an object turns a workload on, or the dashboard's raises or its apply mode do with the cluster's switch on. Not opted out by the levelfour.ai/automation=off label, in the Helm install's namespaces, recommendations on, sized by no other tool and not being taken over. A stop halts the steps and not the raises; 0 while the component does not report or the cluster's automation is paused, when no new change is approved. Null when no cluster has the automation component
+	// Namespaces where the automation changes pods by itself: an object turns a workload on, or the dashboard's raises or its apply mode do with the cluster's switch on. Not opted out by the levelfour.ai/automation=off label, in the Helm install's namespaces, recommendations on, and sized by no other tool. A stop halts the steps and not the raises; 0 while the component does not report or the cluster's automation is paused, when no new change is approved. Null when no cluster has the automation component
 	AutomationNamespacesActing *int `json:"automation_namespaces_acting,omitempty" url:"automation_namespaces_acting,omitempty"`
 	// The namespaces the Automation tab lists: the current ones, system namespaces left out. Null when no cluster has the automation component
 	AutomationNamespacesTotal *int `json:"automation_namespaces_total,omitempty" url:"automation_namespaces_total,omitempty"`
@@ -31093,7 +31096,7 @@ type ContainerStartup struct {
 	Refused *string `json:"refused,omitempty" url:"refused,omitempty"`
 	// The CPU request new pods start on while no start is served: the bridge up to today's value, else the walk's request, else the template's; null while a start is served
 	NewPodsCPUMilli *int `json:"new_pods_cpu_milli,omitempty" url:"new_pods_cpu_milli,omitempty"`
-	// startup.enabled is off and every other check passes: the starts use 100m or more over the target (within the spec's request), the component is 0.8.13 or later and the server 1.33 or later (1.35 with a CPU limit equal to the request), LevelFour walks the container, it is no takeover's, and the spec's CPU request is within maximumCores and the install's hard limit
+	// startup.enabled is off and every other check passes: the starts use 100m or more over the target (within the spec's request), the component is 0.8.13 or later and the server 1.33 or later (1.35 with a CPU limit equal to the request), LevelFour walks the container, and the spec's CPU request is within maximumCores and the install's hard limit
 	Eligible bool `json:"eligible" url:"eligible"`
 	// startup.enabled, as the most specific object or the default sets it
 	Enabled *SourcedValue `json:"enabled" url:"enabled"`
@@ -42516,6 +42519,7 @@ var (
 	efficiencyFieldMemory       = big.NewInt(1 << 4)
 	efficiencyFieldStorage      = big.NewInt(1 << 5)
 	efficiencyFieldWasteDays    = big.NewInt(1 << 6)
+	efficiencyFieldNodes        = big.NewInt(1 << 7)
 )
 
 type Efficiency struct {
@@ -42532,6 +42536,8 @@ type Efficiency struct {
 	// GiB of volume claims
 	Storage   *ResourceEfficiency `json:"storage" url:"storage"`
 	WasteDays []*WasteDay         `json:"waste_days" url:"waste_days"`
+	// For the fleet and a cluster, the nodes behind the capacity series, a point a bucket: how many ran at once, how many started and LevelFour's node changes; null at namespace and workload scope
+	Nodes []*NodeCountPoint `json:"nodes,omitempty" url:"nodes,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -42587,6 +42593,13 @@ func (e *Efficiency) GetWasteDays() []*WasteDay {
 		return nil
 	}
 	return e.WasteDays
+}
+
+func (e *Efficiency) GetNodes() []*NodeCountPoint {
+	if e == nil {
+		return nil
+	}
+	return e.Nodes
 }
 
 func (e *Efficiency) GetExtraProperties() map[string]interface{} {
@@ -42650,6 +42663,13 @@ func (e *Efficiency) SetStorage(storage *ResourceEfficiency) {
 func (e *Efficiency) SetWasteDays(wasteDays []*WasteDay) {
 	e.WasteDays = wasteDays
 	e.require(efficiencyFieldWasteDays)
+}
+
+// SetNodes sets the Nodes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (e *Efficiency) SetNodes(nodes []*NodeCountPoint) {
+	e.Nodes = nodes
+	e.require(efficiencyFieldNodes)
 }
 
 func (e *Efficiency) UnmarshalJSON(data []byte) error {
@@ -47278,13 +47298,13 @@ var (
 type FleetNamespace struct {
 	// bad when a workload is at risk, attention when its available recommendations would save something, good otherwise; null on __idle__ and __node__
 	State *FleetNamespaceState `json:"state,omitempty" url:"state,omitempty"`
-	// By the reading the summaries count with: on where the automation is set and nothing keeps it from acting, blocked where something does, off where nothing is set or the objects keep every workload off, preview for a dry run, taking_over; none when the Automation tab does not list the namespace; null on __idle__ and __node__
+	// By the reading the summaries count with: on where the automation is set and nothing keeps it from acting, blocked where something does, off where nothing is set or the objects keep every workload off; none when the Automation tab does not list the namespace; null on __idle__ and __node__. preview and taking_over stay values a filter may name, and no namespace reads them any more
 	AutomationStatus *FleetNamespaceAutomationStatus `json:"automation_status,omitempty" url:"automation_status,omitempty"`
 	// The namespace's step on the Automation column (dashboard#1521): not_analyzed while its recommendations are off, recommendations_only, dry_run (planned, nothing changes) or automated as its settings and the cluster's configuration objects choose, blocked where a chosen dry run or automation cannot act, system for a system namespace; null on __idle__, __node__ and a namespace only the bill names
 	AutomationStep *FleetNamespaceAutomationStep `json:"automation_step,omitempty" url:"automation_step,omitempty"`
 	// The namespace's automation, on or off, and the object, the dashboard or the default that set it (levelfour-api#2552); null where automation_step is
 	Automation *NamespaceAutomationMode `json:"automation,omitempty" url:"automation,omitempty"`
-	// Why a blocked step cannot act: no automation component, a component that stopped reporting, the cluster's rightsizing off or paused (cluster_off), its steps stopped (cluster_stopped), the dashboard's switch off under what the dashboard turned on while a cluster object turns some kind on (dashboard_off), an object's settings that let no change through (settings_forbid), an automation object the component follows and LevelFour cannot read (unreadable_object), another tool the evidence shows sizing the namespace (other_rightsizer), the cluster's workloads list unread for more than a day (workloads_unreported), the levelfour.ai/automation=off label, the Helm install's namespaces leaving it out, every workload turned on taken out, labelled off or resized by EKS Auto Mode (workload_excluded), the approver gone, or no workload there yet (no_workload); null unless blocked
+	// Why a blocked step cannot act: no automation component, a component that stopped reporting, the cluster's rightsizing off or paused (cluster_off), its steps stopped (cluster_stopped), the dashboard's switch off under what the dashboard turned on while a cluster object turns some kind on (dashboard_off), an object's settings that let no change through (settings_forbid), an automation object the component follows and LevelFour cannot read (unreadable_object), a label the install's excludedNamespaceLabels names (install_excluded), the cluster's workloads list unread for more than a day (workloads_unreported), the levelfour.ai/automation=off label, the Helm install's namespaces leaving it out, every workload turned on taken out, labelled off or resized by EKS Auto Mode (workload_excluded), the approver gone, or no workload there yet (no_workload); null unless blocked
 	AutomationBlockedBy *FleetNamespaceAutomationBlockedBy `json:"automation_blocked_by,omitempty" url:"automation_blocked_by,omitempty"`
 	// The object behind unreadable_object, {kind, namespace, name}: one the component reports ready and LevelFour cannot read (InvalidSpec). Null for every other reason
 	AutomationBlockedObject map[string]*string `json:"automation_blocked_object,omitempty" url:"automation_blocked_object,omitempty"`
@@ -48126,6 +48146,7 @@ const (
 	FleetNamespaceAutomationBlockedByDashboardOff        FleetNamespaceAutomationBlockedBy = "dashboard_off"
 	FleetNamespaceAutomationBlockedBySettingsForbid      FleetNamespaceAutomationBlockedBy = "settings_forbid"
 	FleetNamespaceAutomationBlockedByOtherRightsizer     FleetNamespaceAutomationBlockedBy = "other_rightsizer"
+	FleetNamespaceAutomationBlockedByInstallExcluded     FleetNamespaceAutomationBlockedBy = "install_excluded"
 	FleetNamespaceAutomationBlockedByWorkloadsUnreported FleetNamespaceAutomationBlockedBy = "workloads_unreported"
 	FleetNamespaceAutomationBlockedByLabelledOff         FleetNamespaceAutomationBlockedBy = "labelled_off"
 	FleetNamespaceAutomationBlockedByNotPermitted        FleetNamespaceAutomationBlockedBy = "not_permitted"
@@ -48152,6 +48173,8 @@ func NewFleetNamespaceAutomationBlockedByFromString(s string) (FleetNamespaceAut
 		return FleetNamespaceAutomationBlockedBySettingsForbid, nil
 	case "other_rightsizer":
 		return FleetNamespaceAutomationBlockedByOtherRightsizer, nil
+	case "install_excluded":
+		return FleetNamespaceAutomationBlockedByInstallExcluded, nil
 	case "workloads_unreported":
 		return FleetNamespaceAutomationBlockedByWorkloadsUnreported, nil
 	case "labelled_off":
@@ -48860,8 +48883,9 @@ var (
 	fleetNodePoolFieldSeries                    = big.NewInt(1 << 34)
 	fleetNodePoolFieldFindingsCount             = big.NewInt(1 << 35)
 	fleetNodePoolFieldFitMonthlyDifference      = big.NewInt(1 << 36)
-	fleetNodePoolFieldClusterID                 = big.NewInt(1 << 37)
-	fleetNodePoolFieldClusterName               = big.NewInt(1 << 38)
+	fleetNodePoolFieldManagedBy                 = big.NewInt(1 << 37)
+	fleetNodePoolFieldClusterID                 = big.NewInt(1 << 38)
+	fleetNodePoolFieldClusterName               = big.NewInt(1 << 39)
 )
 
 type FleetNodePool struct {
@@ -48921,8 +48945,10 @@ type FleetNodePool struct {
 	FindingsCount *int `json:"findings_count,omitempty" url:"findings_count,omitempty"`
 	// Its nodes' monthly cost less the smallest set that fits its pods, from the same review
 	FitMonthlyDifference *float64 `json:"fit_monthly_difference,omitempty" url:"fit_monthly_difference,omitempty"`
-	ClusterID            string   `json:"cluster_id" url:"cluster_id"`
-	ClusterName          string   `json:"cluster_name" url:"cluster_name"`
+	// Who manages the pool's nodes (levelfour-api#2238): karpenter, auto_mode, cluster_autoscaler, node_group_without_autoscaler, other_tool when another tool manages the pool, or unmanaged. A Karpenter with no ready replica manages nothing. Null for an instance type and for nodes in no pool
+	ManagedBy   *string `json:"managed_by,omitempty" url:"managed_by,omitempty"`
+	ClusterID   string  `json:"cluster_id" url:"cluster_id"`
+	ClusterName string  `json:"cluster_name" url:"cluster_name"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -49188,6 +49214,13 @@ func (f *FleetNodePool) GetFitMonthlyDifference() *float64 {
 		return nil
 	}
 	return f.FitMonthlyDifference
+}
+
+func (f *FleetNodePool) GetManagedBy() *string {
+	if f == nil {
+		return nil
+	}
+	return f.ManagedBy
 }
 
 func (f *FleetNodePool) GetClusterID() string {
@@ -49475,6 +49508,13 @@ func (f *FleetNodePool) SetFindingsCount(findingsCount *int) {
 func (f *FleetNodePool) SetFitMonthlyDifference(fitMonthlyDifference *float64) {
 	f.FitMonthlyDifference = fitMonthlyDifference
 	f.require(fleetNodePoolFieldFitMonthlyDifference)
+}
+
+// SetManagedBy sets the ManagedBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FleetNodePool) SetManagedBy(managedBy *string) {
+	f.ManagedBy = managedBy
+	f.require(fleetNodePoolFieldManagedBy)
 }
 
 // SetClusterID sets the ClusterID field and marks it as non-optional;
@@ -50216,7 +50256,7 @@ type FleetSummary struct {
 	Realized *KubernetesRealized `json:"realized,omitempty" url:"realized,omitempty"`
 	// The namespaces set to Automated, whether or not they act (dashboard#1699)
 	AutomationNamespacesSet *int `json:"automation_namespaces_set,omitempty" url:"automation_namespaces_set,omitempty"`
-	// Namespaces where the automation changes pods by itself: an object turns a workload on, or the dashboard's raises or its apply mode do with the cluster's switch on. Not opted out by the levelfour.ai/automation=off label, in the Helm install's namespaces, recommendations on, sized by no other tool and not being taken over. A stop halts the steps and not the raises; 0 while the component does not report or the cluster's automation is paused, when no new change is approved. Null when no cluster has the automation component
+	// Namespaces where the automation changes pods by itself: an object turns a workload on, or the dashboard's raises or its apply mode do with the cluster's switch on. Not opted out by the levelfour.ai/automation=off label, in the Helm install's namespaces, recommendations on, and sized by no other tool. A stop halts the steps and not the raises; 0 while the component does not report or the cluster's automation is paused, when no new change is approved. Null when no cluster has the automation component
 	AutomationNamespacesActing *int `json:"automation_namespaces_acting,omitempty" url:"automation_namespaces_acting,omitempty"`
 	// The namespaces the Automation tab lists: the current ones, system namespaces left out. Null when no cluster has the automation component
 	AutomationNamespacesTotal *int `json:"automation_namespaces_total,omitempty" url:"automation_namespaces_total,omitempty"`
@@ -52096,7 +52136,7 @@ type FleetWorkload struct {
 	FixState *FleetWorkloadFixState `json:"fix_state,omitempty" url:"fix_state,omitempty"`
 	// With fix_state off: the object that keeps it off, as the Impact reads' off names it (reason object); null otherwise
 	Off *ImpactOff `json:"off,omitempty" url:"off,omitempty"`
-	// Why the automation leaves it alone for another tool, whatever is set (levelfour-api#2500): other_rightsizer when the evidence shows a tool at admission sizing it, addon-resizer in its namespace, or a takeover under way there; workloads_unreported when the cluster's workloads list has gone unread for more than a day; null when neither, a neighbour of a workload a tool at admission sizes included
+	// Why the automation leaves it alone for another tool, whatever is set (levelfour-api#2500): other_rightsizer when the evidence shows a tool at admission sizing it or addon-resizer running in it; install_excluded when its namespace carries a label the install's excludedNamespaceLabels names (levelfour-api#2586); workloads_unreported when the cluster's workloads list has gone unread for more than a day; null when none, a neighbour of a workload another tool sizes included
 	AutomationRefusal *FleetWorkloadAutomationRefusal `json:"automation_refusal,omitempty" url:"automation_refusal,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -52482,6 +52522,7 @@ type FleetWorkloadAutomationRefusal string
 
 const (
 	FleetWorkloadAutomationRefusalOtherRightsizer     FleetWorkloadAutomationRefusal = "other_rightsizer"
+	FleetWorkloadAutomationRefusalInstallExcluded     FleetWorkloadAutomationRefusal = "install_excluded"
 	FleetWorkloadAutomationRefusalWorkloadsUnreported FleetWorkloadAutomationRefusal = "workloads_unreported"
 )
 
@@ -52489,6 +52530,8 @@ func NewFleetWorkloadAutomationRefusalFromString(s string) (FleetWorkloadAutomat
 	switch s {
 	case "other_rightsizer":
 		return FleetWorkloadAutomationRefusalOtherRightsizer, nil
+	case "install_excluded":
+		return FleetWorkloadAutomationRefusalInstallExcluded, nil
 	case "workloads_unreported":
 		return FleetWorkloadAutomationRefusalWorkloadsUnreported, nil
 	}
@@ -54350,6 +54393,142 @@ func (h *HardLimits) MarshalJSON() ([]byte, error) {
 }
 
 func (h *HardLimits) String() string {
+	if h == nil {
+		return "<nil>"
+	}
+	if len(h.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(h.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(h); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", h)
+}
+
+var (
+	healthResponseFieldStatus        = big.NewInt(1 << 0)
+	healthResponseFieldTimestamp     = big.NewInt(1 << 1)
+	healthResponseFieldVersion       = big.NewInt(1 << 2)
+	healthResponseFieldK8SAgentChart = big.NewInt(1 << 3)
+)
+
+type HealthResponse struct {
+	// Health status
+	Status string `json:"status" url:"status"`
+	// ISO 8601 timestamp
+	Timestamp string `json:"timestamp" url:"timestamp"`
+	// API version
+	Version string `json:"version" url:"version"`
+	// The Kubernetes agent chart version the install and upgrade commands name, so a release can check when this API offers it
+	K8SAgentChart string `json:"k8s_agent_chart" url:"k8s_agent_chart"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (h *HealthResponse) GetStatus() string {
+	if h == nil {
+		return ""
+	}
+	return h.Status
+}
+
+func (h *HealthResponse) GetTimestamp() string {
+	if h == nil {
+		return ""
+	}
+	return h.Timestamp
+}
+
+func (h *HealthResponse) GetVersion() string {
+	if h == nil {
+		return ""
+	}
+	return h.Version
+}
+
+func (h *HealthResponse) GetK8SAgentChart() string {
+	if h == nil {
+		return ""
+	}
+	return h.K8SAgentChart
+}
+
+func (h *HealthResponse) GetExtraProperties() map[string]interface{} {
+	if h == nil {
+		return nil
+	}
+	return h.extraProperties
+}
+
+func (h *HealthResponse) require(field *big.Int) {
+	if h.explicitFields == nil {
+		h.explicitFields = big.NewInt(0)
+	}
+	h.explicitFields.Or(h.explicitFields, field)
+}
+
+// SetStatus sets the Status field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (h *HealthResponse) SetStatus(status string) {
+	h.Status = status
+	h.require(healthResponseFieldStatus)
+}
+
+// SetTimestamp sets the Timestamp field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (h *HealthResponse) SetTimestamp(timestamp string) {
+	h.Timestamp = timestamp
+	h.require(healthResponseFieldTimestamp)
+}
+
+// SetVersion sets the Version field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (h *HealthResponse) SetVersion(version string) {
+	h.Version = version
+	h.require(healthResponseFieldVersion)
+}
+
+// SetK8SAgentChart sets the K8SAgentChart field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (h *HealthResponse) SetK8SAgentChart(k8SAgentChart string) {
+	h.K8SAgentChart = k8SAgentChart
+	h.require(healthResponseFieldK8SAgentChart)
+}
+
+func (h *HealthResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler HealthResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*h = HealthResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *h)
+	if err != nil {
+		return err
+	}
+	h.extraProperties = extraProperties
+	h.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (h *HealthResponse) MarshalJSON() ([]byte, error) {
+	type embed HealthResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*h),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, h.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (h *HealthResponse) String() string {
 	if h == nil {
 		return "<nil>"
 	}
@@ -59893,7 +60072,7 @@ var (
 )
 
 type ImpactOff struct {
-	// The first that applies: label, levelfour.ai/automation=off on the workload or on its namespace; taken_out, a person took it out of its namespace's automation; other_tool, another tool sizes its namespace's workloads; workloads_unreported, the cluster's workloads list has gone unread for more than a day; object, a configuration object's label selectors leave it out, or every container of it takes the object's automationMode Disabled; namespace, its namespace's automation changes nothing, raising in place included, and no object turns the workload itself on
+	// The first that applies: label, levelfour.ai/automation=off on the workload or on its namespace; taken_out, a person took it out of its namespace's automation; other_tool, another tool sizes it; install_excluded, its namespace carries a label the install's excludedNamespaceLabels names; workloads_unreported, the cluster's workloads list has gone unread for more than a day; object, a configuration object's label selectors leave it out, or every container of it takes the object's automationMode Disabled; namespace, its namespace's automation changes nothing, raising in place included, and no object turns the workload itself on
 	Reason ImpactOffReason `json:"reason" url:"reason"`
 	// Who took it out or turned its namespace off, as LevelFour recorded them: an email, or an API key's id. Null where nobody's change was recorded
 	By *string `json:"by,omitempty" url:"by,omitempty"`
@@ -60146,13 +60325,14 @@ func (i *ImpactOffObject) String() string {
 	return fmt.Sprintf("%#v", i)
 }
 
-// The first that applies: label, levelfour.ai/automation=off on the workload or on its namespace; taken_out, a person took it out of its namespace's automation; other_tool, another tool sizes its namespace's workloads; workloads_unreported, the cluster's workloads list has gone unread for more than a day; object, a configuration object's label selectors leave it out, or every container of it takes the object's automationMode Disabled; namespace, its namespace's automation changes nothing, raising in place included, and no object turns the workload itself on
+// The first that applies: label, levelfour.ai/automation=off on the workload or on its namespace; taken_out, a person took it out of its namespace's automation; other_tool, another tool sizes it; install_excluded, its namespace carries a label the install's excludedNamespaceLabels names; workloads_unreported, the cluster's workloads list has gone unread for more than a day; object, a configuration object's label selectors leave it out, or every container of it takes the object's automationMode Disabled; namespace, its namespace's automation changes nothing, raising in place included, and no object turns the workload itself on
 type ImpactOffReason string
 
 const (
 	ImpactOffReasonLabel               ImpactOffReason = "label"
 	ImpactOffReasonTakenOut            ImpactOffReason = "taken_out"
 	ImpactOffReasonOtherTool           ImpactOffReason = "other_tool"
+	ImpactOffReasonInstallExcluded     ImpactOffReason = "install_excluded"
 	ImpactOffReasonWorkloadsUnreported ImpactOffReason = "workloads_unreported"
 	ImpactOffReasonObject              ImpactOffReason = "object"
 	ImpactOffReasonNamespace           ImpactOffReason = "namespace"
@@ -60166,6 +60346,8 @@ func NewImpactOffReasonFromString(s string) (ImpactOffReason, error) {
 		return ImpactOffReasonTakenOut, nil
 	case "other_tool":
 		return ImpactOffReasonOtherTool, nil
+	case "install_excluded":
+		return ImpactOffReasonInstallExcluded, nil
 	case "workloads_unreported":
 		return ImpactOffReasonWorkloadsUnreported, nil
 	case "object":
@@ -70886,7 +71068,7 @@ type JvmChecks struct {
 	ByReader int `json:"by_reader" url:"by_reader"`
 	// How many nodes the reader answered on in its latest window; null when it never reported
 	Reader *JvmReaderReach `json:"reader,omitempty" url:"reader,omitempty"`
-	// The ones with neither a sign nor a measurement and no pod on a node the reader answered on in its latest window: none runs (scaled to zero, a CronJob between runs), none has a node yet, or every one runs where the reader has another state or no row. The reader never looked at them, so whether they run a JVM is unknown. jvm_check=unchecked. Null when the reader never reported, since it then checked none. The workloads the three counts leave run a pod where the reader answered and showed no JVM
+	// The ones with neither a sign nor a measurement that the reader never looked at, so whether they run a JVM is unknown. Either no pod is on a node it answered on in its latest window: none runs (scaled to zero, a CronJob between runs), none has a node yet, or every one runs where the reader has another state or no row. Or the reader may not read their namespace: jvmReader.namespaces leaves it out, or it is kube-system, the agent's or the reader's own. An agent before 0.8.17 does not say which it may read, so there every namespace counts as read. jvm_check=unchecked. Null when the reader never reported, since it then checked none. The workloads the three counts leave run a pod the reader looked at and showed no JVM
 	Unchecked *int `json:"unchecked,omitempty" url:"unchecked,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -72211,6 +72393,7 @@ func (j JvmReaderNodeHealthState) Ptr() *JvmReaderNodeHealthState {
 var (
 	jvmReaderReachFieldNodesAnswered = big.NewInt(1 << 0)
 	jvmReaderReachFieldNodes         = big.NewInt(1 << 1)
+	jvmReaderReachFieldNamespaces    = big.NewInt(1 << 2)
 )
 
 type JvmReaderReach struct {
@@ -72218,6 +72401,8 @@ type JvmReaderReach struct {
 	NodesAnswered int `json:"nodes_answered" url:"nodes_answered"`
 	// Every node that window named
 	Nodes int `json:"nodes" url:"nodes"`
+	// The only namespaces whose JVMs it reads, as jvmReader.namespaces in the agent chart lists them, by name. Null when the chart lists none, so it reads every one but kube-system, the agent's and its own, and from an agent before 0.8.17, which does not say
+	Namespaces []string `json:"namespaces,omitempty" url:"namespaces,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -72238,6 +72423,13 @@ func (j *JvmReaderReach) GetNodes() int {
 		return 0
 	}
 	return j.Nodes
+}
+
+func (j *JvmReaderReach) GetNamespaces() []string {
+	if j == nil {
+		return nil
+	}
+	return j.Namespaces
 }
 
 func (j *JvmReaderReach) GetExtraProperties() map[string]interface{} {
@@ -72266,6 +72458,13 @@ func (j *JvmReaderReach) SetNodesAnswered(nodesAnswered int) {
 func (j *JvmReaderReach) SetNodes(nodes int) {
 	j.Nodes = nodes
 	j.require(jvmReaderReachFieldNodes)
+}
+
+// SetNamespaces sets the Namespaces field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (j *JvmReaderReach) SetNamespaces(namespaces []string) {
+	j.Namespaces = namespaces
+	j.require(jvmReaderReachFieldNamespaces)
 }
 
 func (j *JvmReaderReach) UnmarshalJSON(data []byte) error {
@@ -72996,6 +73195,172 @@ func (k *Karpenter) MarshalJSON() ([]byte, error) {
 }
 
 func (k *Karpenter) String() string {
+	if k == nil {
+		return "<nil>"
+	}
+	if len(k.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(k.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(k); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", k)
+}
+
+// A Deployment running Karpenter's controller, ready or not (levelfour-api#2238): a stopped one beside EKS Auto
+// Mode manages nothing, and only one with a ready replica is the cluster's `karpenter`.
+var (
+	karpenterControllerFieldNamespace     = big.NewInt(1 << 0)
+	karpenterControllerFieldName          = big.NewInt(1 << 1)
+	karpenterControllerFieldVersion       = big.NewInt(1 << 2)
+	karpenterControllerFieldReplicas      = big.NewInt(1 << 3)
+	karpenterControllerFieldReadyReplicas = big.NewInt(1 << 4)
+	karpenterControllerFieldFeatureGates  = big.NewInt(1 << 5)
+)
+
+type KarpenterController struct {
+	Namespace     string           `json:"namespace" url:"namespace"`
+	Name          string           `json:"name" url:"name"`
+	Version       string           `json:"version" url:"version"`
+	Replicas      *int             `json:"replicas,omitempty" url:"replicas,omitempty"`
+	ReadyReplicas *int             `json:"ready_replicas,omitempty" url:"ready_replicas,omitempty"`
+	FeatureGates  map[string]*bool `json:"feature_gates,omitempty" url:"feature_gates,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (k *KarpenterController) GetNamespace() string {
+	if k == nil {
+		return ""
+	}
+	return k.Namespace
+}
+
+func (k *KarpenterController) GetName() string {
+	if k == nil {
+		return ""
+	}
+	return k.Name
+}
+
+func (k *KarpenterController) GetVersion() string {
+	if k == nil {
+		return ""
+	}
+	return k.Version
+}
+
+func (k *KarpenterController) GetReplicas() *int {
+	if k == nil {
+		return nil
+	}
+	return k.Replicas
+}
+
+func (k *KarpenterController) GetReadyReplicas() *int {
+	if k == nil {
+		return nil
+	}
+	return k.ReadyReplicas
+}
+
+func (k *KarpenterController) GetFeatureGates() map[string]*bool {
+	if k == nil {
+		return nil
+	}
+	return k.FeatureGates
+}
+
+func (k *KarpenterController) GetExtraProperties() map[string]interface{} {
+	if k == nil {
+		return nil
+	}
+	return k.extraProperties
+}
+
+func (k *KarpenterController) require(field *big.Int) {
+	if k.explicitFields == nil {
+		k.explicitFields = big.NewInt(0)
+	}
+	k.explicitFields.Or(k.explicitFields, field)
+}
+
+// SetNamespace sets the Namespace field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KarpenterController) SetNamespace(namespace string) {
+	k.Namespace = namespace
+	k.require(karpenterControllerFieldNamespace)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KarpenterController) SetName(name string) {
+	k.Name = name
+	k.require(karpenterControllerFieldName)
+}
+
+// SetVersion sets the Version field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KarpenterController) SetVersion(version string) {
+	k.Version = version
+	k.require(karpenterControllerFieldVersion)
+}
+
+// SetReplicas sets the Replicas field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KarpenterController) SetReplicas(replicas *int) {
+	k.Replicas = replicas
+	k.require(karpenterControllerFieldReplicas)
+}
+
+// SetReadyReplicas sets the ReadyReplicas field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KarpenterController) SetReadyReplicas(readyReplicas *int) {
+	k.ReadyReplicas = readyReplicas
+	k.require(karpenterControllerFieldReadyReplicas)
+}
+
+// SetFeatureGates sets the FeatureGates field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KarpenterController) SetFeatureGates(featureGates map[string]*bool) {
+	k.FeatureGates = featureGates
+	k.require(karpenterControllerFieldFeatureGates)
+}
+
+func (k *KarpenterController) UnmarshalJSON(data []byte) error {
+	type unmarshaler KarpenterController
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*k = KarpenterController(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *k)
+	if err != nil {
+		return err
+	}
+	k.extraProperties = extraProperties
+	k.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (k *KarpenterController) MarshalJSON() ([]byte, error) {
+	type embed KarpenterController
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*k),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, k.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (k *KarpenterController) String() string {
 	if k == nil {
 		return "<nil>"
 	}
@@ -74894,12 +75259,15 @@ func (k *KubernetesDataAvailabilityResponse) String() string {
 }
 
 var (
-	kubernetesPrGeneratorFieldRuns = big.NewInt(1 << 0)
+	kubernetesPrGeneratorFieldRuns    = big.NewInt(1 << 0)
+	kubernetesPrGeneratorFieldClasses = big.NewInt(1 << 1)
 )
 
 type KubernetesPrGenerator struct {
-	// Whether LevelFour opens Kubernetes pull requests for the organization: the generator's job is on where this API runs and the organization is on its list. The dashboard shows a cluster's Pull requests tab and a container change's pull request panel only when it is true
+	// Whether LevelFour opens Kubernetes pull requests for the organization: the generator's job is on where this API runs and the organization is on its list for some class. The dashboard shows a cluster's Pull requests tab and a container change's pull request panel only when it is true
 	Runs bool `json:"runs" url:"runs"`
+	// The classes whose changes become pull requests for the organization: container, node or both
+	Classes []string `json:"classes,omitempty" url:"classes,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -74913,6 +75281,13 @@ func (k *KubernetesPrGenerator) GetRuns() bool {
 		return false
 	}
 	return k.Runs
+}
+
+func (k *KubernetesPrGenerator) GetClasses() []string {
+	if k == nil {
+		return nil
+	}
+	return k.Classes
 }
 
 func (k *KubernetesPrGenerator) GetExtraProperties() map[string]interface{} {
@@ -74934,6 +75309,13 @@ func (k *KubernetesPrGenerator) require(field *big.Int) {
 func (k *KubernetesPrGenerator) SetRuns(runs bool) {
 	k.Runs = runs
 	k.require(kubernetesPrGeneratorFieldRuns)
+}
+
+// SetClasses sets the Classes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPrGenerator) SetClasses(classes []string) {
+	k.Classes = classes
+	k.require(kubernetesPrGeneratorFieldClasses)
 }
 
 func (k *KubernetesPrGenerator) UnmarshalJSON(data []byte) error {
@@ -75829,9 +76211,12 @@ var (
 	kubernetesPullRequestBatchFieldMergeCommitSha       = big.NewInt(1 << 16)
 	kubernetesPullRequestBatchFieldClosedAt             = big.NewInt(1 << 17)
 	kubernetesPullRequestBatchFieldBranchPushedByOthers = big.NewInt(1 << 18)
-	kubernetesPullRequestBatchFieldRevert               = big.NewInt(1 << 19)
-	kubernetesPullRequestBatchFieldRecommendationIDs    = big.NewInt(1 << 20)
-	kubernetesPullRequestBatchFieldVerdicts             = big.NewInt(1 << 21)
+	kubernetesPullRequestBatchFieldObjectClass          = big.NewInt(1 << 19)
+	kubernetesPullRequestBatchFieldMembers              = big.NewInt(1 << 20)
+	kubernetesPullRequestBatchFieldReplacesNodes        = big.NewInt(1 << 21)
+	kubernetesPullRequestBatchFieldRevert               = big.NewInt(1 << 22)
+	kubernetesPullRequestBatchFieldRecommendationIDs    = big.NewInt(1 << 23)
+	kubernetesPullRequestBatchFieldVerdicts             = big.NewInt(1 << 24)
 )
 
 type KubernetesPullRequestBatch struct {
@@ -75867,6 +76252,12 @@ type KubernetesPullRequestBatch struct {
 	ClosedAt *time.Time `json:"closed_at,omitempty" url:"closed_at,omitempty"`
 	// Whether it ended on a head other than LevelFour's commit: somebody else pushed to its branch
 	BranchPushedByOthers *bool `json:"branch_pushed_by_others,omitempty" url:"branch_pushed_by_others,omitempty"`
+	// What its changes edit: container, node (a NodePool or node group) or pdb. Every cap and the first pull request's wait count one class alone
+	ObjectClass *string `json:"object_class,omitempty" url:"object_class,omitempty"`
+	// How many changes it carries
+	Members *int `json:"members,omitempty" url:"members,omitempty"`
+	// For a node pull request, whether merging it replaces nodes; null until the worker says, and every node pull request awaits release until then
+	ReplacesNodes *bool `json:"replaces_nodes,omitempty" url:"replaces_nodes,omitempty"`
 	// Whether it is a revert: it sets a change that ran worse after its pull request merged back to the values the container ran with before, on a branch under levelfour/k8s/revert/
 	Revert *bool `json:"revert,omitempty" url:"revert,omitempty"`
 	// The accepted changes it carries
@@ -76012,6 +76403,27 @@ func (k *KubernetesPullRequestBatch) GetBranchPushedByOthers() *bool {
 		return nil
 	}
 	return k.BranchPushedByOthers
+}
+
+func (k *KubernetesPullRequestBatch) GetObjectClass() *string {
+	if k == nil {
+		return nil
+	}
+	return k.ObjectClass
+}
+
+func (k *KubernetesPullRequestBatch) GetMembers() *int {
+	if k == nil {
+		return nil
+	}
+	return k.Members
+}
+
+func (k *KubernetesPullRequestBatch) GetReplacesNodes() *bool {
+	if k == nil {
+		return nil
+	}
+	return k.ReplacesNodes
 }
 
 func (k *KubernetesPullRequestBatch) GetRevert() *bool {
@@ -76180,6 +76592,27 @@ func (k *KubernetesPullRequestBatch) SetClosedAt(closedAt *time.Time) {
 func (k *KubernetesPullRequestBatch) SetBranchPushedByOthers(branchPushedByOthers *bool) {
 	k.BranchPushedByOthers = branchPushedByOthers
 	k.require(kubernetesPullRequestBatchFieldBranchPushedByOthers)
+}
+
+// SetObjectClass sets the ObjectClass field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestBatch) SetObjectClass(objectClass *string) {
+	k.ObjectClass = objectClass
+	k.require(kubernetesPullRequestBatchFieldObjectClass)
+}
+
+// SetMembers sets the Members field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestBatch) SetMembers(members *int) {
+	k.Members = members
+	k.require(kubernetesPullRequestBatchFieldMembers)
+}
+
+// SetReplacesNodes sets the ReplacesNodes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPullRequestBatch) SetReplacesNodes(replacesNodes *bool) {
+	k.ReplacesNodes = replacesNodes
+	k.require(kubernetesPullRequestBatchFieldReplacesNodes)
 }
 
 // SetRevert sets the Revert field and marks it as non-optional;
@@ -77796,6 +78229,167 @@ func (l *LensTotals) MarshalJSON() ([]byte, error) {
 }
 
 func (l *LensTotals) String() string {
+	if l == nil {
+		return "<nil>"
+	}
+	if len(l.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(l.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(l); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", l)
+}
+
+var (
+	levelFourNodeChangeFieldAt       = big.NewInt(1 << 0)
+	levelFourNodeChangeFieldPool     = big.NewInt(1 << 1)
+	levelFourNodeChangeFieldBefore   = big.NewInt(1 << 2)
+	levelFourNodeChangeFieldAfter    = big.NewInt(1 << 3)
+	levelFourNodeChangeFieldRollback = big.NewInt(1 << 4)
+)
+
+type LevelFourNodeChange struct {
+	// When the write landed, as the automation component's set event says
+	At time.Time `json:"at" url:"at"`
+	// The NodePool written
+	Pool string `json:"pool" url:"pool"`
+	// Its consolidation fields before the write
+	Before map[string]any `json:"before,omitempty" url:"before,omitempty"`
+	// Its consolidation fields after the write
+	After map[string]any `json:"after,omitempty" url:"after,omitempty"`
+	// True when the write put back the value before LevelFour's last change
+	Rollback bool `json:"rollback" url:"rollback"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (l *LevelFourNodeChange) GetAt() time.Time {
+	if l == nil {
+		return time.Time{}
+	}
+	return l.At
+}
+
+func (l *LevelFourNodeChange) GetPool() string {
+	if l == nil {
+		return ""
+	}
+	return l.Pool
+}
+
+func (l *LevelFourNodeChange) GetBefore() map[string]any {
+	if l == nil {
+		return nil
+	}
+	return l.Before
+}
+
+func (l *LevelFourNodeChange) GetAfter() map[string]any {
+	if l == nil {
+		return nil
+	}
+	return l.After
+}
+
+func (l *LevelFourNodeChange) GetRollback() bool {
+	if l == nil {
+		return false
+	}
+	return l.Rollback
+}
+
+func (l *LevelFourNodeChange) GetExtraProperties() map[string]interface{} {
+	if l == nil {
+		return nil
+	}
+	return l.extraProperties
+}
+
+func (l *LevelFourNodeChange) require(field *big.Int) {
+	if l.explicitFields == nil {
+		l.explicitFields = big.NewInt(0)
+	}
+	l.explicitFields.Or(l.explicitFields, field)
+}
+
+// SetAt sets the At field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LevelFourNodeChange) SetAt(at time.Time) {
+	l.At = at
+	l.require(levelFourNodeChangeFieldAt)
+}
+
+// SetPool sets the Pool field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LevelFourNodeChange) SetPool(pool string) {
+	l.Pool = pool
+	l.require(levelFourNodeChangeFieldPool)
+}
+
+// SetBefore sets the Before field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LevelFourNodeChange) SetBefore(before map[string]any) {
+	l.Before = before
+	l.require(levelFourNodeChangeFieldBefore)
+}
+
+// SetAfter sets the After field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LevelFourNodeChange) SetAfter(after map[string]any) {
+	l.After = after
+	l.require(levelFourNodeChangeFieldAfter)
+}
+
+// SetRollback sets the Rollback field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LevelFourNodeChange) SetRollback(rollback bool) {
+	l.Rollback = rollback
+	l.require(levelFourNodeChangeFieldRollback)
+}
+
+func (l *LevelFourNodeChange) UnmarshalJSON(data []byte) error {
+	type embed LevelFourNodeChange
+	var unmarshaler = struct {
+		embed
+		At *internal.DateTime `json:"at"`
+	}{
+		embed: embed(*l),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*l = LevelFourNodeChange(unmarshaler.embed)
+	l.At = unmarshaler.At.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *l)
+	if err != nil {
+		return err
+	}
+	l.extraProperties = extraProperties
+	l.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (l *LevelFourNodeChange) MarshalJSON() ([]byte, error) {
+	type embed LevelFourNodeChange
+	var marshaler = struct {
+		embed
+		At *internal.DateTime `json:"at"`
+	}{
+		embed: embed(*l),
+		At:    internal.NewDateTime(l.At),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, l.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (l *LevelFourNodeChange) String() string {
 	if l == nil {
 		return "<nil>"
 	}
@@ -79994,16 +80588,8 @@ var (
 	namespaceAutomationFieldOtherRightsizers        = big.NewInt(1 << 26)
 	namespaceAutomationFieldSizerRefusal            = big.NewInt(1 << 27)
 	namespaceAutomationFieldSizerRefusalScope       = big.NewInt(1 << 28)
-	namespaceAutomationFieldTakeover                = big.NewInt(1 << 29)
-	namespaceAutomationFieldTakeoverSetBy           = big.NewInt(1 << 30)
-	namespaceAutomationFieldTakeoverSetAt           = big.NewInt(1 << 31)
-	namespaceAutomationFieldTakeoverLabel           = big.NewInt(1 << 32)
-	namespaceAutomationFieldTakeoverObject          = big.NewInt(1 << 33)
-	namespaceAutomationFieldTakeoverLabelOffAt      = big.NewInt(1 << 34)
-	namespaceAutomationFieldTakeoverFrozenAt        = big.NewInt(1 << 35)
-	namespaceAutomationFieldTakeoverBlockers        = big.NewInt(1 << 36)
-	namespaceAutomationFieldWouldChange             = big.NewInt(1 << 37)
-	namespaceAutomationFieldLabels                  = big.NewInt(1 << 38)
+	namespaceAutomationFieldWouldChange             = big.NewInt(1 << 29)
+	namespaceAutomationFieldLabels                  = big.NewInt(1 << 30)
 )
 
 type NamespaceAutomation struct {
@@ -80016,7 +80602,7 @@ type NamespaceAutomation struct {
 	ResizeEnabled bool               `json:"resize_enabled" url:"resize_enabled"`
 	// The person who turned in-place resize on
 	ResizeEnabledBy *string `json:"resize_enabled_by,omitempty" url:"resize_enabled_by,omitempty"`
-	// Who turned in-place resize on in this namespace: object (a configuration object turned on a workload of it), dashboard, or off. Same rule as the answer to the component's sync, so it is off wherever the sync leaves the namespace out: automation paused, recommendations off, the levelfour.ai/automation=off label, another tool sizing it, or a takeover not finished. A namespace frozen while the workloads list goes unread for more than a day stays listed for raises, so it reads dashboard or object. With the cluster's switch off, only an object counts. An object LevelFour can't read is left out, though the component still follows it. permitted says whether the component may act in the namespace. Null while the component is not reporting, and on every other route
+	// Who turned in-place resize on in this namespace: object (a configuration object turned on a workload of it), dashboard, or off. Same rule as the answer to the component's sync, so it is off wherever the sync leaves the namespace out: automation paused, recommendations off, the levelfour.ai/automation=off label, or a label the install excludes. A namespace frozen while the workloads list goes unread for more than a day stays listed for raises, so it reads dashboard or object. With the cluster's switch off, only an object counts. An object LevelFour can't read is left out, though the component still follows it. permitted says whether the component may act in the namespace. Null while the component is not reporting, and on every other route
 	ResizeInForce *NamespaceAutomationResizeInForce `json:"resize_in_force,omitempty" url:"resize_in_force,omitempty"`
 	// The configuration objects that turn a workload of the namespace on, {kind, namespace, name}, in the order of the workloads they turn on: who resize_in_force object means. Empty unless resize_in_force is object, and on every other route
 	ResizeTurnedOnBy []map[string]string `json:"resize_turned_on_by,omitempty" url:"resize_turned_on_by,omitempty"`
@@ -80053,31 +80639,15 @@ type NamespaceAutomation struct {
 	TurnedOnAt *time.Time `json:"turned_on_at,omitempty" url:"turned_on_at,omitempty"`
 	// It carries levelfour.ai/automation=off, so the component never acts there whatever is set here
 	BlockedByLabel bool `json:"blocked_by_label" url:"blocked_by_label"`
-	// The tools besides LevelFour sizing its workloads, as the latest evidence shows them, so the component never acts there whatever is set here; empty when none does
+	// The tools besides LevelFour sizing its workloads, as the latest evidence shows them; the component leaves the workloads they size alone whatever is set here; empty when none does
 	OtherRightsizers []*OtherRightsizer `json:"other_rightsizers" url:"other_rightsizers"`
-	// Why the component never acts there for another tool, whatever is set here: other_rightsizer when the evidence shows one in other_rightsizers, or while a takeover is under way; workloads_unreported when no batch has read the cluster's workloads list for more than a day (sizer_not_known_since); null when neither. sizer_refusal_scope says how much of the namespace it covers
+	// Why the component leaves all or some of the namespace alone, whatever is set here: install_excluded where it carries a label the install's excludedNamespaceLabels names (levelfour-api#2586); workloads_unreported when no batch has read the cluster's workloads list for more than a day (sizer_not_known_since); else other_rightsizer when the evidence shows a tool in other_rightsizers; null when none. sizer_refusal_scope says how much of the namespace it covers
 	SizerRefusal *NamespaceAutomationSizerRefusal `json:"sizer_refusal,omitempty" url:"sizer_refusal,omitempty"`
-	// With sizer_refusal: namespace where the component stays out of the whole namespace (addon-resizer, a takeover under way, or the cluster's workloads list unread for more than a day); workloads where it stays out only of the workloads a tool at admission sizes, each with its automation_refusal on the workload lists, and acts on the rest (levelfour-api#2500); null without sizer_refusal
+	// With sizer_refusal: namespace where the component stays out of the whole namespace (a label the install excludes, or the cluster's workloads list unread for more than a day); workloads where it stays out only of the workloads a tool at admission or addon-resizer sizes, each with its automation_refusal on the workload lists, and acts on the rest (levelfour-api#2500); null without sizer_refusal
 	SizerRefusalScope *NamespaceAutomationSizerRefusalScope `json:"sizer_refusal_scope,omitempty" url:"sizer_refusal_scope,omitempty"`
-	// taken_over once an admin took it over from another rightsizer: new pods start at its containers' baselines whatever the mode
-	Takeover *NamespaceAutomationTakeover `json:"takeover,omitempty" url:"takeover,omitempty"`
-	// The admin who marked it taken over, or the approver the configuration object that declares it names in its levelfour.ai/approved-by annotation, or that object as Kind/name where it names no email
-	TakeoverSetBy *string `json:"takeover_set_by,omitempty" url:"takeover_set_by,omitempty"`
-	// The mark: when it was marked taken over
-	TakeoverSetAt *time.Time `json:"takeover_set_at,omitempty" url:"takeover_set_at,omitempty"`
-	// The label, key=value, that turns the other tool on, which the takeover follows in the namespace's labels at each batch; null when it was marked without one, which the component's excluded_namespaces follows, and when it is not taken over
-	TakeoverLabel *string `json:"takeover_label,omitempty" url:"takeover_label,omitempty"`
-	// The object that declares the takeover, a NamespaceAutomationConfig or a ClusterAutomationConfig, {kind, namespace, name, generation}: while it is set the dashboard cannot change the takeover (409 set_by_object), and the takeover ends once that object no longer covers the namespace. Null when a person marked it, and when it is not taken over
-	TakeoverObject map[string]any `json:"takeover_object,omitempty" url:"takeover_object,omitempty"`
-	// Until the freeze, when the other tool's label was first seen off the namespace: in the latest batch's labels for a takeover_label, else in the component's report
-	TakeoverLabelOffAt *time.Time `json:"takeover_label_off_at,omitempty" url:"takeover_label_off_at,omitempty"`
-	// When its baselines froze, at the first batch after the other tool's label went off with no value only another tool explains since; the automation stays out of it as other_rightsizer until then
-	TakeoverFrozenAt *time.Time `json:"takeover_frozen_at,omitempty" url:"takeover_frozen_at,omitempty"`
-	// What keeps its containers off their baseline; empty when not taken over
-	TakeoverBlockers []*TakeoverBlocker `json:"takeover_blockers,omitempty" url:"takeover_blockers,omitempty"`
 	// Where another tool keeps the component out (sizer_refusal), what LevelFour would change there were it the one sizing it: the worker's current candidates, the largest effect on the bill first. Empty elsewhere, and where the worker found nothing to change
 	WouldChange []*WouldChange `json:"would_change,omitempty" url:"would_change,omitempty"`
-	// The namespace's labels as its cluster's latest batch lists them, sorted key=value, the levelfour.ai/ ones left out: what a takeover's other_tool_label is picked from. Empty when it has none or the latest batch does not list it
+	// The namespace's labels as its cluster's latest batch lists them, sorted key=value, the levelfour.ai/ ones left out. Empty when it has none or the latest batch does not list it
 	Labels []string `json:"labels,omitempty" url:"labels,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -80288,62 +80858,6 @@ func (n *NamespaceAutomation) GetSizerRefusalScope() *NamespaceAutomationSizerRe
 		return nil
 	}
 	return n.SizerRefusalScope
-}
-
-func (n *NamespaceAutomation) GetTakeover() *NamespaceAutomationTakeover {
-	if n == nil {
-		return nil
-	}
-	return n.Takeover
-}
-
-func (n *NamespaceAutomation) GetTakeoverSetBy() *string {
-	if n == nil {
-		return nil
-	}
-	return n.TakeoverSetBy
-}
-
-func (n *NamespaceAutomation) GetTakeoverSetAt() *time.Time {
-	if n == nil {
-		return nil
-	}
-	return n.TakeoverSetAt
-}
-
-func (n *NamespaceAutomation) GetTakeoverLabel() *string {
-	if n == nil {
-		return nil
-	}
-	return n.TakeoverLabel
-}
-
-func (n *NamespaceAutomation) GetTakeoverObject() map[string]any {
-	if n == nil {
-		return nil
-	}
-	return n.TakeoverObject
-}
-
-func (n *NamespaceAutomation) GetTakeoverLabelOffAt() *time.Time {
-	if n == nil {
-		return nil
-	}
-	return n.TakeoverLabelOffAt
-}
-
-func (n *NamespaceAutomation) GetTakeoverFrozenAt() *time.Time {
-	if n == nil {
-		return nil
-	}
-	return n.TakeoverFrozenAt
-}
-
-func (n *NamespaceAutomation) GetTakeoverBlockers() []*TakeoverBlocker {
-	if n == nil {
-		return nil
-	}
-	return n.TakeoverBlockers
 }
 
 func (n *NamespaceAutomation) GetWouldChange() []*WouldChange {
@@ -80577,62 +81091,6 @@ func (n *NamespaceAutomation) SetSizerRefusalScope(sizerRefusalScope *NamespaceA
 	n.require(namespaceAutomationFieldSizerRefusalScope)
 }
 
-// SetTakeover sets the Takeover field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (n *NamespaceAutomation) SetTakeover(takeover *NamespaceAutomationTakeover) {
-	n.Takeover = takeover
-	n.require(namespaceAutomationFieldTakeover)
-}
-
-// SetTakeoverSetBy sets the TakeoverSetBy field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (n *NamespaceAutomation) SetTakeoverSetBy(takeoverSetBy *string) {
-	n.TakeoverSetBy = takeoverSetBy
-	n.require(namespaceAutomationFieldTakeoverSetBy)
-}
-
-// SetTakeoverSetAt sets the TakeoverSetAt field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (n *NamespaceAutomation) SetTakeoverSetAt(takeoverSetAt *time.Time) {
-	n.TakeoverSetAt = takeoverSetAt
-	n.require(namespaceAutomationFieldTakeoverSetAt)
-}
-
-// SetTakeoverLabel sets the TakeoverLabel field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (n *NamespaceAutomation) SetTakeoverLabel(takeoverLabel *string) {
-	n.TakeoverLabel = takeoverLabel
-	n.require(namespaceAutomationFieldTakeoverLabel)
-}
-
-// SetTakeoverObject sets the TakeoverObject field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (n *NamespaceAutomation) SetTakeoverObject(takeoverObject map[string]any) {
-	n.TakeoverObject = takeoverObject
-	n.require(namespaceAutomationFieldTakeoverObject)
-}
-
-// SetTakeoverLabelOffAt sets the TakeoverLabelOffAt field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (n *NamespaceAutomation) SetTakeoverLabelOffAt(takeoverLabelOffAt *time.Time) {
-	n.TakeoverLabelOffAt = takeoverLabelOffAt
-	n.require(namespaceAutomationFieldTakeoverLabelOffAt)
-}
-
-// SetTakeoverFrozenAt sets the TakeoverFrozenAt field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (n *NamespaceAutomation) SetTakeoverFrozenAt(takeoverFrozenAt *time.Time) {
-	n.TakeoverFrozenAt = takeoverFrozenAt
-	n.require(namespaceAutomationFieldTakeoverFrozenAt)
-}
-
-// SetTakeoverBlockers sets the TakeoverBlockers field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (n *NamespaceAutomation) SetTakeoverBlockers(takeoverBlockers []*TakeoverBlocker) {
-	n.TakeoverBlockers = takeoverBlockers
-	n.require(namespaceAutomationFieldTakeoverBlockers)
-}
-
 // SetWouldChange sets the WouldChange field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (n *NamespaceAutomation) SetWouldChange(wouldChange []*WouldChange) {
@@ -80651,12 +81109,9 @@ func (n *NamespaceAutomation) UnmarshalJSON(data []byte) error {
 	type embed NamespaceAutomation
 	var unmarshaler = struct {
 		embed
-		ModeSetAt          *internal.DateTime `json:"mode_set_at,omitempty"`
-		PdbWriteChangedAt  *internal.DateTime `json:"pdb_write_changed_at,omitempty"`
-		TurnedOnAt         *internal.DateTime `json:"turned_on_at,omitempty"`
-		TakeoverSetAt      *internal.DateTime `json:"takeover_set_at,omitempty"`
-		TakeoverLabelOffAt *internal.DateTime `json:"takeover_label_off_at,omitempty"`
-		TakeoverFrozenAt   *internal.DateTime `json:"takeover_frozen_at,omitempty"`
+		ModeSetAt         *internal.DateTime `json:"mode_set_at,omitempty"`
+		PdbWriteChangedAt *internal.DateTime `json:"pdb_write_changed_at,omitempty"`
+		TurnedOnAt        *internal.DateTime `json:"turned_on_at,omitempty"`
 	}{
 		embed: embed(*n),
 	}
@@ -80667,9 +81122,6 @@ func (n *NamespaceAutomation) UnmarshalJSON(data []byte) error {
 	n.ModeSetAt = unmarshaler.ModeSetAt.TimePtr()
 	n.PdbWriteChangedAt = unmarshaler.PdbWriteChangedAt.TimePtr()
 	n.TurnedOnAt = unmarshaler.TurnedOnAt.TimePtr()
-	n.TakeoverSetAt = unmarshaler.TakeoverSetAt.TimePtr()
-	n.TakeoverLabelOffAt = unmarshaler.TakeoverLabelOffAt.TimePtr()
-	n.TakeoverFrozenAt = unmarshaler.TakeoverFrozenAt.TimePtr()
 	extraProperties, err := internal.ExtractExtraProperties(data, *n)
 	if err != nil {
 		return err
@@ -80683,20 +81135,14 @@ func (n *NamespaceAutomation) MarshalJSON() ([]byte, error) {
 	type embed NamespaceAutomation
 	var marshaler = struct {
 		embed
-		ModeSetAt          *internal.DateTime `json:"mode_set_at,omitempty"`
-		PdbWriteChangedAt  *internal.DateTime `json:"pdb_write_changed_at,omitempty"`
-		TurnedOnAt         *internal.DateTime `json:"turned_on_at,omitempty"`
-		TakeoverSetAt      *internal.DateTime `json:"takeover_set_at,omitempty"`
-		TakeoverLabelOffAt *internal.DateTime `json:"takeover_label_off_at,omitempty"`
-		TakeoverFrozenAt   *internal.DateTime `json:"takeover_frozen_at,omitempty"`
+		ModeSetAt         *internal.DateTime `json:"mode_set_at,omitempty"`
+		PdbWriteChangedAt *internal.DateTime `json:"pdb_write_changed_at,omitempty"`
+		TurnedOnAt        *internal.DateTime `json:"turned_on_at,omitempty"`
 	}{
-		embed:              embed(*n),
-		ModeSetAt:          internal.NewOptionalDateTime(n.ModeSetAt),
-		PdbWriteChangedAt:  internal.NewOptionalDateTime(n.PdbWriteChangedAt),
-		TurnedOnAt:         internal.NewOptionalDateTime(n.TurnedOnAt),
-		TakeoverSetAt:      internal.NewOptionalDateTime(n.TakeoverSetAt),
-		TakeoverLabelOffAt: internal.NewOptionalDateTime(n.TakeoverLabelOffAt),
-		TakeoverFrozenAt:   internal.NewOptionalDateTime(n.TakeoverFrozenAt),
+		embed:             embed(*n),
+		ModeSetAt:         internal.NewOptionalDateTime(n.ModeSetAt),
+		PdbWriteChangedAt: internal.NewOptionalDateTime(n.PdbWriteChangedAt),
+		TurnedOnAt:        internal.NewOptionalDateTime(n.TurnedOnAt),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, n.explicitFields)
 	return json.Marshal(explicitMarshaler)
@@ -80728,6 +81174,7 @@ const (
 	NamespaceAutomationAutomationBlockedByDashboardOff        NamespaceAutomationAutomationBlockedBy = "dashboard_off"
 	NamespaceAutomationAutomationBlockedBySettingsForbid      NamespaceAutomationAutomationBlockedBy = "settings_forbid"
 	NamespaceAutomationAutomationBlockedByOtherRightsizer     NamespaceAutomationAutomationBlockedBy = "other_rightsizer"
+	NamespaceAutomationAutomationBlockedByInstallExcluded     NamespaceAutomationAutomationBlockedBy = "install_excluded"
 	NamespaceAutomationAutomationBlockedByWorkloadsUnreported NamespaceAutomationAutomationBlockedBy = "workloads_unreported"
 	NamespaceAutomationAutomationBlockedByLabelledOff         NamespaceAutomationAutomationBlockedBy = "labelled_off"
 	NamespaceAutomationAutomationBlockedByNotPermitted        NamespaceAutomationAutomationBlockedBy = "not_permitted"
@@ -80754,6 +81201,8 @@ func NewNamespaceAutomationAutomationBlockedByFromString(s string) (NamespaceAut
 		return NamespaceAutomationAutomationBlockedBySettingsForbid, nil
 	case "other_rightsizer":
 		return NamespaceAutomationAutomationBlockedByOtherRightsizer, nil
+	case "install_excluded":
+		return NamespaceAutomationAutomationBlockedByInstallExcluded, nil
 	case "workloads_unreported":
 		return NamespaceAutomationAutomationBlockedByWorkloadsUnreported, nil
 	case "labelled_off":
@@ -81303,6 +81752,7 @@ type NamespaceAutomationSizerRefusal string
 
 const (
 	NamespaceAutomationSizerRefusalOtherRightsizer     NamespaceAutomationSizerRefusal = "other_rightsizer"
+	NamespaceAutomationSizerRefusalInstallExcluded     NamespaceAutomationSizerRefusal = "install_excluded"
 	NamespaceAutomationSizerRefusalWorkloadsUnreported NamespaceAutomationSizerRefusal = "workloads_unreported"
 )
 
@@ -81310,6 +81760,8 @@ func NewNamespaceAutomationSizerRefusalFromString(s string) (NamespaceAutomation
 	switch s {
 	case "other_rightsizer":
 		return NamespaceAutomationSizerRefusalOtherRightsizer, nil
+	case "install_excluded":
+		return NamespaceAutomationSizerRefusalInstallExcluded, nil
 	case "workloads_unreported":
 		return NamespaceAutomationSizerRefusalWorkloadsUnreported, nil
 	}
@@ -81340,29 +81792,6 @@ func NewNamespaceAutomationSizerRefusalScopeFromString(s string) (NamespaceAutom
 }
 
 func (n NamespaceAutomationSizerRefusalScope) Ptr() *NamespaceAutomationSizerRefusalScope {
-	return &n
-}
-
-// taken_over once an admin took it over from another rightsizer: new pods start at its containers' baselines whatever the mode
-type NamespaceAutomationTakeover string
-
-const (
-	NamespaceAutomationTakeoverOff       NamespaceAutomationTakeover = "off"
-	NamespaceAutomationTakeoverTakenOver NamespaceAutomationTakeover = "taken_over"
-)
-
-func NewNamespaceAutomationTakeoverFromString(s string) (NamespaceAutomationTakeover, error) {
-	switch s {
-	case "off":
-		return NamespaceAutomationTakeoverOff, nil
-	case "taken_over":
-		return NamespaceAutomationTakeoverTakenOver, nil
-	}
-	var t NamespaceAutomationTakeover
-	return "", fmt.Errorf("%s is not a valid %T", s, t)
-}
-
-func (n NamespaceAutomationTakeover) Ptr() *NamespaceAutomationTakeover {
 	return &n
 }
 
@@ -81820,13 +82249,13 @@ var (
 type NamespaceItem struct {
 	// bad when a workload is at risk, attention when its available recommendations would save something, good otherwise; null on __idle__ and __node__
 	State *NamespaceItemState `json:"state,omitempty" url:"state,omitempty"`
-	// By the reading the summaries count with: on where the automation is set and nothing keeps it from acting, blocked where something does, off where nothing is set or the objects keep every workload off, preview for a dry run, taking_over; none when the Automation tab does not list the namespace; null on __idle__ and __node__
+	// By the reading the summaries count with: on where the automation is set and nothing keeps it from acting, blocked where something does, off where nothing is set or the objects keep every workload off; none when the Automation tab does not list the namespace; null on __idle__ and __node__. preview and taking_over stay values a filter may name, and no namespace reads them any more
 	AutomationStatus *NamespaceItemAutomationStatus `json:"automation_status,omitempty" url:"automation_status,omitempty"`
 	// The namespace's step on the Automation column (dashboard#1521): not_analyzed while its recommendations are off, recommendations_only, dry_run (planned, nothing changes) or automated as its settings and the cluster's configuration objects choose, blocked where a chosen dry run or automation cannot act, system for a system namespace; null on __idle__, __node__ and a namespace only the bill names
 	AutomationStep *NamespaceItemAutomationStep `json:"automation_step,omitempty" url:"automation_step,omitempty"`
 	// The namespace's automation, on or off, and the object, the dashboard or the default that set it (levelfour-api#2552); null where automation_step is
 	Automation *NamespaceAutomationMode `json:"automation,omitempty" url:"automation,omitempty"`
-	// Why a blocked step cannot act: no automation component, a component that stopped reporting, the cluster's rightsizing off or paused (cluster_off), its steps stopped (cluster_stopped), the dashboard's switch off under what the dashboard turned on while a cluster object turns some kind on (dashboard_off), an object's settings that let no change through (settings_forbid), an automation object the component follows and LevelFour cannot read (unreadable_object), another tool the evidence shows sizing the namespace (other_rightsizer), the cluster's workloads list unread for more than a day (workloads_unreported), the levelfour.ai/automation=off label, the Helm install's namespaces leaving it out, every workload turned on taken out, labelled off or resized by EKS Auto Mode (workload_excluded), the approver gone, or no workload there yet (no_workload); null unless blocked
+	// Why a blocked step cannot act: no automation component, a component that stopped reporting, the cluster's rightsizing off or paused (cluster_off), its steps stopped (cluster_stopped), the dashboard's switch off under what the dashboard turned on while a cluster object turns some kind on (dashboard_off), an object's settings that let no change through (settings_forbid), an automation object the component follows and LevelFour cannot read (unreadable_object), a label the install's excludedNamespaceLabels names (install_excluded), the cluster's workloads list unread for more than a day (workloads_unreported), the levelfour.ai/automation=off label, the Helm install's namespaces leaving it out, every workload turned on taken out, labelled off or resized by EKS Auto Mode (workload_excluded), the approver gone, or no workload there yet (no_workload); null unless blocked
 	AutomationBlockedBy *NamespaceItemAutomationBlockedBy `json:"automation_blocked_by,omitempty" url:"automation_blocked_by,omitempty"`
 	// The object behind unreadable_object, {kind, namespace, name}: one the component reports ready and LevelFour cannot read (InvalidSpec). Null for every other reason
 	AutomationBlockedObject map[string]*string `json:"automation_blocked_object,omitempty" url:"automation_blocked_object,omitempty"`
@@ -82622,6 +83051,7 @@ const (
 	NamespaceItemAutomationBlockedByDashboardOff        NamespaceItemAutomationBlockedBy = "dashboard_off"
 	NamespaceItemAutomationBlockedBySettingsForbid      NamespaceItemAutomationBlockedBy = "settings_forbid"
 	NamespaceItemAutomationBlockedByOtherRightsizer     NamespaceItemAutomationBlockedBy = "other_rightsizer"
+	NamespaceItemAutomationBlockedByInstallExcluded     NamespaceItemAutomationBlockedBy = "install_excluded"
 	NamespaceItemAutomationBlockedByWorkloadsUnreported NamespaceItemAutomationBlockedBy = "workloads_unreported"
 	NamespaceItemAutomationBlockedByLabelledOff         NamespaceItemAutomationBlockedBy = "labelled_off"
 	NamespaceItemAutomationBlockedByNotPermitted        NamespaceItemAutomationBlockedBy = "not_permitted"
@@ -82648,6 +83078,8 @@ func NewNamespaceItemAutomationBlockedByFromString(s string) (NamespaceItemAutom
 		return NamespaceItemAutomationBlockedBySettingsForbid, nil
 	case "other_rightsizer":
 		return NamespaceItemAutomationBlockedByOtherRightsizer, nil
+	case "install_excluded":
+		return NamespaceItemAutomationBlockedByInstallExcluded, nil
 	case "workloads_unreported":
 		return NamespaceItemAutomationBlockedByWorkloadsUnreported, nil
 	case "labelled_off":
@@ -84076,224 +84508,6 @@ func (n *NamespaceScopeResponse) MarshalJSON() ([]byte, error) {
 }
 
 func (n *NamespaceScopeResponse) String() string {
-	if n == nil {
-		return "<nil>"
-	}
-	if len(n.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(n.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(n); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", n)
-}
-
-var (
-	namespacesTakenOverFieldMarked  = big.NewInt(1 << 0)
-	namespacesTakenOverFieldRefused = big.NewInt(1 << 1)
-)
-
-type NamespacesTakenOver struct {
-	// The namespaces marked, by name, each as PUT .../takeover answers one: resize_in_force, resize_turned_on_by, automation_status, automation_step, automation_blocked_by, automation_blocked_object and would_change stay empty, as only GET .../automation fills them, so a screen reads it again
-	Marked []*NamespaceAutomation `json:"marked" url:"marked"`
-	// The namespaces left as they were, by name, with why
-	Refused []*TakeoverRefusal `json:"refused" url:"refused"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (n *NamespacesTakenOver) GetMarked() []*NamespaceAutomation {
-	if n == nil {
-		return nil
-	}
-	return n.Marked
-}
-
-func (n *NamespacesTakenOver) GetRefused() []*TakeoverRefusal {
-	if n == nil {
-		return nil
-	}
-	return n.Refused
-}
-
-func (n *NamespacesTakenOver) GetExtraProperties() map[string]interface{} {
-	if n == nil {
-		return nil
-	}
-	return n.extraProperties
-}
-
-func (n *NamespacesTakenOver) require(field *big.Int) {
-	if n.explicitFields == nil {
-		n.explicitFields = big.NewInt(0)
-	}
-	n.explicitFields.Or(n.explicitFields, field)
-}
-
-// SetMarked sets the Marked field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (n *NamespacesTakenOver) SetMarked(marked []*NamespaceAutomation) {
-	n.Marked = marked
-	n.require(namespacesTakenOverFieldMarked)
-}
-
-// SetRefused sets the Refused field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (n *NamespacesTakenOver) SetRefused(refused []*TakeoverRefusal) {
-	n.Refused = refused
-	n.require(namespacesTakenOverFieldRefused)
-}
-
-func (n *NamespacesTakenOver) UnmarshalJSON(data []byte) error {
-	type unmarshaler NamespacesTakenOver
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*n = NamespacesTakenOver(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *n)
-	if err != nil {
-		return err
-	}
-	n.extraProperties = extraProperties
-	n.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (n *NamespacesTakenOver) MarshalJSON() ([]byte, error) {
-	type embed NamespacesTakenOver
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*n),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, n.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (n *NamespacesTakenOver) String() string {
-	if n == nil {
-		return "<nil>"
-	}
-	if len(n.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(n.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(n); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", n)
-}
-
-var (
-	namespacesTakenOverResponseFieldSuccess   = big.NewInt(1 << 0)
-	namespacesTakenOverResponseFieldData      = big.NewInt(1 << 1)
-	namespacesTakenOverResponseFieldTimestamp = big.NewInt(1 << 2)
-)
-
-type NamespacesTakenOverResponse struct {
-	Success   *bool                `json:"success,omitempty" url:"success,omitempty"`
-	Data      *NamespacesTakenOver `json:"data" url:"data"`
-	Timestamp string               `json:"timestamp" url:"timestamp"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (n *NamespacesTakenOverResponse) GetSuccess() *bool {
-	if n == nil {
-		return nil
-	}
-	return n.Success
-}
-
-func (n *NamespacesTakenOverResponse) GetData() *NamespacesTakenOver {
-	if n == nil {
-		return nil
-	}
-	return n.Data
-}
-
-func (n *NamespacesTakenOverResponse) GetTimestamp() string {
-	if n == nil {
-		return ""
-	}
-	return n.Timestamp
-}
-
-func (n *NamespacesTakenOverResponse) GetExtraProperties() map[string]interface{} {
-	if n == nil {
-		return nil
-	}
-	return n.extraProperties
-}
-
-func (n *NamespacesTakenOverResponse) require(field *big.Int) {
-	if n.explicitFields == nil {
-		n.explicitFields = big.NewInt(0)
-	}
-	n.explicitFields.Or(n.explicitFields, field)
-}
-
-// SetSuccess sets the Success field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (n *NamespacesTakenOverResponse) SetSuccess(success *bool) {
-	n.Success = success
-	n.require(namespacesTakenOverResponseFieldSuccess)
-}
-
-// SetData sets the Data field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (n *NamespacesTakenOverResponse) SetData(data *NamespacesTakenOver) {
-	n.Data = data
-	n.require(namespacesTakenOverResponseFieldData)
-}
-
-// SetTimestamp sets the Timestamp field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (n *NamespacesTakenOverResponse) SetTimestamp(timestamp string) {
-	n.Timestamp = timestamp
-	n.require(namespacesTakenOverResponseFieldTimestamp)
-}
-
-func (n *NamespacesTakenOverResponse) UnmarshalJSON(data []byte) error {
-	type unmarshaler NamespacesTakenOverResponse
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*n = NamespacesTakenOverResponse(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *n)
-	if err != nil {
-		return err
-	}
-	n.extraProperties = extraProperties
-	n.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (n *NamespacesTakenOverResponse) MarshalJSON() ([]byte, error) {
-	type embed NamespacesTakenOverResponse
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*n),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, n.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (n *NamespacesTakenOverResponse) String() string {
 	if n == nil {
 		return "<nil>"
 	}
@@ -85877,6 +86091,150 @@ func (n NodeCostDayBasis) Ptr() *NodeCostDayBasis {
 }
 
 var (
+	nodeCountPointFieldT                = big.NewInt(1 << 0)
+	nodeCountPointFieldNodes            = big.NewInt(1 << 1)
+	nodeCountPointFieldStarted          = big.NewInt(1 << 2)
+	nodeCountPointFieldLevelfourChanges = big.NewInt(1 << 3)
+)
+
+type NodeCountPoint struct {
+	// The hour, or the UTC day's first hour, the point stands for, as the series' points
+	T time.Time `json:"t" url:"t"`
+	// Nodes at once: node-seconds over the seconds the agent watched, added over the clusters; null where the agent watched none of the bucket
+	Nodes *float64 `json:"nodes,omitempty" url:"nodes,omitempty"`
+	// Nodes whose instance ran in an hour and not in the hour before, while the cluster reported that hour; the first hour watched and the first after a gap start nothing
+	Started int `json:"started" url:"started"`
+	// The writes LevelFour's automation component made to a NodePool in the bucket, the chart's markers
+	LevelfourChanges []*LevelFourNodeChange `json:"levelfour_changes" url:"levelfour_changes"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (n *NodeCountPoint) GetT() time.Time {
+	if n == nil {
+		return time.Time{}
+	}
+	return n.T
+}
+
+func (n *NodeCountPoint) GetNodes() *float64 {
+	if n == nil {
+		return nil
+	}
+	return n.Nodes
+}
+
+func (n *NodeCountPoint) GetStarted() int {
+	if n == nil {
+		return 0
+	}
+	return n.Started
+}
+
+func (n *NodeCountPoint) GetLevelfourChanges() []*LevelFourNodeChange {
+	if n == nil {
+		return nil
+	}
+	return n.LevelfourChanges
+}
+
+func (n *NodeCountPoint) GetExtraProperties() map[string]interface{} {
+	if n == nil {
+		return nil
+	}
+	return n.extraProperties
+}
+
+func (n *NodeCountPoint) require(field *big.Int) {
+	if n.explicitFields == nil {
+		n.explicitFields = big.NewInt(0)
+	}
+	n.explicitFields.Or(n.explicitFields, field)
+}
+
+// SetT sets the T field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodeCountPoint) SetT(t time.Time) {
+	n.T = t
+	n.require(nodeCountPointFieldT)
+}
+
+// SetNodes sets the Nodes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodeCountPoint) SetNodes(nodes *float64) {
+	n.Nodes = nodes
+	n.require(nodeCountPointFieldNodes)
+}
+
+// SetStarted sets the Started field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodeCountPoint) SetStarted(started int) {
+	n.Started = started
+	n.require(nodeCountPointFieldStarted)
+}
+
+// SetLevelfourChanges sets the LevelfourChanges field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodeCountPoint) SetLevelfourChanges(levelfourChanges []*LevelFourNodeChange) {
+	n.LevelfourChanges = levelfourChanges
+	n.require(nodeCountPointFieldLevelfourChanges)
+}
+
+func (n *NodeCountPoint) UnmarshalJSON(data []byte) error {
+	type embed NodeCountPoint
+	var unmarshaler = struct {
+		embed
+		T *internal.DateTime `json:"t"`
+	}{
+		embed: embed(*n),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*n = NodeCountPoint(unmarshaler.embed)
+	n.T = unmarshaler.T.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *n)
+	if err != nil {
+		return err
+	}
+	n.extraProperties = extraProperties
+	n.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (n *NodeCountPoint) MarshalJSON() ([]byte, error) {
+	type embed NodeCountPoint
+	var marshaler = struct {
+		embed
+		T *internal.DateTime `json:"t"`
+	}{
+		embed: embed(*n),
+		T:     internal.NewDateTime(n.T),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, n.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (n *NodeCountPoint) String() string {
+	if n == nil {
+		return "<nil>"
+	}
+	if len(n.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(n.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(n); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", n)
+}
+
+var (
 	nodeDetailFieldNode             = big.NewInt(1 << 0)
 	nodeDetailFieldConditions       = big.NewInt(1 << 1)
 	nodeDetailFieldNodeInfo         = big.NewInt(1 << 2)
@@ -87245,43 +87603,44 @@ var (
 	nodeItemFieldLabels                 = big.NewInt(1 << 13)
 	nodeItemFieldNodePool               = big.NewInt(1 << 14)
 	nodeItemFieldNodeGroup              = big.NewInt(1 << 15)
-	nodeItemFieldCapacityType           = big.NewInt(1 << 16)
-	nodeItemFieldPurchaseType           = big.NewInt(1 << 17)
-	nodeItemFieldCapacity               = big.NewInt(1 << 18)
-	nodeItemFieldAllocatable            = big.NewInt(1 << 19)
-	nodeItemFieldCapacityCPUMilli       = big.NewInt(1 << 20)
-	nodeItemFieldCapacityMemoryBytes    = big.NewInt(1 << 21)
-	nodeItemFieldAllocatableCPUMilli    = big.NewInt(1 << 22)
-	nodeItemFieldAllocatableMemoryBytes = big.NewInt(1 << 23)
-	nodeItemFieldRequestedCPUMilli      = big.NewInt(1 << 24)
-	nodeItemFieldRequestedMemoryBytes   = big.NewInt(1 << 25)
-	nodeItemFieldUsedCPUMilli           = big.NewInt(1 << 26)
-	nodeItemFieldUsedMemoryBytes        = big.NewInt(1 << 27)
-	nodeItemFieldUsedCPUP95Milli        = big.NewInt(1 << 28)
-	nodeItemFieldUsedMemoryP95Bytes     = big.NewInt(1 << 29)
-	nodeItemFieldOverheadCPUMilli       = big.NewInt(1 << 30)
-	nodeItemFieldOverheadMemoryBytes    = big.NewInt(1 << 31)
-	nodeItemFieldHourlyCost             = big.NewInt(1 << 32)
-	nodeItemFieldPeriodCost             = big.NewInt(1 << 33)
-	nodeItemFieldUnpricedHours          = big.NewInt(1 << 34)
-	nodeItemFieldCPUCost                = big.NewInt(1 << 35)
-	nodeItemFieldMemoryCost             = big.NewInt(1 << 36)
-	nodeItemFieldGpuCost                = big.NewInt(1 << 37)
-	nodeItemFieldIdleCost               = big.NewInt(1 << 38)
-	nodeItemFieldIdleShare              = big.NewInt(1 << 39)
-	nodeItemFieldNetworkCost            = big.NewInt(1 << 40)
-	nodeItemFieldNetwork                = big.NewInt(1 << 41)
-	nodeItemFieldPressureHours          = big.NewInt(1 << 42)
-	nodeItemFieldFilesystem             = big.NewInt(1 << 43)
-	nodeItemFieldPids                   = big.NewInt(1 << 44)
-	nodeItemFieldPodCount               = big.NewInt(1 << 45)
-	nodeItemFieldPodSlotsUsed           = big.NewInt(1 << 46)
-	nodeItemFieldTaints                 = big.NewInt(1 << 47)
-	nodeItemFieldUnschedulable          = big.NewInt(1 << 48)
-	nodeItemFieldDeletingSince          = big.NewInt(1 << 49)
-	nodeItemFieldDoNotDisrupt           = big.NewInt(1 << 50)
-	nodeItemFieldBlockingPods           = big.NewInt(1 << 51)
-	nodeItemFieldInterruptedAt          = big.NewInt(1 << 52)
+	nodeItemFieldManagedBy              = big.NewInt(1 << 16)
+	nodeItemFieldCapacityType           = big.NewInt(1 << 17)
+	nodeItemFieldPurchaseType           = big.NewInt(1 << 18)
+	nodeItemFieldCapacity               = big.NewInt(1 << 19)
+	nodeItemFieldAllocatable            = big.NewInt(1 << 20)
+	nodeItemFieldCapacityCPUMilli       = big.NewInt(1 << 21)
+	nodeItemFieldCapacityMemoryBytes    = big.NewInt(1 << 22)
+	nodeItemFieldAllocatableCPUMilli    = big.NewInt(1 << 23)
+	nodeItemFieldAllocatableMemoryBytes = big.NewInt(1 << 24)
+	nodeItemFieldRequestedCPUMilli      = big.NewInt(1 << 25)
+	nodeItemFieldRequestedMemoryBytes   = big.NewInt(1 << 26)
+	nodeItemFieldUsedCPUMilli           = big.NewInt(1 << 27)
+	nodeItemFieldUsedMemoryBytes        = big.NewInt(1 << 28)
+	nodeItemFieldUsedCPUP95Milli        = big.NewInt(1 << 29)
+	nodeItemFieldUsedMemoryP95Bytes     = big.NewInt(1 << 30)
+	nodeItemFieldOverheadCPUMilli       = big.NewInt(1 << 31)
+	nodeItemFieldOverheadMemoryBytes    = big.NewInt(1 << 32)
+	nodeItemFieldHourlyCost             = big.NewInt(1 << 33)
+	nodeItemFieldPeriodCost             = big.NewInt(1 << 34)
+	nodeItemFieldUnpricedHours          = big.NewInt(1 << 35)
+	nodeItemFieldCPUCost                = big.NewInt(1 << 36)
+	nodeItemFieldMemoryCost             = big.NewInt(1 << 37)
+	nodeItemFieldGpuCost                = big.NewInt(1 << 38)
+	nodeItemFieldIdleCost               = big.NewInt(1 << 39)
+	nodeItemFieldIdleShare              = big.NewInt(1 << 40)
+	nodeItemFieldNetworkCost            = big.NewInt(1 << 41)
+	nodeItemFieldNetwork                = big.NewInt(1 << 42)
+	nodeItemFieldPressureHours          = big.NewInt(1 << 43)
+	nodeItemFieldFilesystem             = big.NewInt(1 << 44)
+	nodeItemFieldPids                   = big.NewInt(1 << 45)
+	nodeItemFieldPodCount               = big.NewInt(1 << 46)
+	nodeItemFieldPodSlotsUsed           = big.NewInt(1 << 47)
+	nodeItemFieldTaints                 = big.NewInt(1 << 48)
+	nodeItemFieldUnschedulable          = big.NewInt(1 << 49)
+	nodeItemFieldDeletingSince          = big.NewInt(1 << 50)
+	nodeItemFieldDoNotDisrupt           = big.NewInt(1 << 51)
+	nodeItemFieldBlockingPods           = big.NewInt(1 << 52)
+	nodeItemFieldInterruptedAt          = big.NewInt(1 << 53)
 )
 
 type NodeItem struct {
@@ -87306,6 +87665,8 @@ type NodeItem struct {
 	Labels    map[string]string `json:"labels,omitempty" url:"labels,omitempty"`
 	NodePool  *string           `json:"node_pool,omitempty" url:"node_pool,omitempty"`
 	NodeGroup *string           `json:"node_group,omitempty" url:"node_group,omitempty"`
+	// Which controller launched the node, from its own labels (levelfour-api#2238): karpenter, auto_mode, cluster_autoscaler, node_group_without_autoscaler, or unmanaged. A Karpenter with no ready replica manages nothing
+	ManagedBy *NodeItemManagedBy `json:"managed_by,omitempty" url:"managed_by,omitempty"`
 	// As the node is labelled: spot or on-demand
 	CapacityType *string `json:"capacity_type,omitempty" url:"capacity_type,omitempty"`
 	// Spot from its label, else how the bill bought its name's On-Demand capacity on the latest day it ran that the bill priced, else unknown
@@ -87479,6 +87840,13 @@ func (n *NodeItem) GetNodeGroup() *string {
 		return nil
 	}
 	return n.NodeGroup
+}
+
+func (n *NodeItem) GetManagedBy() *NodeItemManagedBy {
+	if n == nil {
+		return nil
+	}
+	return n.ManagedBy
 }
 
 func (n *NodeItem) GetCapacityType() *string {
@@ -87866,6 +88234,13 @@ func (n *NodeItem) SetNodeGroup(nodeGroup *string) {
 	n.require(nodeItemFieldNodeGroup)
 }
 
+// SetManagedBy sets the ManagedBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodeItem) SetManagedBy(managedBy *NodeItemManagedBy) {
+	n.ManagedBy = managedBy
+	n.require(nodeItemFieldManagedBy)
+}
+
 // SetCapacityType sets the CapacityType field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (n *NodeItem) SetCapacityType(capacityType *string) {
@@ -88213,6 +88588,37 @@ func NewNodeItemKubeletFixFromString(s string) (NodeItemKubeletFix, error) {
 }
 
 func (n NodeItemKubeletFix) Ptr() *NodeItemKubeletFix {
+	return &n
+}
+
+type NodeItemManagedBy string
+
+const (
+	NodeItemManagedByKarpenter                  NodeItemManagedBy = "karpenter"
+	NodeItemManagedByAutoMode                   NodeItemManagedBy = "auto_mode"
+	NodeItemManagedByClusterAutoscaler          NodeItemManagedBy = "cluster_autoscaler"
+	NodeItemManagedByNodeGroupWithoutAutoscaler NodeItemManagedBy = "node_group_without_autoscaler"
+	NodeItemManagedByUnmanaged                  NodeItemManagedBy = "unmanaged"
+)
+
+func NewNodeItemManagedByFromString(s string) (NodeItemManagedBy, error) {
+	switch s {
+	case "karpenter":
+		return NodeItemManagedByKarpenter, nil
+	case "auto_mode":
+		return NodeItemManagedByAutoMode, nil
+	case "cluster_autoscaler":
+		return NodeItemManagedByClusterAutoscaler, nil
+	case "node_group_without_autoscaler":
+		return NodeItemManagedByNodeGroupWithoutAutoscaler, nil
+	case "unmanaged":
+		return NodeItemManagedByUnmanaged, nil
+	}
+	var t NodeItemManagedBy
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (n NodeItemManagedBy) Ptr() *NodeItemManagedBy {
 	return &n
 }
 
@@ -89086,6 +89492,254 @@ func (n *NodePoolDay) String() string {
 }
 
 var (
+	nodePoolDecisionFieldObjectKind = big.NewInt(1 << 0)
+	nodePoolDecisionFieldObjectName = big.NewInt(1 << 1)
+	nodePoolDecisionFieldReason     = big.NewInt(1 << 2)
+	nodePoolDecisionFieldMessage    = big.NewInt(1 << 3)
+	nodePoolDecisionFieldCount      = big.NewInt(1 << 4)
+	nodePoolDecisionFieldFirstAt    = big.NewInt(1 << 5)
+	nodePoolDecisionFieldLastAt     = big.NewInt(1 << 6)
+)
+
+type NodePoolDecision struct {
+	ObjectKind NodePoolDecisionObjectKind `json:"object_kind" url:"object_kind"`
+	ObjectName string                     `json:"object_name" url:"object_name"`
+	Reason     NodePoolDecisionReason     `json:"reason" url:"reason"`
+	Message    string                     `json:"message" url:"message"`
+	Count      int                        `json:"count" url:"count"`
+	FirstAt    time.Time                  `json:"first_at" url:"first_at"`
+	LastAt     time.Time                  `json:"last_at" url:"last_at"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (n *NodePoolDecision) GetObjectKind() NodePoolDecisionObjectKind {
+	if n == nil {
+		return ""
+	}
+	return n.ObjectKind
+}
+
+func (n *NodePoolDecision) GetObjectName() string {
+	if n == nil {
+		return ""
+	}
+	return n.ObjectName
+}
+
+func (n *NodePoolDecision) GetReason() NodePoolDecisionReason {
+	if n == nil {
+		return ""
+	}
+	return n.Reason
+}
+
+func (n *NodePoolDecision) GetMessage() string {
+	if n == nil {
+		return ""
+	}
+	return n.Message
+}
+
+func (n *NodePoolDecision) GetCount() int {
+	if n == nil {
+		return 0
+	}
+	return n.Count
+}
+
+func (n *NodePoolDecision) GetFirstAt() time.Time {
+	if n == nil {
+		return time.Time{}
+	}
+	return n.FirstAt
+}
+
+func (n *NodePoolDecision) GetLastAt() time.Time {
+	if n == nil {
+		return time.Time{}
+	}
+	return n.LastAt
+}
+
+func (n *NodePoolDecision) GetExtraProperties() map[string]interface{} {
+	if n == nil {
+		return nil
+	}
+	return n.extraProperties
+}
+
+func (n *NodePoolDecision) require(field *big.Int) {
+	if n.explicitFields == nil {
+		n.explicitFields = big.NewInt(0)
+	}
+	n.explicitFields.Or(n.explicitFields, field)
+}
+
+// SetObjectKind sets the ObjectKind field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodePoolDecision) SetObjectKind(objectKind NodePoolDecisionObjectKind) {
+	n.ObjectKind = objectKind
+	n.require(nodePoolDecisionFieldObjectKind)
+}
+
+// SetObjectName sets the ObjectName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodePoolDecision) SetObjectName(objectName string) {
+	n.ObjectName = objectName
+	n.require(nodePoolDecisionFieldObjectName)
+}
+
+// SetReason sets the Reason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodePoolDecision) SetReason(reason NodePoolDecisionReason) {
+	n.Reason = reason
+	n.require(nodePoolDecisionFieldReason)
+}
+
+// SetMessage sets the Message field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodePoolDecision) SetMessage(message string) {
+	n.Message = message
+	n.require(nodePoolDecisionFieldMessage)
+}
+
+// SetCount sets the Count field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodePoolDecision) SetCount(count int) {
+	n.Count = count
+	n.require(nodePoolDecisionFieldCount)
+}
+
+// SetFirstAt sets the FirstAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodePoolDecision) SetFirstAt(firstAt time.Time) {
+	n.FirstAt = firstAt
+	n.require(nodePoolDecisionFieldFirstAt)
+}
+
+// SetLastAt sets the LastAt field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodePoolDecision) SetLastAt(lastAt time.Time) {
+	n.LastAt = lastAt
+	n.require(nodePoolDecisionFieldLastAt)
+}
+
+func (n *NodePoolDecision) UnmarshalJSON(data []byte) error {
+	type embed NodePoolDecision
+	var unmarshaler = struct {
+		embed
+		FirstAt *internal.DateTime `json:"first_at"`
+		LastAt  *internal.DateTime `json:"last_at"`
+	}{
+		embed: embed(*n),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*n = NodePoolDecision(unmarshaler.embed)
+	n.FirstAt = unmarshaler.FirstAt.Time()
+	n.LastAt = unmarshaler.LastAt.Time()
+	extraProperties, err := internal.ExtractExtraProperties(data, *n)
+	if err != nil {
+		return err
+	}
+	n.extraProperties = extraProperties
+	n.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (n *NodePoolDecision) MarshalJSON() ([]byte, error) {
+	type embed NodePoolDecision
+	var marshaler = struct {
+		embed
+		FirstAt *internal.DateTime `json:"first_at"`
+		LastAt  *internal.DateTime `json:"last_at"`
+	}{
+		embed:   embed(*n),
+		FirstAt: internal.NewDateTime(n.FirstAt),
+		LastAt:  internal.NewDateTime(n.LastAt),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, n.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (n *NodePoolDecision) String() string {
+	if n == nil {
+		return "<nil>"
+	}
+	if len(n.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(n.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(n); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", n)
+}
+
+type NodePoolDecisionObjectKind string
+
+const (
+	NodePoolDecisionObjectKindNode      NodePoolDecisionObjectKind = "Node"
+	NodePoolDecisionObjectKindNodePool  NodePoolDecisionObjectKind = "NodePool"
+	NodePoolDecisionObjectKindNodeClaim NodePoolDecisionObjectKind = "NodeClaim"
+)
+
+func NewNodePoolDecisionObjectKindFromString(s string) (NodePoolDecisionObjectKind, error) {
+	switch s {
+	case "Node":
+		return NodePoolDecisionObjectKindNode, nil
+	case "NodePool":
+		return NodePoolDecisionObjectKindNodePool, nil
+	case "NodeClaim":
+		return NodePoolDecisionObjectKindNodeClaim, nil
+	}
+	var t NodePoolDecisionObjectKind
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (n NodePoolDecisionObjectKind) Ptr() *NodePoolDecisionObjectKind {
+	return &n
+}
+
+type NodePoolDecisionReason string
+
+const (
+	NodePoolDecisionReasonConsolidationCandidate     NodePoolDecisionReason = "ConsolidationCandidate"
+	NodePoolDecisionReasonConsolidationApproved      NodePoolDecisionReason = "ConsolidationApproved"
+	NodePoolDecisionReasonConsolidationRejected      NodePoolDecisionReason = "ConsolidationRejected"
+	NodePoolDecisionReasonDisruptionLaunching        NodePoolDecisionReason = "DisruptionLaunching"
+	NodePoolDecisionReasonDisruptionWaitingReadiness NodePoolDecisionReason = "DisruptionWaitingReadiness"
+)
+
+func NewNodePoolDecisionReasonFromString(s string) (NodePoolDecisionReason, error) {
+	switch s {
+	case "ConsolidationCandidate":
+		return NodePoolDecisionReasonConsolidationCandidate, nil
+	case "ConsolidationApproved":
+		return NodePoolDecisionReasonConsolidationApproved, nil
+	case "ConsolidationRejected":
+		return NodePoolDecisionReasonConsolidationRejected, nil
+	case "DisruptionLaunching":
+		return NodePoolDecisionReasonDisruptionLaunching, nil
+	case "DisruptionWaitingReadiness":
+		return NodePoolDecisionReasonDisruptionWaitingReadiness, nil
+	}
+	var t NodePoolDecisionReason
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (n NodePoolDecisionReason) Ptr() *NodePoolDecisionReason {
+	return &n
+}
+
+var (
 	nodePoolDelegationListFieldItems = big.NewInt(1 << 0)
 )
 
@@ -89413,6 +90067,9 @@ var (
 	nodePoolDetailFieldInterruptions   = big.NewInt(1 << 7)
 	nodePoolDetailFieldRecommendations = big.NewInt(1 << 8)
 	nodePoolDetailFieldRecommendedFit  = big.NewInt(1 << 9)
+	nodePoolDetailFieldManagers        = big.NewInt(1 << 10)
+	nodePoolDetailFieldDecisions       = big.NewInt(1 << 11)
+	nodePoolDetailFieldKarpenters      = big.NewInt(1 << 12)
 )
 
 type NodePoolDetail struct {
@@ -89432,6 +90089,12 @@ type NodePoolDetail struct {
 	Recommendations []*PublishedRecommendation `json:"recommendations" url:"recommendations"`
 	// The fit of the newest recommendation published for the pool that the change has not reached yet and nobody rejected; null when there is none, and the review's own fit is the pool's
 	RecommendedFit *RecommendedFit `json:"recommended_fit,omitempty" url:"recommended_fit,omitempty"`
+	// Who manages the pool's nodes, and who owns each NodePool field
+	Managers *NodePoolManagers `json:"managers" url:"managers"`
+	// Karpenter's latest decisions on the pool, its NodeClaims and its nodes, newest first, at most 20, each calling itself Karpenter's in namespace default (levelfour-api#2238). An Event names its own writer and proves no author, so these are what Karpenter reported, shown and never acted on alone; their messages are text from the cluster. Empty for a node group
+	Decisions []*NodePoolDecision `json:"decisions" url:"decisions"`
+	// Every Karpenter controller the cluster runs, ready or not, from the agent that reads them; null for a node group and before an agent sends them
+	Karpenters []*KarpenterController `json:"karpenters,omitempty" url:"karpenters,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -89508,6 +90171,27 @@ func (n *NodePoolDetail) GetRecommendedFit() *RecommendedFit {
 		return nil
 	}
 	return n.RecommendedFit
+}
+
+func (n *NodePoolDetail) GetManagers() *NodePoolManagers {
+	if n == nil {
+		return nil
+	}
+	return n.Managers
+}
+
+func (n *NodePoolDetail) GetDecisions() []*NodePoolDecision {
+	if n == nil {
+		return nil
+	}
+	return n.Decisions
+}
+
+func (n *NodePoolDetail) GetKarpenters() []*KarpenterController {
+	if n == nil {
+		return nil
+	}
+	return n.Karpenters
 }
 
 func (n *NodePoolDetail) GetExtraProperties() map[string]interface{} {
@@ -89592,6 +90276,27 @@ func (n *NodePoolDetail) SetRecommendations(recommendations []*PublishedRecommen
 func (n *NodePoolDetail) SetRecommendedFit(recommendedFit *RecommendedFit) {
 	n.RecommendedFit = recommendedFit
 	n.require(nodePoolDetailFieldRecommendedFit)
+}
+
+// SetManagers sets the Managers field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodePoolDetail) SetManagers(managers *NodePoolManagers) {
+	n.Managers = managers
+	n.require(nodePoolDetailFieldManagers)
+}
+
+// SetDecisions sets the Decisions field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodePoolDetail) SetDecisions(decisions []*NodePoolDecision) {
+	n.Decisions = decisions
+	n.require(nodePoolDetailFieldDecisions)
+}
+
+// SetKarpenters sets the Karpenters field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodePoolDetail) SetKarpenters(karpenters []*KarpenterController) {
+	n.Karpenters = karpenters
+	n.require(nodePoolDetailFieldKarpenters)
 }
 
 func (n *NodePoolDetail) UnmarshalJSON(data []byte) error {
@@ -89774,6 +90479,331 @@ func (n *NodePoolDetailResponse) String() string {
 	return fmt.Sprintf("%#v", n)
 }
 
+var (
+	nodePoolFieldFieldOwners                    = big.NewInt(1 << 0)
+	nodePoolFieldFieldDeployTool                = big.NewInt(1 << 1)
+	nodePoolFieldFieldPullRequest               = big.NewInt(1 << 2)
+	nodePoolFieldFieldRecommendationOnlyBecause = big.NewInt(1 << 3)
+)
+
+type NodePoolField struct {
+	Owners []*NodePoolFieldOwner `json:"owners" url:"owners"`
+	// The one deploy tool a pull request goes to; null when none can
+	DeployTool *string `json:"deploy_tool,omitempty" url:"deploy_tool,omitempty"`
+	// Whether a pull request may change the field
+	PullRequest bool `json:"pull_request" url:"pull_request"`
+	// Why the field gets a recommendation only: a mutating webhook that is not LevelFour's covers NodePools, an unknown manager, no deploy tool owns it, more than one manager does, or a person last set it by hand
+	RecommendationOnlyBecause *NodePoolFieldRecommendationOnlyBecause `json:"recommendation_only_because,omitempty" url:"recommendation_only_because,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (n *NodePoolField) GetOwners() []*NodePoolFieldOwner {
+	if n == nil {
+		return nil
+	}
+	return n.Owners
+}
+
+func (n *NodePoolField) GetDeployTool() *string {
+	if n == nil {
+		return nil
+	}
+	return n.DeployTool
+}
+
+func (n *NodePoolField) GetPullRequest() bool {
+	if n == nil {
+		return false
+	}
+	return n.PullRequest
+}
+
+func (n *NodePoolField) GetRecommendationOnlyBecause() *NodePoolFieldRecommendationOnlyBecause {
+	if n == nil {
+		return nil
+	}
+	return n.RecommendationOnlyBecause
+}
+
+func (n *NodePoolField) GetExtraProperties() map[string]interface{} {
+	if n == nil {
+		return nil
+	}
+	return n.extraProperties
+}
+
+func (n *NodePoolField) require(field *big.Int) {
+	if n.explicitFields == nil {
+		n.explicitFields = big.NewInt(0)
+	}
+	n.explicitFields.Or(n.explicitFields, field)
+}
+
+// SetOwners sets the Owners field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodePoolField) SetOwners(owners []*NodePoolFieldOwner) {
+	n.Owners = owners
+	n.require(nodePoolFieldFieldOwners)
+}
+
+// SetDeployTool sets the DeployTool field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodePoolField) SetDeployTool(deployTool *string) {
+	n.DeployTool = deployTool
+	n.require(nodePoolFieldFieldDeployTool)
+}
+
+// SetPullRequest sets the PullRequest field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodePoolField) SetPullRequest(pullRequest bool) {
+	n.PullRequest = pullRequest
+	n.require(nodePoolFieldFieldPullRequest)
+}
+
+// SetRecommendationOnlyBecause sets the RecommendationOnlyBecause field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodePoolField) SetRecommendationOnlyBecause(recommendationOnlyBecause *NodePoolFieldRecommendationOnlyBecause) {
+	n.RecommendationOnlyBecause = recommendationOnlyBecause
+	n.require(nodePoolFieldFieldRecommendationOnlyBecause)
+}
+
+func (n *NodePoolField) UnmarshalJSON(data []byte) error {
+	type unmarshaler NodePoolField
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*n = NodePoolField(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *n)
+	if err != nil {
+		return err
+	}
+	n.extraProperties = extraProperties
+	n.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (n *NodePoolField) MarshalJSON() ([]byte, error) {
+	type embed NodePoolField
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*n),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, n.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (n *NodePoolField) String() string {
+	if n == nil {
+		return "<nil>"
+	}
+	if len(n.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(n.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(n); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", n)
+}
+
+var (
+	nodePoolFieldOwnerFieldManager = big.NewInt(1 << 0)
+	nodePoolFieldOwnerFieldKind    = big.NewInt(1 << 1)
+	nodePoolFieldOwnerFieldAt      = big.NewInt(1 << 2)
+)
+
+type NodePoolFieldOwner struct {
+	// The managedFields manager, such as kubectl-client-side-apply or argocd-controller
+	Manager string `json:"manager" url:"manager"`
+	// LevelFour, the pool's own controller (Karpenter or EKS Auto Mode), a kubectl edit or patch by hand, a deploy tool, or a manager LevelFour does not know, which is another tool
+	Kind NodePoolFieldOwnerKind `json:"kind" url:"kind"`
+	// When it last wrote the object
+	At *time.Time `json:"at,omitempty" url:"at,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (n *NodePoolFieldOwner) GetManager() string {
+	if n == nil {
+		return ""
+	}
+	return n.Manager
+}
+
+func (n *NodePoolFieldOwner) GetKind() NodePoolFieldOwnerKind {
+	if n == nil {
+		return ""
+	}
+	return n.Kind
+}
+
+func (n *NodePoolFieldOwner) GetAt() *time.Time {
+	if n == nil {
+		return nil
+	}
+	return n.At
+}
+
+func (n *NodePoolFieldOwner) GetExtraProperties() map[string]interface{} {
+	if n == nil {
+		return nil
+	}
+	return n.extraProperties
+}
+
+func (n *NodePoolFieldOwner) require(field *big.Int) {
+	if n.explicitFields == nil {
+		n.explicitFields = big.NewInt(0)
+	}
+	n.explicitFields.Or(n.explicitFields, field)
+}
+
+// SetManager sets the Manager field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodePoolFieldOwner) SetManager(manager string) {
+	n.Manager = manager
+	n.require(nodePoolFieldOwnerFieldManager)
+}
+
+// SetKind sets the Kind field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodePoolFieldOwner) SetKind(kind NodePoolFieldOwnerKind) {
+	n.Kind = kind
+	n.require(nodePoolFieldOwnerFieldKind)
+}
+
+// SetAt sets the At field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodePoolFieldOwner) SetAt(at *time.Time) {
+	n.At = at
+	n.require(nodePoolFieldOwnerFieldAt)
+}
+
+func (n *NodePoolFieldOwner) UnmarshalJSON(data []byte) error {
+	type embed NodePoolFieldOwner
+	var unmarshaler = struct {
+		embed
+		At *internal.DateTime `json:"at,omitempty"`
+	}{
+		embed: embed(*n),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*n = NodePoolFieldOwner(unmarshaler.embed)
+	n.At = unmarshaler.At.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *n)
+	if err != nil {
+		return err
+	}
+	n.extraProperties = extraProperties
+	n.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (n *NodePoolFieldOwner) MarshalJSON() ([]byte, error) {
+	type embed NodePoolFieldOwner
+	var marshaler = struct {
+		embed
+		At *internal.DateTime `json:"at,omitempty"`
+	}{
+		embed: embed(*n),
+		At:    internal.NewOptionalDateTime(n.At),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, n.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (n *NodePoolFieldOwner) String() string {
+	if n == nil {
+		return "<nil>"
+	}
+	if len(n.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(n.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(n); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", n)
+}
+
+// LevelFour, the pool's own controller (Karpenter or EKS Auto Mode), a kubectl edit or patch by hand, a deploy tool, or a manager LevelFour does not know, which is another tool
+type NodePoolFieldOwnerKind string
+
+const (
+	NodePoolFieldOwnerKindLevelfour  NodePoolFieldOwnerKind = "levelfour"
+	NodePoolFieldOwnerKindController NodePoolFieldOwnerKind = "controller"
+	NodePoolFieldOwnerKindLiveEdit   NodePoolFieldOwnerKind = "live_edit"
+	NodePoolFieldOwnerKindDeploy     NodePoolFieldOwnerKind = "deploy"
+	NodePoolFieldOwnerKindUnknown    NodePoolFieldOwnerKind = "unknown"
+)
+
+func NewNodePoolFieldOwnerKindFromString(s string) (NodePoolFieldOwnerKind, error) {
+	switch s {
+	case "levelfour":
+		return NodePoolFieldOwnerKindLevelfour, nil
+	case "controller":
+		return NodePoolFieldOwnerKindController, nil
+	case "live_edit":
+		return NodePoolFieldOwnerKindLiveEdit, nil
+	case "deploy":
+		return NodePoolFieldOwnerKindDeploy, nil
+	case "unknown":
+		return NodePoolFieldOwnerKindUnknown, nil
+	}
+	var t NodePoolFieldOwnerKind
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (n NodePoolFieldOwnerKind) Ptr() *NodePoolFieldOwnerKind {
+	return &n
+}
+
+type NodePoolFieldRecommendationOnlyBecause string
+
+const (
+	NodePoolFieldRecommendationOnlyBecauseForeignWebhook  NodePoolFieldRecommendationOnlyBecause = "foreign_webhook"
+	NodePoolFieldRecommendationOnlyBecauseUnknownManager  NodePoolFieldRecommendationOnlyBecause = "unknown_manager"
+	NodePoolFieldRecommendationOnlyBecauseNoDeployTool    NodePoolFieldRecommendationOnlyBecause = "no_deploy_tool"
+	NodePoolFieldRecommendationOnlyBecauseSeveralManagers NodePoolFieldRecommendationOnlyBecause = "several_managers"
+	NodePoolFieldRecommendationOnlyBecauseLiveEdit        NodePoolFieldRecommendationOnlyBecause = "live_edit"
+)
+
+func NewNodePoolFieldRecommendationOnlyBecauseFromString(s string) (NodePoolFieldRecommendationOnlyBecause, error) {
+	switch s {
+	case "foreign_webhook":
+		return NodePoolFieldRecommendationOnlyBecauseForeignWebhook, nil
+	case "unknown_manager":
+		return NodePoolFieldRecommendationOnlyBecauseUnknownManager, nil
+	case "no_deploy_tool":
+		return NodePoolFieldRecommendationOnlyBecauseNoDeployTool, nil
+	case "several_managers":
+		return NodePoolFieldRecommendationOnlyBecauseSeveralManagers, nil
+	case "live_edit":
+		return NodePoolFieldRecommendationOnlyBecauseLiveEdit, nil
+	}
+	var t NodePoolFieldRecommendationOnlyBecause
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (n NodePoolFieldRecommendationOnlyBecause) Ptr() *NodePoolFieldRecommendationOnlyBecause {
+	return &n
+}
+
 // LevelFour's latest write to the pool that went through.
 var (
 	nodePoolLastChangeFieldFrom     = big.NewInt(1 << 0)
@@ -89939,6 +90969,243 @@ func NewNodePoolLastChangeRollbackFromString(s string) (NodePoolLastChangeRollba
 }
 
 func (n NodePoolLastChangeRollback) Ptr() *NodePoolLastChangeRollback {
+	return &n
+}
+
+var (
+	nodePoolManagersFieldManagedBy           = big.NewInt(1 << 0)
+	nodePoolManagersFieldController          = big.NewInt(1 << 1)
+	nodePoolManagersFieldOtherTools          = big.NewInt(1 << 2)
+	nodePoolManagersFieldRecommendationsOnly = big.NewInt(1 << 3)
+	nodePoolManagersFieldForeignWebhooks     = big.NewInt(1 << 4)
+	nodePoolManagersFieldFieldOwners         = big.NewInt(1 << 5)
+)
+
+type NodePoolManagers struct {
+	// Who manages the pool's nodes (levelfour-api#2238): karpenter, auto_mode, cluster_autoscaler, node_group_without_autoscaler, other_tool when another tool manages the pool, or unmanaged. A Karpenter with no ready replica manages nothing
+	ManagedBy NodePoolManagersManagedBy `json:"managed_by" url:"managed_by"`
+	// The controller that runs the pool, whatever other tool acts on it
+	Controller NodePoolManagersController `json:"controller" url:"controller"`
+	// What shows another tool manages the pool, from the latest batch; empty for a node group
+	OtherTools []*OtherNodeTool `json:"other_tools" url:"other_tools"`
+	// True when another tool manages the pool, by any act but a taint: LevelFour then only recommends
+	RecommendationsOnly bool `json:"recommendations_only" url:"recommendations_only"`
+	// Admission webhooks covering NodePools, none of them LevelFour's; empty for a node group. A mutating one leaves every field for recommendations only, a validating one leaves the fields as they are
+	ForeignWebhooks []*NodePoolWebhook `json:"foreign_webhooks" url:"foreign_webhooks"`
+	// Each NodePool path the agent reads, by managedFields: its owners and whether a pull request may change it. Empty for a node group, and for an agent that sends no managedFields
+	FieldOwners map[string]*NodePoolField `json:"field_owners" url:"field_owners"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (n *NodePoolManagers) GetManagedBy() NodePoolManagersManagedBy {
+	if n == nil {
+		return ""
+	}
+	return n.ManagedBy
+}
+
+func (n *NodePoolManagers) GetController() NodePoolManagersController {
+	if n == nil {
+		return ""
+	}
+	return n.Controller
+}
+
+func (n *NodePoolManagers) GetOtherTools() []*OtherNodeTool {
+	if n == nil {
+		return nil
+	}
+	return n.OtherTools
+}
+
+func (n *NodePoolManagers) GetRecommendationsOnly() bool {
+	if n == nil {
+		return false
+	}
+	return n.RecommendationsOnly
+}
+
+func (n *NodePoolManagers) GetForeignWebhooks() []*NodePoolWebhook {
+	if n == nil {
+		return nil
+	}
+	return n.ForeignWebhooks
+}
+
+func (n *NodePoolManagers) GetFieldOwners() map[string]*NodePoolField {
+	if n == nil {
+		return nil
+	}
+	return n.FieldOwners
+}
+
+func (n *NodePoolManagers) GetExtraProperties() map[string]interface{} {
+	if n == nil {
+		return nil
+	}
+	return n.extraProperties
+}
+
+func (n *NodePoolManagers) require(field *big.Int) {
+	if n.explicitFields == nil {
+		n.explicitFields = big.NewInt(0)
+	}
+	n.explicitFields.Or(n.explicitFields, field)
+}
+
+// SetManagedBy sets the ManagedBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodePoolManagers) SetManagedBy(managedBy NodePoolManagersManagedBy) {
+	n.ManagedBy = managedBy
+	n.require(nodePoolManagersFieldManagedBy)
+}
+
+// SetController sets the Controller field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodePoolManagers) SetController(controller NodePoolManagersController) {
+	n.Controller = controller
+	n.require(nodePoolManagersFieldController)
+}
+
+// SetOtherTools sets the OtherTools field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodePoolManagers) SetOtherTools(otherTools []*OtherNodeTool) {
+	n.OtherTools = otherTools
+	n.require(nodePoolManagersFieldOtherTools)
+}
+
+// SetRecommendationsOnly sets the RecommendationsOnly field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodePoolManagers) SetRecommendationsOnly(recommendationsOnly bool) {
+	n.RecommendationsOnly = recommendationsOnly
+	n.require(nodePoolManagersFieldRecommendationsOnly)
+}
+
+// SetForeignWebhooks sets the ForeignWebhooks field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodePoolManagers) SetForeignWebhooks(foreignWebhooks []*NodePoolWebhook) {
+	n.ForeignWebhooks = foreignWebhooks
+	n.require(nodePoolManagersFieldForeignWebhooks)
+}
+
+// SetFieldOwners sets the FieldOwners field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodePoolManagers) SetFieldOwners(fieldOwners map[string]*NodePoolField) {
+	n.FieldOwners = fieldOwners
+	n.require(nodePoolManagersFieldFieldOwners)
+}
+
+func (n *NodePoolManagers) UnmarshalJSON(data []byte) error {
+	type unmarshaler NodePoolManagers
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*n = NodePoolManagers(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *n)
+	if err != nil {
+		return err
+	}
+	n.extraProperties = extraProperties
+	n.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (n *NodePoolManagers) MarshalJSON() ([]byte, error) {
+	type embed NodePoolManagers
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*n),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, n.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (n *NodePoolManagers) String() string {
+	if n == nil {
+		return "<nil>"
+	}
+	if len(n.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(n.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(n); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", n)
+}
+
+// The controller that runs the pool, whatever other tool acts on it
+type NodePoolManagersController string
+
+const (
+	NodePoolManagersControllerKarpenter                  NodePoolManagersController = "karpenter"
+	NodePoolManagersControllerAutoMode                   NodePoolManagersController = "auto_mode"
+	NodePoolManagersControllerClusterAutoscaler          NodePoolManagersController = "cluster_autoscaler"
+	NodePoolManagersControllerNodeGroupWithoutAutoscaler NodePoolManagersController = "node_group_without_autoscaler"
+	NodePoolManagersControllerUnmanaged                  NodePoolManagersController = "unmanaged"
+)
+
+func NewNodePoolManagersControllerFromString(s string) (NodePoolManagersController, error) {
+	switch s {
+	case "karpenter":
+		return NodePoolManagersControllerKarpenter, nil
+	case "auto_mode":
+		return NodePoolManagersControllerAutoMode, nil
+	case "cluster_autoscaler":
+		return NodePoolManagersControllerClusterAutoscaler, nil
+	case "node_group_without_autoscaler":
+		return NodePoolManagersControllerNodeGroupWithoutAutoscaler, nil
+	case "unmanaged":
+		return NodePoolManagersControllerUnmanaged, nil
+	}
+	var t NodePoolManagersController
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (n NodePoolManagersController) Ptr() *NodePoolManagersController {
+	return &n
+}
+
+// Who manages the pool's nodes (levelfour-api#2238): karpenter, auto_mode, cluster_autoscaler, node_group_without_autoscaler, other_tool when another tool manages the pool, or unmanaged. A Karpenter with no ready replica manages nothing
+type NodePoolManagersManagedBy string
+
+const (
+	NodePoolManagersManagedByKarpenter                  NodePoolManagersManagedBy = "karpenter"
+	NodePoolManagersManagedByAutoMode                   NodePoolManagersManagedBy = "auto_mode"
+	NodePoolManagersManagedByClusterAutoscaler          NodePoolManagersManagedBy = "cluster_autoscaler"
+	NodePoolManagersManagedByNodeGroupWithoutAutoscaler NodePoolManagersManagedBy = "node_group_without_autoscaler"
+	NodePoolManagersManagedByOtherTool                  NodePoolManagersManagedBy = "other_tool"
+	NodePoolManagersManagedByUnmanaged                  NodePoolManagersManagedBy = "unmanaged"
+)
+
+func NewNodePoolManagersManagedByFromString(s string) (NodePoolManagersManagedBy, error) {
+	switch s {
+	case "karpenter":
+		return NodePoolManagersManagedByKarpenter, nil
+	case "auto_mode":
+		return NodePoolManagersManagedByAutoMode, nil
+	case "cluster_autoscaler":
+		return NodePoolManagersManagedByClusterAutoscaler, nil
+	case "node_group_without_autoscaler":
+		return NodePoolManagersManagedByNodeGroupWithoutAutoscaler, nil
+	case "other_tool":
+		return NodePoolManagersManagedByOtherTool, nil
+	case "unmanaged":
+		return NodePoolManagersManagedByUnmanaged, nil
+	}
+	var t NodePoolManagersManagedBy
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (n NodePoolManagersManagedBy) Ptr() *NodePoolManagersManagedBy {
 	return &n
 }
 
@@ -90836,6 +92103,7 @@ var (
 	nodePoolUsageFieldSeries                    = big.NewInt(1 << 34)
 	nodePoolUsageFieldFindingsCount             = big.NewInt(1 << 35)
 	nodePoolUsageFieldFitMonthlyDifference      = big.NewInt(1 << 36)
+	nodePoolUsageFieldManagedBy                 = big.NewInt(1 << 37)
 )
 
 type NodePoolUsage struct {
@@ -90895,6 +92163,8 @@ type NodePoolUsage struct {
 	FindingsCount *int `json:"findings_count,omitempty" url:"findings_count,omitempty"`
 	// Its nodes' monthly cost less the smallest set that fits its pods, from the same review
 	FitMonthlyDifference *float64 `json:"fit_monthly_difference,omitempty" url:"fit_monthly_difference,omitempty"`
+	// Who manages the pool's nodes (levelfour-api#2238): karpenter, auto_mode, cluster_autoscaler, node_group_without_autoscaler, other_tool when another tool manages the pool, or unmanaged. A Karpenter with no ready replica manages nothing. Null for an instance type and for nodes in no pool
+	ManagedBy *string `json:"managed_by,omitempty" url:"managed_by,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -91160,6 +92430,13 @@ func (n *NodePoolUsage) GetFitMonthlyDifference() *float64 {
 		return nil
 	}
 	return n.FitMonthlyDifference
+}
+
+func (n *NodePoolUsage) GetManagedBy() *string {
+	if n == nil {
+		return nil
+	}
+	return n.ManagedBy
 }
 
 func (n *NodePoolUsage) GetExtraProperties() map[string]interface{} {
@@ -91433,6 +92710,13 @@ func (n *NodePoolUsage) SetFindingsCount(findingsCount *int) {
 func (n *NodePoolUsage) SetFitMonthlyDifference(fitMonthlyDifference *float64) {
 	n.FitMonthlyDifference = fitMonthlyDifference
 	n.require(nodePoolUsageFieldFitMonthlyDifference)
+}
+
+// SetManagedBy sets the ManagedBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodePoolUsage) SetManagedBy(managedBy *string) {
+	n.ManagedBy = managedBy
+	n.require(nodePoolUsageFieldManagedBy)
 }
 
 func (n *NodePoolUsage) UnmarshalJSON(data []byte) error {
@@ -91804,6 +93088,129 @@ func NewNodePoolValuesConsolidationPolicyFromString(s string) (NodePoolValuesCon
 }
 
 func (n NodePoolValuesConsolidationPolicy) Ptr() *NodePoolValuesConsolidationPolicy {
+	return &n
+}
+
+var (
+	nodePoolWebhookFieldName = big.NewInt(1 << 0)
+	nodePoolWebhookFieldType = big.NewInt(1 << 1)
+)
+
+type NodePoolWebhook struct {
+	// The configuration and the webhook, as configuration/webhook
+	Name string              `json:"name" url:"name"`
+	Type NodePoolWebhookType `json:"type" url:"type"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (n *NodePoolWebhook) GetName() string {
+	if n == nil {
+		return ""
+	}
+	return n.Name
+}
+
+func (n *NodePoolWebhook) GetType() NodePoolWebhookType {
+	if n == nil {
+		return ""
+	}
+	return n.Type
+}
+
+func (n *NodePoolWebhook) GetExtraProperties() map[string]interface{} {
+	if n == nil {
+		return nil
+	}
+	return n.extraProperties
+}
+
+func (n *NodePoolWebhook) require(field *big.Int) {
+	if n.explicitFields == nil {
+		n.explicitFields = big.NewInt(0)
+	}
+	n.explicitFields.Or(n.explicitFields, field)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodePoolWebhook) SetName(name string) {
+	n.Name = name
+	n.require(nodePoolWebhookFieldName)
+}
+
+// SetType sets the Type field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodePoolWebhook) SetType(type_ NodePoolWebhookType) {
+	n.Type = type_
+	n.require(nodePoolWebhookFieldType)
+}
+
+func (n *NodePoolWebhook) UnmarshalJSON(data []byte) error {
+	type unmarshaler NodePoolWebhook
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*n = NodePoolWebhook(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *n)
+	if err != nil {
+		return err
+	}
+	n.extraProperties = extraProperties
+	n.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (n *NodePoolWebhook) MarshalJSON() ([]byte, error) {
+	type embed NodePoolWebhook
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*n),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, n.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (n *NodePoolWebhook) String() string {
+	if n == nil {
+		return "<nil>"
+	}
+	if len(n.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(n.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(n); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", n)
+}
+
+type NodePoolWebhookType string
+
+const (
+	NodePoolWebhookTypeMutating   NodePoolWebhookType = "mutating"
+	NodePoolWebhookTypeValidating NodePoolWebhookType = "validating"
+)
+
+func NewNodePoolWebhookTypeFromString(s string) (NodePoolWebhookType, error) {
+	switch s {
+	case "mutating":
+		return NodePoolWebhookTypeMutating, nil
+	case "validating":
+		return NodePoolWebhookTypeValidating, nil
+	}
+	var t NodePoolWebhookType
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (n NodePoolWebhookType) Ptr() *NodePoolWebhookType {
 	return &n
 }
 
@@ -95121,6 +96528,140 @@ func (o *OtherCheckedResponse) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", o)
+}
+
+var (
+	otherNodeToolFieldEffect   = big.NewInt(1 << 0)
+	otherNodeToolFieldEvidence = big.NewInt(1 << 1)
+)
+
+type OtherNodeTool struct {
+	// What another tool does to the pool: manages_node_pool, it writes or imported the NodePool; cordons_nodes, it writes a node's spec.unschedulable; owns_nodes, a node or NodeClaim of the pool is owned by a kind that is not Karpenter's; manages_node_claims, it writes the pool's NodeClaims; taints_nodes, it writes a node's spec.taints, which many components do and which alone leaves the pool to LevelFour
+	Effect OtherNodeToolEffect `json:"effect" url:"effect"`
+	// The customer's own object that shows it: `NodePool field manager <manager>` for a manager LevelFour does not know writing the NodePool's spec, `NodePool annotation imported_by=<value>`, `Node <name> spec.unschedulable written by <manager>`, `Node <name> owned by <group>/<Kind>`, or `NodeClaim <name> written by <manager>`
+	Evidence string `json:"evidence" url:"evidence"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (o *OtherNodeTool) GetEffect() OtherNodeToolEffect {
+	if o == nil {
+		return ""
+	}
+	return o.Effect
+}
+
+func (o *OtherNodeTool) GetEvidence() string {
+	if o == nil {
+		return ""
+	}
+	return o.Evidence
+}
+
+func (o *OtherNodeTool) GetExtraProperties() map[string]interface{} {
+	if o == nil {
+		return nil
+	}
+	return o.extraProperties
+}
+
+func (o *OtherNodeTool) require(field *big.Int) {
+	if o.explicitFields == nil {
+		o.explicitFields = big.NewInt(0)
+	}
+	o.explicitFields.Or(o.explicitFields, field)
+}
+
+// SetEffect sets the Effect field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OtherNodeTool) SetEffect(effect OtherNodeToolEffect) {
+	o.Effect = effect
+	o.require(otherNodeToolFieldEffect)
+}
+
+// SetEvidence sets the Evidence field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (o *OtherNodeTool) SetEvidence(evidence string) {
+	o.Evidence = evidence
+	o.require(otherNodeToolFieldEvidence)
+}
+
+func (o *OtherNodeTool) UnmarshalJSON(data []byte) error {
+	type unmarshaler OtherNodeTool
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*o = OtherNodeTool(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *o)
+	if err != nil {
+		return err
+	}
+	o.extraProperties = extraProperties
+	o.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (o *OtherNodeTool) MarshalJSON() ([]byte, error) {
+	type embed OtherNodeTool
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*o),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, o.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (o *OtherNodeTool) String() string {
+	if o == nil {
+		return "<nil>"
+	}
+	if len(o.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(o.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(o); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", o)
+}
+
+// What another tool does to the pool: manages_node_pool, it writes or imported the NodePool; cordons_nodes, it writes a node's spec.unschedulable; owns_nodes, a node or NodeClaim of the pool is owned by a kind that is not Karpenter's; manages_node_claims, it writes the pool's NodeClaims; taints_nodes, it writes a node's spec.taints, which many components do and which alone leaves the pool to LevelFour
+type OtherNodeToolEffect string
+
+const (
+	OtherNodeToolEffectManagesNodePool   OtherNodeToolEffect = "manages_node_pool"
+	OtherNodeToolEffectCordonsNodes      OtherNodeToolEffect = "cordons_nodes"
+	OtherNodeToolEffectOwnsNodes         OtherNodeToolEffect = "owns_nodes"
+	OtherNodeToolEffectManagesNodeClaims OtherNodeToolEffect = "manages_node_claims"
+	OtherNodeToolEffectTaintsNodes       OtherNodeToolEffect = "taints_nodes"
+)
+
+func NewOtherNodeToolEffectFromString(s string) (OtherNodeToolEffect, error) {
+	switch s {
+	case "manages_node_pool":
+		return OtherNodeToolEffectManagesNodePool, nil
+	case "cordons_nodes":
+		return OtherNodeToolEffectCordonsNodes, nil
+	case "owns_nodes":
+		return OtherNodeToolEffectOwnsNodes, nil
+	case "manages_node_claims":
+		return OtherNodeToolEffectManagesNodeClaims, nil
+	case "taints_nodes":
+		return OtherNodeToolEffectTaintsNodes, nil
+	}
+	var t OtherNodeToolEffect
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (o OtherNodeToolEffect) Ptr() *OtherNodeToolEffect {
+	return &o
 }
 
 var (
@@ -110518,7 +112059,6 @@ var (
 	revertPreviewContainerFieldAtRolloutReason = big.NewInt(1 << 6)
 	revertPreviewContainerFieldFrom            = big.NewInt(1 << 7)
 	revertPreviewContainerFieldTo              = big.NewInt(1 << 8)
-	revertPreviewContainerFieldToSource        = big.NewInt(1 << 9)
 )
 
 type RevertPreviewContainer struct {
@@ -110529,17 +112069,16 @@ type RevertPreviewContainer struct {
 	// The workload's pods on a node in the batch
 	Pods int                        `json:"pods" url:"pods"`
 	When RevertPreviewContainerWhen `json:"when" url:"when"`
-	// Why it cannot go back in place, in the component's order: vpa (a VPA writes the request), qos (a Guaranteed pod would have to lower its limit, which Kubernetes does in place only from 1.35) or jvm (a JVM keeps its limit, and its CPU request without a CPU limit); null when it goes back now
+	// Why it cannot go back in place, in the component's order: vpa (a VPA writes the request), qos (a Guaranteed pod would have to lower its limit, which the component does in place only from Kubernetes 1.35, or from 1.33 for a CPU limit with component 0.8.18) or jvm (a JVM keeps its limit, and its CPU request without a CPU limit); null when it goes back now
 	AtRolloutReason *RevertPreviewContainerAtRolloutReason `json:"at_rollout_reason,omitempty" url:"at_rollout_reason,omitempty"`
 	// The requests most of its pods ran with in the hour
 	From *RevertPreviewValues `json:"from" url:"from"`
 	// Where they go back to; a request that stays keeps its value
 	To *RevertPreviewValues `json:"to" url:"to"`
-	// template, or guard_basis for a taken-over container going back to the other tool's values
-	ToSource RevertPreviewContainerToSource `json:"to_source" url:"to_source"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
+	toSource       string
 
 	extraProperties map[string]interface{}
 	rawJSON         json.RawMessage
@@ -110608,11 +112147,8 @@ func (r *RevertPreviewContainer) GetTo() *RevertPreviewValues {
 	return r.To
 }
 
-func (r *RevertPreviewContainer) GetToSource() RevertPreviewContainerToSource {
-	if r == nil {
-		return ""
-	}
-	return r.ToSource
+func (r *RevertPreviewContainer) ToSource() string {
+	return r.toSource
 }
 
 func (r *RevertPreviewContainer) GetExtraProperties() map[string]interface{} {
@@ -110692,21 +112228,23 @@ func (r *RevertPreviewContainer) SetTo(to *RevertPreviewValues) {
 	r.require(revertPreviewContainerFieldTo)
 }
 
-// SetToSource sets the ToSource field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (r *RevertPreviewContainer) SetToSource(toSource RevertPreviewContainerToSource) {
-	r.ToSource = toSource
-	r.require(revertPreviewContainerFieldToSource)
-}
-
 func (r *RevertPreviewContainer) UnmarshalJSON(data []byte) error {
-	type unmarshaler RevertPreviewContainer
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
+	type embed RevertPreviewContainer
+	var unmarshaler = struct {
+		embed
+		ToSource string `json:"to_source"`
+	}{
+		embed: embed(*r),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
 		return err
 	}
-	*r = RevertPreviewContainer(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *r)
+	*r = RevertPreviewContainer(unmarshaler.embed)
+	if unmarshaler.ToSource != "template" {
+		return fmt.Errorf("unexpected value for literal on type %T; expected %v got %v", r, "template", unmarshaler.ToSource)
+	}
+	r.toSource = unmarshaler.ToSource
+	extraProperties, err := internal.ExtractExtraProperties(data, *r, "to_source")
 	if err != nil {
 		return err
 	}
@@ -110719,8 +112257,10 @@ func (r *RevertPreviewContainer) MarshalJSON() ([]byte, error) {
 	type embed RevertPreviewContainer
 	var marshaler = struct {
 		embed
+		ToSource string `json:"to_source"`
 	}{
-		embed: embed(*r),
+		embed:    embed(*r),
+		ToSource: "template",
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, r.explicitFields)
 	return json.Marshal(explicitMarshaler)
@@ -110763,29 +112303,6 @@ func NewRevertPreviewContainerAtRolloutReasonFromString(s string) (RevertPreview
 }
 
 func (r RevertPreviewContainerAtRolloutReason) Ptr() *RevertPreviewContainerAtRolloutReason {
-	return &r
-}
-
-// template, or guard_basis for a taken-over container going back to the other tool's values
-type RevertPreviewContainerToSource string
-
-const (
-	RevertPreviewContainerToSourceTemplate   RevertPreviewContainerToSource = "template"
-	RevertPreviewContainerToSourceGuardBasis RevertPreviewContainerToSource = "guard_basis"
-)
-
-func NewRevertPreviewContainerToSourceFromString(s string) (RevertPreviewContainerToSource, error) {
-	switch s {
-	case "template":
-		return RevertPreviewContainerToSourceTemplate, nil
-	case "guard_basis":
-		return RevertPreviewContainerToSourceGuardBasis, nil
-	}
-	var t RevertPreviewContainerToSource
-	return "", fmt.Errorf("%s is not a valid %T", s, t)
-}
-
-func (r RevertPreviewContainerToSource) Ptr() *RevertPreviewContainerToSource {
 	return &r
 }
 
@@ -112264,7 +113781,7 @@ type RightsizedContainer struct {
 	Mode RightsizedContainerMode `json:"mode" url:"mode"`
 	// off where the namespace only raises in place, or where nothing turned its rightsizing on
 	NamespaceMode RightsizedContainerNamespaceMode `json:"namespace_mode" url:"namespace_mode"`
-	// True where the API walks the container toward its target, only on paper in a preview namespace: the worker marked the target walked (its workload is opted in to recommendations and in preview or apply), its namespace is in preview or apply or an object decides the workload (Disabled reads as preview), no other tool sizes the namespace and nothing takes it out. A container with no target yet reads true where its namespace or an object would walk it. False where LevelFour only shows the target: the API never walks it, serves it to the webhook or takes a step for it, and phase, next and held_by_settings are null unless excluded_reason says why the loop leaves it. Whether the Savings page opens a candidate for it follows the namespace's opt-in to recommendations, not walked
+	// True where the API walks the container toward its target, only on paper in a preview namespace: the worker marked the target walked (its workload is opted in to recommendations and in preview or apply), its namespace is in preview or apply or an object decides the workload (Disabled reads as preview), no other tool sizes the workload or keeps its namespace out, and nothing takes it out. A container with no target yet reads true where its namespace or an object would walk it. False where LevelFour only shows the target: the API never walks it, serves it to the webhook or takes a step for it, and phase, next and held_by_settings are null unless excluded_reason says why the loop leaves it. Whether the Savings page opens a candidate for it follows the namespace's opt-in to recommendations, not walked
 	Walked bool `json:"walked" url:"walked"`
 	// Who sizes the container today besides its template: vpa, a VPA that writes its requests; addon_resizer, an addon-resizer container in its pod; admission, another tool that set what its pods run with as they were admitted or in place, which neither a VPA nor LevelFour's own automation explains. Empty when only the template does
 	SizedBy []RightsizedContainerSizedByItem `json:"sized_by,omitempty" url:"sized_by,omitempty"`
@@ -112294,7 +113811,7 @@ type RightsizedContainer struct {
 	MinWasteUsdMonth *float64 `json:"min_waste_usd_month,omitempty" url:"min_waste_usd_month,omitempty"`
 	// When the floor ends and the walk may cut again, where held_cause is floor; null otherwise
 	HeldUntil *time.Time `json:"held_until,omitempty" url:"held_until,omitempty"`
-	// Why the merged settings keep it short of its target: guaranteed_memory_limit when its memory request equals its limit and lowering the memory limit is off (memoryManagement.limit.decreaseEnabled); guaranteed_cpu_limit when its template sets the CPU request equal to its limit, where a cut would lower the limit too, so LevelFour does not cut that CPU
+	// Why the merged settings keep it short of its target: guaranteed_memory_limit when its memory request equals its limit and lowering the memory limit is off (memoryManagement.limit.decreaseEnabled), on a pod that may be Guaranteed or under a component before 0.8.18; guaranteed_cpu_limit when its template sets the CPU request equal to its limit and a cut would lower the limit too, so LevelFour does not cut that CPU. A component from 0.8.18 lowers the limit of a Guaranteed pod alone, so this is then null for any other pod, and where cpuManagement.limit.decreaseEnabled is on
 	HeldBySettings *RightsizedContainerHeldBySettings `json:"held_by_settings,omitempty" url:"held_by_settings,omitempty"`
 	// Why the component itself kept its last change back, reported in the last two and a half hours (the component repeats it every two while it lasts) and not followed by a change since: rollout_in_progress while the workload rolls out, or what its objects forbid
 	HeldByComponent *RightsizedContainerHeldByComponent `json:"held_by_component,omitempty" url:"held_by_component,omitempty"`
@@ -112973,6 +114490,7 @@ const (
 	RightsizedContainerHeldByComponentRolloutInProgress    RightsizedContainerHeldByComponent = "rollout_in_progress"
 	RightsizedContainerHeldByComponentOtherRightsizer      RightsizedContainerHeldByComponent = "other_rightsizer"
 	RightsizedContainerHeldByComponentWorkloadsUnreported  RightsizedContainerHeldByComponent = "workloads_unreported"
+	RightsizedContainerHeldByComponentInstallExcluded      RightsizedContainerHeldByComponent = "install_excluded"
 	RightsizedContainerHeldByComponentSizerNotKnown        RightsizedContainerHeldByComponent = "sizer_not_known"
 	RightsizedContainerHeldByComponentPdbWriteOff          RightsizedContainerHeldByComponent = "pdb_write_off"
 	RightsizedContainerHeldByComponentPdbNotCandidate      RightsizedContainerHeldByComponent = "pdb_not_candidate"
@@ -113058,6 +114576,8 @@ func NewRightsizedContainerHeldByComponentFromString(s string) (RightsizedContai
 		return RightsizedContainerHeldByComponentOtherRightsizer, nil
 	case "workloads_unreported":
 		return RightsizedContainerHeldByComponentWorkloadsUnreported, nil
+	case "install_excluded":
+		return RightsizedContainerHeldByComponentInstallExcluded, nil
 	case "sizer_not_known":
 		return RightsizedContainerHeldByComponentSizerNotKnown, nil
 	case "pdb_write_off":
@@ -113760,7 +115280,7 @@ type RightsizingLever struct {
 	Monthly *float64 `json:"monthly,omitempty" url:"monthly,omitempty"`
 	// Of what it can act on, how much it acts on now
 	Count *LeverCount `json:"count,omitempty" url:"count,omitempty"`
-	// The namespaces set to Automated (recommendations on, and turned on, taken over or turned on by an object, those objects keep wholly off left out), whether or not they act; null with no automation component
+	// The namespaces set to Automated (recommendations on, and turned on by the dashboard or by an object, those objects keep wholly off left out), whether or not they act; null with no automation component
 	Set *int `json:"set,omitempty" url:"set,omitempty"`
 	// Of the namespaces set to Automated, the ones that do not act, and why
 	Blocked []*BlockedNamespace `json:"blocked,omitempty" url:"blocked,omitempty"`
@@ -121807,147 +123327,6 @@ func (s SetSizingPolicyRequestPolicy) Ptr() *SetSizingPolicyRequestPolicy {
 }
 
 var (
-	setTakeoverRequestFieldTakeover       = big.NewInt(1 << 0)
-	setTakeoverRequestFieldOtherToolLabel = big.NewInt(1 << 1)
-	setTakeoverRequestFieldVersion        = big.NewInt(1 << 2)
-)
-
-type SetTakeoverRequest struct {
-	// taken_over marks it, or moves the mark to now while its baseline has not frozen; off ends it
-	Takeover SetTakeoverRequestTakeover `json:"takeover" url:"takeover"`
-	// With taken_over, the label, key=value, that turns the other tool on in the namespace, one of its labels: the takeover freezes once a batch lists the namespace without it. Left out, the component's report of excludedNamespaceLabels is followed instead. Ignored with off
-	OtherToolLabel *string `json:"other_tool_label,omitempty" url:"other_tool_label,omitempty"`
-	Version        int     `json:"version" url:"version"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (s *SetTakeoverRequest) GetTakeover() SetTakeoverRequestTakeover {
-	if s == nil {
-		return ""
-	}
-	return s.Takeover
-}
-
-func (s *SetTakeoverRequest) GetOtherToolLabel() *string {
-	if s == nil {
-		return nil
-	}
-	return s.OtherToolLabel
-}
-
-func (s *SetTakeoverRequest) GetVersion() int {
-	if s == nil {
-		return 0
-	}
-	return s.Version
-}
-
-func (s *SetTakeoverRequest) GetExtraProperties() map[string]interface{} {
-	if s == nil {
-		return nil
-	}
-	return s.extraProperties
-}
-
-func (s *SetTakeoverRequest) require(field *big.Int) {
-	if s.explicitFields == nil {
-		s.explicitFields = big.NewInt(0)
-	}
-	s.explicitFields.Or(s.explicitFields, field)
-}
-
-// SetTakeover sets the Takeover field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *SetTakeoverRequest) SetTakeover(takeover SetTakeoverRequestTakeover) {
-	s.Takeover = takeover
-	s.require(setTakeoverRequestFieldTakeover)
-}
-
-// SetOtherToolLabel sets the OtherToolLabel field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *SetTakeoverRequest) SetOtherToolLabel(otherToolLabel *string) {
-	s.OtherToolLabel = otherToolLabel
-	s.require(setTakeoverRequestFieldOtherToolLabel)
-}
-
-// SetVersion sets the Version field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (s *SetTakeoverRequest) SetVersion(version int) {
-	s.Version = version
-	s.require(setTakeoverRequestFieldVersion)
-}
-
-func (s *SetTakeoverRequest) UnmarshalJSON(data []byte) error {
-	type unmarshaler SetTakeoverRequest
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*s = SetTakeoverRequest(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *s)
-	if err != nil {
-		return err
-	}
-	s.extraProperties = extraProperties
-	s.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (s *SetTakeoverRequest) MarshalJSON() ([]byte, error) {
-	type embed SetTakeoverRequest
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*s),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, s.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (s *SetTakeoverRequest) String() string {
-	if s == nil {
-		return "<nil>"
-	}
-	if len(s.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(s.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(s); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", s)
-}
-
-// taken_over marks it, or moves the mark to now while its baseline has not frozen; off ends it
-type SetTakeoverRequestTakeover string
-
-const (
-	SetTakeoverRequestTakeoverOff       SetTakeoverRequestTakeover = "off"
-	SetTakeoverRequestTakeoverTakenOver SetTakeoverRequestTakeover = "taken_over"
-)
-
-func NewSetTakeoverRequestTakeoverFromString(s string) (SetTakeoverRequestTakeover, error) {
-	switch s {
-	case "off":
-		return SetTakeoverRequestTakeoverOff, nil
-	case "taken_over":
-		return SetTakeoverRequestTakeoverTakenOver, nil
-	}
-	var t SetTakeoverRequestTakeover
-	return "", fmt.Errorf("%s is not a valid %T", s, t)
-}
-
-func (s SetTakeoverRequestTakeover) Ptr() *SetTakeoverRequestTakeover {
-	return &s
-}
-
-var (
 	setWorkloadAutomationRequestFieldMode = big.NewInt(1 << 0)
 )
 
@@ -128010,429 +129389,6 @@ func (t *Taint) MarshalJSON() ([]byte, error) {
 }
 
 func (t *Taint) String() string {
-	if t == nil {
-		return "<nil>"
-	}
-	if len(t.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(t.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(t); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", t)
-}
-
-// Several namespaces taken over at once (api#2507), each as PUT .../namespaces/{namespace}/takeover marks one.
-var (
-	takeOverNamespacesRequestFieldOtherToolLabel = big.NewInt(1 << 0)
-	takeOverNamespacesRequestFieldNamespaces     = big.NewInt(1 << 1)
-)
-
-type TakeOverNamespacesRequest struct {
-	// The label, key=value, that turns the other tool on. Without namespaces, every namespace that carries it in the cluster's latest batch is taken over, and every one already taken over at it is listed as such; with them, each must carry it. Left out, the component's report of excludedNamespaceLabels is followed instead
-	OtherToolLabel *string `json:"other_tool_label,omitempty" url:"other_tool_label,omitempty"`
-	// The namespaces to take over, each with the version GET .../automation listed it at: a namespace changed since makes the whole request a 409 version_conflict, which names them, and nothing is marked
-	Namespaces map[string]*int `json:"namespaces,omitempty" url:"namespaces,omitempty"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (t *TakeOverNamespacesRequest) GetOtherToolLabel() *string {
-	if t == nil {
-		return nil
-	}
-	return t.OtherToolLabel
-}
-
-func (t *TakeOverNamespacesRequest) GetNamespaces() map[string]*int {
-	if t == nil {
-		return nil
-	}
-	return t.Namespaces
-}
-
-func (t *TakeOverNamespacesRequest) GetExtraProperties() map[string]interface{} {
-	if t == nil {
-		return nil
-	}
-	return t.extraProperties
-}
-
-func (t *TakeOverNamespacesRequest) require(field *big.Int) {
-	if t.explicitFields == nil {
-		t.explicitFields = big.NewInt(0)
-	}
-	t.explicitFields.Or(t.explicitFields, field)
-}
-
-// SetOtherToolLabel sets the OtherToolLabel field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TakeOverNamespacesRequest) SetOtherToolLabel(otherToolLabel *string) {
-	t.OtherToolLabel = otherToolLabel
-	t.require(takeOverNamespacesRequestFieldOtherToolLabel)
-}
-
-// SetNamespaces sets the Namespaces field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TakeOverNamespacesRequest) SetNamespaces(namespaces map[string]*int) {
-	t.Namespaces = namespaces
-	t.require(takeOverNamespacesRequestFieldNamespaces)
-}
-
-func (t *TakeOverNamespacesRequest) UnmarshalJSON(data []byte) error {
-	type unmarshaler TakeOverNamespacesRequest
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*t = TakeOverNamespacesRequest(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *t)
-	if err != nil {
-		return err
-	}
-	t.extraProperties = extraProperties
-	t.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (t *TakeOverNamespacesRequest) MarshalJSON() ([]byte, error) {
-	type embed TakeOverNamespacesRequest
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*t),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, t.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (t *TakeOverNamespacesRequest) String() string {
-	if t == nil {
-		return "<nil>"
-	}
-	if len(t.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(t.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(t); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", t)
-}
-
-var (
-	takeoverBlockerFieldWorkloadKind = big.NewInt(1 << 0)
-	takeoverBlockerFieldWorkloadName = big.NewInt(1 << 1)
-	takeoverBlockerFieldContainer    = big.NewInt(1 << 2)
-	takeoverBlockerFieldReason       = big.NewInt(1 << 3)
-	takeoverBlockerFieldSince        = big.NewInt(1 << 4)
-)
-
-type TakeoverBlocker struct {
-	// Null for what blocks the whole namespace
-	WorkloadKind *string `json:"workload_kind,omitempty" url:"workload_kind,omitempty"`
-	WorkloadName *string `json:"workload_name,omitempty" url:"workload_name,omitempty"`
-	Container    *string `json:"container,omitempty" url:"container,omitempty"`
-	// For the whole namespace: component_too_old (no automation component of 0.8.0 or later, so nothing is served), labelled_off (labelled levelfour.ai/automation=off), not_permitted (outside the component's RBAC), other_tool_label (it still carries the other tool's label, takeover_label in the latest batch's labels where the mark names one, else as the component reports it, so it does not freeze, and once frozen the automation stays out), label_not_reported (until the freeze of a mark that names no label: the component reports no label, so it never freezes), unvouched (until the freeze: the component does not report which guard bases it vouched for, so it never freezes). For one container: unvouched (the component could not vouch for its guard basis, since most current pods do not carry it, so it does not freeze); kind_not_servable (not a Deployment's or a StatefulSet's, which the webhook cannot serve, so new pods get the template); no_baseline (no pod ran in the last 14 days, so new pods get the template, and the baselines cannot freeze); other_tool (until the freeze, its pods ran with a value only another tool explains after the mark)
-	Reason TakeoverBlockerReason `json:"reason" url:"reason"`
-	// For other_tool, when that value was first seen after the mark
-	Since *time.Time `json:"since,omitempty" url:"since,omitempty"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (t *TakeoverBlocker) GetWorkloadKind() *string {
-	if t == nil {
-		return nil
-	}
-	return t.WorkloadKind
-}
-
-func (t *TakeoverBlocker) GetWorkloadName() *string {
-	if t == nil {
-		return nil
-	}
-	return t.WorkloadName
-}
-
-func (t *TakeoverBlocker) GetContainer() *string {
-	if t == nil {
-		return nil
-	}
-	return t.Container
-}
-
-func (t *TakeoverBlocker) GetReason() TakeoverBlockerReason {
-	if t == nil {
-		return ""
-	}
-	return t.Reason
-}
-
-func (t *TakeoverBlocker) GetSince() *time.Time {
-	if t == nil {
-		return nil
-	}
-	return t.Since
-}
-
-func (t *TakeoverBlocker) GetExtraProperties() map[string]interface{} {
-	if t == nil {
-		return nil
-	}
-	return t.extraProperties
-}
-
-func (t *TakeoverBlocker) require(field *big.Int) {
-	if t.explicitFields == nil {
-		t.explicitFields = big.NewInt(0)
-	}
-	t.explicitFields.Or(t.explicitFields, field)
-}
-
-// SetWorkloadKind sets the WorkloadKind field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TakeoverBlocker) SetWorkloadKind(workloadKind *string) {
-	t.WorkloadKind = workloadKind
-	t.require(takeoverBlockerFieldWorkloadKind)
-}
-
-// SetWorkloadName sets the WorkloadName field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TakeoverBlocker) SetWorkloadName(workloadName *string) {
-	t.WorkloadName = workloadName
-	t.require(takeoverBlockerFieldWorkloadName)
-}
-
-// SetContainer sets the Container field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TakeoverBlocker) SetContainer(container *string) {
-	t.Container = container
-	t.require(takeoverBlockerFieldContainer)
-}
-
-// SetReason sets the Reason field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TakeoverBlocker) SetReason(reason TakeoverBlockerReason) {
-	t.Reason = reason
-	t.require(takeoverBlockerFieldReason)
-}
-
-// SetSince sets the Since field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TakeoverBlocker) SetSince(since *time.Time) {
-	t.Since = since
-	t.require(takeoverBlockerFieldSince)
-}
-
-func (t *TakeoverBlocker) UnmarshalJSON(data []byte) error {
-	type embed TakeoverBlocker
-	var unmarshaler = struct {
-		embed
-		Since *internal.DateTime `json:"since,omitempty"`
-	}{
-		embed: embed(*t),
-	}
-	if err := json.Unmarshal(data, &unmarshaler); err != nil {
-		return err
-	}
-	*t = TakeoverBlocker(unmarshaler.embed)
-	t.Since = unmarshaler.Since.TimePtr()
-	extraProperties, err := internal.ExtractExtraProperties(data, *t)
-	if err != nil {
-		return err
-	}
-	t.extraProperties = extraProperties
-	t.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (t *TakeoverBlocker) MarshalJSON() ([]byte, error) {
-	type embed TakeoverBlocker
-	var marshaler = struct {
-		embed
-		Since *internal.DateTime `json:"since,omitempty"`
-	}{
-		embed: embed(*t),
-		Since: internal.NewOptionalDateTime(t.Since),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, t.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (t *TakeoverBlocker) String() string {
-	if t == nil {
-		return "<nil>"
-	}
-	if len(t.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(t.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(t); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", t)
-}
-
-// For the whole namespace: component_too_old (no automation component of 0.8.0 or later, so nothing is served), labelled_off (labelled levelfour.ai/automation=off), not_permitted (outside the component's RBAC), other_tool_label (it still carries the other tool's label, takeover_label in the latest batch's labels where the mark names one, else as the component reports it, so it does not freeze, and once frozen the automation stays out), label_not_reported (until the freeze of a mark that names no label: the component reports no label, so it never freezes), unvouched (until the freeze: the component does not report which guard bases it vouched for, so it never freezes). For one container: unvouched (the component could not vouch for its guard basis, since most current pods do not carry it, so it does not freeze); kind_not_servable (not a Deployment's or a StatefulSet's, which the webhook cannot serve, so new pods get the template); no_baseline (no pod ran in the last 14 days, so new pods get the template, and the baselines cannot freeze); other_tool (until the freeze, its pods ran with a value only another tool explains after the mark)
-type TakeoverBlockerReason string
-
-const (
-	TakeoverBlockerReasonComponentTooOld  TakeoverBlockerReason = "component_too_old"
-	TakeoverBlockerReasonLabelledOff      TakeoverBlockerReason = "labelled_off"
-	TakeoverBlockerReasonNotPermitted     TakeoverBlockerReason = "not_permitted"
-	TakeoverBlockerReasonOtherToolLabel   TakeoverBlockerReason = "other_tool_label"
-	TakeoverBlockerReasonLabelNotReported TakeoverBlockerReason = "label_not_reported"
-	TakeoverBlockerReasonUnvouched        TakeoverBlockerReason = "unvouched"
-	TakeoverBlockerReasonKindNotServable  TakeoverBlockerReason = "kind_not_servable"
-	TakeoverBlockerReasonNoBaseline       TakeoverBlockerReason = "no_baseline"
-	TakeoverBlockerReasonOtherTool        TakeoverBlockerReason = "other_tool"
-)
-
-func NewTakeoverBlockerReasonFromString(s string) (TakeoverBlockerReason, error) {
-	switch s {
-	case "component_too_old":
-		return TakeoverBlockerReasonComponentTooOld, nil
-	case "labelled_off":
-		return TakeoverBlockerReasonLabelledOff, nil
-	case "not_permitted":
-		return TakeoverBlockerReasonNotPermitted, nil
-	case "other_tool_label":
-		return TakeoverBlockerReasonOtherToolLabel, nil
-	case "label_not_reported":
-		return TakeoverBlockerReasonLabelNotReported, nil
-	case "unvouched":
-		return TakeoverBlockerReasonUnvouched, nil
-	case "kind_not_servable":
-		return TakeoverBlockerReasonKindNotServable, nil
-	case "no_baseline":
-		return TakeoverBlockerReasonNoBaseline, nil
-	case "other_tool":
-		return TakeoverBlockerReasonOtherTool, nil
-	}
-	var t TakeoverBlockerReason
-	return "", fmt.Errorf("%s is not a valid %T", s, t)
-}
-
-func (t TakeoverBlockerReason) Ptr() *TakeoverBlockerReason {
-	return &t
-}
-
-var (
-	takeoverRefusalFieldNamespace = big.NewInt(1 << 0)
-	takeoverRefusalFieldCode      = big.NewInt(1 << 1)
-	takeoverRefusalFieldMessage   = big.NewInt(1 << 2)
-)
-
-type TakeoverRefusal struct {
-	Namespace string `json:"namespace" url:"namespace"`
-	// Why it was not marked, the code PUT .../takeover answers: recommendations_off, labelled_off, not_permitted, label_not_reported, label_not_on_namespace, component_too_old, system_namespace, set_by_object; namespace_not_found; already_taken_over for one taken over, which keeps its mark whether or not it still carries the label, or already_frozen for one whose baseline froze
-	Code    string `json:"code" url:"code"`
-	Message string `json:"message" url:"message"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (t *TakeoverRefusal) GetNamespace() string {
-	if t == nil {
-		return ""
-	}
-	return t.Namespace
-}
-
-func (t *TakeoverRefusal) GetCode() string {
-	if t == nil {
-		return ""
-	}
-	return t.Code
-}
-
-func (t *TakeoverRefusal) GetMessage() string {
-	if t == nil {
-		return ""
-	}
-	return t.Message
-}
-
-func (t *TakeoverRefusal) GetExtraProperties() map[string]interface{} {
-	if t == nil {
-		return nil
-	}
-	return t.extraProperties
-}
-
-func (t *TakeoverRefusal) require(field *big.Int) {
-	if t.explicitFields == nil {
-		t.explicitFields = big.NewInt(0)
-	}
-	t.explicitFields.Or(t.explicitFields, field)
-}
-
-// SetNamespace sets the Namespace field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TakeoverRefusal) SetNamespace(namespace string) {
-	t.Namespace = namespace
-	t.require(takeoverRefusalFieldNamespace)
-}
-
-// SetCode sets the Code field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TakeoverRefusal) SetCode(code string) {
-	t.Code = code
-	t.require(takeoverRefusalFieldCode)
-}
-
-// SetMessage sets the Message field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (t *TakeoverRefusal) SetMessage(message string) {
-	t.Message = message
-	t.require(takeoverRefusalFieldMessage)
-}
-
-func (t *TakeoverRefusal) UnmarshalJSON(data []byte) error {
-	type unmarshaler TakeoverRefusal
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*t = TakeoverRefusal(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *t)
-	if err != nil {
-		return err
-	}
-	t.extraProperties = extraProperties
-	t.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (t *TakeoverRefusal) MarshalJSON() ([]byte, error) {
-	type embed TakeoverRefusal
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*t),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, t.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (t *TakeoverRefusal) String() string {
 	if t == nil {
 		return "<nil>"
 	}
@@ -143580,7 +144536,7 @@ type WorkloadItem struct {
 	APIVersion *string `json:"api_version,omitempty" url:"api_version,omitempty"`
 	// A KNative Service's current revisions; null otherwise
 	RevisionCount *int `json:"revision_count,omitempty" url:"revision_count,omitempty"`
-	// Who sizes its containers besides its template: vpa, a VPA that writes their requests; addon_resizer, an addon-resizer container beside them; admission, another tool that set what its pods run with as they were admitted or in place (a container's cpu_set_by or memory_set_by admission that neither a VPA nor LevelFour's own automation explains). Empty when only the template does, and for a workload gone from the cluster. Automation never acts in a namespace addon-resizer or another tool at admission sizes
+	// Who sizes its containers besides its template: vpa, a VPA that writes their requests; addon_resizer, an addon-resizer container beside them; admission, another tool that set what its pods run with as they were admitted or in place (a container's cpu_set_by or memory_set_by admission that neither a VPA nor LevelFour's own automation explains). Empty when only the template does, and for a workload gone from the cluster. Automation leaves alone a workload addon-resizer or another tool at admission sizes
 	SizedBy []WorkloadItemSizedByItem `json:"sized_by,omitempty" url:"sized_by,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -145338,7 +146294,7 @@ type WorkloadListItem struct {
 	APIVersion *string `json:"api_version,omitempty" url:"api_version,omitempty"`
 	// A KNative Service's current revisions; null otherwise
 	RevisionCount *int `json:"revision_count,omitempty" url:"revision_count,omitempty"`
-	// Who sizes its containers besides its template: vpa, a VPA that writes their requests; addon_resizer, an addon-resizer container beside them; admission, another tool that set what its pods run with as they were admitted or in place (a container's cpu_set_by or memory_set_by admission that neither a VPA nor LevelFour's own automation explains). Empty when only the template does, and for a workload gone from the cluster. Automation never acts in a namespace addon-resizer or another tool at admission sizes
+	// Who sizes its containers besides its template: vpa, a VPA that writes their requests; addon_resizer, an addon-resizer container beside them; admission, another tool that set what its pods run with as they were admitted or in place (a container's cpu_set_by or memory_set_by admission that neither a VPA nor LevelFour's own automation explains). Empty when only the template does, and for a workload gone from the cluster. Automation leaves alone a workload addon-resizer or another tool at admission sizes
 	SizedBy []WorkloadListItemSizedByItem `json:"sized_by,omitempty" url:"sized_by,omitempty"`
 	// Null when none of its containers runs a JVM
 	Jvm *WorkloadJvm `json:"jvm,omitempty" url:"jvm,omitempty"`

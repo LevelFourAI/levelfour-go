@@ -1282,6 +1282,7 @@ type (
 	GuardrailsHistoryEntryEventType                                                    = rootpkg.GuardrailsHistoryEntryEventType
 	HardLimits                                                                         = rootpkg.HardLimits
 	HealthCheckResponse                                                                = rootpkg.HealthCheckResponse
+	HealthResponse                                                                     = rootpkg.HealthResponse
 	HeldChange                                                                         = rootpkg.HeldChange
 	HeldChangeFix                                                                      = rootpkg.HeldChangeFix
 	HeldChangeFixReason                                                                = rootpkg.HeldChangeFixReason
@@ -1480,6 +1481,7 @@ type (
 	K8SNodePoolDelegationRestoredValue                                                 = rootpkg.K8SNodePoolDelegationRestoredValue
 	K8SNodePoolDelegationState                                                         = rootpkg.K8SNodePoolDelegationState
 	Karpenter                                                                          = rootpkg.Karpenter
+	KarpenterController                                                                = rootpkg.KarpenterController
 	KarpenterMessage                                                                   = rootpkg.KarpenterMessage
 	KarpenterPool                                                                      = rootpkg.KarpenterPool
 	KedaWake                                                                           = rootpkg.KedaWake
@@ -1524,6 +1526,7 @@ type (
 	LabelKeysResponse                                                                  = rootpkg.LabelKeysResponse
 	LatestKedaWakeResponse                                                             = rootpkg.LatestKedaWakeResponse
 	LensTotals                                                                         = rootpkg.LensTotals
+	LevelFourNodeChange                                                                = rootpkg.LevelFourNodeChange
 	Lever                                                                              = rootpkg.Lever
 	LeverCount                                                                         = rootpkg.LeverCount
 	LinkedToChild                                                                      = rootpkg.LinkedToChild
@@ -1677,7 +1680,6 @@ type (
 	NamespaceAutomationScopeSource                                                     = rootpkg.NamespaceAutomationScopeSource
 	NamespaceAutomationSizerRefusal                                                    = rootpkg.NamespaceAutomationSizerRefusal
 	NamespaceAutomationSizerRefusalScope                                               = rootpkg.NamespaceAutomationSizerRefusalScope
-	NamespaceAutomationTakeover                                                        = rootpkg.NamespaceAutomationTakeover
 	NamespaceChannels                                                                  = rootpkg.NamespaceChannels
 	NamespaceConstraints                                                               = rootpkg.NamespaceConstraints
 	NamespaceConstraintsResponse                                                       = rootpkg.NamespaceConstraintsResponse
@@ -1703,8 +1705,6 @@ type (
 	NamespaceScopeRecommendationsSource                                                = rootpkg.NamespaceScopeRecommendationsSource
 	NamespaceScopeResponse                                                             = rootpkg.NamespaceScopeResponse
 	NamespaceUtilization                                                               = rootpkg.NamespaceUtilization
-	NamespacesTakenOver                                                                = rootpkg.NamespacesTakenOver
-	NamespacesTakenOverResponse                                                        = rootpkg.NamespacesTakenOverResponse
 	NetworkDay                                                                         = rootpkg.NetworkDay
 	NetworkDayUsage                                                                    = rootpkg.NetworkDayUsage
 	NetworkDestinations                                                                = rootpkg.NetworkDestinations
@@ -1716,6 +1716,7 @@ type (
 	NodeConditionItem                                                                  = rootpkg.NodeConditionItem
 	NodeCostDay                                                                        = rootpkg.NodeCostDay
 	NodeCostDayBasis                                                                   = rootpkg.NodeCostDayBasis
+	NodeCountPoint                                                                     = rootpkg.NodeCountPoint
 	NodeDetail                                                                         = rootpkg.NodeDetail
 	NodeDetailResponse                                                                 = rootpkg.NodeDetailResponse
 	NodeEphemeralVolume                                                                = rootpkg.NodeEphemeralVolume
@@ -1726,6 +1727,7 @@ type (
 	NodeInfoItem                                                                       = rootpkg.NodeInfoItem
 	NodeItem                                                                           = rootpkg.NodeItem
 	NodeItemKubeletFix                                                                 = rootpkg.NodeItemKubeletFix
+	NodeItemManagedBy                                                                  = rootpkg.NodeItemManagedBy
 	NodeItemPurchaseType                                                               = rootpkg.NodeItemPurchaseType
 	NodeListData                                                                       = rootpkg.NodeListData
 	NodeListResponse                                                                   = rootpkg.NodeListResponse
@@ -1733,14 +1735,24 @@ type (
 	NodeMonthlyPricePricedBy                                                           = rootpkg.NodeMonthlyPricePricedBy
 	NodeNetworkDay                                                                     = rootpkg.NodeNetworkDay
 	NodePoolDay                                                                        = rootpkg.NodePoolDay
+	NodePoolDecision                                                                   = rootpkg.NodePoolDecision
+	NodePoolDecisionObjectKind                                                         = rootpkg.NodePoolDecisionObjectKind
+	NodePoolDecisionReason                                                             = rootpkg.NodePoolDecisionReason
 	NodePoolDelegationList                                                             = rootpkg.NodePoolDelegationList
 	NodePoolDelegationListResponse                                                     = rootpkg.NodePoolDelegationListResponse
 	NodePoolDelegationResponse                                                         = rootpkg.NodePoolDelegationResponse
 	NodePoolDetail                                                                     = rootpkg.NodePoolDetail
 	NodePoolDetailKind                                                                 = rootpkg.NodePoolDetailKind
 	NodePoolDetailResponse                                                             = rootpkg.NodePoolDetailResponse
+	NodePoolField                                                                      = rootpkg.NodePoolField
+	NodePoolFieldOwner                                                                 = rootpkg.NodePoolFieldOwner
+	NodePoolFieldOwnerKind                                                             = rootpkg.NodePoolFieldOwnerKind
+	NodePoolFieldRecommendationOnlyBecause                                             = rootpkg.NodePoolFieldRecommendationOnlyBecause
 	NodePoolLastChange                                                                 = rootpkg.NodePoolLastChange
 	NodePoolLastChangeRollback                                                         = rootpkg.NodePoolLastChangeRollback
+	NodePoolManagers                                                                   = rootpkg.NodePoolManagers
+	NodePoolManagersController                                                         = rootpkg.NodePoolManagersController
+	NodePoolManagersManagedBy                                                          = rootpkg.NodePoolManagersManagedBy
 	NodePoolNode                                                                       = rootpkg.NodePoolNode
 	NodePoolPathOwners                                                                 = rootpkg.NodePoolPathOwners
 	NodePoolRefusal                                                                    = rootpkg.NodePoolRefusal
@@ -1753,6 +1765,8 @@ type (
 	NodePoolUsageResponse                                                              = rootpkg.NodePoolUsageResponse
 	NodePoolValues                                                                     = rootpkg.NodePoolValues
 	NodePoolValuesConsolidationPolicy                                                  = rootpkg.NodePoolValuesConsolidationPolicy
+	NodePoolWebhook                                                                    = rootpkg.NodePoolWebhook
+	NodePoolWebhookType                                                                = rootpkg.NodePoolWebhookType
 	NodePrice                                                                          = rootpkg.NodePrice
 	NodePriceInput                                                                     = rootpkg.NodePriceInput
 	NodePriceInputHourlyUsd                                                            = rootpkg.NodePriceInputHourlyUsd
@@ -1785,6 +1799,8 @@ type (
 	OrganizationalUnit                                                                 = rootpkg.OrganizationalUnit
 	OtherCheckedData                                                                   = rootpkg.OtherCheckedData
 	OtherCheckedResponse                                                               = rootpkg.OtherCheckedResponse
+	OtherNodeTool                                                                      = rootpkg.OtherNodeTool
+	OtherNodeToolEffect                                                                = rootpkg.OtherNodeToolEffect
 	OtherRightsizer                                                                    = rootpkg.OtherRightsizer
 	OtherRightsizerKind                                                                = rootpkg.OtherRightsizerKind
 	OtherSavings                                                                       = rootpkg.OtherSavings
@@ -2118,7 +2134,6 @@ type (
 	RevertPreviewAmounts                                                               = rootpkg.RevertPreviewAmounts
 	RevertPreviewContainer                                                             = rootpkg.RevertPreviewContainer
 	RevertPreviewContainerAtRolloutReason                                              = rootpkg.RevertPreviewContainerAtRolloutReason
-	RevertPreviewContainerToSource                                                     = rootpkg.RevertPreviewContainerToSource
 	RevertPreviewContainerWhen                                                         = rootpkg.RevertPreviewContainerWhen
 	RevertPreviewPods                                                                  = rootpkg.RevertPreviewPods
 	RevertPreviewValues                                                                = rootpkg.RevertPreviewValues
@@ -2226,8 +2241,6 @@ type (
 	SetSizingPolicyRequestCPUPolicy                                                    = rootpkg.SetSizingPolicyRequestCPUPolicy
 	SetSizingPolicyRequestMemoryPolicy                                                 = rootpkg.SetSizingPolicyRequestMemoryPolicy
 	SetSizingPolicyRequestPolicy                                                       = rootpkg.SetSizingPolicyRequestPolicy
-	SetTakeoverRequest                                                                 = rootpkg.SetTakeoverRequest
-	SetTakeoverRequestTakeover                                                         = rootpkg.SetTakeoverRequestTakeover
 	SetWorkloadAutomationRequest                                                       = rootpkg.SetWorkloadAutomationRequest
 	SetWorkloadAutomationRequestMode                                                   = rootpkg.SetWorkloadAutomationRequestMode
 	SizerFlag                                                                          = rootpkg.SizerFlag
@@ -2371,10 +2384,6 @@ type (
 	TagValueSummary                                                                    = rootpkg.TagValueSummary
 	TagWindow                                                                          = rootpkg.TagWindow
 	Taint                                                                              = rootpkg.Taint
-	TakeOverNamespacesRequest                                                          = rootpkg.TakeOverNamespacesRequest
-	TakeoverBlocker                                                                    = rootpkg.TakeoverBlocker
-	TakeoverBlockerReason                                                              = rootpkg.TakeoverBlockerReason
-	TakeoverRefusal                                                                    = rootpkg.TakeoverRefusal
 	TaskDestination                                                                    = rootpkg.TaskDestination
 	TaskDestinationsData                                                               = rootpkg.TaskDestinationsData
 	TaskDestinationsResponse                                                           = rootpkg.TaskDestinationsResponse
@@ -3174,7 +3183,6 @@ var (
 	NewNamespaceAutomationScopeSourceFromString                                              = rootpkg.NewNamespaceAutomationScopeSourceFromString
 	NewNamespaceAutomationSizerRefusalFromString                                             = rootpkg.NewNamespaceAutomationSizerRefusalFromString
 	NewNamespaceAutomationSizerRefusalScopeFromString                                        = rootpkg.NewNamespaceAutomationSizerRefusalScopeFromString
-	NewNamespaceAutomationTakeoverFromString                                                 = rootpkg.NewNamespaceAutomationTakeoverFromString
 	NewNamespaceItemAutomationBlockedByFromString                                            = rootpkg.NewNamespaceItemAutomationBlockedByFromString
 	NewNamespaceItemAutomationStatusFromString                                               = rootpkg.NewNamespaceItemAutomationStatusFromString
 	NewNamespaceItemAutomationStepFromString                                                 = rootpkg.NewNamespaceItemAutomationStepFromString
@@ -3187,17 +3195,26 @@ var (
 	NewNamespaceScopeRecommendationsSourceFromString                                         = rootpkg.NewNamespaceScopeRecommendationsSourceFromString
 	NewNodeCostDayBasisFromString                                                            = rootpkg.NewNodeCostDayBasisFromString
 	NewNodeItemKubeletFixFromString                                                          = rootpkg.NewNodeItemKubeletFixFromString
+	NewNodeItemManagedByFromString                                                           = rootpkg.NewNodeItemManagedByFromString
 	NewNodeItemPurchaseTypeFromString                                                        = rootpkg.NewNodeItemPurchaseTypeFromString
 	NewNodeMonthlyPricePricedByFromString                                                    = rootpkg.NewNodeMonthlyPricePricedByFromString
+	NewNodePoolDecisionObjectKindFromString                                                  = rootpkg.NewNodePoolDecisionObjectKindFromString
+	NewNodePoolDecisionReasonFromString                                                      = rootpkg.NewNodePoolDecisionReasonFromString
 	NewNodePoolDetailKindFromString                                                          = rootpkg.NewNodePoolDetailKindFromString
+	NewNodePoolFieldOwnerKindFromString                                                      = rootpkg.NewNodePoolFieldOwnerKindFromString
+	NewNodePoolFieldRecommendationOnlyBecauseFromString                                      = rootpkg.NewNodePoolFieldRecommendationOnlyBecauseFromString
 	NewNodePoolLastChangeRollbackFromString                                                  = rootpkg.NewNodePoolLastChangeRollbackFromString
+	NewNodePoolManagersControllerFromString                                                  = rootpkg.NewNodePoolManagersControllerFromString
+	NewNodePoolManagersManagedByFromString                                                   = rootpkg.NewNodePoolManagersManagedByFromString
 	NewNodePoolRefusalCodeFromString                                                         = rootpkg.NewNodePoolRefusalCodeFromString
 	NewNodePoolTakenCauseFromString                                                          = rootpkg.NewNodePoolTakenCauseFromString
 	NewNodePoolValuesConsolidationPolicyFromString                                           = rootpkg.NewNodePoolValuesConsolidationPolicyFromString
+	NewNodePoolWebhookTypeFromString                                                         = rootpkg.NewNodePoolWebhookTypeFromString
 	NewOffHoursItemPathFromString                                                            = rootpkg.NewOffHoursItemPathFromString
 	NewOffHoursItemWhyFromString                                                             = rootpkg.NewOffHoursItemWhyFromString
 	NewOffHoursPreviewScopeFromString                                                        = rootpkg.NewOffHoursPreviewScopeFromString
 	NewOffHoursWriteBlockedByFromString                                                      = rootpkg.NewOffHoursWriteBlockedByFromString
+	NewOtherNodeToolEffectFromString                                                         = rootpkg.NewOtherNodeToolEffectFromString
 	NewOtherRightsizerKindFromString                                                         = rootpkg.NewOtherRightsizerKindFromString
 	NewPlanPurchasePaymentOptionFromString                                                   = rootpkg.NewPlanPurchasePaymentOptionFromString
 	NewPlanPurchasePlanTypeFromString                                                        = rootpkg.NewPlanPurchasePlanTypeFromString
@@ -3285,7 +3302,6 @@ var (
 	NewResourceItemCostBasisFromString                                                       = rootpkg.NewResourceItemCostBasisFromString
 	NewResourceTotalsCostBasisFromString                                                     = rootpkg.NewResourceTotalsCostBasisFromString
 	NewRevertPreviewContainerAtRolloutReasonFromString                                       = rootpkg.NewRevertPreviewContainerAtRolloutReasonFromString
-	NewRevertPreviewContainerToSourceFromString                                              = rootpkg.NewRevertPreviewContainerToSourceFromString
 	NewRevertPreviewContainerWhenFromString                                                  = rootpkg.NewRevertPreviewContainerWhenFromString
 	NewReviewFindingSeverityFromString                                                       = rootpkg.NewReviewFindingSeverityFromString
 	NewRightsizedContainerExcludedReasonFromString                                           = rootpkg.NewRightsizedContainerExcludedReasonFromString
@@ -3318,7 +3334,6 @@ var (
 	NewSetSizingPolicyRequestCPUPolicyFromString                                             = rootpkg.NewSetSizingPolicyRequestCPUPolicyFromString
 	NewSetSizingPolicyRequestMemoryPolicyFromString                                          = rootpkg.NewSetSizingPolicyRequestMemoryPolicyFromString
 	NewSetSizingPolicyRequestPolicyFromString                                                = rootpkg.NewSetSizingPolicyRequestPolicyFromString
-	NewSetTakeoverRequestTakeoverFromString                                                  = rootpkg.NewSetTakeoverRequestTakeoverFromString
 	NewSetWorkloadAutomationRequestModeFromString                                            = rootpkg.NewSetWorkloadAutomationRequestModeFromString
 	NewSizingEvidenceKindFromString                                                          = rootpkg.NewSizingEvidenceKindFromString
 	NewSizingEvidenceResourceFromString                                                      = rootpkg.NewSizingEvidenceResourceFromString
@@ -3345,7 +3360,6 @@ var (
 	NewTagKeyRowOriginFromString                                                             = rootpkg.NewTagKeyRowOriginFromString
 	NewTagKeyRowStatusFromString                                                             = rootpkg.NewTagKeyRowStatusFromString
 	NewTagResourceRowValueSourceFromString                                                   = rootpkg.NewTagResourceRowValueSourceFromString
-	NewTakeoverBlockerReasonFromString                                                       = rootpkg.NewTakeoverBlockerReasonFromString
 	NewTeamCostDataCreditsFromString                                                         = rootpkg.NewTeamCostDataCreditsFromString
 	NewTeamCostDataOriginFromString                                                          = rootpkg.NewTeamCostDataOriginFromString
 	NewTeamCostDataShowCostAsFromString                                                      = rootpkg.NewTeamCostDataShowCostAsFromString
