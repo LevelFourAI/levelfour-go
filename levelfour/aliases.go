@@ -211,6 +211,10 @@ type (
 	AutomationDryRun                                                                   = rootpkg.AutomationDryRun
 	AutomationEvent                                                                    = rootpkg.AutomationEvent
 	AutomationEventCategory                                                            = rootpkg.AutomationEventCategory
+	AutomationEventFacetValue                                                          = rootpkg.AutomationEventFacetValue
+	AutomationEventFacets                                                              = rootpkg.AutomationEventFacets
+	AutomationEventFacetsField                                                         = rootpkg.AutomationEventFacetsField
+	AutomationEventFacetsResponse                                                      = rootpkg.AutomationEventFacetsResponse
 	AutomationEventList                                                                = rootpkg.AutomationEventList
 	AutomationEventListResponse                                                        = rootpkg.AutomationEventListResponse
 	AutomationEventSizerCause                                                          = rootpkg.AutomationEventSizerCause
@@ -994,6 +998,7 @@ type (
 	Efficiency                                                                         = rootpkg.Efficiency
 	EfficiencyPoint                                                                    = rootpkg.EfficiencyPoint
 	EfficiencyResponse                                                                 = rootpkg.EfficiencyResponse
+	EfficiencyUsageStat                                                                = rootpkg.EfficiencyUsageStat
 	EksAddon                                                                           = rootpkg.EksAddon
 	EksCluster                                                                         = rootpkg.EksCluster
 	EksClusterConfig                                                                   = rootpkg.EksClusterConfig
@@ -1046,6 +1051,11 @@ type (
 	FixSizedBy                                                                         = rootpkg.FixSizedBy
 	FixSizedByKind                                                                     = rootpkg.FixSizedByKind
 	FlagCount                                                                          = rootpkg.FlagCount
+	FleetAutomationEvent                                                               = rootpkg.FleetAutomationEvent
+	FleetAutomationEventCategory                                                       = rootpkg.FleetAutomationEventCategory
+	FleetAutomationEventList                                                           = rootpkg.FleetAutomationEventList
+	FleetAutomationEventListResponse                                                   = rootpkg.FleetAutomationEventListResponse
+	FleetAutomationEventSizerCause                                                     = rootpkg.FleetAutomationEventSizerCause
 	FleetConsolidationChange                                                           = rootpkg.FleetConsolidationChange
 	FleetConsolidationChangeFix                                                        = rootpkg.FleetConsolidationChangeFix
 	FleetConsolidationChangeFixReason                                                  = rootpkg.FleetConsolidationChangeFixReason
@@ -2709,6 +2719,7 @@ var (
 	NewAutomationActionRefusalReasonFromString                                               = rootpkg.NewAutomationActionRefusalReasonFromString
 	NewAutomationActionStatusFromString                                                      = rootpkg.NewAutomationActionStatusFromString
 	NewAutomationEventCategoryFromString                                                     = rootpkg.NewAutomationEventCategoryFromString
+	NewAutomationEventFacetsFieldFromString                                                  = rootpkg.NewAutomationEventFacetsFieldFromString
 	NewAutomationEventSizerCauseFromString                                                   = rootpkg.NewAutomationEventSizerCauseFromString
 	NewAutomationHubStatusFromString                                                         = rootpkg.NewAutomationHubStatusFromString
 	NewAutomationPolicyPausedReasonFromString                                                = rootpkg.NewAutomationPolicyPausedReasonFromString
@@ -2913,6 +2924,7 @@ var (
 	NewDryRunChangeManagedByFromString                                                       = rootpkg.NewDryRunChangeManagedByFromString
 	NewDryRunChangeRecommendedMethodFromString                                               = rootpkg.NewDryRunChangeRecommendedMethodFromString
 	NewDyingContainerAnswerFromString                                                        = rootpkg.NewDyingContainerAnswerFromString
+	NewEfficiencyUsageStatFromString                                                         = rootpkg.NewEfficiencyUsageStatFromString
 	NewEksClusterMatchedByFromString                                                         = rootpkg.NewEksClusterMatchedByFromString
 	NewEksClusterStateFromString                                                             = rootpkg.NewEksClusterStateFromString
 	NewExecutionLogEntryStatusFromString                                                     = rootpkg.NewExecutionLogEntryStatusFromString
@@ -2921,6 +2933,8 @@ var (
 	NewFileParam                                                                             = rootpkg.NewFileParam
 	NewFixChangeResourceFromString                                                           = rootpkg.NewFixChangeResourceFromString
 	NewFixSizedByKindFromString                                                              = rootpkg.NewFixSizedByKindFromString
+	NewFleetAutomationEventCategoryFromString                                                = rootpkg.NewFleetAutomationEventCategoryFromString
+	NewFleetAutomationEventSizerCauseFromString                                              = rootpkg.NewFleetAutomationEventSizerCauseFromString
 	NewFleetConsolidationChangeFixFromString                                                 = rootpkg.NewFleetConsolidationChangeFixFromString
 	NewFleetConsolidationChangeFixReasonFromString                                           = rootpkg.NewFleetConsolidationChangeFixReasonFromString
 	NewFleetConsolidationChangeReasonsItemFromString                                         = rootpkg.NewFleetConsolidationChangeReasonsItemFromString
