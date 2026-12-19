@@ -386,6 +386,10 @@ type (
 	ChangesParamsOutputCostBasis                                                       = rootpkg.ChangesParamsOutputCostBasis
 	ChangesParamsOutputMeasure                                                         = rootpkg.ChangesParamsOutputMeasure
 	ChartForecast                                                                      = rootpkg.ChartForecast
+	ChartView                                                                          = rootpkg.ChartView
+	ChartViewResponse                                                                  = rootpkg.ChartViewResponse
+	ChartViews                                                                         = rootpkg.ChartViews
+	ChartViewsResponse                                                                 = rootpkg.ChartViewsResponse
 	CheckedByKind                                                                      = rootpkg.CheckedByKind
 	CheckedObject                                                                      = rootpkg.CheckedObject
 	CheckedObjectKind                                                                  = rootpkg.CheckedObjectKind
@@ -1192,12 +1196,14 @@ type (
 	GetProviderFiltersCostsRequestDatabaseEngineMode                                   = rootpkg.GetProviderFiltersCostsRequestDatabaseEngineMode
 	GetProviderFiltersCostsRequestInstanceTypeMode                                     = rootpkg.GetProviderFiltersCostsRequestInstanceTypeMode
 	GetProviderFiltersCostsRequestInvoiceSectionMode                                   = rootpkg.GetProviderFiltersCostsRequestInvoiceSectionMode
+	GetProviderFiltersCostsRequestLabelValueMode                                       = rootpkg.GetProviderFiltersCostsRequestLabelValueMode
 	GetProviderFiltersCostsRequestLegalEntityMode                                      = rootpkg.GetProviderFiltersCostsRequestLegalEntityMode
 	GetProviderFiltersCostsRequestMeterNameMode                                        = rootpkg.GetProviderFiltersCostsRequestMeterNameMode
 	GetProviderFiltersCostsRequestMeterSubcategoryMode                                 = rootpkg.GetProviderFiltersCostsRequestMeterSubcategoryMode
 	GetProviderFiltersCostsRequestNamespaceMode                                        = rootpkg.GetProviderFiltersCostsRequestNamespaceMode
 	GetProviderFiltersCostsRequestNodeMode                                             = rootpkg.GetProviderFiltersCostsRequestNodeMode
 	GetProviderFiltersCostsRequestNodePoolMode                                         = rootpkg.GetProviderFiltersCostsRequestNodePoolMode
+	GetProviderFiltersCostsRequestOwnerKindMode                                        = rootpkg.GetProviderFiltersCostsRequestOwnerKindMode
 	GetProviderFiltersCostsRequestPayerAccountMode                                     = rootpkg.GetProviderFiltersCostsRequestPayerAccountMode
 	GetProviderFiltersCostsRequestPlatformMode                                         = rootpkg.GetProviderFiltersCostsRequestPlatformMode
 	GetProviderFiltersCostsRequestProductMode                                          = rootpkg.GetProviderFiltersCostsRequestProductMode
@@ -1210,6 +1216,7 @@ type (
 	GetProviderFiltersCostsRequestTagKeyMode                                           = rootpkg.GetProviderFiltersCostsRequestTagKeyMode
 	GetProviderFiltersCostsRequestTagValueMode                                         = rootpkg.GetProviderFiltersCostsRequestTagValueMode
 	GetProviderFiltersCostsRequestTenancyMode                                          = rootpkg.GetProviderFiltersCostsRequestTenancyMode
+	GetProviderFiltersCostsRequestUsageMode                                            = rootpkg.GetProviderFiltersCostsRequestUsageMode
 	GetProviderFiltersCostsRequestUsageTypeGroupMode                                   = rootpkg.GetProviderFiltersCostsRequestUsageTypeGroupMode
 	GetProviderFiltersCostsRequestUsageTypeMode                                        = rootpkg.GetProviderFiltersCostsRequestUsageTypeMode
 	GetProviderFiltersCostsRequestWorkloadMode                                         = rootpkg.GetProviderFiltersCostsRequestWorkloadMode
@@ -1320,7 +1327,9 @@ type (
 	Impact                                                                             = rootpkg.Impact
 	ImpactBeforeNow                                                                    = rootpkg.ImpactBeforeNow
 	ImpactBelowMinWaste                                                                = rootpkg.ImpactBelowMinWaste
+	ImpactBillWindow                                                                   = rootpkg.ImpactBillWindow
 	ImpactChange                                                                       = rootpkg.ImpactChange
+	ImpactChangeFacets                                                                 = rootpkg.ImpactChangeFacets
 	ImpactChangeList                                                                   = rootpkg.ImpactChangeList
 	ImpactChangeListResponse                                                           = rootpkg.ImpactChangeListResponse
 	ImpactChangeResource                                                               = rootpkg.ImpactChangeResource
@@ -1338,6 +1347,7 @@ type (
 	ImpactExcludedReason                                                               = rootpkg.ImpactExcludedReason
 	ImpactLastChange                                                                   = rootpkg.ImpactLastChange
 	ImpactLastChangeResource                                                           = rootpkg.ImpactLastChangeResource
+	ImpactLimitsMoved                                                                  = rootpkg.ImpactLimitsMoved
 	ImpactMeasuredThrough                                                              = rootpkg.ImpactMeasuredThrough
 	ImpactMeasuring                                                                    = rootpkg.ImpactMeasuring
 	ImpactNamespace                                                                    = rootpkg.ImpactNamespace
@@ -1348,12 +1358,14 @@ type (
 	ImpactOffReason                                                                    = rootpkg.ImpactOffReason
 	ImpactOomRaises                                                                    = rootpkg.ImpactOomRaises
 	ImpactPace                                                                         = rootpkg.ImpactPace
+	ImpactPods                                                                         = rootpkg.ImpactPods
 	ImpactPoint                                                                        = rootpkg.ImpactPoint
 	ImpactRequests                                                                     = rootpkg.ImpactRequests
 	ImpactRequestsMoved                                                                = rootpkg.ImpactRequestsMoved
 	ImpactResourceDays                                                                 = rootpkg.ImpactResourceDays
 	ImpactResponse                                                                     = rootpkg.ImpactResponse
 	ImpactResultWindows                                                                = rootpkg.ImpactResultWindows
+	ImpactRowFacets                                                                    = rootpkg.ImpactRowFacets
 	ImpactRowTotals                                                                    = rootpkg.ImpactRowTotals
 	ImpactSaved                                                                        = rootpkg.ImpactSaved
 	ImpactScope                                                                        = rootpkg.ImpactScope
@@ -1366,10 +1378,12 @@ type (
 	ImpactWasWindow                                                                    = rootpkg.ImpactWasWindow
 	ImpactWaste                                                                        = rootpkg.ImpactWaste
 	ImpactWorkload                                                                     = rootpkg.ImpactWorkload
+	ImpactWorkloadCounts                                                               = rootpkg.ImpactWorkloadCounts
 	ImpactWorkloadDetail                                                               = rootpkg.ImpactWorkloadDetail
 	ImpactWorkloadDetailResult                                                         = rootpkg.ImpactWorkloadDetailResult
 	ImpactWorkloadDetailState                                                          = rootpkg.ImpactWorkloadDetailState
 	ImpactWorkloadListResponse                                                         = rootpkg.ImpactWorkloadListResponse
+	ImpactWorkloadOptimized                                                            = rootpkg.ImpactWorkloadOptimized
 	ImpactWorkloadResponse                                                             = rootpkg.ImpactWorkloadResponse
 	ImpactWorkloadResult                                                               = rootpkg.ImpactWorkloadResult
 	ImpactWorkloadSettled                                                              = rootpkg.ImpactWorkloadSettled
@@ -1389,6 +1403,7 @@ type (
 	IndicatorCountID                                                                   = rootpkg.IndicatorCountID
 	IndicatorCountSeverity                                                             = rootpkg.IndicatorCountSeverity
 	IndicatorID                                                                        = rootpkg.IndicatorID
+	IndicatorOrigin                                                                    = rootpkg.IndicatorOrigin
 	IndicatorSeverity                                                                  = rootpkg.IndicatorSeverity
 	InstallKeyCreated                                                                  = rootpkg.InstallKeyCreated
 	InstallKeyCreatedResponse                                                          = rootpkg.InstallKeyCreatedResponse
@@ -1539,6 +1554,7 @@ type (
 	LevelFourNodeChange                                                                = rootpkg.LevelFourNodeChange
 	Lever                                                                              = rootpkg.Lever
 	LeverCount                                                                         = rootpkg.LeverCount
+	LimitCoverage                                                                      = rootpkg.LimitCoverage
 	LinkedToChild                                                                      = rootpkg.LinkedToChild
 	LinkedToGroup                                                                      = rootpkg.LinkedToGroup
 	LinkedToGroupMember                                                                = rootpkg.LinkedToGroupMember
@@ -1575,6 +1591,7 @@ type (
 	ListByProviderCostsRequestForecastHorizon                                          = rootpkg.ListByProviderCostsRequestForecastHorizon
 	ListByProviderCostsRequestInstanceTypeMode                                         = rootpkg.ListByProviderCostsRequestInstanceTypeMode
 	ListByProviderCostsRequestInvoiceSectionMode                                       = rootpkg.ListByProviderCostsRequestInvoiceSectionMode
+	ListByProviderCostsRequestLabelValueMode                                           = rootpkg.ListByProviderCostsRequestLabelValueMode
 	ListByProviderCostsRequestLegalEntityMode                                          = rootpkg.ListByProviderCostsRequestLegalEntityMode
 	ListByProviderCostsRequestMeasure                                                  = rootpkg.ListByProviderCostsRequestMeasure
 	ListByProviderCostsRequestMeterNameMode                                            = rootpkg.ListByProviderCostsRequestMeterNameMode
@@ -1582,6 +1599,7 @@ type (
 	ListByProviderCostsRequestNamespaceMode                                            = rootpkg.ListByProviderCostsRequestNamespaceMode
 	ListByProviderCostsRequestNodeMode                                                 = rootpkg.ListByProviderCostsRequestNodeMode
 	ListByProviderCostsRequestNodePoolMode                                             = rootpkg.ListByProviderCostsRequestNodePoolMode
+	ListByProviderCostsRequestOwnerKindMode                                            = rootpkg.ListByProviderCostsRequestOwnerKindMode
 	ListByProviderCostsRequestPayerAccountMode                                         = rootpkg.ListByProviderCostsRequestPayerAccountMode
 	ListByProviderCostsRequestPlatformMode                                             = rootpkg.ListByProviderCostsRequestPlatformMode
 	ListByProviderCostsRequestProductMode                                              = rootpkg.ListByProviderCostsRequestProductMode
@@ -1597,6 +1615,7 @@ type (
 	ListByProviderCostsRequestTagKeyMode                                               = rootpkg.ListByProviderCostsRequestTagKeyMode
 	ListByProviderCostsRequestTagValueMode                                             = rootpkg.ListByProviderCostsRequestTagValueMode
 	ListByProviderCostsRequestTenancyMode                                              = rootpkg.ListByProviderCostsRequestTenancyMode
+	ListByProviderCostsRequestUsageMode                                                = rootpkg.ListByProviderCostsRequestUsageMode
 	ListByProviderCostsRequestUsageTypeGroupMode                                       = rootpkg.ListByProviderCostsRequestUsageTypeGroupMode
 	ListByProviderCostsRequestUsageTypeMode                                            = rootpkg.ListByProviderCostsRequestUsageTypeMode
 	ListByProviderCostsRequestVirtualTagValueMode                                      = rootpkg.ListByProviderCostsRequestVirtualTagValueMode
@@ -1764,12 +1783,19 @@ type (
 	NodePoolManagersController                                                         = rootpkg.NodePoolManagersController
 	NodePoolManagersManagedBy                                                          = rootpkg.NodePoolManagersManagedBy
 	NodePoolNode                                                                       = rootpkg.NodePoolNode
+	NodePoolPage                                                                       = rootpkg.NodePoolPage
+	NodePoolPageHour                                                                   = rootpkg.NodePoolPageHour
+	NodePoolPageKind                                                                   = rootpkg.NodePoolPageKind
+	NodePoolPageResponse                                                               = rootpkg.NodePoolPageResponse
+	NodePoolPageUsageStat                                                              = rootpkg.NodePoolPageUsageStat
 	NodePoolPathOwners                                                                 = rootpkg.NodePoolPathOwners
 	NodePoolRefusal                                                                    = rootpkg.NodePoolRefusal
 	NodePoolRefusalCode                                                                = rootpkg.NodePoolRefusalCode
 	NodePoolReview                                                                     = rootpkg.NodePoolReview
 	NodePoolTaken                                                                      = rootpkg.NodePoolTaken
 	NodePoolTakenCause                                                                 = rootpkg.NodePoolTakenCause
+	NodePoolType                                                                       = rootpkg.NodePoolType
+	NodePoolTypeDay                                                                    = rootpkg.NodePoolTypeDay
 	NodePoolUsage                                                                      = rootpkg.NodePoolUsage
 	NodePoolUsageData                                                                  = rootpkg.NodePoolUsageData
 	NodePoolUsageResponse                                                              = rootpkg.NodePoolUsageResponse
@@ -2004,6 +2030,7 @@ type (
 	RecommendationActivityData                                                         = rootpkg.RecommendationActivityData
 	RecommendationActivityEvent                                                        = rootpkg.RecommendationActivityEvent
 	RecommendationActivityResponse                                                     = rootpkg.RecommendationActivityResponse
+	RecommendationCoverage                                                             = rootpkg.RecommendationCoverage
 	RecommendationDetail                                                               = rootpkg.RecommendationDetail
 	RecommendationDetailDisplayStatus                                                  = rootpkg.RecommendationDetailDisplayStatus
 	RecommendationDetailResponse                                                       = rootpkg.RecommendationDetailResponse
@@ -2175,6 +2202,7 @@ type (
 	RightsizedContainerUnpricedReason                                                  = rootpkg.RightsizedContainerUnpricedReason
 	RightsizingFrees                                                                   = rootpkg.RightsizingFrees
 	RightsizingLever                                                                   = rootpkg.RightsizingLever
+	RisksAddressed                                                                     = rootpkg.RisksAddressed
 	RolledBackBy                                                                       = rootpkg.RolledBackBy
 	RolledBackByKind                                                                   = rootpkg.RolledBackByKind
 	RosterAsked                                                                        = rootpkg.RosterAsked
@@ -2192,6 +2220,7 @@ type (
 	RuleGroupOutputOp                                                                  = rootpkg.RuleGroupOutputOp
 	RunStarted                                                                         = rootpkg.RunStarted
 	RunStartedStatus                                                                   = rootpkg.RunStartedStatus
+	SaveChartViewRequest                                                               = rootpkg.SaveChartViewRequest
 	SavedBreakdownData                                                                 = rootpkg.SavedBreakdownData
 	SavedBreakdownResponse                                                             = rootpkg.SavedBreakdownResponse
 	SavedByProviderBreakdownData                                                       = rootpkg.SavedByProviderBreakdownData
@@ -2211,6 +2240,8 @@ type (
 	SavingsDetectorReadiness                                                           = rootpkg.SavingsDetectorReadiness
 	SavingsEstimate                                                                    = rootpkg.SavingsEstimate
 	SavingsItem                                                                        = rootpkg.SavingsItem
+	SavingsItemAutomationStep                                                          = rootpkg.SavingsItemAutomationStep
+	SavingsItemRisk                                                                    = rootpkg.SavingsItemRisk
 	SavingsMissing                                                                     = rootpkg.SavingsMissing
 	SavingsNode                                                                        = rootpkg.SavingsNode
 	SavingsNow                                                                         = rootpkg.SavingsNow
@@ -2554,6 +2585,7 @@ type (
 	UsageTypeItem                                                                      = rootpkg.UsageTypeItem
 	UsageUnitOption                                                                    = rootpkg.UsageUnitOption
 	UseMeasured                                                                        = rootpkg.UseMeasured
+	UsedByStat                                                                         = rootpkg.UsedByStat
 	UtilizationBand                                                                    = rootpkg.UtilizationBand
 	UtilizationBandBand                                                                = rootpkg.UtilizationBandBand
 	UtilizationBands                                                                   = rootpkg.UtilizationBands
@@ -2630,6 +2662,7 @@ type (
 	WorkloadLabelKey                                                                   = rootpkg.WorkloadLabelKey
 	WorkloadListData                                                                   = rootpkg.WorkloadListData
 	WorkloadListItem                                                                   = rootpkg.WorkloadListItem
+	WorkloadListItemAutomation                                                         = rootpkg.WorkloadListItemAutomation
 	WorkloadListItemCPUSetBy                                                           = rootpkg.WorkloadListItemCPUSetBy
 	WorkloadListItemCostUnknownReason                                                  = rootpkg.WorkloadListItemCostUnknownReason
 	WorkloadListItemMemorySetBy                                                        = rootpkg.WorkloadListItemMemorySetBy
@@ -2996,12 +3029,14 @@ var (
 	NewGetProviderFiltersCostsRequestDatabaseEngineModeFromString                            = rootpkg.NewGetProviderFiltersCostsRequestDatabaseEngineModeFromString
 	NewGetProviderFiltersCostsRequestInstanceTypeModeFromString                              = rootpkg.NewGetProviderFiltersCostsRequestInstanceTypeModeFromString
 	NewGetProviderFiltersCostsRequestInvoiceSectionModeFromString                            = rootpkg.NewGetProviderFiltersCostsRequestInvoiceSectionModeFromString
+	NewGetProviderFiltersCostsRequestLabelValueModeFromString                                = rootpkg.NewGetProviderFiltersCostsRequestLabelValueModeFromString
 	NewGetProviderFiltersCostsRequestLegalEntityModeFromString                               = rootpkg.NewGetProviderFiltersCostsRequestLegalEntityModeFromString
 	NewGetProviderFiltersCostsRequestMeterNameModeFromString                                 = rootpkg.NewGetProviderFiltersCostsRequestMeterNameModeFromString
 	NewGetProviderFiltersCostsRequestMeterSubcategoryModeFromString                          = rootpkg.NewGetProviderFiltersCostsRequestMeterSubcategoryModeFromString
 	NewGetProviderFiltersCostsRequestNamespaceModeFromString                                 = rootpkg.NewGetProviderFiltersCostsRequestNamespaceModeFromString
 	NewGetProviderFiltersCostsRequestNodeModeFromString                                      = rootpkg.NewGetProviderFiltersCostsRequestNodeModeFromString
 	NewGetProviderFiltersCostsRequestNodePoolModeFromString                                  = rootpkg.NewGetProviderFiltersCostsRequestNodePoolModeFromString
+	NewGetProviderFiltersCostsRequestOwnerKindModeFromString                                 = rootpkg.NewGetProviderFiltersCostsRequestOwnerKindModeFromString
 	NewGetProviderFiltersCostsRequestPayerAccountModeFromString                              = rootpkg.NewGetProviderFiltersCostsRequestPayerAccountModeFromString
 	NewGetProviderFiltersCostsRequestPlatformModeFromString                                  = rootpkg.NewGetProviderFiltersCostsRequestPlatformModeFromString
 	NewGetProviderFiltersCostsRequestProductModeFromString                                   = rootpkg.NewGetProviderFiltersCostsRequestProductModeFromString
@@ -3014,6 +3049,7 @@ var (
 	NewGetProviderFiltersCostsRequestTagKeyModeFromString                                    = rootpkg.NewGetProviderFiltersCostsRequestTagKeyModeFromString
 	NewGetProviderFiltersCostsRequestTagValueModeFromString                                  = rootpkg.NewGetProviderFiltersCostsRequestTagValueModeFromString
 	NewGetProviderFiltersCostsRequestTenancyModeFromString                                   = rootpkg.NewGetProviderFiltersCostsRequestTenancyModeFromString
+	NewGetProviderFiltersCostsRequestUsageModeFromString                                     = rootpkg.NewGetProviderFiltersCostsRequestUsageModeFromString
 	NewGetProviderFiltersCostsRequestUsageTypeGroupModeFromString                            = rootpkg.NewGetProviderFiltersCostsRequestUsageTypeGroupModeFromString
 	NewGetProviderFiltersCostsRequestUsageTypeModeFromString                                 = rootpkg.NewGetProviderFiltersCostsRequestUsageTypeModeFromString
 	NewGetProviderFiltersCostsRequestWorkloadModeFromString                                  = rootpkg.NewGetProviderFiltersCostsRequestWorkloadModeFromString
@@ -3064,11 +3100,13 @@ var (
 	NewImpactStateFromString                                                                 = rootpkg.NewImpactStateFromString
 	NewImpactWorkloadDetailResultFromString                                                  = rootpkg.NewImpactWorkloadDetailResultFromString
 	NewImpactWorkloadDetailStateFromString                                                   = rootpkg.NewImpactWorkloadDetailStateFromString
+	NewImpactWorkloadOptimizedFromString                                                     = rootpkg.NewImpactWorkloadOptimizedFromString
 	NewImpactWorkloadResultFromString                                                        = rootpkg.NewImpactWorkloadResultFromString
 	NewIndicatorCauseFromString                                                              = rootpkg.NewIndicatorCauseFromString
 	NewIndicatorCountIDFromString                                                            = rootpkg.NewIndicatorCountIDFromString
 	NewIndicatorCountSeverityFromString                                                      = rootpkg.NewIndicatorCountSeverityFromString
 	NewIndicatorIDFromString                                                                 = rootpkg.NewIndicatorIDFromString
+	NewIndicatorOriginFromString                                                             = rootpkg.NewIndicatorOriginFromString
 	NewIndicatorSeverityFromString                                                           = rootpkg.NewIndicatorSeverityFromString
 	NewIntegrationStatusDataModeFromString                                                   = rootpkg.NewIntegrationStatusDataModeFromString
 	NewIntegrationStatusDataProviderFromString                                               = rootpkg.NewIntegrationStatusDataProviderFromString
@@ -3129,6 +3167,7 @@ var (
 	NewListByProviderCostsRequestForecastHorizonFromString                                   = rootpkg.NewListByProviderCostsRequestForecastHorizonFromString
 	NewListByProviderCostsRequestInstanceTypeModeFromString                                  = rootpkg.NewListByProviderCostsRequestInstanceTypeModeFromString
 	NewListByProviderCostsRequestInvoiceSectionModeFromString                                = rootpkg.NewListByProviderCostsRequestInvoiceSectionModeFromString
+	NewListByProviderCostsRequestLabelValueModeFromString                                    = rootpkg.NewListByProviderCostsRequestLabelValueModeFromString
 	NewListByProviderCostsRequestLegalEntityModeFromString                                   = rootpkg.NewListByProviderCostsRequestLegalEntityModeFromString
 	NewListByProviderCostsRequestMeasureFromString                                           = rootpkg.NewListByProviderCostsRequestMeasureFromString
 	NewListByProviderCostsRequestMeterNameModeFromString                                     = rootpkg.NewListByProviderCostsRequestMeterNameModeFromString
@@ -3136,6 +3175,7 @@ var (
 	NewListByProviderCostsRequestNamespaceModeFromString                                     = rootpkg.NewListByProviderCostsRequestNamespaceModeFromString
 	NewListByProviderCostsRequestNodeModeFromString                                          = rootpkg.NewListByProviderCostsRequestNodeModeFromString
 	NewListByProviderCostsRequestNodePoolModeFromString                                      = rootpkg.NewListByProviderCostsRequestNodePoolModeFromString
+	NewListByProviderCostsRequestOwnerKindModeFromString                                     = rootpkg.NewListByProviderCostsRequestOwnerKindModeFromString
 	NewListByProviderCostsRequestPayerAccountModeFromString                                  = rootpkg.NewListByProviderCostsRequestPayerAccountModeFromString
 	NewListByProviderCostsRequestPlatformModeFromString                                      = rootpkg.NewListByProviderCostsRequestPlatformModeFromString
 	NewListByProviderCostsRequestProductModeFromString                                       = rootpkg.NewListByProviderCostsRequestProductModeFromString
@@ -3151,6 +3191,7 @@ var (
 	NewListByProviderCostsRequestTagKeyModeFromString                                        = rootpkg.NewListByProviderCostsRequestTagKeyModeFromString
 	NewListByProviderCostsRequestTagValueModeFromString                                      = rootpkg.NewListByProviderCostsRequestTagValueModeFromString
 	NewListByProviderCostsRequestTenancyModeFromString                                       = rootpkg.NewListByProviderCostsRequestTenancyModeFromString
+	NewListByProviderCostsRequestUsageModeFromString                                         = rootpkg.NewListByProviderCostsRequestUsageModeFromString
 	NewListByProviderCostsRequestUsageTypeGroupModeFromString                                = rootpkg.NewListByProviderCostsRequestUsageTypeGroupModeFromString
 	NewListByProviderCostsRequestUsageTypeModeFromString                                     = rootpkg.NewListByProviderCostsRequestUsageTypeModeFromString
 	NewListByProviderCostsRequestVirtualTagValueModeFromString                               = rootpkg.NewListByProviderCostsRequestVirtualTagValueModeFromString
@@ -3220,6 +3261,8 @@ var (
 	NewNodePoolLastChangeRollbackFromString                                                  = rootpkg.NewNodePoolLastChangeRollbackFromString
 	NewNodePoolManagersControllerFromString                                                  = rootpkg.NewNodePoolManagersControllerFromString
 	NewNodePoolManagersManagedByFromString                                                   = rootpkg.NewNodePoolManagersManagedByFromString
+	NewNodePoolPageKindFromString                                                            = rootpkg.NewNodePoolPageKindFromString
+	NewNodePoolPageUsageStatFromString                                                       = rootpkg.NewNodePoolPageUsageStatFromString
 	NewNodePoolRefusalCodeFromString                                                         = rootpkg.NewNodePoolRefusalCodeFromString
 	NewNodePoolTakenCauseFromString                                                          = rootpkg.NewNodePoolTakenCauseFromString
 	NewNodePoolValuesConsolidationPolicyFromString                                           = rootpkg.NewNodePoolValuesConsolidationPolicyFromString
@@ -3334,6 +3377,8 @@ var (
 	NewRuleGroupInputOpFromString                                                            = rootpkg.NewRuleGroupInputOpFromString
 	NewRuleGroupOutputOpFromString                                                           = rootpkg.NewRuleGroupOutputOpFromString
 	NewRunStartedStatusFromString                                                            = rootpkg.NewRunStartedStatusFromString
+	NewSavingsItemAutomationStepFromString                                                   = rootpkg.NewSavingsItemAutomationStepFromString
+	NewSavingsItemRiskFromString                                                             = rootpkg.NewSavingsItemRiskFromString
 	NewSavingsNowBillStatusFromString                                                        = rootpkg.NewSavingsNowBillStatusFromString
 	NewSavingsNowCostBaseCoversItemFromString                                                = rootpkg.NewSavingsNowCostBaseCoversItemFromString
 	NewSavingsSectionKindFromString                                                          = rootpkg.NewSavingsSectionKindFromString
@@ -3418,6 +3463,7 @@ var (
 	NewWorkloadItemRecommendationsFromString                                                 = rootpkg.NewWorkloadItemRecommendationsFromString
 	NewWorkloadItemRiskFromString                                                            = rootpkg.NewWorkloadItemRiskFromString
 	NewWorkloadItemSizedByItemFromString                                                     = rootpkg.NewWorkloadItemSizedByItemFromString
+	NewWorkloadListItemAutomationFromString                                                  = rootpkg.NewWorkloadListItemAutomationFromString
 	NewWorkloadListItemCPUSetByFromString                                                    = rootpkg.NewWorkloadListItemCPUSetByFromString
 	NewWorkloadListItemCostUnknownReasonFromString                                           = rootpkg.NewWorkloadListItemCostUnknownReasonFromString
 	NewWorkloadListItemMemorySetByFromString                                                 = rootpkg.NewWorkloadListItemMemorySetByFromString
