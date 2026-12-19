@@ -662,10 +662,17 @@ var (
 	getProviderFiltersCostsRequestFieldNamespaceMode         = big.NewInt(0).Lsh(big.NewInt(1), 67)
 	getProviderFiltersCostsRequestFieldWorkload              = big.NewInt(0).Lsh(big.NewInt(1), 68)
 	getProviderFiltersCostsRequestFieldWorkloadMode          = big.NewInt(0).Lsh(big.NewInt(1), 69)
-	getProviderFiltersCostsRequestFieldNodePool              = big.NewInt(0).Lsh(big.NewInt(1), 70)
-	getProviderFiltersCostsRequestFieldNodePoolMode          = big.NewInt(0).Lsh(big.NewInt(1), 71)
-	getProviderFiltersCostsRequestFieldNode                  = big.NewInt(0).Lsh(big.NewInt(1), 72)
-	getProviderFiltersCostsRequestFieldNodeMode              = big.NewInt(0).Lsh(big.NewInt(1), 73)
+	getProviderFiltersCostsRequestFieldOwnerKind             = big.NewInt(0).Lsh(big.NewInt(1), 70)
+	getProviderFiltersCostsRequestFieldOwnerKindMode         = big.NewInt(0).Lsh(big.NewInt(1), 71)
+	getProviderFiltersCostsRequestFieldNodePool              = big.NewInt(0).Lsh(big.NewInt(1), 72)
+	getProviderFiltersCostsRequestFieldNodePoolMode          = big.NewInt(0).Lsh(big.NewInt(1), 73)
+	getProviderFiltersCostsRequestFieldNode                  = big.NewInt(0).Lsh(big.NewInt(1), 74)
+	getProviderFiltersCostsRequestFieldNodeMode              = big.NewInt(0).Lsh(big.NewInt(1), 75)
+	getProviderFiltersCostsRequestFieldUsage                 = big.NewInt(0).Lsh(big.NewInt(1), 76)
+	getProviderFiltersCostsRequestFieldUsageMode             = big.NewInt(0).Lsh(big.NewInt(1), 77)
+	getProviderFiltersCostsRequestFieldLabelKey              = big.NewInt(0).Lsh(big.NewInt(1), 78)
+	getProviderFiltersCostsRequestFieldLabelValue            = big.NewInt(0).Lsh(big.NewInt(1), 79)
+	getProviderFiltersCostsRequestFieldLabelValueMode        = big.NewInt(0).Lsh(big.NewInt(1), 80)
 )
 
 type GetProviderFiltersCostsRequest struct {
@@ -747,7 +754,7 @@ type GetProviderFiltersCostsRequest struct {
 	InvoiceSectionMode *GetProviderFiltersCostsRequestInvoiceSectionMode `json:"-" url:"invoice_section_mode,omitempty"`
 	// Kubernetes (k8s): one connected cluster, as its Costs tab reads it. Across every connected cluster without it
 	ClusterID *string `json:"-" url:"cluster_id,omitempty"`
-	// Kubernetes (k8s): filter by cluster name(s)
+	// Kubernetes (k8s): filter by cluster, each by its name or its id
 	Cluster     []string                                   `json:"-" url:"cluster,omitempty"`
 	ClusterMode *GetProviderFiltersCostsRequestClusterMode `json:"-" url:"cluster_mode,omitempty"`
 	// Kubernetes (k8s): filter by namespace(s)
@@ -756,12 +763,23 @@ type GetProviderFiltersCostsRequest struct {
 	// Kubernetes (k8s): filter by workload(s), each as namespace/kind/name
 	Workload     []string                                    `json:"-" url:"workload,omitempty"`
 	WorkloadMode *GetProviderFiltersCostsRequestWorkloadMode `json:"-" url:"workload_mode,omitempty"`
+	// Kubernetes (k8s): filter by the workload's controller kind(s), such as Deployment or Job
+	OwnerKind     []string                                     `json:"-" url:"owner_kind,omitempty"`
+	OwnerKindMode *GetProviderFiltersCostsRequestOwnerKindMode `json:"-" url:"owner_kind_mode,omitempty"`
 	// Kubernetes (k8s): filter by node pool(s)
 	NodePool     []string                                    `json:"-" url:"node_pool,omitempty"`
 	NodePoolMode *GetProviderFiltersCostsRequestNodePoolMode `json:"-" url:"node_pool_mode,omitempty"`
 	// Kubernetes (k8s): filter by node name(s)
 	Node     []string                                `json:"-" url:"node,omitempty"`
 	NodeMode *GetProviderFiltersCostsRequestNodeMode `json:"-" url:"node_mode,omitempty"`
+	// Kubernetes (k8s): filter by usage: used (what containers' requests cost that they used), unused (the rest of their requests) or idle (node cost no pod requested)
+	Usage     []string                                 `json:"-" url:"usage,omitempty"`
+	UsageMode *GetProviderFiltersCostsRequestUsageMode `json:"-" url:"usage_mode,omitempty"`
+	// Kubernetes (k8s): the pod label key the label grouping and label_value read, such as team or app.kubernetes.io/name. Required when group_by=label or with label_value. One key per request
+	LabelKey *string `json:"-" url:"label_key,omitempty"`
+	// Kubernetes (k8s): filter by value(s) of label_key. __unallocated__ matches the workloads without the label
+	LabelValue     []string                                      `json:"-" url:"label_value,omitempty"`
+	LabelValueMode *GetProviderFiltersCostsRequestLabelValueMode `json:"-" url:"label_value_mode,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -1264,6 +1282,20 @@ func (g *GetProviderFiltersCostsRequest) SetWorkloadMode(workloadMode *GetProvid
 	g.require(getProviderFiltersCostsRequestFieldWorkloadMode)
 }
 
+// SetOwnerKind sets the OwnerKind field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetProviderFiltersCostsRequest) SetOwnerKind(ownerKind []string) {
+	g.OwnerKind = ownerKind
+	g.require(getProviderFiltersCostsRequestFieldOwnerKind)
+}
+
+// SetOwnerKindMode sets the OwnerKindMode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetProviderFiltersCostsRequest) SetOwnerKindMode(ownerKindMode *GetProviderFiltersCostsRequestOwnerKindMode) {
+	g.OwnerKindMode = ownerKindMode
+	g.require(getProviderFiltersCostsRequestFieldOwnerKindMode)
+}
+
 // SetNodePool sets the NodePool field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (g *GetProviderFiltersCostsRequest) SetNodePool(nodePool []string) {
@@ -1290,6 +1322,41 @@ func (g *GetProviderFiltersCostsRequest) SetNode(node []string) {
 func (g *GetProviderFiltersCostsRequest) SetNodeMode(nodeMode *GetProviderFiltersCostsRequestNodeMode) {
 	g.NodeMode = nodeMode
 	g.require(getProviderFiltersCostsRequestFieldNodeMode)
+}
+
+// SetUsage sets the Usage field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetProviderFiltersCostsRequest) SetUsage(usage []string) {
+	g.Usage = usage
+	g.require(getProviderFiltersCostsRequestFieldUsage)
+}
+
+// SetUsageMode sets the UsageMode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetProviderFiltersCostsRequest) SetUsageMode(usageMode *GetProviderFiltersCostsRequestUsageMode) {
+	g.UsageMode = usageMode
+	g.require(getProviderFiltersCostsRequestFieldUsageMode)
+}
+
+// SetLabelKey sets the LabelKey field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetProviderFiltersCostsRequest) SetLabelKey(labelKey *string) {
+	g.LabelKey = labelKey
+	g.require(getProviderFiltersCostsRequestFieldLabelKey)
+}
+
+// SetLabelValue sets the LabelValue field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetProviderFiltersCostsRequest) SetLabelValue(labelValue []string) {
+	g.LabelValue = labelValue
+	g.require(getProviderFiltersCostsRequestFieldLabelValue)
+}
+
+// SetLabelValueMode sets the LabelValueMode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetProviderFiltersCostsRequest) SetLabelValueMode(labelValueMode *GetProviderFiltersCostsRequestLabelValueMode) {
+	g.LabelValueMode = labelValueMode
+	g.require(getProviderFiltersCostsRequestFieldLabelValueMode)
 }
 
 var (
@@ -1640,10 +1707,17 @@ var (
 	listByProviderCostsRequestFieldNamespaceMode         = big.NewInt(0).Lsh(big.NewInt(1), 90)
 	listByProviderCostsRequestFieldWorkload              = big.NewInt(0).Lsh(big.NewInt(1), 91)
 	listByProviderCostsRequestFieldWorkloadMode          = big.NewInt(0).Lsh(big.NewInt(1), 92)
-	listByProviderCostsRequestFieldNodePool              = big.NewInt(0).Lsh(big.NewInt(1), 93)
-	listByProviderCostsRequestFieldNodePoolMode          = big.NewInt(0).Lsh(big.NewInt(1), 94)
-	listByProviderCostsRequestFieldNode                  = big.NewInt(0).Lsh(big.NewInt(1), 95)
-	listByProviderCostsRequestFieldNodeMode              = big.NewInt(0).Lsh(big.NewInt(1), 96)
+	listByProviderCostsRequestFieldOwnerKind             = big.NewInt(0).Lsh(big.NewInt(1), 93)
+	listByProviderCostsRequestFieldOwnerKindMode         = big.NewInt(0).Lsh(big.NewInt(1), 94)
+	listByProviderCostsRequestFieldNodePool              = big.NewInt(0).Lsh(big.NewInt(1), 95)
+	listByProviderCostsRequestFieldNodePoolMode          = big.NewInt(0).Lsh(big.NewInt(1), 96)
+	listByProviderCostsRequestFieldNode                  = big.NewInt(0).Lsh(big.NewInt(1), 97)
+	listByProviderCostsRequestFieldNodeMode              = big.NewInt(0).Lsh(big.NewInt(1), 98)
+	listByProviderCostsRequestFieldUsage                 = big.NewInt(0).Lsh(big.NewInt(1), 99)
+	listByProviderCostsRequestFieldUsageMode             = big.NewInt(0).Lsh(big.NewInt(1), 100)
+	listByProviderCostsRequestFieldLabelKey              = big.NewInt(0).Lsh(big.NewInt(1), 101)
+	listByProviderCostsRequestFieldLabelValue            = big.NewInt(0).Lsh(big.NewInt(1), 102)
+	listByProviderCostsRequestFieldLabelValueMode        = big.NewInt(0).Lsh(big.NewInt(1), 103)
 )
 
 type ListByProviderCostsRequest struct {
@@ -1789,7 +1863,7 @@ type ListByProviderCostsRequest struct {
 	InvoiceSectionMode *ListByProviderCostsRequestInvoiceSectionMode `json:"-" url:"invoice_section_mode,omitempty"`
 	// Kubernetes (k8s): one connected cluster, as its Costs tab reads it. Across every connected cluster without it
 	ClusterID *string `json:"-" url:"cluster_id,omitempty"`
-	// Kubernetes (k8s): filter by cluster name(s)
+	// Kubernetes (k8s): filter by cluster, each by its name or its id
 	Cluster     []string                               `json:"-" url:"cluster,omitempty"`
 	ClusterMode *ListByProviderCostsRequestClusterMode `json:"-" url:"cluster_mode,omitempty"`
 	// Kubernetes (k8s): filter by namespace(s)
@@ -1798,12 +1872,23 @@ type ListByProviderCostsRequest struct {
 	// Kubernetes (k8s): filter by workload(s), each as namespace/kind/name
 	Workload     []string                                `json:"-" url:"workload,omitempty"`
 	WorkloadMode *ListByProviderCostsRequestWorkloadMode `json:"-" url:"workload_mode,omitempty"`
+	// Kubernetes (k8s): filter by the workload's controller kind(s), such as Deployment or Job
+	OwnerKind     []string                                 `json:"-" url:"owner_kind,omitempty"`
+	OwnerKindMode *ListByProviderCostsRequestOwnerKindMode `json:"-" url:"owner_kind_mode,omitempty"`
 	// Kubernetes (k8s): filter by node pool(s)
 	NodePool     []string                                `json:"-" url:"node_pool,omitempty"`
 	NodePoolMode *ListByProviderCostsRequestNodePoolMode `json:"-" url:"node_pool_mode,omitempty"`
 	// Kubernetes (k8s): filter by node name(s)
 	Node     []string                            `json:"-" url:"node,omitempty"`
 	NodeMode *ListByProviderCostsRequestNodeMode `json:"-" url:"node_mode,omitempty"`
+	// Kubernetes (k8s): filter by usage: used (what containers' requests cost that they used), unused (the rest of their requests) or idle (node cost no pod requested)
+	Usage     []string                             `json:"-" url:"usage,omitempty"`
+	UsageMode *ListByProviderCostsRequestUsageMode `json:"-" url:"usage_mode,omitempty"`
+	// Kubernetes (k8s): the pod label key the label grouping and label_value read, such as team or app.kubernetes.io/name. Required when group_by=label or with label_value. One key per request
+	LabelKey *string `json:"-" url:"label_key,omitempty"`
+	// Kubernetes (k8s): filter by value(s) of label_key. __unallocated__ matches the workloads without the label
+	LabelValue     []string                                  `json:"-" url:"label_value,omitempty"`
+	LabelValueMode *ListByProviderCostsRequestLabelValueMode `json:"-" url:"label_value_mode,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -2467,6 +2552,20 @@ func (l *ListByProviderCostsRequest) SetWorkloadMode(workloadMode *ListByProvide
 	l.require(listByProviderCostsRequestFieldWorkloadMode)
 }
 
+// SetOwnerKind sets the OwnerKind field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListByProviderCostsRequest) SetOwnerKind(ownerKind []string) {
+	l.OwnerKind = ownerKind
+	l.require(listByProviderCostsRequestFieldOwnerKind)
+}
+
+// SetOwnerKindMode sets the OwnerKindMode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListByProviderCostsRequest) SetOwnerKindMode(ownerKindMode *ListByProviderCostsRequestOwnerKindMode) {
+	l.OwnerKindMode = ownerKindMode
+	l.require(listByProviderCostsRequestFieldOwnerKindMode)
+}
+
 // SetNodePool sets the NodePool field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (l *ListByProviderCostsRequest) SetNodePool(nodePool []string) {
@@ -2493,6 +2592,41 @@ func (l *ListByProviderCostsRequest) SetNode(node []string) {
 func (l *ListByProviderCostsRequest) SetNodeMode(nodeMode *ListByProviderCostsRequestNodeMode) {
 	l.NodeMode = nodeMode
 	l.require(listByProviderCostsRequestFieldNodeMode)
+}
+
+// SetUsage sets the Usage field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListByProviderCostsRequest) SetUsage(usage []string) {
+	l.Usage = usage
+	l.require(listByProviderCostsRequestFieldUsage)
+}
+
+// SetUsageMode sets the UsageMode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListByProviderCostsRequest) SetUsageMode(usageMode *ListByProviderCostsRequestUsageMode) {
+	l.UsageMode = usageMode
+	l.require(listByProviderCostsRequestFieldUsageMode)
+}
+
+// SetLabelKey sets the LabelKey field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListByProviderCostsRequest) SetLabelKey(labelKey *string) {
+	l.LabelKey = labelKey
+	l.require(listByProviderCostsRequestFieldLabelKey)
+}
+
+// SetLabelValue sets the LabelValue field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListByProviderCostsRequest) SetLabelValue(labelValue []string) {
+	l.LabelValue = labelValue
+	l.require(listByProviderCostsRequestFieldLabelValue)
+}
+
+// SetLabelValueMode sets the LabelValueMode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListByProviderCostsRequest) SetLabelValueMode(labelValueMode *ListByProviderCostsRequestLabelValueMode) {
+	l.LabelValueMode = labelValueMode
+	l.require(listByProviderCostsRequestFieldLabelValueMode)
 }
 
 var (
@@ -6930,22 +7064,26 @@ var (
 	providerFilterOptionsDataFieldClusters           = big.NewInt(1 << 24)
 	providerFilterOptionsDataFieldNamespaces         = big.NewInt(1 << 25)
 	providerFilterOptionsDataFieldWorkloads          = big.NewInt(1 << 26)
-	providerFilterOptionsDataFieldNodePools          = big.NewInt(1 << 27)
-	providerFilterOptionsDataFieldNodes              = big.NewInt(1 << 28)
-	providerFilterOptionsDataFieldTenancies          = big.NewInt(1 << 29)
-	providerFilterOptionsDataFieldDatabaseEngines    = big.NewInt(1 << 30)
-	providerFilterOptionsDataFieldLegalEntities      = big.NewInt(1 << 31)
-	providerFilterOptionsDataFieldBillingEntities    = big.NewInt(1 << 32)
-	providerFilterOptionsDataFieldAPIOperations      = big.NewInt(1 << 33)
-	providerFilterOptionsDataFieldResources          = big.NewInt(1 << 34)
-	providerFilterOptionsDataFieldCostCategoryKeys   = big.NewInt(1 << 35)
-	providerFilterOptionsDataFieldCostCategoryValues = big.NewInt(1 << 36)
-	providerFilterOptionsDataFieldPayerAccounts      = big.NewInt(1 << 37)
-	providerFilterOptionsDataFieldVirtualTagKeys     = big.NewInt(1 << 38)
-	providerFilterOptionsDataFieldVirtualTagValues   = big.NewInt(1 << 39)
-	providerFilterOptionsDataFieldUnits              = big.NewInt(1 << 40)
-	providerFilterOptionsDataFieldUsageTypeUnits     = big.NewInt(1 << 41)
-	providerFilterOptionsDataFieldTruncated          = big.NewInt(1 << 42)
+	providerFilterOptionsDataFieldOwnerKinds         = big.NewInt(1 << 27)
+	providerFilterOptionsDataFieldNodePools          = big.NewInt(1 << 28)
+	providerFilterOptionsDataFieldNodes              = big.NewInt(1 << 29)
+	providerFilterOptionsDataFieldUsages             = big.NewInt(1 << 30)
+	providerFilterOptionsDataFieldLabelKeys          = big.NewInt(1 << 31)
+	providerFilterOptionsDataFieldLabelValues        = big.NewInt(1 << 32)
+	providerFilterOptionsDataFieldTenancies          = big.NewInt(1 << 33)
+	providerFilterOptionsDataFieldDatabaseEngines    = big.NewInt(1 << 34)
+	providerFilterOptionsDataFieldLegalEntities      = big.NewInt(1 << 35)
+	providerFilterOptionsDataFieldBillingEntities    = big.NewInt(1 << 36)
+	providerFilterOptionsDataFieldAPIOperations      = big.NewInt(1 << 37)
+	providerFilterOptionsDataFieldResources          = big.NewInt(1 << 38)
+	providerFilterOptionsDataFieldCostCategoryKeys   = big.NewInt(1 << 39)
+	providerFilterOptionsDataFieldCostCategoryValues = big.NewInt(1 << 40)
+	providerFilterOptionsDataFieldPayerAccounts      = big.NewInt(1 << 41)
+	providerFilterOptionsDataFieldVirtualTagKeys     = big.NewInt(1 << 42)
+	providerFilterOptionsDataFieldVirtualTagValues   = big.NewInt(1 << 43)
+	providerFilterOptionsDataFieldUnits              = big.NewInt(1 << 44)
+	providerFilterOptionsDataFieldUsageTypeUnits     = big.NewInt(1 << 45)
+	providerFilterOptionsDataFieldTruncated          = big.NewInt(1 << 46)
 )
 
 type ProviderFilterOptionsData struct {
@@ -6995,10 +7133,18 @@ type ProviderFilterOptionsData struct {
 	Namespaces []string `json:"namespaces,omitempty" url:"namespaces,omitempty"`
 	// Kubernetes (k8s): workloads in the window, each as namespace/kind/name
 	Workloads []string `json:"workloads,omitempty" url:"workloads,omitempty"`
+	// Kubernetes (k8s): the workloads' controller kinds in the window
+	OwnerKinds []string `json:"owner_kinds,omitempty" url:"owner_kinds,omitempty"`
 	// Kubernetes (k8s): node pools in the window
 	NodePools []string `json:"node_pools,omitempty" url:"node_pools,omitempty"`
 	// Kubernetes (k8s): node names in the window
-	Nodes           []string `json:"nodes,omitempty" url:"nodes,omitempty"`
+	Nodes []string `json:"nodes,omitempty" url:"nodes,omitempty"`
+	// Kubernetes (k8s): the usage values in the window: idle, unused and used
+	Usages []string `json:"usages,omitempty" url:"usages,omitempty"`
+	// Kubernetes (k8s): the pod label keys on the scope's current workloads, the most common first, which label_key takes. Per-run Job labels are left out
+	LabelKeys []string `json:"label_keys,omitempty" url:"label_keys,omitempty"`
+	// Kubernetes (k8s): values of the label_key sent in the window; empty without a label_key
+	LabelValues     []string `json:"label_values,omitempty" url:"label_values,omitempty"`
 	Tenancies       []string `json:"tenancies,omitempty" url:"tenancies,omitempty"`
 	DatabaseEngines []string `json:"database_engines,omitempty" url:"database_engines,omitempty"`
 	LegalEntities   []string `json:"legal_entities,omitempty" url:"legal_entities,omitempty"`
@@ -7217,6 +7363,13 @@ func (p *ProviderFilterOptionsData) GetWorkloads() []string {
 	return p.Workloads
 }
 
+func (p *ProviderFilterOptionsData) GetOwnerKinds() []string {
+	if p == nil {
+		return nil
+	}
+	return p.OwnerKinds
+}
+
 func (p *ProviderFilterOptionsData) GetNodePools() []string {
 	if p == nil {
 		return nil
@@ -7229,6 +7382,27 @@ func (p *ProviderFilterOptionsData) GetNodes() []string {
 		return nil
 	}
 	return p.Nodes
+}
+
+func (p *ProviderFilterOptionsData) GetUsages() []string {
+	if p == nil {
+		return nil
+	}
+	return p.Usages
+}
+
+func (p *ProviderFilterOptionsData) GetLabelKeys() []string {
+	if p == nil {
+		return nil
+	}
+	return p.LabelKeys
+}
+
+func (p *ProviderFilterOptionsData) GetLabelValues() []string {
+	if p == nil {
+		return nil
+	}
+	return p.LabelValues
 }
 
 func (p *ProviderFilterOptionsData) GetTenancies() []string {
@@ -7532,6 +7706,13 @@ func (p *ProviderFilterOptionsData) SetWorkloads(workloads []string) {
 	p.require(providerFilterOptionsDataFieldWorkloads)
 }
 
+// SetOwnerKinds sets the OwnerKinds field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *ProviderFilterOptionsData) SetOwnerKinds(ownerKinds []string) {
+	p.OwnerKinds = ownerKinds
+	p.require(providerFilterOptionsDataFieldOwnerKinds)
+}
+
 // SetNodePools sets the NodePools field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (p *ProviderFilterOptionsData) SetNodePools(nodePools []string) {
@@ -7544,6 +7725,27 @@ func (p *ProviderFilterOptionsData) SetNodePools(nodePools []string) {
 func (p *ProviderFilterOptionsData) SetNodes(nodes []string) {
 	p.Nodes = nodes
 	p.require(providerFilterOptionsDataFieldNodes)
+}
+
+// SetUsages sets the Usages field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *ProviderFilterOptionsData) SetUsages(usages []string) {
+	p.Usages = usages
+	p.require(providerFilterOptionsDataFieldUsages)
+}
+
+// SetLabelKeys sets the LabelKeys field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *ProviderFilterOptionsData) SetLabelKeys(labelKeys []string) {
+	p.LabelKeys = labelKeys
+	p.require(providerFilterOptionsDataFieldLabelKeys)
+}
+
+// SetLabelValues sets the LabelValues field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *ProviderFilterOptionsData) SetLabelValues(labelValues []string) {
+	p.LabelValues = labelValues
+	p.require(providerFilterOptionsDataFieldLabelValues)
 }
 
 // SetTenancies sets the Tenancies field and marks it as non-optional;
@@ -13413,6 +13615,28 @@ func (g GetProviderFiltersCostsRequestInvoiceSectionMode) Ptr() *GetProviderFilt
 	return &g
 }
 
+type GetProviderFiltersCostsRequestLabelValueMode string
+
+const (
+	GetProviderFiltersCostsRequestLabelValueModeInclude GetProviderFiltersCostsRequestLabelValueMode = "include"
+	GetProviderFiltersCostsRequestLabelValueModeExclude GetProviderFiltersCostsRequestLabelValueMode = "exclude"
+)
+
+func NewGetProviderFiltersCostsRequestLabelValueModeFromString(s string) (GetProviderFiltersCostsRequestLabelValueMode, error) {
+	switch s {
+	case "include":
+		return GetProviderFiltersCostsRequestLabelValueModeInclude, nil
+	case "exclude":
+		return GetProviderFiltersCostsRequestLabelValueModeExclude, nil
+	}
+	var t GetProviderFiltersCostsRequestLabelValueMode
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (g GetProviderFiltersCostsRequestLabelValueMode) Ptr() *GetProviderFiltersCostsRequestLabelValueMode {
+	return &g
+}
+
 type GetProviderFiltersCostsRequestLegalEntityMode string
 
 const (
@@ -13542,6 +13766,28 @@ func NewGetProviderFiltersCostsRequestNodePoolModeFromString(s string) (GetProvi
 }
 
 func (g GetProviderFiltersCostsRequestNodePoolMode) Ptr() *GetProviderFiltersCostsRequestNodePoolMode {
+	return &g
+}
+
+type GetProviderFiltersCostsRequestOwnerKindMode string
+
+const (
+	GetProviderFiltersCostsRequestOwnerKindModeInclude GetProviderFiltersCostsRequestOwnerKindMode = "include"
+	GetProviderFiltersCostsRequestOwnerKindModeExclude GetProviderFiltersCostsRequestOwnerKindMode = "exclude"
+)
+
+func NewGetProviderFiltersCostsRequestOwnerKindModeFromString(s string) (GetProviderFiltersCostsRequestOwnerKindMode, error) {
+	switch s {
+	case "include":
+		return GetProviderFiltersCostsRequestOwnerKindModeInclude, nil
+	case "exclude":
+		return GetProviderFiltersCostsRequestOwnerKindModeExclude, nil
+	}
+	var t GetProviderFiltersCostsRequestOwnerKindMode
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (g GetProviderFiltersCostsRequestOwnerKindMode) Ptr() *GetProviderFiltersCostsRequestOwnerKindMode {
 	return &g
 }
 
@@ -13806,6 +14052,28 @@ func NewGetProviderFiltersCostsRequestTenancyModeFromString(s string) (GetProvid
 }
 
 func (g GetProviderFiltersCostsRequestTenancyMode) Ptr() *GetProviderFiltersCostsRequestTenancyMode {
+	return &g
+}
+
+type GetProviderFiltersCostsRequestUsageMode string
+
+const (
+	GetProviderFiltersCostsRequestUsageModeInclude GetProviderFiltersCostsRequestUsageMode = "include"
+	GetProviderFiltersCostsRequestUsageModeExclude GetProviderFiltersCostsRequestUsageMode = "exclude"
+)
+
+func NewGetProviderFiltersCostsRequestUsageModeFromString(s string) (GetProviderFiltersCostsRequestUsageMode, error) {
+	switch s {
+	case "include":
+		return GetProviderFiltersCostsRequestUsageModeInclude, nil
+	case "exclude":
+		return GetProviderFiltersCostsRequestUsageModeExclude, nil
+	}
+	var t GetProviderFiltersCostsRequestUsageMode
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (g GetProviderFiltersCostsRequestUsageMode) Ptr() *GetProviderFiltersCostsRequestUsageMode {
 	return &g
 }
 
@@ -14450,6 +14718,28 @@ func (l ListByProviderCostsRequestInvoiceSectionMode) Ptr() *ListByProviderCosts
 	return &l
 }
 
+type ListByProviderCostsRequestLabelValueMode string
+
+const (
+	ListByProviderCostsRequestLabelValueModeInclude ListByProviderCostsRequestLabelValueMode = "include"
+	ListByProviderCostsRequestLabelValueModeExclude ListByProviderCostsRequestLabelValueMode = "exclude"
+)
+
+func NewListByProviderCostsRequestLabelValueModeFromString(s string) (ListByProviderCostsRequestLabelValueMode, error) {
+	switch s {
+	case "include":
+		return ListByProviderCostsRequestLabelValueModeInclude, nil
+	case "exclude":
+		return ListByProviderCostsRequestLabelValueModeExclude, nil
+	}
+	var t ListByProviderCostsRequestLabelValueMode
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (l ListByProviderCostsRequestLabelValueMode) Ptr() *ListByProviderCostsRequestLabelValueMode {
+	return &l
+}
+
 type ListByProviderCostsRequestLegalEntityMode string
 
 const (
@@ -14602,6 +14892,28 @@ func NewListByProviderCostsRequestNodePoolModeFromString(s string) (ListByProvid
 }
 
 func (l ListByProviderCostsRequestNodePoolMode) Ptr() *ListByProviderCostsRequestNodePoolMode {
+	return &l
+}
+
+type ListByProviderCostsRequestOwnerKindMode string
+
+const (
+	ListByProviderCostsRequestOwnerKindModeInclude ListByProviderCostsRequestOwnerKindMode = "include"
+	ListByProviderCostsRequestOwnerKindModeExclude ListByProviderCostsRequestOwnerKindMode = "exclude"
+)
+
+func NewListByProviderCostsRequestOwnerKindModeFromString(s string) (ListByProviderCostsRequestOwnerKindMode, error) {
+	switch s {
+	case "include":
+		return ListByProviderCostsRequestOwnerKindModeInclude, nil
+	case "exclude":
+		return ListByProviderCostsRequestOwnerKindModeExclude, nil
+	}
+	var t ListByProviderCostsRequestOwnerKindMode
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (l ListByProviderCostsRequestOwnerKindMode) Ptr() *ListByProviderCostsRequestOwnerKindMode {
 	return &l
 }
 
@@ -14933,6 +15245,28 @@ func NewListByProviderCostsRequestTenancyModeFromString(s string) (ListByProvide
 }
 
 func (l ListByProviderCostsRequestTenancyMode) Ptr() *ListByProviderCostsRequestTenancyMode {
+	return &l
+}
+
+type ListByProviderCostsRequestUsageMode string
+
+const (
+	ListByProviderCostsRequestUsageModeInclude ListByProviderCostsRequestUsageMode = "include"
+	ListByProviderCostsRequestUsageModeExclude ListByProviderCostsRequestUsageMode = "exclude"
+)
+
+func NewListByProviderCostsRequestUsageModeFromString(s string) (ListByProviderCostsRequestUsageMode, error) {
+	switch s {
+	case "include":
+		return ListByProviderCostsRequestUsageModeInclude, nil
+	case "exclude":
+		return ListByProviderCostsRequestUsageModeExclude, nil
+	}
+	var t ListByProviderCostsRequestUsageMode
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (l ListByProviderCostsRequestUsageMode) Ptr() *ListByProviderCostsRequestUsageMode {
 	return &l
 }
 
