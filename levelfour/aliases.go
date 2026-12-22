@@ -321,7 +321,6 @@ type (
 	BodyUploadInvoiceAPIV1CustomerInvoicesPostDocumentKind                             = rootpkg.BodyUploadInvoiceAPIV1CustomerInvoicesPostDocumentKind
 	BodyUploadInvoiceAPIV1CustomerInvoicesPostTotalPreTax                              = rootpkg.BodyUploadInvoiceAPIV1CustomerInvoicesPostTotalPreTax
 	BodyUploadInvoiceAPIV1CustomerInvoicesPostTotalPreTaxVisitor                       = rootpkg.BodyUploadInvoiceAPIV1CustomerInvoicesPostTotalPreTaxVisitor
-	BothBasesTotals                                                                    = rootpkg.BothBasesTotals
 	BoughtOutside                                                                      = rootpkg.BoughtOutside
 	BreakdownAsked                                                                     = rootpkg.BreakdownAsked
 	BreakdownAskedGranularity                                                          = rootpkg.BreakdownAskedGranularity
@@ -637,6 +636,12 @@ type (
 	ConsolidationNodeNodeNotKnownReason                                                = rootpkg.ConsolidationNodeNodeNotKnownReason
 	ConsolidationNodesData                                                             = rootpkg.ConsolidationNodesData
 	ConsolidationNodesResponse                                                         = rootpkg.ConsolidationNodesResponse
+	ConsolidationPdb                                                                   = rootpkg.ConsolidationPdb
+	ConsolidationPdbCause                                                              = rootpkg.ConsolidationPdbCause
+	ConsolidationPdbChange                                                             = rootpkg.ConsolidationPdbChange
+	ConsolidationPdbTotals                                                             = rootpkg.ConsolidationPdbTotals
+	ConsolidationPdbsData                                                              = rootpkg.ConsolidationPdbsData
+	ConsolidationPdbsResponse                                                          = rootpkg.ConsolidationPdbsResponse
 	ContainerDetail                                                                    = rootpkg.ContainerDetail
 	ContainerGpu                                                                       = rootpkg.ContainerGpu
 	ContainerJvmDay                                                                    = rootpkg.ContainerJvmDay
@@ -927,6 +932,8 @@ type (
 	DeleteEndpointData                                                                 = rootpkg.DeleteEndpointData
 	DeleteEndpointResponse                                                             = rootpkg.DeleteEndpointResponse
 	DenyRequest                                                                        = rootpkg.DenyRequest
+	DestinationSource                                                                  = rootpkg.DestinationSource
+	DestinationSourceKind                                                              = rootpkg.DestinationSourceKind
 	DestinationTraffic                                                                 = rootpkg.DestinationTraffic
 	DestinationTrafficDestination                                                      = rootpkg.DestinationTrafficDestination
 	Detail                                                                             = rootpkg.Detail
@@ -1114,6 +1121,7 @@ type (
 	FleetWorkloadListResponse                                                          = rootpkg.FleetWorkloadListResponse
 	FleetWorkloadPair                                                                  = rootpkg.FleetWorkloadPair
 	FleetWorkloadRisk                                                                  = rootpkg.FleetWorkloadRisk
+	FleetWorkloadTotals                                                                = rootpkg.FleetWorkloadTotals
 	FlowReconciliation                                                                 = rootpkg.FlowReconciliation
 	ForbiddenError                                                                     = rootpkg.ForbiddenError
 	ForecastBounds                                                                     = rootpkg.ForecastBounds
@@ -1555,6 +1563,7 @@ type (
 	Lever                                                                              = rootpkg.Lever
 	LeverCount                                                                         = rootpkg.LeverCount
 	LimitCoverage                                                                      = rootpkg.LimitCoverage
+	LimitsAverage                                                                      = rootpkg.LimitsAverage
 	LinkedToChild                                                                      = rootpkg.LinkedToChild
 	LinkedToGroup                                                                      = rootpkg.LinkedToGroup
 	LinkedToGroupMember                                                                = rootpkg.LinkedToGroupMember
@@ -1746,6 +1755,8 @@ type (
 	NodeCostDay                                                                        = rootpkg.NodeCostDay
 	NodeCostDayBasis                                                                   = rootpkg.NodeCostDayBasis
 	NodeCountPoint                                                                     = rootpkg.NodeCountPoint
+	NodeDestination                                                                    = rootpkg.NodeDestination
+	NodeDestinationCode                                                                = rootpkg.NodeDestinationCode
 	NodeDetail                                                                         = rootpkg.NodeDetail
 	NodeDetailResponse                                                                 = rootpkg.NodeDetailResponse
 	NodeEphemeralVolume                                                                = rootpkg.NodeEphemeralVolume
@@ -1843,6 +1854,16 @@ type (
 	OtherSavingsByKind                                                                 = rootpkg.OtherSavingsByKind
 	Pagination                                                                         = rootpkg.Pagination
 	PaginationMeta                                                                     = rootpkg.PaginationMeta
+	PdbCauseCount                                                                      = rootpkg.PdbCauseCount
+	PdbCauseCountCause                                                                 = rootpkg.PdbCauseCountCause
+	PdbNode                                                                            = rootpkg.PdbNode
+	PdbNodeNodeKeptReason                                                              = rootpkg.PdbNodeNodeKeptReason
+	PdbNodeNodeNotKnownReason                                                          = rootpkg.PdbNodeNodeNotKnownReason
+	PdbPool                                                                            = rootpkg.PdbPool
+	PdbPoolPlan                                                                        = rootpkg.PdbPoolPlan
+	PdbWorkload                                                                        = rootpkg.PdbWorkload
+	PdbWriteObject                                                                     = rootpkg.PdbWriteObject
+	PdbWriteObjectMode                                                                 = rootpkg.PdbWriteObjectMode
 	PendingApprovalItem                                                                = rootpkg.PendingApprovalItem
 	PendingApprovalsData                                                               = rootpkg.PendingApprovalsData
 	PendingApprovalsResponse                                                           = rootpkg.PendingApprovalsResponse
@@ -1873,6 +1894,7 @@ type (
 	PoolBillEffectResource                                                             = rootpkg.PoolBillEffectResource
 	PoolFit                                                                            = rootpkg.PoolFit
 	PoolFitPricedBy                                                                    = rootpkg.PoolFitPricedBy
+	PoolReliability                                                                    = rootpkg.PoolReliability
 	PostPurchaseSimulationAPIV1CommitmentsPurchaseSimulationPostRequest                = rootpkg.PostPurchaseSimulationAPIV1CommitmentsPurchaseSimulationPostRequest
 	PostPurchaseSimulationAPIV1CommitmentsPurchaseSimulationPostRequestVisitor         = rootpkg.PostPurchaseSimulationAPIV1CommitmentsPurchaseSimulationPostRequestVisitor
 	PotentialSavings                                                                   = rootpkg.PotentialSavings
@@ -2014,8 +2036,10 @@ type (
 	RealizedBlocker                                                                    = rootpkg.RealizedBlocker
 	RealizedChange                                                                     = rootpkg.RealizedChange
 	RealizedChangeKind                                                                 = rootpkg.RealizedChangeKind
+	RealizedChangeMethod                                                               = rootpkg.RealizedChangeMethod
 	RealizedChanges                                                                    = rootpkg.RealizedChanges
 	RealizedMonth                                                                      = rootpkg.RealizedMonth
+	RealizedParts                                                                      = rootpkg.RealizedParts
 	RealizedPool                                                                       = rootpkg.RealizedPool
 	RealizedRightsizing                                                                = rootpkg.RealizedRightsizing
 	RealizedRightsizingResponse                                                        = rootpkg.RealizedRightsizingResponse
@@ -2023,6 +2047,8 @@ type (
 	RealizedSavingsBasis                                                               = rootpkg.RealizedSavingsBasis
 	RealizedSavingsLine                                                                = rootpkg.RealizedSavingsLine
 	RealizedTotal                                                                      = rootpkg.RealizedTotal
+	RealizedUnit                                                                       = rootpkg.RealizedUnit
+	RealizedUnitPoolKind                                                               = rootpkg.RealizedUnitPoolKind
 	RealizedWindow                                                                     = rootpkg.RealizedWindow
 	ReasoningUIPart                                                                    = rootpkg.ReasoningUIPart
 	ReasoningUIPartState                                                               = rootpkg.ReasoningUIPartState
@@ -2186,6 +2212,7 @@ type (
 	RightsizeGuardrails                                                                = rootpkg.RightsizeGuardrails
 	RightsizeGuardrailsChange                                                          = rootpkg.RightsizeGuardrailsChange
 	RightsizedContainer                                                                = rootpkg.RightsizedContainer
+	RightsizedContainerAutomation                                                      = rootpkg.RightsizedContainerAutomation
 	RightsizedContainerExcludedReason                                                  = rootpkg.RightsizedContainerExcludedReason
 	RightsizedContainerHeldByComponent                                                 = rootpkg.RightsizedContainerHeldByComponent
 	RightsizedContainerHeldBySettings                                                  = rootpkg.RightsizedContainerHeldBySettings
@@ -2893,6 +2920,8 @@ var (
 	NewConsolidationChangeReasonsItemFromString                                              = rootpkg.NewConsolidationChangeReasonsItemFromString
 	NewConsolidationNodeNodeKeptReasonFromString                                             = rootpkg.NewConsolidationNodeNodeKeptReasonFromString
 	NewConsolidationNodeNodeNotKnownReasonFromString                                         = rootpkg.NewConsolidationNodeNodeNotKnownReasonFromString
+	NewConsolidationPdbCauseFromString                                                       = rootpkg.NewConsolidationPdbCauseFromString
+	NewConsolidationPdbChangeFromString                                                      = rootpkg.NewConsolidationPdbChangeFromString
 	NewContainerJvmHeapSourceFromString                                                      = rootpkg.NewContainerJvmHeapSourceFromString
 	NewContainerJvmMeasuredCollectorFromString                                               = rootpkg.NewContainerJvmMeasuredCollectorFromString
 	NewContractLineSourceFromString                                                          = rootpkg.NewContractLineSourceFromString
@@ -2944,6 +2973,7 @@ var (
 	NewDatadogRenewalProductListBillingFromString                                            = rootpkg.NewDatadogRenewalProductListBillingFromString
 	NewDatadogRenewalProductQuantitySourceFromString                                         = rootpkg.NewDatadogRenewalProductQuantitySourceFromString
 	NewDatadogUsageDimensionBillingRuleFromString                                            = rootpkg.NewDatadogUsageDimensionBillingRuleFromString
+	NewDestinationSourceKindFromString                                                       = rootpkg.NewDestinationSourceKindFromString
 	NewDestinationTrafficDestinationFromString                                               = rootpkg.NewDestinationTrafficDestinationFromString
 	NewDimensionCatalogOperatorsItemFromString                                               = rootpkg.NewDimensionCatalogOperatorsItemFromString
 	NewDimensionInfoIDFromString                                                             = rootpkg.NewDimensionInfoIDFromString
@@ -3249,6 +3279,7 @@ var (
 	NewNamespaceScopeRecommendationsFromString                                               = rootpkg.NewNamespaceScopeRecommendationsFromString
 	NewNamespaceScopeRecommendationsSourceFromString                                         = rootpkg.NewNamespaceScopeRecommendationsSourceFromString
 	NewNodeCostDayBasisFromString                                                            = rootpkg.NewNodeCostDayBasisFromString
+	NewNodeDestinationCodeFromString                                                         = rootpkg.NewNodeDestinationCodeFromString
 	NewNodeItemKubeletFixFromString                                                          = rootpkg.NewNodeItemKubeletFixFromString
 	NewNodeItemManagedByFromString                                                           = rootpkg.NewNodeItemManagedByFromString
 	NewNodeItemPurchaseTypeFromString                                                        = rootpkg.NewNodeItemPurchaseTypeFromString
@@ -3273,6 +3304,10 @@ var (
 	NewOffHoursWriteBlockedByFromString                                                      = rootpkg.NewOffHoursWriteBlockedByFromString
 	NewOtherNodeToolEffectFromString                                                         = rootpkg.NewOtherNodeToolEffectFromString
 	NewOtherRightsizerKindFromString                                                         = rootpkg.NewOtherRightsizerKindFromString
+	NewPdbCauseCountCauseFromString                                                          = rootpkg.NewPdbCauseCountCauseFromString
+	NewPdbNodeNodeKeptReasonFromString                                                       = rootpkg.NewPdbNodeNodeKeptReasonFromString
+	NewPdbNodeNodeNotKnownReasonFromString                                                   = rootpkg.NewPdbNodeNodeNotKnownReasonFromString
+	NewPdbWriteObjectModeFromString                                                          = rootpkg.NewPdbWriteObjectModeFromString
 	NewPlanPurchasePaymentOptionFromString                                                   = rootpkg.NewPlanPurchasePaymentOptionFromString
 	NewPlanPurchasePlanTypeFromString                                                        = rootpkg.NewPlanPurchasePlanTypeFromString
 	NewPlanPurchaseRaisePaymentOptionFromString                                              = rootpkg.NewPlanPurchaseRaisePaymentOptionFromString
@@ -3321,7 +3356,9 @@ var (
 	NewPurchaseWindowChangeChangeFromString                                                  = rootpkg.NewPurchaseWindowChangeChangeFromString
 	NewReactionGroupContentFromString                                                        = rootpkg.NewReactionGroupContentFromString
 	NewRealizedChangeKindFromString                                                          = rootpkg.NewRealizedChangeKindFromString
+	NewRealizedChangeMethodFromString                                                        = rootpkg.NewRealizedChangeMethodFromString
 	NewRealizedSavingsBasisFromString                                                        = rootpkg.NewRealizedSavingsBasisFromString
+	NewRealizedUnitPoolKindFromString                                                        = rootpkg.NewRealizedUnitPoolKindFromString
 	NewReasoningUIPartStateFromString                                                        = rootpkg.NewReasoningUIPartStateFromString
 	NewRecommendationDetailDisplayStatusFromString                                           = rootpkg.NewRecommendationDetailDisplayStatusFromString
 	NewRecommendationDetailStatusFromString                                                  = rootpkg.NewRecommendationDetailStatusFromString
@@ -3361,6 +3398,7 @@ var (
 	NewRevertPreviewContainerAtRolloutReasonFromString                                       = rootpkg.NewRevertPreviewContainerAtRolloutReasonFromString
 	NewRevertPreviewContainerWhenFromString                                                  = rootpkg.NewRevertPreviewContainerWhenFromString
 	NewReviewFindingSeverityFromString                                                       = rootpkg.NewReviewFindingSeverityFromString
+	NewRightsizedContainerAutomationFromString                                               = rootpkg.NewRightsizedContainerAutomationFromString
 	NewRightsizedContainerExcludedReasonFromString                                           = rootpkg.NewRightsizedContainerExcludedReasonFromString
 	NewRightsizedContainerHeldByComponentFromString                                          = rootpkg.NewRightsizedContainerHeldByComponentFromString
 	NewRightsizedContainerHeldBySettingsFromString                                           = rootpkg.NewRightsizedContainerHeldBySettingsFromString
