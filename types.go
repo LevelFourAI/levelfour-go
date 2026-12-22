@@ -11471,19 +11471,22 @@ var (
 	blockerPdbPolicyFieldPdb               = big.NewInt(1 << 0)
 	blockerPdbPolicyFieldNamespace         = big.NewInt(1 << 1)
 	blockerPdbPolicyFieldMode              = big.NewInt(1 << 2)
-	blockerPdbPolicyFieldState             = big.NewInt(1 << 3)
-	blockerPdbPolicyFieldAt                = big.NewInt(1 << 4)
-	blockerPdbPolicyFieldCode              = big.NewInt(1 << 5)
-	blockerPdbPolicyFieldReason            = big.NewInt(1 << 6)
-	blockerPdbPolicyFieldBy                = big.NewInt(1 << 7)
-	blockerPdbPolicyFieldClusterAutomation = big.NewInt(1 << 8)
+	blockerPdbPolicyFieldModeSetBy         = big.NewInt(1 << 3)
+	blockerPdbPolicyFieldState             = big.NewInt(1 << 4)
+	blockerPdbPolicyFieldAt                = big.NewInt(1 << 5)
+	blockerPdbPolicyFieldCode              = big.NewInt(1 << 6)
+	blockerPdbPolicyFieldReason            = big.NewInt(1 << 7)
+	blockerPdbPolicyFieldBy                = big.NewInt(1 << 8)
+	blockerPdbPolicyFieldClusterAutomation = big.NewInt(1 << 9)
 )
 
 type BlockerPdbPolicy struct {
 	Pdb       string `json:"pdb" url:"pdb"`
 	Namespace string `json:"namespace" url:"namespace"`
-	// The namespace's PDB write now; off for a namespace nobody set
+	// The PDB write for its workload now; off where nothing turned it on
 	Mode BlockerPdbPolicyMode `json:"mode" url:"mode"`
+	// The configuration object that sets mode by spec.automation.pdb.mode, {kind, namespace, name}; null when the namespace's saved write does
+	ModeSetBy map[string]*string `json:"mode_set_by,omitempty" url:"mode_set_by,omitempty"`
 	// candidate: the rule allows the PDB, and only the namespace's write or the cluster's automation keeps LevelFour from setting it. set: LevelFour set unhealthyPodEvictionPolicy: AlwaysAllow on it. refused: the component's last attempt was refused, by code. released: LevelFour took the field back, by reason. taken: another manager owns the field, so LevelFour never writes it again. removed_by_deploy: a deploy dropped the field
 	State BlockerPdbPolicyState `json:"state" url:"state"`
 	// When the event behind the state happened; for a candidate in a dry run, the component's last report of what it would set, and null for any other candidate
@@ -11523,6 +11526,13 @@ func (b *BlockerPdbPolicy) GetMode() BlockerPdbPolicyMode {
 		return ""
 	}
 	return b.Mode
+}
+
+func (b *BlockerPdbPolicy) GetModeSetBy() map[string]*string {
+	if b == nil {
+		return nil
+	}
+	return b.ModeSetBy
 }
 
 func (b *BlockerPdbPolicy) GetState() BlockerPdbPolicyState {
@@ -11600,6 +11610,13 @@ func (b *BlockerPdbPolicy) SetNamespace(namespace string) {
 func (b *BlockerPdbPolicy) SetMode(mode BlockerPdbPolicyMode) {
 	b.Mode = mode
 	b.require(blockerPdbPolicyFieldMode)
+}
+
+// SetModeSetBy sets the ModeSetBy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (b *BlockerPdbPolicy) SetModeSetBy(modeSetBy map[string]*string) {
+	b.ModeSetBy = modeSetBy
+	b.require(blockerPdbPolicyFieldModeSetBy)
 }
 
 // SetState sets the State field and marks it as non-optional;
@@ -11808,7 +11825,7 @@ func (b BlockerPdbPolicyCode) Ptr() *BlockerPdbPolicyCode {
 	return &b
 }
 
-// The namespace's PDB write now; off for a namespace nobody set
+// The PDB write for its workload now; off where nothing turned it on
 type BlockerPdbPolicyMode string
 
 const (
@@ -13384,107 +13401,6 @@ func (b *BodyUploadInvoiceAPIV1CustomerInvoicesPostTotalPreTax) Accept(visitor B
 		return visitor.VisitString(b.String)
 	}
 	return fmt.Errorf("type %T does not include a non-empty union type", b)
-}
-
-var (
-	bothBasesTotalsFieldCost    = big.NewInt(1 << 0)
-	bothBasesTotalsFieldCostNet = big.NewInt(1 << 1)
-)
-
-type BothBasesTotals struct {
-	Cost *float64 `json:"cost,omitempty" url:"cost,omitempty"`
-	// The same after the enterprise discount and the commitments; a day rolled up before the net basis counts at its amortized cost
-	CostNet *float64 `json:"cost_net,omitempty" url:"cost_net,omitempty"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (b *BothBasesTotals) GetCost() *float64 {
-	if b == nil {
-		return nil
-	}
-	return b.Cost
-}
-
-func (b *BothBasesTotals) GetCostNet() *float64 {
-	if b == nil {
-		return nil
-	}
-	return b.CostNet
-}
-
-func (b *BothBasesTotals) GetExtraProperties() map[string]interface{} {
-	if b == nil {
-		return nil
-	}
-	return b.extraProperties
-}
-
-func (b *BothBasesTotals) require(field *big.Int) {
-	if b.explicitFields == nil {
-		b.explicitFields = big.NewInt(0)
-	}
-	b.explicitFields.Or(b.explicitFields, field)
-}
-
-// SetCost sets the Cost field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (b *BothBasesTotals) SetCost(cost *float64) {
-	b.Cost = cost
-	b.require(bothBasesTotalsFieldCost)
-}
-
-// SetCostNet sets the CostNet field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (b *BothBasesTotals) SetCostNet(costNet *float64) {
-	b.CostNet = costNet
-	b.require(bothBasesTotalsFieldCostNet)
-}
-
-func (b *BothBasesTotals) UnmarshalJSON(data []byte) error {
-	type unmarshaler BothBasesTotals
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*b = BothBasesTotals(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *b)
-	if err != nil {
-		return err
-	}
-	b.extraProperties = extraProperties
-	b.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (b *BothBasesTotals) MarshalJSON() ([]byte, error) {
-	type embed BothBasesTotals
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*b),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, b.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (b *BothBasesTotals) String() string {
-	if b == nil {
-		return "<nil>"
-	}
-	if len(b.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(b.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(b); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", b)
 }
 
 var (
@@ -18075,9 +17991,9 @@ var (
 )
 
 type ClusterIssue struct {
-	// automation_cant_act: automation turned on that the install keeps from acting. pods_back_to_template: 10 or more workloads whose pods went back to their template's memory request within 6 hours of each other, in the last day, the template unchanged. oom_not_fixed: containers OOM killed over and over that LevelFour is not fixing
+	// automation_cant_act: automation turned on that the install keeps from acting. pods_back_to_template: 10 or more workloads whose pods went back to their template's memory request within 6 hours of each other, in the last day, the template unchanged. oom_not_fixed: containers OOM killed over and over that LevelFour is not fixing. node_change_not_applied: a NodePool or node group change of LevelFour's that merged and was not applied 30 days after its merge, named for 7 days after that
 	Kind ClusterIssueKind `json:"kind" url:"kind"`
-	// How many places it covers: for oom_not_fixed the containers, for pods_back_to_template the workloads, else namespaces, the whole cluster once for a cluster object
+	// How many places it covers: for oom_not_fixed the containers, for pods_back_to_template the workloads, for node_change_not_applied the pools, else namespaces, the whole cluster once for a cluster object
 	Count int         `json:"count" url:"count"`
 	Rows  []*IssueRow `json:"rows" url:"rows"`
 	// The commands that fix the rows, in order. A helm upgrade keeps every value the install set and pins the agent's resources and the webhook's replicas it runs with today
@@ -18218,13 +18134,14 @@ func (c *ClusterIssue) String() string {
 	return fmt.Sprintf("%#v", c)
 }
 
-// automation_cant_act: automation turned on that the install keeps from acting. pods_back_to_template: 10 or more workloads whose pods went back to their template's memory request within 6 hours of each other, in the last day, the template unchanged. oom_not_fixed: containers OOM killed over and over that LevelFour is not fixing
+// automation_cant_act: automation turned on that the install keeps from acting. pods_back_to_template: 10 or more workloads whose pods went back to their template's memory request within 6 hours of each other, in the last day, the template unchanged. oom_not_fixed: containers OOM killed over and over that LevelFour is not fixing. node_change_not_applied: a NodePool or node group change of LevelFour's that merged and was not applied 30 days after its merge, named for 7 days after that
 type ClusterIssueKind string
 
 const (
-	ClusterIssueKindAutomationCantAct  ClusterIssueKind = "automation_cant_act"
-	ClusterIssueKindPodsBackToTemplate ClusterIssueKind = "pods_back_to_template"
-	ClusterIssueKindOomNotFixed        ClusterIssueKind = "oom_not_fixed"
+	ClusterIssueKindAutomationCantAct    ClusterIssueKind = "automation_cant_act"
+	ClusterIssueKindPodsBackToTemplate   ClusterIssueKind = "pods_back_to_template"
+	ClusterIssueKindOomNotFixed          ClusterIssueKind = "oom_not_fixed"
+	ClusterIssueKindNodeChangeNotApplied ClusterIssueKind = "node_change_not_applied"
 )
 
 func NewClusterIssueKindFromString(s string) (ClusterIssueKind, error) {
@@ -18235,6 +18152,8 @@ func NewClusterIssueKindFromString(s string) (ClusterIssueKind, error) {
 		return ClusterIssueKindPodsBackToTemplate, nil
 	case "oom_not_fixed":
 		return ClusterIssueKindOomNotFixed, nil
+	case "node_change_not_applied":
+		return ClusterIssueKindNodeChangeNotApplied, nil
 	}
 	var t ClusterIssueKind
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -26440,7 +26359,7 @@ type ConsolidationBlocker struct {
 	NodeNotKnownReason *ConsolidationBlockerNodeNotKnownReason `json:"node_not_known_reason,omitempty" url:"node_not_known_reason,omitempty"`
 	// Whether a pod now on its node belongs to a workload with a recommendation published and not yet saved (available, awaiting approval or rolling out). Freeing such a node is already counted in that saving
 	HasPublishedRecommendation *bool `json:"has_published_recommendation,omitempty" url:"has_published_recommendation,omitempty"`
-	// What LevelFour did, or would do, to the PDB behind a pdb reason, so the node drawer can say what turning its namespace's PDB write on would do. Null when no PDB keeps the pod, or when its PDB fails the rule (a volume claim, a second PDB, not a Deployment, kube-system) and LevelFour never wrote it
+	// What LevelFour did, or would do, to the PDB behind a pdb reason, so the node drawer can say what turning its PDB write on would do. Null when no PDB keeps the pod, or when its PDB fails the rule (a volume claim, a second PDB, not a Deployment, pods that still work, kube-system unless the install names it) and LevelFour never wrote it
 	PdbPolicy *BlockerPdbPolicy `json:"pdb_policy,omitempty" url:"pdb_policy,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -30156,6 +30075,1124 @@ func (c *ConsolidationNodesResponse) MarshalJSON() ([]byte, error) {
 }
 
 func (c *ConsolidationNodesResponse) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+// A PodDisruptionBudget that blocks a node now, with what its nodes cost and what lets its pods go.
+var (
+	consolidationPdbFieldNodesWouldFree             = big.NewInt(1 << 0)
+	consolidationPdbFieldMonthly                    = big.NewInt(1 << 1)
+	consolidationPdbFieldMonthlyNet                 = big.NewInt(1 << 2)
+	consolidationPdbFieldNodesWouldFreeWithOthers   = big.NewInt(1 << 3)
+	consolidationPdbFieldMonthlyWithOthers          = big.NewInt(1 << 4)
+	consolidationPdbFieldMonthlyWithOthersNet       = big.NewInt(1 << 5)
+	consolidationPdbFieldNodesWouldFreeUnpriced     = big.NewInt(1 << 6)
+	consolidationPdbFieldName                       = big.NewInt(1 << 7)
+	consolidationPdbFieldMinAvailable               = big.NewInt(1 << 8)
+	consolidationPdbFieldMaxUnavailable             = big.NewInt(1 << 9)
+	consolidationPdbFieldCurrentHealthy             = big.NewInt(1 << 10)
+	consolidationPdbFieldDesiredHealthy             = big.NewInt(1 << 11)
+	consolidationPdbFieldDisruptionsAllowed         = big.NewInt(1 << 12)
+	consolidationPdbFieldUnhealthyPodEvictionPolicy = big.NewInt(1 << 13)
+	consolidationPdbFieldNamespace                  = big.NewInt(1 << 14)
+	consolidationPdbFieldCause                      = big.NewInt(1 << 15)
+	consolidationPdbFieldChange                     = big.NewInt(1 << 16)
+	consolidationPdbFieldCommand                    = big.NewInt(1 << 17)
+	consolidationPdbFieldYaml                       = big.NewInt(1 << 18)
+	consolidationPdbFieldReplicas                   = big.NewInt(1 << 19)
+	consolidationPdbFieldReadyReplicas              = big.NewInt(1 << 20)
+	consolidationPdbFieldStillWorking               = big.NewInt(1 << 21)
+	consolidationPdbFieldHoursBlocked               = big.NewInt(1 << 22)
+	consolidationPdbFieldHoursRead                  = big.NewInt(1 << 23)
+	consolidationPdbFieldWorkloads                  = big.NewInt(1 << 24)
+	consolidationPdbFieldNodes                      = big.NewInt(1 << 25)
+	consolidationPdbFieldPdbPolicy                  = big.NewInt(1 << 26)
+)
+
+type ConsolidationPdb struct {
+	// The nodes one PDB's change is enough to free, that would go now and no open recommendation covers
+	NodesWouldFree int `json:"nodes_would_free" url:"nodes_would_free"`
+	// What those cost a month on the bill, each once; null when none is priced
+	Monthly *float64 `json:"monthly,omitempty" url:"monthly,omitempty"`
+	// The same after the enterprise discount and the commitments; a day rolled up before the net basis counts at its amortized cost
+	MonthlyNet *float64 `json:"monthly_net,omitempty" url:"monthly_net,omitempty"`
+	// The nodes that would go too, but only once another change also lands, each counted once
+	NodesWouldFreeWithOthers int `json:"nodes_would_free_with_others" url:"nodes_would_free_with_others"`
+	// What those cost a month, apart from monthly; null when none is priced
+	MonthlyWithOthers *float64 `json:"monthly_with_others,omitempty" url:"monthly_with_others,omitempty"`
+	// The same after the enterprise discount and the commitments; a day rolled up before the net basis counts at its amortized cost
+	MonthlyWithOthersNet *float64 `json:"monthly_with_others_net,omitempty" url:"monthly_with_others_net,omitempty"`
+	// Of the nodes of both counts, how many have no price, which both amounts leave out
+	NodesWouldFreeUnpriced int    `json:"nodes_would_free_unpriced" url:"nodes_would_free_unpriced"`
+	Name                   string `json:"name" url:"name"`
+	// As the PDB sets it, a count or a percentage, such as "1" or "30%"
+	MinAvailable *string `json:"min_available,omitempty" url:"min_available,omitempty"`
+	// As the PDB sets it, such as "30%"
+	MaxUnavailable *string `json:"max_unavailable,omitempty" url:"max_unavailable,omitempty"`
+	CurrentHealthy *int    `json:"current_healthy,omitempty" url:"current_healthy,omitempty"`
+	DesiredHealthy *int    `json:"desired_healthy,omitempty" url:"desired_healthy,omitempty"`
+	// 0 for every PDB listed here
+	DisruptionsAllowed *int `json:"disruptions_allowed,omitempty" url:"disruptions_allowed,omitempty"`
+	// IfHealthyBudget or AlwaysAllow as the PDB sets it; null when it is unset or the agent is older than the one that reports it
+	UnhealthyPodEvictionPolicy *string `json:"unhealthy_pod_eviction_policy,omitempty" url:"unhealthy_pod_eviction_policy,omitempty"`
+	Namespace                  string  `json:"namespace" url:"namespace"`
+	// Why it lets none of its pods go, the first that applies. two_pdbs: another PDB selects the same pods, and Kubernetes evicts no pod that two PDBs select, whatever each allows. no_ready_pods: it counts no healthy pod and every workload it selects has had no replica ready for 24 hours, so it guards an app that gets no Service traffic. allows_no_eviction: every replica is ready and it wants all of them, so it lets none go. pods_not_ready: some replicas are not ready, and its pods blocked a node in 18 or more of the last 24 hours, or LevelFour read fewer than 18 of them (hours_read)
+	Cause ConsolidationPdbCause `json:"cause" url:"cause"`
+	// The change that lets its pods go. one_pdb: leave one PDB over its pods. always_allow: set unhealthyPodEvictionPolicy: AlwaysAllow, which lets only its unready pods go, from a node Karpenter or EKS Auto Mode launched. max_unavailable: set maxUnavailable: 1 in place of minAvailable, which lets the autoscaler stop one ready pod at a time. second_replica: run two replicas, since moving the only one stops the app until it is ready elsewhere; where the PDB would let none of two go either (alone is false), it needs maxUnavailable: 1 after that. fix_workload: the workload's unready pods are what to fix; where the PDB wants every replica (alone is false), it needs its own change after that. other: its pods belong to a Job or to no workload, so its team decides
+	Change ConsolidationPdbChange `json:"change" url:"change"`
+	// The change as one kubectl line, for the two that edit the PDB; null for the others, and when a name it would carry is not one Kubernetes allows
+	Command *string `json:"command,omitempty" url:"command,omitempty"`
+	// The same change as the manifest fragment to apply from the repository a cluster deploys from, which would undo the kubectl line; null when command is
+	Yaml *string `json:"yaml,omitempty" url:"yaml,omitempty"`
+	// The replicas every workload it selects wants, together; null when it selects none
+	Replicas *int `json:"replicas,omitempty" url:"replicas,omitempty"`
+	// Of those, how many are ready
+	ReadyReplicas *int `json:"ready_replicas,omitempty" url:"ready_replicas,omitempty"`
+	// no_ready_pods only: whether its pods worked in the last 24 hours with none ready, as a queue worker with a broken readiness probe does: in some hour they moved 100 KiB each (200 KiB together for more than two pods) or used 10 millicores a pod. Moving them interrupts that work, so change is fix_workload
+	StillWorking bool `json:"still_working" url:"still_working"`
+	// How many of the last 24 hours its pods blocked a node in
+	HoursBlocked int `json:"hours_blocked" url:"hours_blocked"`
+	// How many of those hours LevelFour worked out what blocks each node in
+	HoursRead int `json:"hours_read" url:"hours_read"`
+	// The workloads it selects whose pods block a node now, by name
+	Workloads []*PdbWorkload `json:"workloads" url:"workloads"`
+	// The nodes it blocks now, by name
+	Nodes []*PdbNode `json:"nodes" url:"nodes"`
+	// What LevelFour did, or would do, to it; null when LevelFour has no word on it
+	PdbPolicy *BlockerPdbPolicy `json:"pdb_policy,omitempty" url:"pdb_policy,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ConsolidationPdb) GetNodesWouldFree() int {
+	if c == nil {
+		return 0
+	}
+	return c.NodesWouldFree
+}
+
+func (c *ConsolidationPdb) GetMonthly() *float64 {
+	if c == nil {
+		return nil
+	}
+	return c.Monthly
+}
+
+func (c *ConsolidationPdb) GetMonthlyNet() *float64 {
+	if c == nil {
+		return nil
+	}
+	return c.MonthlyNet
+}
+
+func (c *ConsolidationPdb) GetNodesWouldFreeWithOthers() int {
+	if c == nil {
+		return 0
+	}
+	return c.NodesWouldFreeWithOthers
+}
+
+func (c *ConsolidationPdb) GetMonthlyWithOthers() *float64 {
+	if c == nil {
+		return nil
+	}
+	return c.MonthlyWithOthers
+}
+
+func (c *ConsolidationPdb) GetMonthlyWithOthersNet() *float64 {
+	if c == nil {
+		return nil
+	}
+	return c.MonthlyWithOthersNet
+}
+
+func (c *ConsolidationPdb) GetNodesWouldFreeUnpriced() int {
+	if c == nil {
+		return 0
+	}
+	return c.NodesWouldFreeUnpriced
+}
+
+func (c *ConsolidationPdb) GetName() string {
+	if c == nil {
+		return ""
+	}
+	return c.Name
+}
+
+func (c *ConsolidationPdb) GetMinAvailable() *string {
+	if c == nil {
+		return nil
+	}
+	return c.MinAvailable
+}
+
+func (c *ConsolidationPdb) GetMaxUnavailable() *string {
+	if c == nil {
+		return nil
+	}
+	return c.MaxUnavailable
+}
+
+func (c *ConsolidationPdb) GetCurrentHealthy() *int {
+	if c == nil {
+		return nil
+	}
+	return c.CurrentHealthy
+}
+
+func (c *ConsolidationPdb) GetDesiredHealthy() *int {
+	if c == nil {
+		return nil
+	}
+	return c.DesiredHealthy
+}
+
+func (c *ConsolidationPdb) GetDisruptionsAllowed() *int {
+	if c == nil {
+		return nil
+	}
+	return c.DisruptionsAllowed
+}
+
+func (c *ConsolidationPdb) GetUnhealthyPodEvictionPolicy() *string {
+	if c == nil {
+		return nil
+	}
+	return c.UnhealthyPodEvictionPolicy
+}
+
+func (c *ConsolidationPdb) GetNamespace() string {
+	if c == nil {
+		return ""
+	}
+	return c.Namespace
+}
+
+func (c *ConsolidationPdb) GetCause() ConsolidationPdbCause {
+	if c == nil {
+		return ""
+	}
+	return c.Cause
+}
+
+func (c *ConsolidationPdb) GetChange() ConsolidationPdbChange {
+	if c == nil {
+		return ""
+	}
+	return c.Change
+}
+
+func (c *ConsolidationPdb) GetCommand() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Command
+}
+
+func (c *ConsolidationPdb) GetYaml() *string {
+	if c == nil {
+		return nil
+	}
+	return c.Yaml
+}
+
+func (c *ConsolidationPdb) GetReplicas() *int {
+	if c == nil {
+		return nil
+	}
+	return c.Replicas
+}
+
+func (c *ConsolidationPdb) GetReadyReplicas() *int {
+	if c == nil {
+		return nil
+	}
+	return c.ReadyReplicas
+}
+
+func (c *ConsolidationPdb) GetStillWorking() bool {
+	if c == nil {
+		return false
+	}
+	return c.StillWorking
+}
+
+func (c *ConsolidationPdb) GetHoursBlocked() int {
+	if c == nil {
+		return 0
+	}
+	return c.HoursBlocked
+}
+
+func (c *ConsolidationPdb) GetHoursRead() int {
+	if c == nil {
+		return 0
+	}
+	return c.HoursRead
+}
+
+func (c *ConsolidationPdb) GetWorkloads() []*PdbWorkload {
+	if c == nil {
+		return nil
+	}
+	return c.Workloads
+}
+
+func (c *ConsolidationPdb) GetNodes() []*PdbNode {
+	if c == nil {
+		return nil
+	}
+	return c.Nodes
+}
+
+func (c *ConsolidationPdb) GetPdbPolicy() *BlockerPdbPolicy {
+	if c == nil {
+		return nil
+	}
+	return c.PdbPolicy
+}
+
+func (c *ConsolidationPdb) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ConsolidationPdb) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetNodesWouldFree sets the NodesWouldFree field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdb) SetNodesWouldFree(nodesWouldFree int) {
+	c.NodesWouldFree = nodesWouldFree
+	c.require(consolidationPdbFieldNodesWouldFree)
+}
+
+// SetMonthly sets the Monthly field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdb) SetMonthly(monthly *float64) {
+	c.Monthly = monthly
+	c.require(consolidationPdbFieldMonthly)
+}
+
+// SetMonthlyNet sets the MonthlyNet field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdb) SetMonthlyNet(monthlyNet *float64) {
+	c.MonthlyNet = monthlyNet
+	c.require(consolidationPdbFieldMonthlyNet)
+}
+
+// SetNodesWouldFreeWithOthers sets the NodesWouldFreeWithOthers field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdb) SetNodesWouldFreeWithOthers(nodesWouldFreeWithOthers int) {
+	c.NodesWouldFreeWithOthers = nodesWouldFreeWithOthers
+	c.require(consolidationPdbFieldNodesWouldFreeWithOthers)
+}
+
+// SetMonthlyWithOthers sets the MonthlyWithOthers field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdb) SetMonthlyWithOthers(monthlyWithOthers *float64) {
+	c.MonthlyWithOthers = monthlyWithOthers
+	c.require(consolidationPdbFieldMonthlyWithOthers)
+}
+
+// SetMonthlyWithOthersNet sets the MonthlyWithOthersNet field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdb) SetMonthlyWithOthersNet(monthlyWithOthersNet *float64) {
+	c.MonthlyWithOthersNet = monthlyWithOthersNet
+	c.require(consolidationPdbFieldMonthlyWithOthersNet)
+}
+
+// SetNodesWouldFreeUnpriced sets the NodesWouldFreeUnpriced field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdb) SetNodesWouldFreeUnpriced(nodesWouldFreeUnpriced int) {
+	c.NodesWouldFreeUnpriced = nodesWouldFreeUnpriced
+	c.require(consolidationPdbFieldNodesWouldFreeUnpriced)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdb) SetName(name string) {
+	c.Name = name
+	c.require(consolidationPdbFieldName)
+}
+
+// SetMinAvailable sets the MinAvailable field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdb) SetMinAvailable(minAvailable *string) {
+	c.MinAvailable = minAvailable
+	c.require(consolidationPdbFieldMinAvailable)
+}
+
+// SetMaxUnavailable sets the MaxUnavailable field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdb) SetMaxUnavailable(maxUnavailable *string) {
+	c.MaxUnavailable = maxUnavailable
+	c.require(consolidationPdbFieldMaxUnavailable)
+}
+
+// SetCurrentHealthy sets the CurrentHealthy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdb) SetCurrentHealthy(currentHealthy *int) {
+	c.CurrentHealthy = currentHealthy
+	c.require(consolidationPdbFieldCurrentHealthy)
+}
+
+// SetDesiredHealthy sets the DesiredHealthy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdb) SetDesiredHealthy(desiredHealthy *int) {
+	c.DesiredHealthy = desiredHealthy
+	c.require(consolidationPdbFieldDesiredHealthy)
+}
+
+// SetDisruptionsAllowed sets the DisruptionsAllowed field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdb) SetDisruptionsAllowed(disruptionsAllowed *int) {
+	c.DisruptionsAllowed = disruptionsAllowed
+	c.require(consolidationPdbFieldDisruptionsAllowed)
+}
+
+// SetUnhealthyPodEvictionPolicy sets the UnhealthyPodEvictionPolicy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdb) SetUnhealthyPodEvictionPolicy(unhealthyPodEvictionPolicy *string) {
+	c.UnhealthyPodEvictionPolicy = unhealthyPodEvictionPolicy
+	c.require(consolidationPdbFieldUnhealthyPodEvictionPolicy)
+}
+
+// SetNamespace sets the Namespace field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdb) SetNamespace(namespace string) {
+	c.Namespace = namespace
+	c.require(consolidationPdbFieldNamespace)
+}
+
+// SetCause sets the Cause field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdb) SetCause(cause ConsolidationPdbCause) {
+	c.Cause = cause
+	c.require(consolidationPdbFieldCause)
+}
+
+// SetChange sets the Change field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdb) SetChange(change ConsolidationPdbChange) {
+	c.Change = change
+	c.require(consolidationPdbFieldChange)
+}
+
+// SetCommand sets the Command field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdb) SetCommand(command *string) {
+	c.Command = command
+	c.require(consolidationPdbFieldCommand)
+}
+
+// SetYaml sets the Yaml field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdb) SetYaml(yaml *string) {
+	c.Yaml = yaml
+	c.require(consolidationPdbFieldYaml)
+}
+
+// SetReplicas sets the Replicas field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdb) SetReplicas(replicas *int) {
+	c.Replicas = replicas
+	c.require(consolidationPdbFieldReplicas)
+}
+
+// SetReadyReplicas sets the ReadyReplicas field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdb) SetReadyReplicas(readyReplicas *int) {
+	c.ReadyReplicas = readyReplicas
+	c.require(consolidationPdbFieldReadyReplicas)
+}
+
+// SetStillWorking sets the StillWorking field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdb) SetStillWorking(stillWorking bool) {
+	c.StillWorking = stillWorking
+	c.require(consolidationPdbFieldStillWorking)
+}
+
+// SetHoursBlocked sets the HoursBlocked field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdb) SetHoursBlocked(hoursBlocked int) {
+	c.HoursBlocked = hoursBlocked
+	c.require(consolidationPdbFieldHoursBlocked)
+}
+
+// SetHoursRead sets the HoursRead field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdb) SetHoursRead(hoursRead int) {
+	c.HoursRead = hoursRead
+	c.require(consolidationPdbFieldHoursRead)
+}
+
+// SetWorkloads sets the Workloads field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdb) SetWorkloads(workloads []*PdbWorkload) {
+	c.Workloads = workloads
+	c.require(consolidationPdbFieldWorkloads)
+}
+
+// SetNodes sets the Nodes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdb) SetNodes(nodes []*PdbNode) {
+	c.Nodes = nodes
+	c.require(consolidationPdbFieldNodes)
+}
+
+// SetPdbPolicy sets the PdbPolicy field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdb) SetPdbPolicy(pdbPolicy *BlockerPdbPolicy) {
+	c.PdbPolicy = pdbPolicy
+	c.require(consolidationPdbFieldPdbPolicy)
+}
+
+func (c *ConsolidationPdb) UnmarshalJSON(data []byte) error {
+	type unmarshaler ConsolidationPdb
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ConsolidationPdb(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ConsolidationPdb) MarshalJSON() ([]byte, error) {
+	type embed ConsolidationPdb
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ConsolidationPdb) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+// Why it lets none of its pods go, the first that applies. two_pdbs: another PDB selects the same pods, and Kubernetes evicts no pod that two PDBs select, whatever each allows. no_ready_pods: it counts no healthy pod and every workload it selects has had no replica ready for 24 hours, so it guards an app that gets no Service traffic. allows_no_eviction: every replica is ready and it wants all of them, so it lets none go. pods_not_ready: some replicas are not ready, and its pods blocked a node in 18 or more of the last 24 hours, or LevelFour read fewer than 18 of them (hours_read)
+type ConsolidationPdbCause string
+
+const (
+	ConsolidationPdbCauseTwoPdbs          ConsolidationPdbCause = "two_pdbs"
+	ConsolidationPdbCauseNoReadyPods      ConsolidationPdbCause = "no_ready_pods"
+	ConsolidationPdbCauseAllowsNoEviction ConsolidationPdbCause = "allows_no_eviction"
+	ConsolidationPdbCausePodsNotReady     ConsolidationPdbCause = "pods_not_ready"
+)
+
+func NewConsolidationPdbCauseFromString(s string) (ConsolidationPdbCause, error) {
+	switch s {
+	case "two_pdbs":
+		return ConsolidationPdbCauseTwoPdbs, nil
+	case "no_ready_pods":
+		return ConsolidationPdbCauseNoReadyPods, nil
+	case "allows_no_eviction":
+		return ConsolidationPdbCauseAllowsNoEviction, nil
+	case "pods_not_ready":
+		return ConsolidationPdbCausePodsNotReady, nil
+	}
+	var t ConsolidationPdbCause
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c ConsolidationPdbCause) Ptr() *ConsolidationPdbCause {
+	return &c
+}
+
+// The change that lets its pods go. one_pdb: leave one PDB over its pods. always_allow: set unhealthyPodEvictionPolicy: AlwaysAllow, which lets only its unready pods go, from a node Karpenter or EKS Auto Mode launched. max_unavailable: set maxUnavailable: 1 in place of minAvailable, which lets the autoscaler stop one ready pod at a time. second_replica: run two replicas, since moving the only one stops the app until it is ready elsewhere; where the PDB would let none of two go either (alone is false), it needs maxUnavailable: 1 after that. fix_workload: the workload's unready pods are what to fix; where the PDB wants every replica (alone is false), it needs its own change after that. other: its pods belong to a Job or to no workload, so its team decides
+type ConsolidationPdbChange string
+
+const (
+	ConsolidationPdbChangeOnePdb         ConsolidationPdbChange = "one_pdb"
+	ConsolidationPdbChangeAlwaysAllow    ConsolidationPdbChange = "always_allow"
+	ConsolidationPdbChangeMaxUnavailable ConsolidationPdbChange = "max_unavailable"
+	ConsolidationPdbChangeSecondReplica  ConsolidationPdbChange = "second_replica"
+	ConsolidationPdbChangeFixWorkload    ConsolidationPdbChange = "fix_workload"
+	ConsolidationPdbChangeOther          ConsolidationPdbChange = "other"
+)
+
+func NewConsolidationPdbChangeFromString(s string) (ConsolidationPdbChange, error) {
+	switch s {
+	case "one_pdb":
+		return ConsolidationPdbChangeOnePdb, nil
+	case "always_allow":
+		return ConsolidationPdbChangeAlwaysAllow, nil
+	case "max_unavailable":
+		return ConsolidationPdbChangeMaxUnavailable, nil
+	case "second_replica":
+		return ConsolidationPdbChangeSecondReplica, nil
+	case "fix_workload":
+		return ConsolidationPdbChangeFixWorkload, nil
+	case "other":
+		return ConsolidationPdbChangeOther, nil
+	}
+	var t ConsolidationPdbChange
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (c ConsolidationPdbChange) Ptr() *ConsolidationPdbChange {
+	return &c
+}
+
+var (
+	consolidationPdbTotalsFieldNodesWouldFree           = big.NewInt(1 << 0)
+	consolidationPdbTotalsFieldMonthly                  = big.NewInt(1 << 1)
+	consolidationPdbTotalsFieldMonthlyNet               = big.NewInt(1 << 2)
+	consolidationPdbTotalsFieldNodesWouldFreeWithOthers = big.NewInt(1 << 3)
+	consolidationPdbTotalsFieldMonthlyWithOthers        = big.NewInt(1 << 4)
+	consolidationPdbTotalsFieldMonthlyWithOthersNet     = big.NewInt(1 << 5)
+	consolidationPdbTotalsFieldNodesWouldFreeUnpriced   = big.NewInt(1 << 6)
+	consolidationPdbTotalsFieldPdbs                     = big.NewInt(1 << 7)
+	consolidationPdbTotalsFieldNodes                    = big.NewInt(1 << 8)
+	consolidationPdbTotalsFieldPassing                  = big.NewInt(1 << 9)
+	consolidationPdbTotalsFieldCauses                   = big.NewInt(1 << 10)
+	consolidationPdbTotalsFieldPools                    = big.NewInt(1 << 11)
+	consolidationPdbTotalsFieldAsOf                     = big.NewInt(1 << 12)
+)
+
+type ConsolidationPdbTotals struct {
+	// The nodes one PDB's change is enough to free, that would go now and no open recommendation covers
+	NodesWouldFree int `json:"nodes_would_free" url:"nodes_would_free"`
+	// What those cost a month on the bill, each once; null when none is priced
+	Monthly *float64 `json:"monthly,omitempty" url:"monthly,omitempty"`
+	// The same after the enterprise discount and the commitments; a day rolled up before the net basis counts at its amortized cost
+	MonthlyNet *float64 `json:"monthly_net,omitempty" url:"monthly_net,omitempty"`
+	// The nodes that would go too, but only once another change also lands, each counted once
+	NodesWouldFreeWithOthers int `json:"nodes_would_free_with_others" url:"nodes_would_free_with_others"`
+	// What those cost a month, apart from monthly; null when none is priced
+	MonthlyWithOthers *float64 `json:"monthly_with_others,omitempty" url:"monthly_with_others,omitempty"`
+	// The same after the enterprise discount and the commitments; a day rolled up before the net basis counts at its amortized cost
+	MonthlyWithOthersNet *float64 `json:"monthly_with_others_net,omitempty" url:"monthly_with_others_net,omitempty"`
+	// Of the nodes of both counts, how many have no price, which both amounts leave out
+	NodesWouldFreeUnpriced int `json:"nodes_would_free_unpriced" url:"nodes_would_free_unpriced"`
+	// The PDBs listed, whatever the page and cause
+	Pdbs int `json:"pdbs" url:"pdbs"`
+	// The distinct nodes they block now
+	Nodes int `json:"nodes" url:"nodes"`
+	// The PDBs left out: some of their replicas are not ready, and they blocked a node in fewer than 18 of the last 24 hours, as in a rollout
+	Passing int `json:"passing" url:"passing"`
+	// The listed PDBs by cause, in that order, only causes with one
+	Causes []*PdbCauseCount `json:"causes" url:"causes"`
+	// The nodes they block by node pool, by name
+	Pools []*PdbPool `json:"pools" url:"pools"`
+	// When the batch they were read from ended
+	AsOf *time.Time `json:"as_of,omitempty" url:"as_of,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ConsolidationPdbTotals) GetNodesWouldFree() int {
+	if c == nil {
+		return 0
+	}
+	return c.NodesWouldFree
+}
+
+func (c *ConsolidationPdbTotals) GetMonthly() *float64 {
+	if c == nil {
+		return nil
+	}
+	return c.Monthly
+}
+
+func (c *ConsolidationPdbTotals) GetMonthlyNet() *float64 {
+	if c == nil {
+		return nil
+	}
+	return c.MonthlyNet
+}
+
+func (c *ConsolidationPdbTotals) GetNodesWouldFreeWithOthers() int {
+	if c == nil {
+		return 0
+	}
+	return c.NodesWouldFreeWithOthers
+}
+
+func (c *ConsolidationPdbTotals) GetMonthlyWithOthers() *float64 {
+	if c == nil {
+		return nil
+	}
+	return c.MonthlyWithOthers
+}
+
+func (c *ConsolidationPdbTotals) GetMonthlyWithOthersNet() *float64 {
+	if c == nil {
+		return nil
+	}
+	return c.MonthlyWithOthersNet
+}
+
+func (c *ConsolidationPdbTotals) GetNodesWouldFreeUnpriced() int {
+	if c == nil {
+		return 0
+	}
+	return c.NodesWouldFreeUnpriced
+}
+
+func (c *ConsolidationPdbTotals) GetPdbs() int {
+	if c == nil {
+		return 0
+	}
+	return c.Pdbs
+}
+
+func (c *ConsolidationPdbTotals) GetNodes() int {
+	if c == nil {
+		return 0
+	}
+	return c.Nodes
+}
+
+func (c *ConsolidationPdbTotals) GetPassing() int {
+	if c == nil {
+		return 0
+	}
+	return c.Passing
+}
+
+func (c *ConsolidationPdbTotals) GetCauses() []*PdbCauseCount {
+	if c == nil {
+		return nil
+	}
+	return c.Causes
+}
+
+func (c *ConsolidationPdbTotals) GetPools() []*PdbPool {
+	if c == nil {
+		return nil
+	}
+	return c.Pools
+}
+
+func (c *ConsolidationPdbTotals) GetAsOf() *time.Time {
+	if c == nil {
+		return nil
+	}
+	return c.AsOf
+}
+
+func (c *ConsolidationPdbTotals) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ConsolidationPdbTotals) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetNodesWouldFree sets the NodesWouldFree field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdbTotals) SetNodesWouldFree(nodesWouldFree int) {
+	c.NodesWouldFree = nodesWouldFree
+	c.require(consolidationPdbTotalsFieldNodesWouldFree)
+}
+
+// SetMonthly sets the Monthly field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdbTotals) SetMonthly(monthly *float64) {
+	c.Monthly = monthly
+	c.require(consolidationPdbTotalsFieldMonthly)
+}
+
+// SetMonthlyNet sets the MonthlyNet field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdbTotals) SetMonthlyNet(monthlyNet *float64) {
+	c.MonthlyNet = monthlyNet
+	c.require(consolidationPdbTotalsFieldMonthlyNet)
+}
+
+// SetNodesWouldFreeWithOthers sets the NodesWouldFreeWithOthers field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdbTotals) SetNodesWouldFreeWithOthers(nodesWouldFreeWithOthers int) {
+	c.NodesWouldFreeWithOthers = nodesWouldFreeWithOthers
+	c.require(consolidationPdbTotalsFieldNodesWouldFreeWithOthers)
+}
+
+// SetMonthlyWithOthers sets the MonthlyWithOthers field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdbTotals) SetMonthlyWithOthers(monthlyWithOthers *float64) {
+	c.MonthlyWithOthers = monthlyWithOthers
+	c.require(consolidationPdbTotalsFieldMonthlyWithOthers)
+}
+
+// SetMonthlyWithOthersNet sets the MonthlyWithOthersNet field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdbTotals) SetMonthlyWithOthersNet(monthlyWithOthersNet *float64) {
+	c.MonthlyWithOthersNet = monthlyWithOthersNet
+	c.require(consolidationPdbTotalsFieldMonthlyWithOthersNet)
+}
+
+// SetNodesWouldFreeUnpriced sets the NodesWouldFreeUnpriced field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdbTotals) SetNodesWouldFreeUnpriced(nodesWouldFreeUnpriced int) {
+	c.NodesWouldFreeUnpriced = nodesWouldFreeUnpriced
+	c.require(consolidationPdbTotalsFieldNodesWouldFreeUnpriced)
+}
+
+// SetPdbs sets the Pdbs field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdbTotals) SetPdbs(pdbs int) {
+	c.Pdbs = pdbs
+	c.require(consolidationPdbTotalsFieldPdbs)
+}
+
+// SetNodes sets the Nodes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdbTotals) SetNodes(nodes int) {
+	c.Nodes = nodes
+	c.require(consolidationPdbTotalsFieldNodes)
+}
+
+// SetPassing sets the Passing field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdbTotals) SetPassing(passing int) {
+	c.Passing = passing
+	c.require(consolidationPdbTotalsFieldPassing)
+}
+
+// SetCauses sets the Causes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdbTotals) SetCauses(causes []*PdbCauseCount) {
+	c.Causes = causes
+	c.require(consolidationPdbTotalsFieldCauses)
+}
+
+// SetPools sets the Pools field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdbTotals) SetPools(pools []*PdbPool) {
+	c.Pools = pools
+	c.require(consolidationPdbTotalsFieldPools)
+}
+
+// SetAsOf sets the AsOf field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdbTotals) SetAsOf(asOf *time.Time) {
+	c.AsOf = asOf
+	c.require(consolidationPdbTotalsFieldAsOf)
+}
+
+func (c *ConsolidationPdbTotals) UnmarshalJSON(data []byte) error {
+	type embed ConsolidationPdbTotals
+	var unmarshaler = struct {
+		embed
+		AsOf *internal.DateTime `json:"as_of,omitempty"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ConsolidationPdbTotals(unmarshaler.embed)
+	c.AsOf = unmarshaler.AsOf.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ConsolidationPdbTotals) MarshalJSON() ([]byte, error) {
+	type embed ConsolidationPdbTotals
+	var marshaler = struct {
+		embed
+		AsOf *internal.DateTime `json:"as_of,omitempty"`
+	}{
+		embed: embed(*c),
+		AsOf:  internal.NewOptionalDateTime(c.AsOf),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ConsolidationPdbTotals) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	consolidationPdbsDataFieldItems      = big.NewInt(1 << 0)
+	consolidationPdbsDataFieldPagination = big.NewInt(1 << 1)
+	consolidationPdbsDataFieldTotals     = big.NewInt(1 << 2)
+)
+
+type ConsolidationPdbsData struct {
+	// The PDBs whose change alone frees the most first, then the ones that free the most with others, then the ones whose nodes cost the most
+	Items      []*ConsolidationPdb     `json:"items" url:"items"`
+	Pagination *PaginationMeta         `json:"pagination" url:"pagination"`
+	Totals     *ConsolidationPdbTotals `json:"totals" url:"totals"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ConsolidationPdbsData) GetItems() []*ConsolidationPdb {
+	if c == nil {
+		return nil
+	}
+	return c.Items
+}
+
+func (c *ConsolidationPdbsData) GetPagination() *PaginationMeta {
+	if c == nil {
+		return nil
+	}
+	return c.Pagination
+}
+
+func (c *ConsolidationPdbsData) GetTotals() *ConsolidationPdbTotals {
+	if c == nil {
+		return nil
+	}
+	return c.Totals
+}
+
+func (c *ConsolidationPdbsData) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ConsolidationPdbsData) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetItems sets the Items field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdbsData) SetItems(items []*ConsolidationPdb) {
+	c.Items = items
+	c.require(consolidationPdbsDataFieldItems)
+}
+
+// SetPagination sets the Pagination field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdbsData) SetPagination(pagination *PaginationMeta) {
+	c.Pagination = pagination
+	c.require(consolidationPdbsDataFieldPagination)
+}
+
+// SetTotals sets the Totals field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdbsData) SetTotals(totals *ConsolidationPdbTotals) {
+	c.Totals = totals
+	c.require(consolidationPdbsDataFieldTotals)
+}
+
+func (c *ConsolidationPdbsData) UnmarshalJSON(data []byte) error {
+	type unmarshaler ConsolidationPdbsData
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ConsolidationPdbsData(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ConsolidationPdbsData) MarshalJSON() ([]byte, error) {
+	type embed ConsolidationPdbsData
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ConsolidationPdbsData) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	consolidationPdbsResponseFieldSuccess   = big.NewInt(1 << 0)
+	consolidationPdbsResponseFieldData      = big.NewInt(1 << 1)
+	consolidationPdbsResponseFieldTimestamp = big.NewInt(1 << 2)
+)
+
+type ConsolidationPdbsResponse struct {
+	Success   *bool                  `json:"success,omitempty" url:"success,omitempty"`
+	Data      *ConsolidationPdbsData `json:"data" url:"data"`
+	Timestamp string                 `json:"timestamp" url:"timestamp"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ConsolidationPdbsResponse) GetSuccess() *bool {
+	if c == nil {
+		return nil
+	}
+	return c.Success
+}
+
+func (c *ConsolidationPdbsResponse) GetData() *ConsolidationPdbsData {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ConsolidationPdbsResponse) GetTimestamp() string {
+	if c == nil {
+		return ""
+	}
+	return c.Timestamp
+}
+
+func (c *ConsolidationPdbsResponse) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ConsolidationPdbsResponse) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetSuccess sets the Success field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdbsResponse) SetSuccess(success *bool) {
+	c.Success = success
+	c.require(consolidationPdbsResponseFieldSuccess)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdbsResponse) SetData(data *ConsolidationPdbsData) {
+	c.Data = data
+	c.require(consolidationPdbsResponseFieldData)
+}
+
+// SetTimestamp sets the Timestamp field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ConsolidationPdbsResponse) SetTimestamp(timestamp string) {
+	c.Timestamp = timestamp
+	c.require(consolidationPdbsResponseFieldTimestamp)
+}
+
+func (c *ConsolidationPdbsResponse) UnmarshalJSON(data []byte) error {
+	type unmarshaler ConsolidationPdbsResponse
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ConsolidationPdbsResponse(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ConsolidationPdbsResponse) MarshalJSON() ([]byte, error) {
+	type embed ConsolidationPdbsResponse
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ConsolidationPdbsResponse) String() string {
 	if c == nil {
 		return "<nil>"
 	}
@@ -34871,11 +35908,14 @@ func (c CurrentMemberRole) Ptr() *CurrentMemberRole {
 
 var (
 	currentResourcesFieldReplicas = big.NewInt(1 << 0)
+	currentResourcesFieldFields   = big.NewInt(1 << 1)
 )
 
 type CurrentResources struct {
 	// What the workload ran with when the recommendation was made
 	Replicas *int `json:"replicas,omitempty" url:"replicas,omitempty"`
+	// A NodePool's or node group's fields the change writes, by path, such as spec.disruption.consolidationPolicy or instance_types; null for a container or claim change: their values when it was made
+	Fields map[string]any `json:"fields,omitempty" url:"fields,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -34889,6 +35929,13 @@ func (c *CurrentResources) GetReplicas() *int {
 		return nil
 	}
 	return c.Replicas
+}
+
+func (c *CurrentResources) GetFields() map[string]any {
+	if c == nil {
+		return nil
+	}
+	return c.Fields
 }
 
 func (c *CurrentResources) GetExtraProperties() map[string]interface{} {
@@ -34910,6 +35957,13 @@ func (c *CurrentResources) require(field *big.Int) {
 func (c *CurrentResources) SetReplicas(replicas *int) {
 	c.Replicas = replicas
 	c.require(currentResourcesFieldReplicas)
+}
+
+// SetFields sets the Fields field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *CurrentResources) SetFields(fields map[string]any) {
+	c.Fields = fields
+	c.require(currentResourcesFieldFields)
 }
 
 func (c *CurrentResources) UnmarshalJSON(data []byte) error {
@@ -37175,6 +38229,176 @@ func (d *DenyRequest) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", d)
+}
+
+var (
+	destinationSourceFieldKind  = big.NewInt(1 << 0)
+	destinationSourceFieldName  = big.NewInt(1 << 1)
+	destinationSourceFieldField = big.NewInt(1 << 2)
+	destinationSourceFieldValue = big.NewInt(1 << 3)
+)
+
+type DestinationSource struct {
+	// The object that decides it
+	Kind DestinationSourceKind `json:"kind" url:"kind"`
+	Name string                `json:"name" url:"name"`
+	// The path in the object, such as spec.disruption.budgets[1]
+	Field *string `json:"field,omitempty" url:"field,omitempty"`
+	// Its value as the object's YAML writes it, on one line
+	Value *string `json:"value,omitempty" url:"value,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (d *DestinationSource) GetKind() DestinationSourceKind {
+	if d == nil {
+		return ""
+	}
+	return d.Kind
+}
+
+func (d *DestinationSource) GetName() string {
+	if d == nil {
+		return ""
+	}
+	return d.Name
+}
+
+func (d *DestinationSource) GetField() *string {
+	if d == nil {
+		return nil
+	}
+	return d.Field
+}
+
+func (d *DestinationSource) GetValue() *string {
+	if d == nil {
+		return nil
+	}
+	return d.Value
+}
+
+func (d *DestinationSource) GetExtraProperties() map[string]interface{} {
+	if d == nil {
+		return nil
+	}
+	return d.extraProperties
+}
+
+func (d *DestinationSource) require(field *big.Int) {
+	if d.explicitFields == nil {
+		d.explicitFields = big.NewInt(0)
+	}
+	d.explicitFields.Or(d.explicitFields, field)
+}
+
+// SetKind sets the Kind field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DestinationSource) SetKind(kind DestinationSourceKind) {
+	d.Kind = kind
+	d.require(destinationSourceFieldKind)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DestinationSource) SetName(name string) {
+	d.Name = name
+	d.require(destinationSourceFieldName)
+}
+
+// SetField sets the Field field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DestinationSource) SetField(field *string) {
+	d.Field = field
+	d.require(destinationSourceFieldField)
+}
+
+// SetValue sets the Value field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (d *DestinationSource) SetValue(value *string) {
+	d.Value = value
+	d.require(destinationSourceFieldValue)
+}
+
+func (d *DestinationSource) UnmarshalJSON(data []byte) error {
+	type unmarshaler DestinationSource
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*d = DestinationSource(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *d)
+	if err != nil {
+		return err
+	}
+	d.extraProperties = extraProperties
+	d.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (d *DestinationSource) MarshalJSON() ([]byte, error) {
+	type embed DestinationSource
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*d),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, d.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (d *DestinationSource) String() string {
+	if d == nil {
+		return "<nil>"
+	}
+	if len(d.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(d.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(d); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", d)
+}
+
+// The object that decides it
+type DestinationSourceKind string
+
+const (
+	DestinationSourceKindNode             DestinationSourceKind = "Node"
+	DestinationSourceKindNodeClaim        DestinationSourceKind = "NodeClaim"
+	DestinationSourceKindNodePool         DestinationSourceKind = "NodePool"
+	DestinationSourceKindNodeGroup        DestinationSourceKind = "NodeGroup"
+	DestinationSourceKindAutoScalingGroup DestinationSourceKind = "AutoScalingGroup"
+	DestinationSourceKindDeployment       DestinationSourceKind = "Deployment"
+)
+
+func NewDestinationSourceKindFromString(s string) (DestinationSourceKind, error) {
+	switch s {
+	case "Node":
+		return DestinationSourceKindNode, nil
+	case "NodeClaim":
+		return DestinationSourceKindNodeClaim, nil
+	case "NodePool":
+		return DestinationSourceKindNodePool, nil
+	case "NodeGroup":
+		return DestinationSourceKindNodeGroup, nil
+	case "AutoScalingGroup":
+		return DestinationSourceKindAutoScalingGroup, nil
+	case "Deployment":
+		return DestinationSourceKindDeployment, nil
+	}
+	var t DestinationSourceKind
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (d DestinationSourceKind) Ptr() *DestinationSourceKind {
+	return &d
 }
 
 var (
@@ -48952,25 +50176,26 @@ var (
 	fleetNamespaceFieldStorageCostNet             = big.NewInt(1 << 27)
 	fleetNamespaceFieldNetworkCostNet             = big.NewInt(1 << 28)
 	fleetNamespaceFieldRequestsAvg                = big.NewInt(1 << 29)
-	fleetNamespaceFieldWaste                      = big.NewInt(1 << 30)
-	fleetNamespaceFieldNetwork                    = big.NewInt(1 << 31)
-	fleetNamespaceFieldReliability                = big.NewInt(1 << 32)
-	fleetNamespaceFieldLabelValues                = big.NewInt(1 << 33)
-	fleetNamespaceFieldStorageRequestBytes        = big.NewInt(1 << 34)
-	fleetNamespaceFieldCPURequestCores            = big.NewInt(1 << 35)
-	fleetNamespaceFieldCPUUsageCores              = big.NewInt(1 << 36)
-	fleetNamespaceFieldCPUEfficiency              = big.NewInt(1 << 37)
-	fleetNamespaceFieldMemoryRequestBytes         = big.NewInt(1 << 38)
-	fleetNamespaceFieldMemoryUsageBytes           = big.NewInt(1 << 39)
-	fleetNamespaceFieldMemoryEfficiency           = big.NewInt(1 << 40)
-	fleetNamespaceFieldWorkloadCount              = big.NewInt(1 << 41)
-	fleetNamespaceFieldRecommendations            = big.NewInt(1 << 42)
-	fleetNamespaceFieldRecommendationsSource      = big.NewInt(1 << 43)
-	fleetNamespaceFieldRecommendationsObject      = big.NewInt(1 << 44)
-	fleetNamespaceFieldRightSize                  = big.NewInt(1 << 45)
-	fleetNamespaceFieldClusterID                  = big.NewInt(1 << 46)
-	fleetNamespaceFieldClusterName                = big.NewInt(1 << 47)
-	fleetNamespaceFieldPotentialSavingsMonthly    = big.NewInt(1 << 48)
+	fleetNamespaceFieldLimitsAvg                  = big.NewInt(1 << 30)
+	fleetNamespaceFieldWaste                      = big.NewInt(1 << 31)
+	fleetNamespaceFieldNetwork                    = big.NewInt(1 << 32)
+	fleetNamespaceFieldReliability                = big.NewInt(1 << 33)
+	fleetNamespaceFieldLabelValues                = big.NewInt(1 << 34)
+	fleetNamespaceFieldStorageRequestBytes        = big.NewInt(1 << 35)
+	fleetNamespaceFieldCPURequestCores            = big.NewInt(1 << 36)
+	fleetNamespaceFieldCPUUsageCores              = big.NewInt(1 << 37)
+	fleetNamespaceFieldCPUEfficiency              = big.NewInt(1 << 38)
+	fleetNamespaceFieldMemoryRequestBytes         = big.NewInt(1 << 39)
+	fleetNamespaceFieldMemoryUsageBytes           = big.NewInt(1 << 40)
+	fleetNamespaceFieldMemoryEfficiency           = big.NewInt(1 << 41)
+	fleetNamespaceFieldWorkloadCount              = big.NewInt(1 << 42)
+	fleetNamespaceFieldRecommendations            = big.NewInt(1 << 43)
+	fleetNamespaceFieldRecommendationsSource      = big.NewInt(1 << 44)
+	fleetNamespaceFieldRecommendationsObject      = big.NewInt(1 << 45)
+	fleetNamespaceFieldRightSize                  = big.NewInt(1 << 46)
+	fleetNamespaceFieldClusterID                  = big.NewInt(1 << 47)
+	fleetNamespaceFieldClusterName                = big.NewInt(1 << 48)
+	fleetNamespaceFieldPotentialSavingsMonthly    = big.NewInt(1 << 49)
 )
 
 type FleetNamespace struct {
@@ -49025,6 +50250,7 @@ type FleetNamespace struct {
 	// The same after the enterprise discount and the commitments; a day rolled up before the net basis counts at its amortized cost
 	NetworkCostNet *float64              `json:"network_cost_net,omitempty" url:"network_cost_net,omitempty"`
 	RequestsAvg    *RequestsAverage      `json:"requests_avg" url:"requests_avg"`
+	LimitsAvg      *LimitsAverage        `json:"limits_avg" url:"limits_avg"`
 	Waste          *Waste                `json:"waste" url:"waste"`
 	Network        *Traffic              `json:"network" url:"network"`
 	Reliability    *NamespaceReliability `json:"reliability" url:"reliability"`
@@ -49267,6 +50493,13 @@ func (f *FleetNamespace) GetRequestsAvg() *RequestsAverage {
 		return nil
 	}
 	return f.RequestsAvg
+}
+
+func (f *FleetNamespace) GetLimitsAvg() *LimitsAverage {
+	if f == nil {
+		return nil
+	}
+	return f.LimitsAvg
 }
 
 func (f *FleetNamespace) GetWaste() *Waste {
@@ -49624,6 +50857,13 @@ func (f *FleetNamespace) SetNetworkCostNet(networkCostNet *float64) {
 func (f *FleetNamespace) SetRequestsAvg(requestsAvg *RequestsAverage) {
 	f.RequestsAvg = requestsAvg
 	f.require(fleetNamespaceFieldRequestsAvg)
+}
+
+// SetLimitsAvg sets the LimitsAvg field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FleetNamespace) SetLimitsAvg(limitsAvg *LimitsAverage) {
+	f.LimitsAvg = limitsAvg
+	f.require(fleetNamespaceFieldLimitsAvg)
 }
 
 // SetWaste sets the Waste field and marks it as non-optional;
@@ -50564,8 +51804,9 @@ var (
 	fleetNodePoolFieldFindingsCount             = big.NewInt(1 << 37)
 	fleetNodePoolFieldFitMonthlyDifference      = big.NewInt(1 << 38)
 	fleetNodePoolFieldManagedBy                 = big.NewInt(1 << 39)
-	fleetNodePoolFieldClusterID                 = big.NewInt(1 << 40)
-	fleetNodePoolFieldClusterName               = big.NewInt(1 << 41)
+	fleetNodePoolFieldReliability               = big.NewInt(1 << 40)
+	fleetNodePoolFieldClusterID                 = big.NewInt(1 << 41)
+	fleetNodePoolFieldClusterName               = big.NewInt(1 << 42)
 )
 
 type FleetNodePool struct {
@@ -50630,9 +51871,11 @@ type FleetNodePool struct {
 	// Its nodes' monthly cost less the smallest set that fits its pods, from the same review
 	FitMonthlyDifference *float64 `json:"fit_monthly_difference,omitempty" url:"fit_monthly_difference,omitempty"`
 	// Who manages the pool's nodes (levelfour-api#2238): karpenter, auto_mode, cluster_autoscaler, node_group_without_autoscaler, other_tool when another tool manages the pool, or unmanaged. A Karpenter with no ready replica manages nothing. Null for an instance type and for nodes in no pool
-	ManagedBy   *string `json:"managed_by,omitempty" url:"managed_by,omitempty"`
-	ClusterID   string  `json:"cluster_id" url:"cluster_id"`
-	ClusterName string  `json:"cluster_name" url:"cluster_name"`
+	ManagedBy *string `json:"managed_by,omitempty" url:"managed_by,omitempty"`
+	// The pool's reliability over the last 14 days; null for an instance type
+	Reliability *PoolReliability `json:"reliability,omitempty" url:"reliability,omitempty"`
+	ClusterID   string           `json:"cluster_id" url:"cluster_id"`
+	ClusterName string           `json:"cluster_name" url:"cluster_name"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -50919,6 +52162,13 @@ func (f *FleetNodePool) GetManagedBy() *string {
 		return nil
 	}
 	return f.ManagedBy
+}
+
+func (f *FleetNodePool) GetReliability() *PoolReliability {
+	if f == nil {
+		return nil
+	}
+	return f.Reliability
 }
 
 func (f *FleetNodePool) GetClusterID() string {
@@ -51227,6 +52477,13 @@ func (f *FleetNodePool) SetFitMonthlyDifference(fitMonthlyDifference *float64) {
 func (f *FleetNodePool) SetManagedBy(managedBy *string) {
 	f.ManagedBy = managedBy
 	f.require(fleetNodePoolFieldManagedBy)
+}
+
+// SetReliability sets the Reliability field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FleetNodePool) SetReliability(reliability *PoolReliability) {
+	f.Reliability = reliability
+	f.require(fleetNodePoolFieldReliability)
 }
 
 // SetClusterID sets the ClusterID field and marks it as non-optional;
@@ -54568,7 +55825,7 @@ var (
 type FleetWorkloadListData struct {
 	Items      []*FleetWorkload     `json:"items" url:"items"`
 	Pagination *PaginationMeta      `json:"pagination" url:"pagination"`
-	Totals     *BothBasesTotals     `json:"totals" url:"totals"`
+	Totals     *FleetWorkloadTotals `json:"totals" url:"totals"`
 	Facets     *FleetWorkloadFacets `json:"facets" url:"facets"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -54592,7 +55849,7 @@ func (f *FleetWorkloadListData) GetPagination() *PaginationMeta {
 	return f.Pagination
 }
 
-func (f *FleetWorkloadListData) GetTotals() *BothBasesTotals {
+func (f *FleetWorkloadListData) GetTotals() *FleetWorkloadTotals {
 	if f == nil {
 		return nil
 	}
@@ -54636,7 +55893,7 @@ func (f *FleetWorkloadListData) SetPagination(pagination *PaginationMeta) {
 
 // SetTotals sets the Totals field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
-func (f *FleetWorkloadListData) SetTotals(totals *BothBasesTotals) {
+func (f *FleetWorkloadListData) SetTotals(totals *FleetWorkloadTotals) {
 	f.Totals = totals
 	f.require(fleetWorkloadListDataFieldTotals)
 }
@@ -54998,6 +56255,124 @@ func NewFleetWorkloadRiskFromString(s string) (FleetWorkloadRisk, error) {
 
 func (f FleetWorkloadRisk) Ptr() *FleetWorkloadRisk {
 	return &f
+}
+
+var (
+	fleetWorkloadTotalsFieldCost      = big.NewInt(1 << 0)
+	fleetWorkloadTotalsFieldCostNet   = big.NewInt(1 << 1)
+	fleetWorkloadTotalsFieldWasteCost = big.NewInt(1 << 2)
+)
+
+type FleetWorkloadTotals struct {
+	Cost *float64 `json:"cost,omitempty" url:"cost,omitempty"`
+	// The same after the enterprise discount and the commitments; a day rolled up before the net basis counts at its amortized cost
+	CostNet *float64 `json:"cost_net,omitempty" url:"cost_net,omitempty"`
+	// The waste (requested and not used, in USD over the window) of every workload the filters keep, not the page; null where no workload has one
+	WasteCost *float64 `json:"waste_cost,omitempty" url:"waste_cost,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (f *FleetWorkloadTotals) GetCost() *float64 {
+	if f == nil {
+		return nil
+	}
+	return f.Cost
+}
+
+func (f *FleetWorkloadTotals) GetCostNet() *float64 {
+	if f == nil {
+		return nil
+	}
+	return f.CostNet
+}
+
+func (f *FleetWorkloadTotals) GetWasteCost() *float64 {
+	if f == nil {
+		return nil
+	}
+	return f.WasteCost
+}
+
+func (f *FleetWorkloadTotals) GetExtraProperties() map[string]interface{} {
+	if f == nil {
+		return nil
+	}
+	return f.extraProperties
+}
+
+func (f *FleetWorkloadTotals) require(field *big.Int) {
+	if f.explicitFields == nil {
+		f.explicitFields = big.NewInt(0)
+	}
+	f.explicitFields.Or(f.explicitFields, field)
+}
+
+// SetCost sets the Cost field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FleetWorkloadTotals) SetCost(cost *float64) {
+	f.Cost = cost
+	f.require(fleetWorkloadTotalsFieldCost)
+}
+
+// SetCostNet sets the CostNet field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FleetWorkloadTotals) SetCostNet(costNet *float64) {
+	f.CostNet = costNet
+	f.require(fleetWorkloadTotalsFieldCostNet)
+}
+
+// SetWasteCost sets the WasteCost field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FleetWorkloadTotals) SetWasteCost(wasteCost *float64) {
+	f.WasteCost = wasteCost
+	f.require(fleetWorkloadTotalsFieldWasteCost)
+}
+
+func (f *FleetWorkloadTotals) UnmarshalJSON(data []byte) error {
+	type unmarshaler FleetWorkloadTotals
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*f = FleetWorkloadTotals(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *f)
+	if err != nil {
+		return err
+	}
+	f.extraProperties = extraProperties
+	f.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (f *FleetWorkloadTotals) MarshalJSON() ([]byte, error) {
+	type embed FleetWorkloadTotals
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*f),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, f.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (f *FleetWorkloadTotals) String() string {
+	if f == nil {
+		return "<nil>"
+	}
+	if len(f.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(f.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(f); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", f)
 }
 
 var (
@@ -74180,15 +75555,15 @@ var (
 type IssueRow struct {
 	// The namespace; none for a cluster object, which covers the cluster
 	Namespace *string `json:"namespace,omitempty" url:"namespace,omitempty"`
-	// For automation_cant_act, why automation turned on there cannot act: not_permitted, the Helm install's automation.allowedNamespaces leaves it out; component_too_old, the component is older than what was turned on needs; object_error, an object turning it on carries the component's error; component_silent, the component stopped reporting; no_component, no automation component is installed. For pods_back_to_template, back_to_template
+	// For automation_cant_act, why automation turned on there cannot act: not_permitted, the Helm install's automation.allowedNamespaces leaves it out; component_too_old, the component is older than what was turned on needs; object_error, an object turning it on carries the component's error; component_silent, the component stopped reporting; no_component, no automation component is installed. For pods_back_to_template, back_to_template. For node_change_not_applied, never_reached
 	Reason IssueRowReason `json:"reason" url:"reason"`
 	// The object the row is about, when one is
 	Object *IssueObject `json:"object,omitempty" url:"object,omitempty"`
 	// The component's message, for object_error
 	Message *string `json:"message,omitempty" url:"message,omitempty"`
-	// For pods_back_to_template, the workload's kind
+	// For pods_back_to_template, the workload's kind; for node_change_not_applied, NodePool or NodeGroup
 	WorkloadKind *string `json:"workload_kind,omitempty" url:"workload_kind,omitempty"`
-	// For pods_back_to_template, the workload's name
+	// For pods_back_to_template, the workload's name; for node_change_not_applied, the pool's name
 	WorkloadName *string `json:"workload_name,omitempty" url:"workload_name,omitempty"`
 	// For pods_back_to_template, the memory its pods requested the hour before they went back, its containers that went back added up, in MiB
 	MemoryBeforeMib *int `json:"memory_before_mib,omitempty" url:"memory_before_mib,omitempty"`
@@ -74386,7 +75761,7 @@ func (i *IssueRow) String() string {
 	return fmt.Sprintf("%#v", i)
 }
 
-// For automation_cant_act, why automation turned on there cannot act: not_permitted, the Helm install's automation.allowedNamespaces leaves it out; component_too_old, the component is older than what was turned on needs; object_error, an object turning it on carries the component's error; component_silent, the component stopped reporting; no_component, no automation component is installed. For pods_back_to_template, back_to_template
+// For automation_cant_act, why automation turned on there cannot act: not_permitted, the Helm install's automation.allowedNamespaces leaves it out; component_too_old, the component is older than what was turned on needs; object_error, an object turning it on carries the component's error; component_silent, the component stopped reporting; no_component, no automation component is installed. For pods_back_to_template, back_to_template. For node_change_not_applied, never_reached
 type IssueRowReason string
 
 const (
@@ -74396,6 +75771,7 @@ const (
 	IssueRowReasonComponentTooOld IssueRowReason = "component_too_old"
 	IssueRowReasonObjectError     IssueRowReason = "object_error"
 	IssueRowReasonBackToTemplate  IssueRowReason = "back_to_template"
+	IssueRowReasonNeverReached    IssueRowReason = "never_reached"
 )
 
 func NewIssueRowReasonFromString(s string) (IssueRowReason, error) {
@@ -74412,6 +75788,8 @@ func NewIssueRowReasonFromString(s string) (IssueRowReason, error) {
 		return IssueRowReasonObjectError, nil
 	case "back_to_template":
 		return IssueRowReasonBackToTemplate, nil
+	case "never_reached":
+		return IssueRowReasonNeverReached, nil
 	}
 	var t IssueRowReason
 	return "", fmt.Errorf("%s is not a valid %T", s, t)
@@ -81352,21 +82730,24 @@ func (l *LatestKedaWakeResponse) String() string {
 
 var (
 	lensTotalsFieldCost           = big.NewInt(1 << 0)
-	lensTotalsFieldCPUCost        = big.NewInt(1 << 1)
-	lensTotalsFieldMemoryCost     = big.NewInt(1 << 2)
-	lensTotalsFieldGpuCost        = big.NewInt(1 << 3)
-	lensTotalsFieldStorageCost    = big.NewInt(1 << 4)
-	lensTotalsFieldNetworkCost    = big.NewInt(1 << 5)
-	lensTotalsFieldCostNet        = big.NewInt(1 << 6)
-	lensTotalsFieldCPUCostNet     = big.NewInt(1 << 7)
-	lensTotalsFieldMemoryCostNet  = big.NewInt(1 << 8)
-	lensTotalsFieldGpuCostNet     = big.NewInt(1 << 9)
-	lensTotalsFieldStorageCostNet = big.NewInt(1 << 10)
-	lensTotalsFieldNetworkCostNet = big.NewInt(1 << 11)
+	lensTotalsFieldWasteCost      = big.NewInt(1 << 1)
+	lensTotalsFieldCPUCost        = big.NewInt(1 << 2)
+	lensTotalsFieldMemoryCost     = big.NewInt(1 << 3)
+	lensTotalsFieldGpuCost        = big.NewInt(1 << 4)
+	lensTotalsFieldStorageCost    = big.NewInt(1 << 5)
+	lensTotalsFieldNetworkCost    = big.NewInt(1 << 6)
+	lensTotalsFieldCostNet        = big.NewInt(1 << 7)
+	lensTotalsFieldCPUCostNet     = big.NewInt(1 << 8)
+	lensTotalsFieldMemoryCostNet  = big.NewInt(1 << 9)
+	lensTotalsFieldGpuCostNet     = big.NewInt(1 << 10)
+	lensTotalsFieldStorageCostNet = big.NewInt(1 << 11)
+	lensTotalsFieldNetworkCostNet = big.NewInt(1 << 12)
 )
 
 type LensTotals struct {
-	Cost        *float64 `json:"cost,omitempty" url:"cost,omitempty"`
+	Cost *float64 `json:"cost,omitempty" url:"cost,omitempty"`
+	// The waste (requested and not used, in USD over the window) of every row the filters keep, not the page; null where no row has one
+	WasteCost   *float64 `json:"waste_cost,omitempty" url:"waste_cost,omitempty"`
 	CPUCost     *float64 `json:"cpu_cost,omitempty" url:"cpu_cost,omitempty"`
 	MemoryCost  *float64 `json:"memory_cost,omitempty" url:"memory_cost,omitempty"`
 	GpuCost     *float64 `json:"gpu_cost,omitempty" url:"gpu_cost,omitempty"`
@@ -81397,6 +82778,13 @@ func (l *LensTotals) GetCost() *float64 {
 		return nil
 	}
 	return l.Cost
+}
+
+func (l *LensTotals) GetWasteCost() *float64 {
+	if l == nil {
+		return nil
+	}
+	return l.WasteCost
 }
 
 func (l *LensTotals) GetCPUCost() *float64 {
@@ -81495,6 +82883,13 @@ func (l *LensTotals) require(field *big.Int) {
 func (l *LensTotals) SetCost(cost *float64) {
 	l.Cost = cost
 	l.require(lensTotalsFieldCost)
+}
+
+// SetWasteCost sets the WasteCost field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LensTotals) SetWasteCost(wasteCost *float64) {
+	l.WasteCost = wasteCost
+	l.require(lensTotalsFieldWasteCost)
 }
 
 // SetCPUCost sets the CPUCost field and marks it as non-optional;
@@ -82085,6 +83480,108 @@ func (l *LimitCoverage) MarshalJSON() ([]byte, error) {
 }
 
 func (l *LimitCoverage) String() string {
+	if l == nil {
+		return "<nil>"
+	}
+	if len(l.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(l.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(l); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", l)
+}
+
+var (
+	limitsAverageFieldCPUCores  = big.NewInt(1 << 0)
+	limitsAverageFieldMemoryGib = big.NewInt(1 << 1)
+)
+
+type LimitsAverage struct {
+	// The CPU limits its containers had, averaged over the seconds requests_avg averages over: each container day at the limit the rollup kept, else the one its pods were admitted with (the running pods', else the template's with the namespace's LimitRange defaults), from the day its template last changed. A container with no limit adds none, so null when none of them has one
+	CPUCores *float64 `json:"cpu_cores,omitempty" url:"cpu_cores,omitempty"`
+	// The memory limits, as cpu_cores reads the CPU limits
+	MemoryGib *float64 `json:"memory_gib,omitempty" url:"memory_gib,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (l *LimitsAverage) GetCPUCores() *float64 {
+	if l == nil {
+		return nil
+	}
+	return l.CPUCores
+}
+
+func (l *LimitsAverage) GetMemoryGib() *float64 {
+	if l == nil {
+		return nil
+	}
+	return l.MemoryGib
+}
+
+func (l *LimitsAverage) GetExtraProperties() map[string]interface{} {
+	if l == nil {
+		return nil
+	}
+	return l.extraProperties
+}
+
+func (l *LimitsAverage) require(field *big.Int) {
+	if l.explicitFields == nil {
+		l.explicitFields = big.NewInt(0)
+	}
+	l.explicitFields.Or(l.explicitFields, field)
+}
+
+// SetCPUCores sets the CPUCores field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LimitsAverage) SetCPUCores(cpuCores *float64) {
+	l.CPUCores = cpuCores
+	l.require(limitsAverageFieldCPUCores)
+}
+
+// SetMemoryGib sets the MemoryGib field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *LimitsAverage) SetMemoryGib(memoryGib *float64) {
+	l.MemoryGib = memoryGib
+	l.require(limitsAverageFieldMemoryGib)
+}
+
+func (l *LimitsAverage) UnmarshalJSON(data []byte) error {
+	type unmarshaler LimitsAverage
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*l = LimitsAverage(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *l)
+	if err != nil {
+		return err
+	}
+	l.extraProperties = extraProperties
+	l.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (l *LimitsAverage) MarshalJSON() ([]byte, error) {
+	type embed LimitsAverage
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*l),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, l.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (l *LimitsAverage) String() string {
 	if l == nil {
 		return "<nil>"
 	}
@@ -84053,18 +85550,19 @@ var (
 	namespaceAutomationFieldModeSetBy               = big.NewInt(1 << 16)
 	namespaceAutomationFieldModeSetAt               = big.NewInt(1 << 17)
 	namespaceAutomationFieldPdbWrite                = big.NewInt(1 << 18)
-	namespaceAutomationFieldPdbWriteChangedBy       = big.NewInt(1 << 19)
-	namespaceAutomationFieldPdbWriteChangedAt       = big.NewInt(1 << 20)
-	namespaceAutomationFieldPausedReason            = big.NewInt(1 << 21)
-	namespaceAutomationFieldPermitted               = big.NewInt(1 << 22)
-	namespaceAutomationFieldVersion                 = big.NewInt(1 << 23)
-	namespaceAutomationFieldTurnedOnAt              = big.NewInt(1 << 24)
-	namespaceAutomationFieldBlockedByLabel          = big.NewInt(1 << 25)
-	namespaceAutomationFieldOtherRightsizers        = big.NewInt(1 << 26)
-	namespaceAutomationFieldSizerRefusal            = big.NewInt(1 << 27)
-	namespaceAutomationFieldSizerRefusalScope       = big.NewInt(1 << 28)
-	namespaceAutomationFieldWouldChange             = big.NewInt(1 << 29)
-	namespaceAutomationFieldLabels                  = big.NewInt(1 << 30)
+	namespaceAutomationFieldPdbWriteObject          = big.NewInt(1 << 19)
+	namespaceAutomationFieldPdbWriteChangedBy       = big.NewInt(1 << 20)
+	namespaceAutomationFieldPdbWriteChangedAt       = big.NewInt(1 << 21)
+	namespaceAutomationFieldPausedReason            = big.NewInt(1 << 22)
+	namespaceAutomationFieldPermitted               = big.NewInt(1 << 23)
+	namespaceAutomationFieldVersion                 = big.NewInt(1 << 24)
+	namespaceAutomationFieldTurnedOnAt              = big.NewInt(1 << 25)
+	namespaceAutomationFieldBlockedByLabel          = big.NewInt(1 << 26)
+	namespaceAutomationFieldOtherRightsizers        = big.NewInt(1 << 27)
+	namespaceAutomationFieldSizerRefusal            = big.NewInt(1 << 28)
+	namespaceAutomationFieldSizerRefusalScope       = big.NewInt(1 << 29)
+	namespaceAutomationFieldWouldChange             = big.NewInt(1 << 30)
+	namespaceAutomationFieldLabels                  = big.NewInt(1 << 31)
 )
 
 type NamespaceAutomation struct {
@@ -84099,9 +85597,11 @@ type NamespaceAutomation struct {
 	// The person who set the mode, whose say every step acts on
 	ModeSetBy *string    `json:"mode_set_by,omitempty" url:"mode_set_by,omitempty"`
 	ModeSetAt *time.Time `json:"mode_set_at,omitempty" url:"mode_set_at,omitempty"`
-	// Whether the component may set unhealthyPodEvictionPolicy: AlwaysAllow on the PDB of a workload that has had no ready pod for 24 hours and kept a node from being removed: off, dry_run (it reports what it would set) or enabled. Separate from the rest of the namespace's automation, and never turned on by a configuration object
+	// Whether the component may set unhealthyPodEvictionPolicy: AlwaysAllow on the PDB of a workload that has had no ready pod for 24 hours and kept a node from being removed: off, dry_run (it reports what it would set) or enabled. Separate from the rest of the namespace's automation. What a person saved here; a configuration object that sets spec.automation.pdb.mode decides over it (pdb_write_object)
 	PdbWrite *NamespaceAutomationPdbWrite `json:"pdb_write,omitempty" url:"pdb_write,omitempty"`
-	// The person who last changed pdb_write; while it is enabled, the approver of every PDB write. Null when it was never set, or after the approver lost the role and it went off
+	// The configuration object that decides the namespace's PDB write over pdb_write, with the mode it sets; null where none does, as while the component cannot read an object that turned the write on: what it set stays, and pdb_write decides anything new. A workload's own object still decides for that workload
+	PdbWriteObject *PdbWriteObject `json:"pdb_write_object,omitempty" url:"pdb_write_object,omitempty"`
+	// The person who last changed pdb_write; while it is enabled, the approver of every PDB write no configuration object decides. Null when it was never set, or after the approver lost the role and it went off
 	PdbWriteChangedBy *string    `json:"pdb_write_changed_by,omitempty" url:"pdb_write_changed_by,omitempty"`
 	PdbWriteChangedAt *time.Time `json:"pdb_write_changed_at,omitempty" url:"pdb_write_changed_at,omitempty"`
 	// approver_left when the person who turned it on lost the role
@@ -84263,6 +85763,13 @@ func (n *NamespaceAutomation) GetPdbWrite() *NamespaceAutomationPdbWrite {
 		return nil
 	}
 	return n.PdbWrite
+}
+
+func (n *NamespaceAutomation) GetPdbWriteObject() *PdbWriteObject {
+	if n == nil {
+		return nil
+	}
+	return n.PdbWriteObject
 }
 
 func (n *NamespaceAutomation) GetPdbWriteChangedBy() *string {
@@ -84494,6 +86001,13 @@ func (n *NamespaceAutomation) SetModeSetAt(modeSetAt *time.Time) {
 func (n *NamespaceAutomation) SetPdbWrite(pdbWrite *NamespaceAutomationPdbWrite) {
 	n.PdbWrite = pdbWrite
 	n.require(namespaceAutomationFieldPdbWrite)
+}
+
+// SetPdbWriteObject sets the PdbWriteObject field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NamespaceAutomation) SetPdbWriteObject(pdbWriteObject *PdbWriteObject) {
+	n.PdbWriteObject = pdbWriteObject
+	n.require(namespaceAutomationFieldPdbWriteObject)
 }
 
 // SetPdbWriteChangedBy sets the PdbWriteChangedBy field and marks it as non-optional;
@@ -84999,7 +86513,7 @@ func (n NamespaceAutomationModeValue) Ptr() *NamespaceAutomationModeValue {
 	return &n
 }
 
-// Whether the component may set unhealthyPodEvictionPolicy: AlwaysAllow on the PDB of a workload that has had no ready pod for 24 hours and kept a node from being removed: off, dry_run (it reports what it would set) or enabled. Separate from the rest of the namespace's automation, and never turned on by a configuration object
+// Whether the component may set unhealthyPodEvictionPolicy: AlwaysAllow on the PDB of a workload that has had no ready pod for 24 hours and kept a node from being removed: off, dry_run (it reports what it would set) or enabled. Separate from the rest of the namespace's automation. What a person saved here; a configuration object that sets spec.automation.pdb.mode decides over it (pdb_write_object)
 type NamespaceAutomationPdbWrite string
 
 const (
@@ -85703,22 +87217,23 @@ var (
 	namespaceItemFieldStorageCostNet             = big.NewInt(1 << 27)
 	namespaceItemFieldNetworkCostNet             = big.NewInt(1 << 28)
 	namespaceItemFieldRequestsAvg                = big.NewInt(1 << 29)
-	namespaceItemFieldWaste                      = big.NewInt(1 << 30)
-	namespaceItemFieldNetwork                    = big.NewInt(1 << 31)
-	namespaceItemFieldReliability                = big.NewInt(1 << 32)
-	namespaceItemFieldLabelValues                = big.NewInt(1 << 33)
-	namespaceItemFieldStorageRequestBytes        = big.NewInt(1 << 34)
-	namespaceItemFieldCPURequestCores            = big.NewInt(1 << 35)
-	namespaceItemFieldCPUUsageCores              = big.NewInt(1 << 36)
-	namespaceItemFieldCPUEfficiency              = big.NewInt(1 << 37)
-	namespaceItemFieldMemoryRequestBytes         = big.NewInt(1 << 38)
-	namespaceItemFieldMemoryUsageBytes           = big.NewInt(1 << 39)
-	namespaceItemFieldMemoryEfficiency           = big.NewInt(1 << 40)
-	namespaceItemFieldWorkloadCount              = big.NewInt(1 << 41)
-	namespaceItemFieldRecommendations            = big.NewInt(1 << 42)
-	namespaceItemFieldRecommendationsSource      = big.NewInt(1 << 43)
-	namespaceItemFieldRecommendationsObject      = big.NewInt(1 << 44)
-	namespaceItemFieldRightSize                  = big.NewInt(1 << 45)
+	namespaceItemFieldLimitsAvg                  = big.NewInt(1 << 30)
+	namespaceItemFieldWaste                      = big.NewInt(1 << 31)
+	namespaceItemFieldNetwork                    = big.NewInt(1 << 32)
+	namespaceItemFieldReliability                = big.NewInt(1 << 33)
+	namespaceItemFieldLabelValues                = big.NewInt(1 << 34)
+	namespaceItemFieldStorageRequestBytes        = big.NewInt(1 << 35)
+	namespaceItemFieldCPURequestCores            = big.NewInt(1 << 36)
+	namespaceItemFieldCPUUsageCores              = big.NewInt(1 << 37)
+	namespaceItemFieldCPUEfficiency              = big.NewInt(1 << 38)
+	namespaceItemFieldMemoryRequestBytes         = big.NewInt(1 << 39)
+	namespaceItemFieldMemoryUsageBytes           = big.NewInt(1 << 40)
+	namespaceItemFieldMemoryEfficiency           = big.NewInt(1 << 41)
+	namespaceItemFieldWorkloadCount              = big.NewInt(1 << 42)
+	namespaceItemFieldRecommendations            = big.NewInt(1 << 43)
+	namespaceItemFieldRecommendationsSource      = big.NewInt(1 << 44)
+	namespaceItemFieldRecommendationsObject      = big.NewInt(1 << 45)
+	namespaceItemFieldRightSize                  = big.NewInt(1 << 46)
 )
 
 type NamespaceItem struct {
@@ -85773,6 +87288,7 @@ type NamespaceItem struct {
 	// The same after the enterprise discount and the commitments; a day rolled up before the net basis counts at its amortized cost
 	NetworkCostNet *float64              `json:"network_cost_net,omitempty" url:"network_cost_net,omitempty"`
 	RequestsAvg    *RequestsAverage      `json:"requests_avg" url:"requests_avg"`
+	LimitsAvg      *LimitsAverage        `json:"limits_avg" url:"limits_avg"`
 	Waste          *Waste                `json:"waste" url:"waste"`
 	Network        *Traffic              `json:"network" url:"network"`
 	Reliability    *NamespaceReliability `json:"reliability" url:"reliability"`
@@ -86011,6 +87527,13 @@ func (n *NamespaceItem) GetRequestsAvg() *RequestsAverage {
 		return nil
 	}
 	return n.RequestsAvg
+}
+
+func (n *NamespaceItem) GetLimitsAvg() *LimitsAverage {
+	if n == nil {
+		return nil
+	}
+	return n.LimitsAvg
 }
 
 func (n *NamespaceItem) GetWaste() *Waste {
@@ -86347,6 +87870,13 @@ func (n *NamespaceItem) SetNetworkCostNet(networkCostNet *float64) {
 func (n *NamespaceItem) SetRequestsAvg(requestsAvg *RequestsAverage) {
 	n.RequestsAvg = requestsAvg
 	n.require(namespaceItemFieldRequestsAvg)
+}
+
+// SetLimitsAvg sets the LimitsAvg field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NamespaceItem) SetLimitsAvg(limitsAvg *LimitsAverage) {
+	n.LimitsAvg = limitsAvg
+	n.require(namespaceItemFieldLimitsAvg)
 }
 
 // SetWaste sets the Waste field and marks it as non-optional;
@@ -89710,6 +91240,242 @@ func (n *NodeCountPoint) String() string {
 }
 
 var (
+	nodeDestinationFieldCode   = big.NewInt(1 << 0)
+	nodeDestinationFieldSource = big.NewInt(1 << 1)
+	nodeDestinationFieldNeeds  = big.NewInt(1 << 2)
+	nodeDestinationFieldAt     = big.NewInt(1 << 3)
+)
+
+type NodeDestination struct {
+	// The first step that decides it, in the order the autoscaler checks: removing (Kubernetes is deleting it), managed_by_other_tool, unmanaged, the pool's or node's own settings, held_by_pods (pods block it), drifted, the disruption budgets, pods_need_room, then autoscaler_removes, or autoscaler_may_skip under the Balanced policy; the rest say what is not known yet
+	Code NodeDestinationCode `json:"code" url:"code"`
+	// What decides it; null where no single field does, as for held_by_pods or pods_need_room
+	Source *DestinationSource `json:"source,omitempty" url:"source,omitempty"`
+	// The fields not sent yet, for needs_agent_update and group_not_read
+	Needs []string `json:"needs,omitempty" url:"needs,omitempty"`
+	// When the batch worked it out; null before the first did
+	At *time.Time `json:"at,omitempty" url:"at,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (n *NodeDestination) GetCode() NodeDestinationCode {
+	if n == nil {
+		return ""
+	}
+	return n.Code
+}
+
+func (n *NodeDestination) GetSource() *DestinationSource {
+	if n == nil {
+		return nil
+	}
+	return n.Source
+}
+
+func (n *NodeDestination) GetNeeds() []string {
+	if n == nil {
+		return nil
+	}
+	return n.Needs
+}
+
+func (n *NodeDestination) GetAt() *time.Time {
+	if n == nil {
+		return nil
+	}
+	return n.At
+}
+
+func (n *NodeDestination) GetExtraProperties() map[string]interface{} {
+	if n == nil {
+		return nil
+	}
+	return n.extraProperties
+}
+
+func (n *NodeDestination) require(field *big.Int) {
+	if n.explicitFields == nil {
+		n.explicitFields = big.NewInt(0)
+	}
+	n.explicitFields.Or(n.explicitFields, field)
+}
+
+// SetCode sets the Code field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodeDestination) SetCode(code NodeDestinationCode) {
+	n.Code = code
+	n.require(nodeDestinationFieldCode)
+}
+
+// SetSource sets the Source field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodeDestination) SetSource(source *DestinationSource) {
+	n.Source = source
+	n.require(nodeDestinationFieldSource)
+}
+
+// SetNeeds sets the Needs field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodeDestination) SetNeeds(needs []string) {
+	n.Needs = needs
+	n.require(nodeDestinationFieldNeeds)
+}
+
+// SetAt sets the At field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodeDestination) SetAt(at *time.Time) {
+	n.At = at
+	n.require(nodeDestinationFieldAt)
+}
+
+func (n *NodeDestination) UnmarshalJSON(data []byte) error {
+	type embed NodeDestination
+	var unmarshaler = struct {
+		embed
+		At *internal.DateTime `json:"at,omitempty"`
+	}{
+		embed: embed(*n),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*n = NodeDestination(unmarshaler.embed)
+	n.At = unmarshaler.At.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *n)
+	if err != nil {
+		return err
+	}
+	n.extraProperties = extraProperties
+	n.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (n *NodeDestination) MarshalJSON() ([]byte, error) {
+	type embed NodeDestination
+	var marshaler = struct {
+		embed
+		At *internal.DateTime `json:"at,omitempty"`
+	}{
+		embed: embed(*n),
+		At:    internal.NewOptionalDateTime(n.At),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, n.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (n *NodeDestination) String() string {
+	if n == nil {
+		return "<nil>"
+	}
+	if len(n.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(n.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(n); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", n)
+}
+
+// The first step that decides it, in the order the autoscaler checks: removing (Kubernetes is deleting it), managed_by_other_tool, unmanaged, the pool's or node's own settings, held_by_pods (pods block it), drifted, the disruption budgets, pods_need_room, then autoscaler_removes, or autoscaler_may_skip under the Balanced policy; the rest say what is not known yet
+type NodeDestinationCode string
+
+const (
+	NodeDestinationCodeRemoving                NodeDestinationCode = "removing"
+	NodeDestinationCodeDrifted                 NodeDestinationCode = "drifted"
+	NodeDestinationCodeAutoscalerRemoves       NodeDestinationCode = "autoscaler_removes"
+	NodeDestinationCodeAutoscalerMaySkip       NodeDestinationCode = "autoscaler_may_skip"
+	NodeDestinationCodeConsolidateAfterPending NodeDestinationCode = "consolidate_after_pending"
+	NodeDestinationCodeManagedByOtherTool      NodeDestinationCode = "managed_by_other_tool"
+	NodeDestinationCodeUnmanaged               NodeDestinationCode = "unmanaged"
+	NodeDestinationCodeNodeDoNotDisrupt        NodeDestinationCode = "node_do_not_disrupt"
+	NodeDestinationCodeScaleDownDisabled       NodeDestinationCode = "scale_down_disabled"
+	NodeDestinationCodeStaticPool              NodeDestinationCode = "static_pool"
+	NodeDestinationCodePoolNeverConsolidates   NodeDestinationCode = "pool_never_consolidates"
+	NodeDestinationCodePoolRemovesOnlyEmpty    NodeDestinationCode = "pool_removes_only_empty"
+	NodeDestinationCodeGroupWithoutAutoscaler  NodeDestinationCode = "group_without_autoscaler"
+	NodeDestinationCodeGroupAtMinimum          NodeDestinationCode = "group_at_minimum"
+	NodeDestinationCodeHeldByPods              NodeDestinationCode = "held_by_pods"
+	NodeDestinationCodeBudgetBlocks            NodeDestinationCode = "budget_blocks"
+	NodeDestinationCodeBudgetScheduled         NodeDestinationCode = "budget_scheduled"
+	NodeDestinationCodeBudgetUsedUp            NodeDestinationCode = "budget_used_up"
+	NodeDestinationCodePodsNeedRoom            NodeDestinationCode = "pods_need_room"
+	NodeDestinationCodeAutoscalerThreshold     NodeDestinationCode = "autoscaler_threshold"
+	NodeDestinationCodeNotWorkedOut            NodeDestinationCode = "not_worked_out"
+	NodeDestinationCodePoolNotReported         NodeDestinationCode = "pool_not_reported"
+	NodeDestinationCodeBudgetNotReported       NodeDestinationCode = "budget_not_reported"
+	NodeDestinationCodeNeedsAgentUpdate        NodeDestinationCode = "needs_agent_update"
+	NodeDestinationCodeGroupNotRead            NodeDestinationCode = "group_not_read"
+)
+
+func NewNodeDestinationCodeFromString(s string) (NodeDestinationCode, error) {
+	switch s {
+	case "removing":
+		return NodeDestinationCodeRemoving, nil
+	case "drifted":
+		return NodeDestinationCodeDrifted, nil
+	case "autoscaler_removes":
+		return NodeDestinationCodeAutoscalerRemoves, nil
+	case "autoscaler_may_skip":
+		return NodeDestinationCodeAutoscalerMaySkip, nil
+	case "consolidate_after_pending":
+		return NodeDestinationCodeConsolidateAfterPending, nil
+	case "managed_by_other_tool":
+		return NodeDestinationCodeManagedByOtherTool, nil
+	case "unmanaged":
+		return NodeDestinationCodeUnmanaged, nil
+	case "node_do_not_disrupt":
+		return NodeDestinationCodeNodeDoNotDisrupt, nil
+	case "scale_down_disabled":
+		return NodeDestinationCodeScaleDownDisabled, nil
+	case "static_pool":
+		return NodeDestinationCodeStaticPool, nil
+	case "pool_never_consolidates":
+		return NodeDestinationCodePoolNeverConsolidates, nil
+	case "pool_removes_only_empty":
+		return NodeDestinationCodePoolRemovesOnlyEmpty, nil
+	case "group_without_autoscaler":
+		return NodeDestinationCodeGroupWithoutAutoscaler, nil
+	case "group_at_minimum":
+		return NodeDestinationCodeGroupAtMinimum, nil
+	case "held_by_pods":
+		return NodeDestinationCodeHeldByPods, nil
+	case "budget_blocks":
+		return NodeDestinationCodeBudgetBlocks, nil
+	case "budget_scheduled":
+		return NodeDestinationCodeBudgetScheduled, nil
+	case "budget_used_up":
+		return NodeDestinationCodeBudgetUsedUp, nil
+	case "pods_need_room":
+		return NodeDestinationCodePodsNeedRoom, nil
+	case "autoscaler_threshold":
+		return NodeDestinationCodeAutoscalerThreshold, nil
+	case "not_worked_out":
+		return NodeDestinationCodeNotWorkedOut, nil
+	case "pool_not_reported":
+		return NodeDestinationCodePoolNotReported, nil
+	case "budget_not_reported":
+		return NodeDestinationCodeBudgetNotReported, nil
+	case "needs_agent_update":
+		return NodeDestinationCodeNeedsAgentUpdate, nil
+	case "group_not_read":
+		return NodeDestinationCodeGroupNotRead, nil
+	}
+	var t NodeDestinationCode
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (n NodeDestinationCode) Ptr() *NodeDestinationCode {
+	return &n
+}
+
+var (
 	nodeDetailFieldNode             = big.NewInt(1 << 0)
 	nodeDetailFieldConditions       = big.NewInt(1 << 1)
 	nodeDetailFieldNodeInfo         = big.NewInt(1 << 2)
@@ -90325,7 +92091,8 @@ var (
 	nodeFacetsFieldPurchaseType = big.NewInt(1 << 0)
 	nodeFacetsFieldStatus       = big.NewInt(1 << 1)
 	nodeFacetsFieldState        = big.NewInt(1 << 2)
-	nodeFacetsFieldKubelet      = big.NewInt(1 << 3)
+	nodeFacetsFieldDestination  = big.NewInt(1 << 3)
+	nodeFacetsFieldKubelet      = big.NewInt(1 << 4)
 )
 
 type NodeFacets struct {
@@ -90335,6 +92102,8 @@ type NodeFacets struct {
 	Status []*FacetCount `json:"status,omitempty" url:"status,omitempty"`
 	// current for a node still in the cluster, and for one whose list went unreported (unreported_since), removed for one gone from it that the list still shows
 	State []*FacetCount `json:"state,omitempty" url:"state,omitempty"`
+	// Nodes still in the cluster by their destination code
+	Destination []*FacetCount `json:"destination,omitempty" url:"destination,omitempty"`
 	// Nodes still in the cluster by kubelet_fix: fixed, without_fix or unknown
 	Kubelet []*FacetCount `json:"kubelet,omitempty" url:"kubelet,omitempty"`
 
@@ -90364,6 +92133,13 @@ func (n *NodeFacets) GetState() []*FacetCount {
 		return nil
 	}
 	return n.State
+}
+
+func (n *NodeFacets) GetDestination() []*FacetCount {
+	if n == nil {
+		return nil
+	}
+	return n.Destination
 }
 
 func (n *NodeFacets) GetKubelet() []*FacetCount {
@@ -90406,6 +92182,13 @@ func (n *NodeFacets) SetStatus(status []*FacetCount) {
 func (n *NodeFacets) SetState(state []*FacetCount) {
 	n.State = state
 	n.require(nodeFacetsFieldState)
+}
+
+// SetDestination sets the Destination field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodeFacets) SetDestination(destination []*FacetCount) {
+	n.Destination = destination
+	n.require(nodeFacetsFieldDestination)
 }
 
 // SetKubelet sets the Kubelet field and marks it as non-optional;
@@ -91079,43 +92862,44 @@ var (
 	nodeItemFieldNodePool               = big.NewInt(1 << 14)
 	nodeItemFieldNodeGroup              = big.NewInt(1 << 15)
 	nodeItemFieldManagedBy              = big.NewInt(1 << 16)
-	nodeItemFieldCapacityType           = big.NewInt(1 << 17)
-	nodeItemFieldPurchaseType           = big.NewInt(1 << 18)
-	nodeItemFieldCapacity               = big.NewInt(1 << 19)
-	nodeItemFieldAllocatable            = big.NewInt(1 << 20)
-	nodeItemFieldCapacityCPUMilli       = big.NewInt(1 << 21)
-	nodeItemFieldCapacityMemoryBytes    = big.NewInt(1 << 22)
-	nodeItemFieldAllocatableCPUMilli    = big.NewInt(1 << 23)
-	nodeItemFieldAllocatableMemoryBytes = big.NewInt(1 << 24)
-	nodeItemFieldRequestedCPUMilli      = big.NewInt(1 << 25)
-	nodeItemFieldRequestedMemoryBytes   = big.NewInt(1 << 26)
-	nodeItemFieldUsedCPUMilli           = big.NewInt(1 << 27)
-	nodeItemFieldUsedMemoryBytes        = big.NewInt(1 << 28)
-	nodeItemFieldUsedCPUP95Milli        = big.NewInt(1 << 29)
-	nodeItemFieldUsedMemoryP95Bytes     = big.NewInt(1 << 30)
-	nodeItemFieldOverheadCPUMilli       = big.NewInt(1 << 31)
-	nodeItemFieldOverheadMemoryBytes    = big.NewInt(1 << 32)
-	nodeItemFieldHourlyCost             = big.NewInt(1 << 33)
-	nodeItemFieldPeriodCost             = big.NewInt(1 << 34)
-	nodeItemFieldUnpricedHours          = big.NewInt(1 << 35)
-	nodeItemFieldCPUCost                = big.NewInt(1 << 36)
-	nodeItemFieldMemoryCost             = big.NewInt(1 << 37)
-	nodeItemFieldGpuCost                = big.NewInt(1 << 38)
-	nodeItemFieldIdleCost               = big.NewInt(1 << 39)
-	nodeItemFieldIdleShare              = big.NewInt(1 << 40)
-	nodeItemFieldNetworkCost            = big.NewInt(1 << 41)
-	nodeItemFieldNetwork                = big.NewInt(1 << 42)
-	nodeItemFieldPressureHours          = big.NewInt(1 << 43)
-	nodeItemFieldFilesystem             = big.NewInt(1 << 44)
-	nodeItemFieldPids                   = big.NewInt(1 << 45)
-	nodeItemFieldPodCount               = big.NewInt(1 << 46)
-	nodeItemFieldPodSlotsUsed           = big.NewInt(1 << 47)
-	nodeItemFieldTaints                 = big.NewInt(1 << 48)
-	nodeItemFieldUnschedulable          = big.NewInt(1 << 49)
-	nodeItemFieldDeletingSince          = big.NewInt(1 << 50)
-	nodeItemFieldDoNotDisrupt           = big.NewInt(1 << 51)
-	nodeItemFieldBlockingPods           = big.NewInt(1 << 52)
-	nodeItemFieldInterruptedAt          = big.NewInt(1 << 53)
+	nodeItemFieldDestination            = big.NewInt(1 << 17)
+	nodeItemFieldCapacityType           = big.NewInt(1 << 18)
+	nodeItemFieldPurchaseType           = big.NewInt(1 << 19)
+	nodeItemFieldCapacity               = big.NewInt(1 << 20)
+	nodeItemFieldAllocatable            = big.NewInt(1 << 21)
+	nodeItemFieldCapacityCPUMilli       = big.NewInt(1 << 22)
+	nodeItemFieldCapacityMemoryBytes    = big.NewInt(1 << 23)
+	nodeItemFieldAllocatableCPUMilli    = big.NewInt(1 << 24)
+	nodeItemFieldAllocatableMemoryBytes = big.NewInt(1 << 25)
+	nodeItemFieldRequestedCPUMilli      = big.NewInt(1 << 26)
+	nodeItemFieldRequestedMemoryBytes   = big.NewInt(1 << 27)
+	nodeItemFieldUsedCPUMilli           = big.NewInt(1 << 28)
+	nodeItemFieldUsedMemoryBytes        = big.NewInt(1 << 29)
+	nodeItemFieldUsedCPUP95Milli        = big.NewInt(1 << 30)
+	nodeItemFieldUsedMemoryP95Bytes     = big.NewInt(1 << 31)
+	nodeItemFieldOverheadCPUMilli       = big.NewInt(1 << 32)
+	nodeItemFieldOverheadMemoryBytes    = big.NewInt(1 << 33)
+	nodeItemFieldHourlyCost             = big.NewInt(1 << 34)
+	nodeItemFieldPeriodCost             = big.NewInt(1 << 35)
+	nodeItemFieldUnpricedHours          = big.NewInt(1 << 36)
+	nodeItemFieldCPUCost                = big.NewInt(1 << 37)
+	nodeItemFieldMemoryCost             = big.NewInt(1 << 38)
+	nodeItemFieldGpuCost                = big.NewInt(1 << 39)
+	nodeItemFieldIdleCost               = big.NewInt(1 << 40)
+	nodeItemFieldIdleShare              = big.NewInt(1 << 41)
+	nodeItemFieldNetworkCost            = big.NewInt(1 << 42)
+	nodeItemFieldNetwork                = big.NewInt(1 << 43)
+	nodeItemFieldPressureHours          = big.NewInt(1 << 44)
+	nodeItemFieldFilesystem             = big.NewInt(1 << 45)
+	nodeItemFieldPids                   = big.NewInt(1 << 46)
+	nodeItemFieldPodCount               = big.NewInt(1 << 47)
+	nodeItemFieldPodSlotsUsed           = big.NewInt(1 << 48)
+	nodeItemFieldTaints                 = big.NewInt(1 << 49)
+	nodeItemFieldUnschedulable          = big.NewInt(1 << 50)
+	nodeItemFieldDeletingSince          = big.NewInt(1 << 51)
+	nodeItemFieldDoNotDisrupt           = big.NewInt(1 << 52)
+	nodeItemFieldBlockingPods           = big.NewInt(1 << 53)
+	nodeItemFieldInterruptedAt          = big.NewInt(1 << 54)
 )
 
 type NodeItem struct {
@@ -91142,6 +92926,8 @@ type NodeItem struct {
 	NodeGroup *string           `json:"node_group,omitempty" url:"node_group,omitempty"`
 	// Which controller launched the node, from its own labels (levelfour-api#2238): karpenter, auto_mode, cluster_autoscaler, node_group_without_autoscaler, or unmanaged. A Karpenter with no ready replica manages nothing
 	ManagedBy *NodeItemManagedBy `json:"managed_by,omitempty" url:"managed_by,omitempty"`
+	// Why the node stays, or that its autoscaler can remove it (levelfour-api#2238). Null for a node gone from the cluster, one whose list went unreported, an earlier instance of its name, and a node in no NodePool or node group
+	Destination *NodeDestination `json:"destination,omitempty" url:"destination,omitempty"`
 	// As the node is labelled: spot or on-demand
 	CapacityType *string `json:"capacity_type,omitempty" url:"capacity_type,omitempty"`
 	// Spot from its label, else how the bill bought its name's On-Demand capacity on the latest day it ran that the bill priced, else unknown
@@ -91322,6 +93108,13 @@ func (n *NodeItem) GetManagedBy() *NodeItemManagedBy {
 		return nil
 	}
 	return n.ManagedBy
+}
+
+func (n *NodeItem) GetDestination() *NodeDestination {
+	if n == nil {
+		return nil
+	}
+	return n.Destination
 }
 
 func (n *NodeItem) GetCapacityType() *string {
@@ -91714,6 +93507,13 @@ func (n *NodeItem) SetNodeGroup(nodeGroup *string) {
 func (n *NodeItem) SetManagedBy(managedBy *NodeItemManagedBy) {
 	n.ManagedBy = managedBy
 	n.require(nodeItemFieldManagedBy)
+}
+
+// SetDestination sets the Destination field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodeItem) SetDestination(destination *NodeDestination) {
+	n.Destination = destination
+	n.require(nodeItemFieldDestination)
 }
 
 // SetCapacityType sets the CapacityType field and marks it as non-optional;
@@ -93543,8 +95343,9 @@ var (
 	nodePoolDetailFieldRecommendations = big.NewInt(1 << 8)
 	nodePoolDetailFieldRecommendedFit  = big.NewInt(1 << 9)
 	nodePoolDetailFieldManagers        = big.NewInt(1 << 10)
-	nodePoolDetailFieldDecisions       = big.NewInt(1 << 11)
-	nodePoolDetailFieldKarpenters      = big.NewInt(1 << 12)
+	nodePoolDetailFieldReliability     = big.NewInt(1 << 11)
+	nodePoolDetailFieldDecisions       = big.NewInt(1 << 12)
+	nodePoolDetailFieldKarpenters      = big.NewInt(1 << 13)
 )
 
 type NodePoolDetail struct {
@@ -93566,6 +95367,8 @@ type NodePoolDetail struct {
 	RecommendedFit *RecommendedFit `json:"recommended_fit,omitempty" url:"recommended_fit,omitempty"`
 	// Who manages the pool's nodes, and who owns each NodePool field
 	Managers *NodePoolManagers `json:"managers" url:"managers"`
+	// Its reliability over the last 14 days
+	Reliability *PoolReliability `json:"reliability" url:"reliability"`
 	// Karpenter's latest decisions on the pool, its NodeClaims and its nodes, newest first, at most 20, each calling itself Karpenter's in namespace default (levelfour-api#2238). An Event names its own writer and proves no author, so these are what Karpenter reported, shown and never acted on alone; their messages are text from the cluster. Empty for a node group
 	Decisions []*NodePoolDecision `json:"decisions" url:"decisions"`
 	// Every Karpenter controller the cluster runs, ready or not, from the agent that reads them; null for a node group and before an agent sends them
@@ -93653,6 +95456,13 @@ func (n *NodePoolDetail) GetManagers() *NodePoolManagers {
 		return nil
 	}
 	return n.Managers
+}
+
+func (n *NodePoolDetail) GetReliability() *PoolReliability {
+	if n == nil {
+		return nil
+	}
+	return n.Reliability
 }
 
 func (n *NodePoolDetail) GetDecisions() []*NodePoolDecision {
@@ -93758,6 +95568,13 @@ func (n *NodePoolDetail) SetRecommendedFit(recommendedFit *RecommendedFit) {
 func (n *NodePoolDetail) SetManagers(managers *NodePoolManagers) {
 	n.Managers = managers
 	n.require(nodePoolDetailFieldManagers)
+}
+
+// SetReliability sets the Reliability field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodePoolDetail) SetReliability(reliability *PoolReliability) {
+	n.Reliability = reliability
+	n.require(nodePoolDetailFieldReliability)
 }
 
 // SetDecisions sets the Decisions field and marks it as non-optional;
@@ -96716,6 +98533,7 @@ var (
 	nodePoolUsageFieldFindingsCount             = big.NewInt(1 << 37)
 	nodePoolUsageFieldFitMonthlyDifference      = big.NewInt(1 << 38)
 	nodePoolUsageFieldManagedBy                 = big.NewInt(1 << 39)
+	nodePoolUsageFieldReliability               = big.NewInt(1 << 40)
 )
 
 type NodePoolUsage struct {
@@ -96781,6 +98599,8 @@ type NodePoolUsage struct {
 	FitMonthlyDifference *float64 `json:"fit_monthly_difference,omitempty" url:"fit_monthly_difference,omitempty"`
 	// Who manages the pool's nodes (levelfour-api#2238): karpenter, auto_mode, cluster_autoscaler, node_group_without_autoscaler, other_tool when another tool manages the pool, or unmanaged. A Karpenter with no ready replica manages nothing. Null for an instance type and for nodes in no pool
 	ManagedBy *string `json:"managed_by,omitempty" url:"managed_by,omitempty"`
+	// The pool's reliability over the last 14 days; null for an instance type
+	Reliability *PoolReliability `json:"reliability,omitempty" url:"reliability,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -97067,6 +98887,13 @@ func (n *NodePoolUsage) GetManagedBy() *string {
 		return nil
 	}
 	return n.ManagedBy
+}
+
+func (n *NodePoolUsage) GetReliability() *PoolReliability {
+	if n == nil {
+		return nil
+	}
+	return n.Reliability
 }
 
 func (n *NodePoolUsage) GetExtraProperties() map[string]interface{} {
@@ -97361,6 +99188,13 @@ func (n *NodePoolUsage) SetFitMonthlyDifference(fitMonthlyDifference *float64) {
 func (n *NodePoolUsage) SetManagedBy(managedBy *string) {
 	n.ManagedBy = managedBy
 	n.require(nodePoolUsageFieldManagedBy)
+}
+
+// SetReliability sets the Reliability field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (n *NodePoolUsage) SetReliability(reliability *PoolReliability) {
+	n.Reliability = reliability
+	n.require(nodePoolUsageFieldReliability)
 }
 
 func (n *NodePoolUsage) UnmarshalJSON(data []byte) error {
@@ -101954,6 +103788,1153 @@ func (p *PaginationMeta) String() string {
 }
 
 var (
+	pdbCauseCountFieldCause = big.NewInt(1 << 0)
+	pdbCauseCountFieldPdbs  = big.NewInt(1 << 1)
+)
+
+type PdbCauseCount struct {
+	Cause PdbCauseCountCause `json:"cause" url:"cause"`
+	Pdbs  int                `json:"pdbs" url:"pdbs"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (p *PdbCauseCount) GetCause() PdbCauseCountCause {
+	if p == nil {
+		return ""
+	}
+	return p.Cause
+}
+
+func (p *PdbCauseCount) GetPdbs() int {
+	if p == nil {
+		return 0
+	}
+	return p.Pdbs
+}
+
+func (p *PdbCauseCount) GetExtraProperties() map[string]interface{} {
+	if p == nil {
+		return nil
+	}
+	return p.extraProperties
+}
+
+func (p *PdbCauseCount) require(field *big.Int) {
+	if p.explicitFields == nil {
+		p.explicitFields = big.NewInt(0)
+	}
+	p.explicitFields.Or(p.explicitFields, field)
+}
+
+// SetCause sets the Cause field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbCauseCount) SetCause(cause PdbCauseCountCause) {
+	p.Cause = cause
+	p.require(pdbCauseCountFieldCause)
+}
+
+// SetPdbs sets the Pdbs field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbCauseCount) SetPdbs(pdbs int) {
+	p.Pdbs = pdbs
+	p.require(pdbCauseCountFieldPdbs)
+}
+
+func (p *PdbCauseCount) UnmarshalJSON(data []byte) error {
+	type unmarshaler PdbCauseCount
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*p = PdbCauseCount(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *p)
+	if err != nil {
+		return err
+	}
+	p.extraProperties = extraProperties
+	p.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (p *PdbCauseCount) MarshalJSON() ([]byte, error) {
+	type embed PdbCauseCount
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*p),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, p.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (p *PdbCauseCount) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	if len(p.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(p.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(p); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", p)
+}
+
+type PdbCauseCountCause string
+
+const (
+	PdbCauseCountCauseTwoPdbs          PdbCauseCountCause = "two_pdbs"
+	PdbCauseCountCauseNoReadyPods      PdbCauseCountCause = "no_ready_pods"
+	PdbCauseCountCauseAllowsNoEviction PdbCauseCountCause = "allows_no_eviction"
+	PdbCauseCountCausePodsNotReady     PdbCauseCountCause = "pods_not_ready"
+)
+
+func NewPdbCauseCountCauseFromString(s string) (PdbCauseCountCause, error) {
+	switch s {
+	case "two_pdbs":
+		return PdbCauseCountCauseTwoPdbs, nil
+	case "no_ready_pods":
+		return PdbCauseCountCauseNoReadyPods, nil
+	case "allows_no_eviction":
+		return PdbCauseCountCauseAllowsNoEviction, nil
+	case "pods_not_ready":
+		return PdbCauseCountCausePodsNotReady, nil
+	}
+	var t PdbCauseCountCause
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (p PdbCauseCountCause) Ptr() *PdbCauseCountCause {
+	return &p
+}
+
+// A node the PDB blocks now.
+var (
+	pdbNodeFieldNode               = big.NewInt(1 << 0)
+	pdbNodeFieldNodePool           = big.NewInt(1 << 1)
+	pdbNodeFieldInstanceType       = big.NewInt(1 << 2)
+	pdbNodeFieldCapacityType       = big.NewInt(1 << 3)
+	pdbNodeFieldZone               = big.NewInt(1 << 4)
+	pdbNodeFieldNodeWouldFree      = big.NewInt(1 << 5)
+	pdbNodeFieldNodeKeptReason     = big.NewInt(1 << 6)
+	pdbNodeFieldNodeNotKnownReason = big.NewInt(1 << 7)
+	pdbNodeFieldNodeMonthlyCost    = big.NewInt(1 << 8)
+	pdbNodeFieldNodeMonthlyCostNet = big.NewInt(1 << 9)
+	pdbNodeFieldAlone              = big.NewInt(1 << 10)
+	pdbNodeFieldCovered            = big.NewInt(1 << 11)
+)
+
+type PdbNode struct {
+	Node string `json:"node" url:"node"`
+	// Its NodePool, or its node group; empty when it has neither
+	NodePool     *string `json:"node_pool,omitempty" url:"node_pool,omitempty"`
+	InstanceType *string `json:"instance_type,omitempty" url:"instance_type,omitempty"`
+	// spot, on-demand and so on, as the node reports it
+	CapacityType *string `json:"capacity_type,omitempty" url:"capacity_type,omitempty"`
+	Zone         *string `json:"zone,omitempty" url:"zone,omitempty"`
+	// Whether the node would go once every pod blocking it is freed; null when not known
+	NodeWouldFree *bool `json:"node_would_free,omitempty" url:"node_would_free,omitempty"`
+	// Why it would stay (pods_need_room: its other pods need it); null unless node_would_free is false
+	NodeKeptReason *PdbNodeNodeKeptReason `json:"node_kept_reason,omitempty" url:"node_kept_reason,omitempty"`
+	// Why whether it would go is not known; null unless node_would_free is null
+	NodeNotKnownReason *PdbNodeNodeNotKnownReason `json:"node_not_known_reason,omitempty" url:"node_not_known_reason,omitempty"`
+	// What the node costs a month, priced as the consolidation blockers price it
+	NodeMonthlyCost *float64 `json:"node_monthly_cost,omitempty" url:"node_monthly_cost,omitempty"`
+	// The same after the enterprise discount and the commitments; a day rolled up before the net basis counts at its amortized cost
+	NodeMonthlyCostNet *float64 `json:"node_monthly_cost_net,omitempty" url:"node_monthly_cost_net,omitempty"`
+	// Whether this PDB's change is enough for its pods to leave the node. false when another PDB or another reason blocks it too, or when the PDB needs a second change, so it goes only once that lands as well
+	Alone bool `json:"alone" url:"alone"`
+	// Whether an open recommendation covers it, whose saving that recommendation counts
+	Covered bool `json:"covered" url:"covered"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (p *PdbNode) GetNode() string {
+	if p == nil {
+		return ""
+	}
+	return p.Node
+}
+
+func (p *PdbNode) GetNodePool() *string {
+	if p == nil {
+		return nil
+	}
+	return p.NodePool
+}
+
+func (p *PdbNode) GetInstanceType() *string {
+	if p == nil {
+		return nil
+	}
+	return p.InstanceType
+}
+
+func (p *PdbNode) GetCapacityType() *string {
+	if p == nil {
+		return nil
+	}
+	return p.CapacityType
+}
+
+func (p *PdbNode) GetZone() *string {
+	if p == nil {
+		return nil
+	}
+	return p.Zone
+}
+
+func (p *PdbNode) GetNodeWouldFree() *bool {
+	if p == nil {
+		return nil
+	}
+	return p.NodeWouldFree
+}
+
+func (p *PdbNode) GetNodeKeptReason() *PdbNodeNodeKeptReason {
+	if p == nil {
+		return nil
+	}
+	return p.NodeKeptReason
+}
+
+func (p *PdbNode) GetNodeNotKnownReason() *PdbNodeNodeNotKnownReason {
+	if p == nil {
+		return nil
+	}
+	return p.NodeNotKnownReason
+}
+
+func (p *PdbNode) GetNodeMonthlyCost() *float64 {
+	if p == nil {
+		return nil
+	}
+	return p.NodeMonthlyCost
+}
+
+func (p *PdbNode) GetNodeMonthlyCostNet() *float64 {
+	if p == nil {
+		return nil
+	}
+	return p.NodeMonthlyCostNet
+}
+
+func (p *PdbNode) GetAlone() bool {
+	if p == nil {
+		return false
+	}
+	return p.Alone
+}
+
+func (p *PdbNode) GetCovered() bool {
+	if p == nil {
+		return false
+	}
+	return p.Covered
+}
+
+func (p *PdbNode) GetExtraProperties() map[string]interface{} {
+	if p == nil {
+		return nil
+	}
+	return p.extraProperties
+}
+
+func (p *PdbNode) require(field *big.Int) {
+	if p.explicitFields == nil {
+		p.explicitFields = big.NewInt(0)
+	}
+	p.explicitFields.Or(p.explicitFields, field)
+}
+
+// SetNode sets the Node field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbNode) SetNode(node string) {
+	p.Node = node
+	p.require(pdbNodeFieldNode)
+}
+
+// SetNodePool sets the NodePool field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbNode) SetNodePool(nodePool *string) {
+	p.NodePool = nodePool
+	p.require(pdbNodeFieldNodePool)
+}
+
+// SetInstanceType sets the InstanceType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbNode) SetInstanceType(instanceType *string) {
+	p.InstanceType = instanceType
+	p.require(pdbNodeFieldInstanceType)
+}
+
+// SetCapacityType sets the CapacityType field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbNode) SetCapacityType(capacityType *string) {
+	p.CapacityType = capacityType
+	p.require(pdbNodeFieldCapacityType)
+}
+
+// SetZone sets the Zone field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbNode) SetZone(zone *string) {
+	p.Zone = zone
+	p.require(pdbNodeFieldZone)
+}
+
+// SetNodeWouldFree sets the NodeWouldFree field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbNode) SetNodeWouldFree(nodeWouldFree *bool) {
+	p.NodeWouldFree = nodeWouldFree
+	p.require(pdbNodeFieldNodeWouldFree)
+}
+
+// SetNodeKeptReason sets the NodeKeptReason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbNode) SetNodeKeptReason(nodeKeptReason *PdbNodeNodeKeptReason) {
+	p.NodeKeptReason = nodeKeptReason
+	p.require(pdbNodeFieldNodeKeptReason)
+}
+
+// SetNodeNotKnownReason sets the NodeNotKnownReason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbNode) SetNodeNotKnownReason(nodeNotKnownReason *PdbNodeNodeNotKnownReason) {
+	p.NodeNotKnownReason = nodeNotKnownReason
+	p.require(pdbNodeFieldNodeNotKnownReason)
+}
+
+// SetNodeMonthlyCost sets the NodeMonthlyCost field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbNode) SetNodeMonthlyCost(nodeMonthlyCost *float64) {
+	p.NodeMonthlyCost = nodeMonthlyCost
+	p.require(pdbNodeFieldNodeMonthlyCost)
+}
+
+// SetNodeMonthlyCostNet sets the NodeMonthlyCostNet field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbNode) SetNodeMonthlyCostNet(nodeMonthlyCostNet *float64) {
+	p.NodeMonthlyCostNet = nodeMonthlyCostNet
+	p.require(pdbNodeFieldNodeMonthlyCostNet)
+}
+
+// SetAlone sets the Alone field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbNode) SetAlone(alone bool) {
+	p.Alone = alone
+	p.require(pdbNodeFieldAlone)
+}
+
+// SetCovered sets the Covered field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbNode) SetCovered(covered bool) {
+	p.Covered = covered
+	p.require(pdbNodeFieldCovered)
+}
+
+func (p *PdbNode) UnmarshalJSON(data []byte) error {
+	type unmarshaler PdbNode
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*p = PdbNode(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *p)
+	if err != nil {
+		return err
+	}
+	p.extraProperties = extraProperties
+	p.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (p *PdbNode) MarshalJSON() ([]byte, error) {
+	type embed PdbNode
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*p),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, p.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (p *PdbNode) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	if len(p.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(p.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(p); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", p)
+}
+
+type PdbNodeNodeKeptReason string
+
+const (
+	PdbNodeNodeKeptReasonPodsNeedRoom          PdbNodeNodeKeptReason = "pods_need_room"
+	PdbNodeNodeKeptReasonPoolRemovesOnlyEmpty  PdbNodeNodeKeptReason = "pool_removes_only_empty"
+	PdbNodeNodeKeptReasonPoolNeverConsolidates PdbNodeNodeKeptReason = "pool_never_consolidates"
+	PdbNodeNodeKeptReasonAutoscalerThreshold   PdbNodeNodeKeptReason = "autoscaler_threshold"
+)
+
+func NewPdbNodeNodeKeptReasonFromString(s string) (PdbNodeNodeKeptReason, error) {
+	switch s {
+	case "pods_need_room":
+		return PdbNodeNodeKeptReasonPodsNeedRoom, nil
+	case "pool_removes_only_empty":
+		return PdbNodeNodeKeptReasonPoolRemovesOnlyEmpty, nil
+	case "pool_never_consolidates":
+		return PdbNodeNodeKeptReasonPoolNeverConsolidates, nil
+	case "autoscaler_threshold":
+		return PdbNodeNodeKeptReasonAutoscalerThreshold, nil
+	}
+	var t PdbNodeNodeKeptReason
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (p PdbNodeNodeKeptReason) Ptr() *PdbNodeNodeKeptReason {
+	return &p
+}
+
+type PdbNodeNodeNotKnownReason string
+
+const (
+	PdbNodeNodeNotKnownReasonPoolNotReported   PdbNodeNodeNotKnownReason = "pool_not_reported"
+	PdbNodeNodeNotKnownReasonBudgetNotReported PdbNodeNodeNotKnownReason = "budget_not_reported"
+	PdbNodeNodeNotKnownReasonNotWorkedOut      PdbNodeNodeNotKnownReason = "not_worked_out"
+)
+
+func NewPdbNodeNodeNotKnownReasonFromString(s string) (PdbNodeNodeNotKnownReason, error) {
+	switch s {
+	case "pool_not_reported":
+		return PdbNodeNodeNotKnownReasonPoolNotReported, nil
+	case "budget_not_reported":
+		return PdbNodeNodeNotKnownReasonBudgetNotReported, nil
+	case "not_worked_out":
+		return PdbNodeNodeNotKnownReasonNotWorkedOut, nil
+	}
+	var t PdbNodeNodeNotKnownReason
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (p PdbNodeNodeNotKnownReason) Ptr() *PdbNodeNodeNotKnownReason {
+	return &p
+}
+
+var (
+	pdbPoolFieldNodesWouldFree           = big.NewInt(1 << 0)
+	pdbPoolFieldMonthly                  = big.NewInt(1 << 1)
+	pdbPoolFieldMonthlyNet               = big.NewInt(1 << 2)
+	pdbPoolFieldNodesWouldFreeWithOthers = big.NewInt(1 << 3)
+	pdbPoolFieldMonthlyWithOthers        = big.NewInt(1 << 4)
+	pdbPoolFieldMonthlyWithOthersNet     = big.NewInt(1 << 5)
+	pdbPoolFieldNodesWouldFreeUnpriced   = big.NewInt(1 << 6)
+	pdbPoolFieldNodePool                 = big.NewInt(1 << 7)
+	pdbPoolFieldPdbs                     = big.NewInt(1 << 8)
+	pdbPoolFieldNodes                    = big.NewInt(1 << 9)
+	pdbPoolFieldPlan                     = big.NewInt(1 << 10)
+)
+
+type PdbPool struct {
+	// The nodes one PDB's change is enough to free, that would go now and no open recommendation covers
+	NodesWouldFree int `json:"nodes_would_free" url:"nodes_would_free"`
+	// What those cost a month on the bill, each once; null when none is priced
+	Monthly *float64 `json:"monthly,omitempty" url:"monthly,omitempty"`
+	// The same after the enterprise discount and the commitments; a day rolled up before the net basis counts at its amortized cost
+	MonthlyNet *float64 `json:"monthly_net,omitempty" url:"monthly_net,omitempty"`
+	// The nodes that would go too, but only once another change also lands, each counted once
+	NodesWouldFreeWithOthers int `json:"nodes_would_free_with_others" url:"nodes_would_free_with_others"`
+	// What those cost a month, apart from monthly; null when none is priced
+	MonthlyWithOthers *float64 `json:"monthly_with_others,omitempty" url:"monthly_with_others,omitempty"`
+	// The same after the enterprise discount and the commitments; a day rolled up before the net basis counts at its amortized cost
+	MonthlyWithOthersNet *float64 `json:"monthly_with_others_net,omitempty" url:"monthly_with_others_net,omitempty"`
+	// Of the nodes of both counts, how many have no price, which both amounts leave out
+	NodesWouldFreeUnpriced int `json:"nodes_would_free_unpriced" url:"nodes_would_free_unpriced"`
+	// The NodePool or node group; empty for nodes in neither
+	NodePool string `json:"node_pool" url:"node_pool"`
+	// The listed PDBs that block one of its nodes
+	Pdbs int `json:"pdbs" url:"pdbs"`
+	// Its nodes they block now
+	Nodes int `json:"nodes" url:"nodes"`
+	// Null when the pool has no open recommendation that replaces its nodes
+	Plan *PdbPoolPlan `json:"plan,omitempty" url:"plan,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (p *PdbPool) GetNodesWouldFree() int {
+	if p == nil {
+		return 0
+	}
+	return p.NodesWouldFree
+}
+
+func (p *PdbPool) GetMonthly() *float64 {
+	if p == nil {
+		return nil
+	}
+	return p.Monthly
+}
+
+func (p *PdbPool) GetMonthlyNet() *float64 {
+	if p == nil {
+		return nil
+	}
+	return p.MonthlyNet
+}
+
+func (p *PdbPool) GetNodesWouldFreeWithOthers() int {
+	if p == nil {
+		return 0
+	}
+	return p.NodesWouldFreeWithOthers
+}
+
+func (p *PdbPool) GetMonthlyWithOthers() *float64 {
+	if p == nil {
+		return nil
+	}
+	return p.MonthlyWithOthers
+}
+
+func (p *PdbPool) GetMonthlyWithOthersNet() *float64 {
+	if p == nil {
+		return nil
+	}
+	return p.MonthlyWithOthersNet
+}
+
+func (p *PdbPool) GetNodesWouldFreeUnpriced() int {
+	if p == nil {
+		return 0
+	}
+	return p.NodesWouldFreeUnpriced
+}
+
+func (p *PdbPool) GetNodePool() string {
+	if p == nil {
+		return ""
+	}
+	return p.NodePool
+}
+
+func (p *PdbPool) GetPdbs() int {
+	if p == nil {
+		return 0
+	}
+	return p.Pdbs
+}
+
+func (p *PdbPool) GetNodes() int {
+	if p == nil {
+		return 0
+	}
+	return p.Nodes
+}
+
+func (p *PdbPool) GetPlan() *PdbPoolPlan {
+	if p == nil {
+		return nil
+	}
+	return p.Plan
+}
+
+func (p *PdbPool) GetExtraProperties() map[string]interface{} {
+	if p == nil {
+		return nil
+	}
+	return p.extraProperties
+}
+
+func (p *PdbPool) require(field *big.Int) {
+	if p.explicitFields == nil {
+		p.explicitFields = big.NewInt(0)
+	}
+	p.explicitFields.Or(p.explicitFields, field)
+}
+
+// SetNodesWouldFree sets the NodesWouldFree field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbPool) SetNodesWouldFree(nodesWouldFree int) {
+	p.NodesWouldFree = nodesWouldFree
+	p.require(pdbPoolFieldNodesWouldFree)
+}
+
+// SetMonthly sets the Monthly field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbPool) SetMonthly(monthly *float64) {
+	p.Monthly = monthly
+	p.require(pdbPoolFieldMonthly)
+}
+
+// SetMonthlyNet sets the MonthlyNet field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbPool) SetMonthlyNet(monthlyNet *float64) {
+	p.MonthlyNet = monthlyNet
+	p.require(pdbPoolFieldMonthlyNet)
+}
+
+// SetNodesWouldFreeWithOthers sets the NodesWouldFreeWithOthers field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbPool) SetNodesWouldFreeWithOthers(nodesWouldFreeWithOthers int) {
+	p.NodesWouldFreeWithOthers = nodesWouldFreeWithOthers
+	p.require(pdbPoolFieldNodesWouldFreeWithOthers)
+}
+
+// SetMonthlyWithOthers sets the MonthlyWithOthers field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbPool) SetMonthlyWithOthers(monthlyWithOthers *float64) {
+	p.MonthlyWithOthers = monthlyWithOthers
+	p.require(pdbPoolFieldMonthlyWithOthers)
+}
+
+// SetMonthlyWithOthersNet sets the MonthlyWithOthersNet field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbPool) SetMonthlyWithOthersNet(monthlyWithOthersNet *float64) {
+	p.MonthlyWithOthersNet = monthlyWithOthersNet
+	p.require(pdbPoolFieldMonthlyWithOthersNet)
+}
+
+// SetNodesWouldFreeUnpriced sets the NodesWouldFreeUnpriced field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbPool) SetNodesWouldFreeUnpriced(nodesWouldFreeUnpriced int) {
+	p.NodesWouldFreeUnpriced = nodesWouldFreeUnpriced
+	p.require(pdbPoolFieldNodesWouldFreeUnpriced)
+}
+
+// SetNodePool sets the NodePool field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbPool) SetNodePool(nodePool string) {
+	p.NodePool = nodePool
+	p.require(pdbPoolFieldNodePool)
+}
+
+// SetPdbs sets the Pdbs field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbPool) SetPdbs(pdbs int) {
+	p.Pdbs = pdbs
+	p.require(pdbPoolFieldPdbs)
+}
+
+// SetNodes sets the Nodes field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbPool) SetNodes(nodes int) {
+	p.Nodes = nodes
+	p.require(pdbPoolFieldNodes)
+}
+
+// SetPlan sets the Plan field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbPool) SetPlan(plan *PdbPoolPlan) {
+	p.Plan = plan
+	p.require(pdbPoolFieldPlan)
+}
+
+func (p *PdbPool) UnmarshalJSON(data []byte) error {
+	type unmarshaler PdbPool
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*p = PdbPool(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *p)
+	if err != nil {
+		return err
+	}
+	p.extraProperties = extraProperties
+	p.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (p *PdbPool) MarshalJSON() ([]byte, error) {
+	type embed PdbPool
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*p),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, p.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (p *PdbPool) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	if len(p.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(p.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(p); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", p)
+}
+
+// The pool's open recommendation, whose change replaces every node, and how much of its saving waits on the pods
+// that do not leave.
+var (
+	pdbPoolPlanFieldRecommendationID        = big.NewInt(1 << 0)
+	pdbPoolPlanFieldMonthlySaving           = big.NewInt(1 << 1)
+	pdbPoolPlanFieldMonthlySavingIfTheyStay = big.NewInt(1 << 2)
+)
+
+type PdbPoolPlan struct {
+	RecommendationID string  `json:"recommendation_id" url:"recommendation_id"`
+	MonthlySaving    float64 `json:"monthly_saving" url:"monthly_saving"`
+	// What it still saves a month if every pod a PDB, do-not-disrupt or local storage keeps in place stays there. The rest of monthly_saving waits on those pods. It is about the same nodes as the pool's monthly and monthly_with_others, so never add them
+	MonthlySavingIfTheyStay float64 `json:"monthly_saving_if_they_stay" url:"monthly_saving_if_they_stay"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (p *PdbPoolPlan) GetRecommendationID() string {
+	if p == nil {
+		return ""
+	}
+	return p.RecommendationID
+}
+
+func (p *PdbPoolPlan) GetMonthlySaving() float64 {
+	if p == nil {
+		return 0
+	}
+	return p.MonthlySaving
+}
+
+func (p *PdbPoolPlan) GetMonthlySavingIfTheyStay() float64 {
+	if p == nil {
+		return 0
+	}
+	return p.MonthlySavingIfTheyStay
+}
+
+func (p *PdbPoolPlan) GetExtraProperties() map[string]interface{} {
+	if p == nil {
+		return nil
+	}
+	return p.extraProperties
+}
+
+func (p *PdbPoolPlan) require(field *big.Int) {
+	if p.explicitFields == nil {
+		p.explicitFields = big.NewInt(0)
+	}
+	p.explicitFields.Or(p.explicitFields, field)
+}
+
+// SetRecommendationID sets the RecommendationID field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbPoolPlan) SetRecommendationID(recommendationID string) {
+	p.RecommendationID = recommendationID
+	p.require(pdbPoolPlanFieldRecommendationID)
+}
+
+// SetMonthlySaving sets the MonthlySaving field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbPoolPlan) SetMonthlySaving(monthlySaving float64) {
+	p.MonthlySaving = monthlySaving
+	p.require(pdbPoolPlanFieldMonthlySaving)
+}
+
+// SetMonthlySavingIfTheyStay sets the MonthlySavingIfTheyStay field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbPoolPlan) SetMonthlySavingIfTheyStay(monthlySavingIfTheyStay float64) {
+	p.MonthlySavingIfTheyStay = monthlySavingIfTheyStay
+	p.require(pdbPoolPlanFieldMonthlySavingIfTheyStay)
+}
+
+func (p *PdbPoolPlan) UnmarshalJSON(data []byte) error {
+	type unmarshaler PdbPoolPlan
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*p = PdbPoolPlan(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *p)
+	if err != nil {
+		return err
+	}
+	p.extraProperties = extraProperties
+	p.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (p *PdbPoolPlan) MarshalJSON() ([]byte, error) {
+	type embed PdbPoolPlan
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*p),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, p.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (p *PdbPoolPlan) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	if len(p.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(p.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(p); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", p)
+}
+
+// A workload the PDB selects whose pods block a node now.
+var (
+	pdbWorkloadFieldKind           = big.NewInt(1 << 0)
+	pdbWorkloadFieldName           = big.NewInt(1 << 1)
+	pdbWorkloadFieldReplicas       = big.NewInt(1 << 2)
+	pdbWorkloadFieldReadyReplicas  = big.NewInt(1 << 3)
+	pdbWorkloadFieldZeroReadySince = big.NewInt(1 << 4)
+)
+
+type PdbWorkload struct {
+	// The workload's kind, "Pod" for a pod with no workload
+	Kind string `json:"kind" url:"kind"`
+	Name string `json:"name" url:"name"`
+	// Its replicas at the latest batch, a rollout's extra pods included
+	Replicas *int `json:"replicas,omitempty" url:"replicas,omitempty"`
+	// Of those, how many are ready
+	ReadyReplicas *int `json:"ready_replicas,omitempty" url:"ready_replicas,omitempty"`
+	// Since when every batch has read it wanting replicas with none ready; null once one is ready
+	ZeroReadySince *time.Time `json:"zero_ready_since,omitempty" url:"zero_ready_since,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (p *PdbWorkload) GetKind() string {
+	if p == nil {
+		return ""
+	}
+	return p.Kind
+}
+
+func (p *PdbWorkload) GetName() string {
+	if p == nil {
+		return ""
+	}
+	return p.Name
+}
+
+func (p *PdbWorkload) GetReplicas() *int {
+	if p == nil {
+		return nil
+	}
+	return p.Replicas
+}
+
+func (p *PdbWorkload) GetReadyReplicas() *int {
+	if p == nil {
+		return nil
+	}
+	return p.ReadyReplicas
+}
+
+func (p *PdbWorkload) GetZeroReadySince() *time.Time {
+	if p == nil {
+		return nil
+	}
+	return p.ZeroReadySince
+}
+
+func (p *PdbWorkload) GetExtraProperties() map[string]interface{} {
+	if p == nil {
+		return nil
+	}
+	return p.extraProperties
+}
+
+func (p *PdbWorkload) require(field *big.Int) {
+	if p.explicitFields == nil {
+		p.explicitFields = big.NewInt(0)
+	}
+	p.explicitFields.Or(p.explicitFields, field)
+}
+
+// SetKind sets the Kind field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbWorkload) SetKind(kind string) {
+	p.Kind = kind
+	p.require(pdbWorkloadFieldKind)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbWorkload) SetName(name string) {
+	p.Name = name
+	p.require(pdbWorkloadFieldName)
+}
+
+// SetReplicas sets the Replicas field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbWorkload) SetReplicas(replicas *int) {
+	p.Replicas = replicas
+	p.require(pdbWorkloadFieldReplicas)
+}
+
+// SetReadyReplicas sets the ReadyReplicas field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbWorkload) SetReadyReplicas(readyReplicas *int) {
+	p.ReadyReplicas = readyReplicas
+	p.require(pdbWorkloadFieldReadyReplicas)
+}
+
+// SetZeroReadySince sets the ZeroReadySince field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbWorkload) SetZeroReadySince(zeroReadySince *time.Time) {
+	p.ZeroReadySince = zeroReadySince
+	p.require(pdbWorkloadFieldZeroReadySince)
+}
+
+func (p *PdbWorkload) UnmarshalJSON(data []byte) error {
+	type embed PdbWorkload
+	var unmarshaler = struct {
+		embed
+		ZeroReadySince *internal.DateTime `json:"zero_ready_since,omitempty"`
+	}{
+		embed: embed(*p),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*p = PdbWorkload(unmarshaler.embed)
+	p.ZeroReadySince = unmarshaler.ZeroReadySince.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *p)
+	if err != nil {
+		return err
+	}
+	p.extraProperties = extraProperties
+	p.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (p *PdbWorkload) MarshalJSON() ([]byte, error) {
+	type embed PdbWorkload
+	var marshaler = struct {
+		embed
+		ZeroReadySince *internal.DateTime `json:"zero_ready_since,omitempty"`
+	}{
+		embed:          embed(*p),
+		ZeroReadySince: internal.NewOptionalDateTime(p.ZeroReadySince),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, p.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (p *PdbWorkload) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	if len(p.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(p.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(p); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", p)
+}
+
+// The configuration object that decides a PDB write by spec.automation.pdb.mode (levelfour-api#3147).
+var (
+	pdbWriteObjectFieldKind      = big.NewInt(1 << 0)
+	pdbWriteObjectFieldNamespace = big.NewInt(1 << 1)
+	pdbWriteObjectFieldName      = big.NewInt(1 << 2)
+	pdbWriteObjectFieldMode      = big.NewInt(1 << 3)
+)
+
+type PdbWriteObject struct {
+	Kind string `json:"kind" url:"kind"`
+	// Empty for a cluster object
+	Namespace string `json:"namespace" url:"namespace"`
+	Name      string `json:"name" url:"name"`
+	// off, dry_run or enabled, for the object's Disabled, DryRun or Enabled
+	Mode PdbWriteObjectMode `json:"mode" url:"mode"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (p *PdbWriteObject) GetKind() string {
+	if p == nil {
+		return ""
+	}
+	return p.Kind
+}
+
+func (p *PdbWriteObject) GetNamespace() string {
+	if p == nil {
+		return ""
+	}
+	return p.Namespace
+}
+
+func (p *PdbWriteObject) GetName() string {
+	if p == nil {
+		return ""
+	}
+	return p.Name
+}
+
+func (p *PdbWriteObject) GetMode() PdbWriteObjectMode {
+	if p == nil {
+		return ""
+	}
+	return p.Mode
+}
+
+func (p *PdbWriteObject) GetExtraProperties() map[string]interface{} {
+	if p == nil {
+		return nil
+	}
+	return p.extraProperties
+}
+
+func (p *PdbWriteObject) require(field *big.Int) {
+	if p.explicitFields == nil {
+		p.explicitFields = big.NewInt(0)
+	}
+	p.explicitFields.Or(p.explicitFields, field)
+}
+
+// SetKind sets the Kind field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbWriteObject) SetKind(kind string) {
+	p.Kind = kind
+	p.require(pdbWriteObjectFieldKind)
+}
+
+// SetNamespace sets the Namespace field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbWriteObject) SetNamespace(namespace string) {
+	p.Namespace = namespace
+	p.require(pdbWriteObjectFieldNamespace)
+}
+
+// SetName sets the Name field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbWriteObject) SetName(name string) {
+	p.Name = name
+	p.require(pdbWriteObjectFieldName)
+}
+
+// SetMode sets the Mode field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PdbWriteObject) SetMode(mode PdbWriteObjectMode) {
+	p.Mode = mode
+	p.require(pdbWriteObjectFieldMode)
+}
+
+func (p *PdbWriteObject) UnmarshalJSON(data []byte) error {
+	type unmarshaler PdbWriteObject
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*p = PdbWriteObject(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *p)
+	if err != nil {
+		return err
+	}
+	p.extraProperties = extraProperties
+	p.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (p *PdbWriteObject) MarshalJSON() ([]byte, error) {
+	type embed PdbWriteObject
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*p),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, p.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (p *PdbWriteObject) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	if len(p.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(p.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(p); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", p)
+}
+
+// off, dry_run or enabled, for the object's Disabled, DryRun or Enabled
+type PdbWriteObjectMode string
+
+const (
+	PdbWriteObjectModeOff     PdbWriteObjectMode = "off"
+	PdbWriteObjectModeDryRun  PdbWriteObjectMode = "dry_run"
+	PdbWriteObjectModeEnabled PdbWriteObjectMode = "enabled"
+)
+
+func NewPdbWriteObjectModeFromString(s string) (PdbWriteObjectMode, error) {
+	switch s {
+	case "off":
+		return PdbWriteObjectModeOff, nil
+	case "dry_run":
+		return PdbWriteObjectModeDryRun, nil
+	case "enabled":
+		return PdbWriteObjectModeEnabled, nil
+	}
+	var t PdbWriteObjectMode
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (p PdbWriteObjectMode) Ptr() *PdbWriteObjectMode {
+	return &p
+}
+
+var (
 	pendingRequestFieldClientName  = big.NewInt(1 << 0)
 	pendingRequestFieldRedirectURI = big.NewInt(1 << 1)
 	pendingRequestFieldScopes      = big.NewInt(1 << 2)
@@ -103581,6 +106562,272 @@ func NewPoolFitPricedByFromString(s string) (PoolFitPricedBy, error) {
 
 func (p PoolFitPricedBy) Ptr() *PoolFitPricedBy {
 	return &p
+}
+
+// A node pool's reliability over the last 14 days (levelfour-api#2238), each figure null when not known: an hour
+// before LevelFour kept these figures, or a figure the agent did not report. A workload counts in a pool only for its
+// pods' seconds on the pool's nodes, so a workload on two pools splits between them.
+var (
+	poolReliabilityFieldDays                        = big.NewInt(1 << 0)
+	poolReliabilityFieldHours                       = big.NewInt(1 << 1)
+	poolReliabilityFieldSince                       = big.NewInt(1 << 2)
+	poolReliabilityFieldOomKills                    = big.NewInt(1 << 3)
+	poolReliabilityFieldPendingHours                = big.NewInt(1 << 4)
+	poolReliabilityFieldUnreadyHours                = big.NewInt(1 << 5)
+	poolReliabilityFieldEvictions                   = big.NewInt(1 << 6)
+	poolReliabilityFieldInterruptions               = big.NewInt(1 << 7)
+	poolReliabilityFieldNodeDays                    = big.NewInt(1 << 8)
+	poolReliabilityFieldSpotNodeDays                = big.NewInt(1 << 9)
+	poolReliabilityFieldInterruptionsPerSpotNodeDay = big.NewInt(1 << 10)
+)
+
+type PoolReliability struct {
+	// The window, the 14 days to the cluster's latest batch
+	Days int `json:"days" url:"days"`
+	// The hours of the window LevelFour has figures for; 0 reads every figure as not known
+	Hours int `json:"hours" url:"hours"`
+	// The first of those hours
+	Since *time.Time `json:"since,omitempty" url:"since,omitempty"`
+	// Containers killed for running out of memory
+	OomKills *float64 `json:"oom_kills,omitempty" url:"oom_kills,omitempty"`
+	// Hours pods of the pool's workloads waited in Pending
+	PendingHours *float64 `json:"pending_hours,omitempty" url:"pending_hours,omitempty"`
+	// Hours a workload on the pool had fewer ready replicas than it wanted
+	UnreadyHours *float64 `json:"unready_hours,omitempty" url:"unready_hours,omitempty"`
+	// Pods evicted from the pool's nodes; null when no node reported it
+	Evictions *int `json:"evictions,omitempty" url:"evictions,omitempty"`
+	// Spot and capacity reservation interruptions of its nodes in those hours
+	Interruptions *int `json:"interruptions,omitempty" url:"interruptions,omitempty"`
+	// Days of nodes the pool ran, Spot and On-Demand
+	NodeDays *float64 `json:"node_days,omitempty" url:"node_days,omitempty"`
+	// Days of Spot nodes the pool ran
+	SpotNodeDays *float64 `json:"spot_node_days,omitempty" url:"spot_node_days,omitempty"`
+	// Interruptions per Spot node-day; null for a pool that ran no Spot node
+	InterruptionsPerSpotNodeDay *float64 `json:"interruptions_per_spot_node_day,omitempty" url:"interruptions_per_spot_node_day,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (p *PoolReliability) GetDays() int {
+	if p == nil {
+		return 0
+	}
+	return p.Days
+}
+
+func (p *PoolReliability) GetHours() int {
+	if p == nil {
+		return 0
+	}
+	return p.Hours
+}
+
+func (p *PoolReliability) GetSince() *time.Time {
+	if p == nil {
+		return nil
+	}
+	return p.Since
+}
+
+func (p *PoolReliability) GetOomKills() *float64 {
+	if p == nil {
+		return nil
+	}
+	return p.OomKills
+}
+
+func (p *PoolReliability) GetPendingHours() *float64 {
+	if p == nil {
+		return nil
+	}
+	return p.PendingHours
+}
+
+func (p *PoolReliability) GetUnreadyHours() *float64 {
+	if p == nil {
+		return nil
+	}
+	return p.UnreadyHours
+}
+
+func (p *PoolReliability) GetEvictions() *int {
+	if p == nil {
+		return nil
+	}
+	return p.Evictions
+}
+
+func (p *PoolReliability) GetInterruptions() *int {
+	if p == nil {
+		return nil
+	}
+	return p.Interruptions
+}
+
+func (p *PoolReliability) GetNodeDays() *float64 {
+	if p == nil {
+		return nil
+	}
+	return p.NodeDays
+}
+
+func (p *PoolReliability) GetSpotNodeDays() *float64 {
+	if p == nil {
+		return nil
+	}
+	return p.SpotNodeDays
+}
+
+func (p *PoolReliability) GetInterruptionsPerSpotNodeDay() *float64 {
+	if p == nil {
+		return nil
+	}
+	return p.InterruptionsPerSpotNodeDay
+}
+
+func (p *PoolReliability) GetExtraProperties() map[string]interface{} {
+	if p == nil {
+		return nil
+	}
+	return p.extraProperties
+}
+
+func (p *PoolReliability) require(field *big.Int) {
+	if p.explicitFields == nil {
+		p.explicitFields = big.NewInt(0)
+	}
+	p.explicitFields.Or(p.explicitFields, field)
+}
+
+// SetDays sets the Days field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PoolReliability) SetDays(days int) {
+	p.Days = days
+	p.require(poolReliabilityFieldDays)
+}
+
+// SetHours sets the Hours field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PoolReliability) SetHours(hours int) {
+	p.Hours = hours
+	p.require(poolReliabilityFieldHours)
+}
+
+// SetSince sets the Since field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PoolReliability) SetSince(since *time.Time) {
+	p.Since = since
+	p.require(poolReliabilityFieldSince)
+}
+
+// SetOomKills sets the OomKills field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PoolReliability) SetOomKills(oomKills *float64) {
+	p.OomKills = oomKills
+	p.require(poolReliabilityFieldOomKills)
+}
+
+// SetPendingHours sets the PendingHours field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PoolReliability) SetPendingHours(pendingHours *float64) {
+	p.PendingHours = pendingHours
+	p.require(poolReliabilityFieldPendingHours)
+}
+
+// SetUnreadyHours sets the UnreadyHours field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PoolReliability) SetUnreadyHours(unreadyHours *float64) {
+	p.UnreadyHours = unreadyHours
+	p.require(poolReliabilityFieldUnreadyHours)
+}
+
+// SetEvictions sets the Evictions field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PoolReliability) SetEvictions(evictions *int) {
+	p.Evictions = evictions
+	p.require(poolReliabilityFieldEvictions)
+}
+
+// SetInterruptions sets the Interruptions field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PoolReliability) SetInterruptions(interruptions *int) {
+	p.Interruptions = interruptions
+	p.require(poolReliabilityFieldInterruptions)
+}
+
+// SetNodeDays sets the NodeDays field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PoolReliability) SetNodeDays(nodeDays *float64) {
+	p.NodeDays = nodeDays
+	p.require(poolReliabilityFieldNodeDays)
+}
+
+// SetSpotNodeDays sets the SpotNodeDays field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PoolReliability) SetSpotNodeDays(spotNodeDays *float64) {
+	p.SpotNodeDays = spotNodeDays
+	p.require(poolReliabilityFieldSpotNodeDays)
+}
+
+// SetInterruptionsPerSpotNodeDay sets the InterruptionsPerSpotNodeDay field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *PoolReliability) SetInterruptionsPerSpotNodeDay(interruptionsPerSpotNodeDay *float64) {
+	p.InterruptionsPerSpotNodeDay = interruptionsPerSpotNodeDay
+	p.require(poolReliabilityFieldInterruptionsPerSpotNodeDay)
+}
+
+func (p *PoolReliability) UnmarshalJSON(data []byte) error {
+	type embed PoolReliability
+	var unmarshaler = struct {
+		embed
+		Since *internal.DateTime `json:"since,omitempty"`
+	}{
+		embed: embed(*p),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*p = PoolReliability(unmarshaler.embed)
+	p.Since = unmarshaler.Since.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *p)
+	if err != nil {
+		return err
+	}
+	p.extraProperties = extraProperties
+	p.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (p *PoolReliability) MarshalJSON() ([]byte, error) {
+	type embed PoolReliability
+	var marshaler = struct {
+		embed
+		Since *internal.DateTime `json:"since,omitempty"`
+	}{
+		embed: embed(*p),
+		Since: internal.NewOptionalDateTime(p.Since),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, p.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (p *PoolReliability) String() string {
+	if p == nil {
+		return "<nil>"
+	}
+	if len(p.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(p.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(p); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", p)
 }
 
 // The Kubernetes recommendations an operator published that are still open.
@@ -108931,6 +112178,10 @@ var (
 	realizedChangeFieldCostAfterMonthly  = big.NewInt(1 << 7)
 	realizedChangeFieldMonthly           = big.NewInt(1 << 8)
 	realizedChangeFieldWatch             = big.NewInt(1 << 9)
+	realizedChangeFieldMethod            = big.NewInt(1 << 10)
+	realizedChangeFieldParts             = big.NewInt(1 << 11)
+	realizedChangeFieldNotMeasurable     = big.NewInt(1 << 12)
+	realizedChangeFieldUnits             = big.NewInt(1 << 13)
 )
 
 type RealizedChange struct {
@@ -108950,6 +112201,14 @@ type RealizedChange struct {
 	Monthly *float64 `json:"monthly,omitempty" url:"monthly,omitempty"`
 	// What the watch saw; null before its verdict
 	Watch *ChangeWatch `json:"watch,omitempty" url:"watch,omitempty"`
+	// bill: its own bill before against after; counterfactual: against what its pool would have cost without it. Null before it is measured
+	Method *RealizedChangeMethod `json:"method,omitempty" url:"method,omitempty"`
+	// The pool's and the containers' parts, on a counterfactual
+	Parts *RealizedParts `json:"parts,omitempty" url:"parts,omitempty"`
+	// Why the worker could not measure it; its monthly is null
+	NotMeasurable *string `json:"not_measurable,omitempty" url:"not_measurable,omitempty"`
+	// A PR container change's part on each pool its pods ran on, on a counterfactual
+	Units []*RealizedUnit `json:"units,omitempty" url:"units,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -109027,6 +112286,34 @@ func (r *RealizedChange) GetWatch() *ChangeWatch {
 		return nil
 	}
 	return r.Watch
+}
+
+func (r *RealizedChange) GetMethod() *RealizedChangeMethod {
+	if r == nil {
+		return nil
+	}
+	return r.Method
+}
+
+func (r *RealizedChange) GetParts() *RealizedParts {
+	if r == nil {
+		return nil
+	}
+	return r.Parts
+}
+
+func (r *RealizedChange) GetNotMeasurable() *string {
+	if r == nil {
+		return nil
+	}
+	return r.NotMeasurable
+}
+
+func (r *RealizedChange) GetUnits() []*RealizedUnit {
+	if r == nil {
+		return nil
+	}
+	return r.Units
 }
 
 func (r *RealizedChange) Source() string {
@@ -109117,6 +112404,34 @@ func (r *RealizedChange) SetWatch(watch *ChangeWatch) {
 	r.require(realizedChangeFieldWatch)
 }
 
+// SetMethod sets the Method field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RealizedChange) SetMethod(method *RealizedChangeMethod) {
+	r.Method = method
+	r.require(realizedChangeFieldMethod)
+}
+
+// SetParts sets the Parts field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RealizedChange) SetParts(parts *RealizedParts) {
+	r.Parts = parts
+	r.require(realizedChangeFieldParts)
+}
+
+// SetNotMeasurable sets the NotMeasurable field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RealizedChange) SetNotMeasurable(notMeasurable *string) {
+	r.NotMeasurable = notMeasurable
+	r.require(realizedChangeFieldNotMeasurable)
+}
+
+// SetUnits sets the Units field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RealizedChange) SetUnits(units []*RealizedUnit) {
+	r.Units = units
+	r.require(realizedChangeFieldUnits)
+}
+
 func (r *RealizedChange) UnmarshalJSON(data []byte) error {
 	type embed RealizedChange
 	var unmarshaler = struct {
@@ -109196,6 +112511,28 @@ func NewRealizedChangeKindFromString(s string) (RealizedChangeKind, error) {
 }
 
 func (r RealizedChangeKind) Ptr() *RealizedChangeKind {
+	return &r
+}
+
+type RealizedChangeMethod string
+
+const (
+	RealizedChangeMethodBill           RealizedChangeMethod = "bill"
+	RealizedChangeMethodCounterfactual RealizedChangeMethod = "counterfactual"
+)
+
+func NewRealizedChangeMethodFromString(s string) (RealizedChangeMethod, error) {
+	switch s {
+	case "bill":
+		return RealizedChangeMethodBill, nil
+	case "counterfactual":
+		return RealizedChangeMethodCounterfactual, nil
+	}
+	var t RealizedChangeMethod
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (r RealizedChangeMethod) Ptr() *RealizedChangeMethod {
 	return &r
 }
 
@@ -109406,6 +112743,108 @@ func (r *RealizedMonth) MarshalJSON() ([]byte, error) {
 }
 
 func (r *RealizedMonth) String() string {
+	if r == nil {
+		return "<nil>"
+	}
+	if len(r.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(r.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(r); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", r)
+}
+
+var (
+	realizedPartsFieldPool       = big.NewInt(1 << 0)
+	realizedPartsFieldContainers = big.NewInt(1 << 1)
+)
+
+type RealizedParts struct {
+	// The NodePool's or node group's own part of the saving a month
+	Pool *float64 `json:"pool,omitempty" url:"pool,omitempty"`
+	// The PR container changes' part a month, shared by what each freed
+	Containers *float64 `json:"containers,omitempty" url:"containers,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (r *RealizedParts) GetPool() *float64 {
+	if r == nil {
+		return nil
+	}
+	return r.Pool
+}
+
+func (r *RealizedParts) GetContainers() *float64 {
+	if r == nil {
+		return nil
+	}
+	return r.Containers
+}
+
+func (r *RealizedParts) GetExtraProperties() map[string]interface{} {
+	if r == nil {
+		return nil
+	}
+	return r.extraProperties
+}
+
+func (r *RealizedParts) require(field *big.Int) {
+	if r.explicitFields == nil {
+		r.explicitFields = big.NewInt(0)
+	}
+	r.explicitFields.Or(r.explicitFields, field)
+}
+
+// SetPool sets the Pool field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RealizedParts) SetPool(pool *float64) {
+	r.Pool = pool
+	r.require(realizedPartsFieldPool)
+}
+
+// SetContainers sets the Containers field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RealizedParts) SetContainers(containers *float64) {
+	r.Containers = containers
+	r.require(realizedPartsFieldContainers)
+}
+
+func (r *RealizedParts) UnmarshalJSON(data []byte) error {
+	type unmarshaler RealizedParts
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*r = RealizedParts(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *r)
+	if err != nil {
+		return err
+	}
+	r.extraProperties = extraProperties
+	r.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (r *RealizedParts) MarshalJSON() ([]byte, error) {
+	type embed RealizedParts
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*r),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, r.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (r *RealizedParts) String() string {
 	if r == nil {
 		return "<nil>"
 	}
@@ -110147,6 +113586,163 @@ func (r *RealizedTotal) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", r)
+}
+
+var (
+	realizedUnitFieldPoolKind      = big.NewInt(1 << 0)
+	realizedUnitFieldPool          = big.NewInt(1 << 1)
+	realizedUnitFieldMonthly       = big.NewInt(1 << 2)
+	realizedUnitFieldNotMeasurable = big.NewInt(1 << 3)
+)
+
+type RealizedUnit struct {
+	PoolKind RealizedUnitPoolKind `json:"pool_kind" url:"pool_kind"`
+	// The NodePool or node group the change's pods ran on
+	Pool string `json:"pool" url:"pool"`
+	// Its part on this pool a month; null when not measurable
+	Monthly *float64 `json:"monthly,omitempty" url:"monthly,omitempty"`
+	// Why its part on this pool could not be measured
+	NotMeasurable *string `json:"not_measurable,omitempty" url:"not_measurable,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (r *RealizedUnit) GetPoolKind() RealizedUnitPoolKind {
+	if r == nil {
+		return ""
+	}
+	return r.PoolKind
+}
+
+func (r *RealizedUnit) GetPool() string {
+	if r == nil {
+		return ""
+	}
+	return r.Pool
+}
+
+func (r *RealizedUnit) GetMonthly() *float64 {
+	if r == nil {
+		return nil
+	}
+	return r.Monthly
+}
+
+func (r *RealizedUnit) GetNotMeasurable() *string {
+	if r == nil {
+		return nil
+	}
+	return r.NotMeasurable
+}
+
+func (r *RealizedUnit) GetExtraProperties() map[string]interface{} {
+	if r == nil {
+		return nil
+	}
+	return r.extraProperties
+}
+
+func (r *RealizedUnit) require(field *big.Int) {
+	if r.explicitFields == nil {
+		r.explicitFields = big.NewInt(0)
+	}
+	r.explicitFields.Or(r.explicitFields, field)
+}
+
+// SetPoolKind sets the PoolKind field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RealizedUnit) SetPoolKind(poolKind RealizedUnitPoolKind) {
+	r.PoolKind = poolKind
+	r.require(realizedUnitFieldPoolKind)
+}
+
+// SetPool sets the Pool field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RealizedUnit) SetPool(pool string) {
+	r.Pool = pool
+	r.require(realizedUnitFieldPool)
+}
+
+// SetMonthly sets the Monthly field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RealizedUnit) SetMonthly(monthly *float64) {
+	r.Monthly = monthly
+	r.require(realizedUnitFieldMonthly)
+}
+
+// SetNotMeasurable sets the NotMeasurable field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RealizedUnit) SetNotMeasurable(notMeasurable *string) {
+	r.NotMeasurable = notMeasurable
+	r.require(realizedUnitFieldNotMeasurable)
+}
+
+func (r *RealizedUnit) UnmarshalJSON(data []byte) error {
+	type unmarshaler RealizedUnit
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*r = RealizedUnit(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *r)
+	if err != nil {
+		return err
+	}
+	r.extraProperties = extraProperties
+	r.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (r *RealizedUnit) MarshalJSON() ([]byte, error) {
+	type embed RealizedUnit
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*r),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, r.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (r *RealizedUnit) String() string {
+	if r == nil {
+		return "<nil>"
+	}
+	if len(r.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(r.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(r); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", r)
+}
+
+type RealizedUnitPoolKind string
+
+const (
+	RealizedUnitPoolKindNodePool  RealizedUnitPoolKind = "node_pool"
+	RealizedUnitPoolKindNodeGroup RealizedUnitPoolKind = "node_group"
+)
+
+func NewRealizedUnitPoolKindFromString(s string) (RealizedUnitPoolKind, error) {
+	switch s {
+	case "node_pool":
+		return RealizedUnitPoolKindNodePool, nil
+	case "node_group":
+		return RealizedUnitPoolKindNodeGroup, nil
+	}
+	var t RealizedUnitPoolKind
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (r RealizedUnitPoolKind) Ptr() *RealizedUnitPoolKind {
+	return &r
 }
 
 var (
@@ -111018,6 +114614,7 @@ var (
 	recommendedResourcesFieldLimits            = big.NewInt(1 << 1)
 	recommendedResourcesFieldAutoscalerTargets = big.NewInt(1 << 2)
 	recommendedResourcesFieldReplicas          = big.NewInt(1 << 3)
+	recommendedResourcesFieldFields            = big.NewInt(1 << 4)
 )
 
 type RecommendedResources struct {
@@ -111026,6 +114623,8 @@ type RecommendedResources struct {
 	AutoscalerTargets []map[string]any `json:"autoscaler_targets,omitempty" url:"autoscaler_targets,omitempty"`
 	// 0 when the workload sits idle and should scale to zero
 	Replicas *int `json:"replicas,omitempty" url:"replicas,omitempty"`
+	// A NodePool's or node group's fields the change writes, by path, such as spec.disruption.consolidationPolicy or instance_types; null for a container or claim change: the values it writes
+	Fields map[string]any `json:"fields,omitempty" url:"fields,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
 	explicitFields *big.Int `json:"-" url:"-"`
@@ -111060,6 +114659,13 @@ func (r *RecommendedResources) GetReplicas() *int {
 		return nil
 	}
 	return r.Replicas
+}
+
+func (r *RecommendedResources) GetFields() map[string]any {
+	if r == nil {
+		return nil
+	}
+	return r.Fields
 }
 
 func (r *RecommendedResources) GetExtraProperties() map[string]interface{} {
@@ -111102,6 +114708,13 @@ func (r *RecommendedResources) SetAutoscalerTargets(autoscalerTargets []map[stri
 func (r *RecommendedResources) SetReplicas(replicas *int) {
 	r.Replicas = replicas
 	r.require(recommendedResourcesFieldReplicas)
+}
+
+// SetFields sets the Fields field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RecommendedResources) SetFields(fields map[string]any) {
+	r.Fields = fields
+	r.require(recommendedResourcesFieldFields)
 }
 
 func (r *RecommendedResources) UnmarshalJSON(data []byte) error {
@@ -118645,36 +122258,37 @@ var (
 	rightsizedContainerFieldContainer         = big.NewInt(1 << 3)
 	rightsizedContainerFieldMode              = big.NewInt(1 << 4)
 	rightsizedContainerFieldNamespaceMode     = big.NewInt(1 << 5)
-	rightsizedContainerFieldWalked            = big.NewInt(1 << 6)
-	rightsizedContainerFieldSizedBy           = big.NewInt(1 << 7)
-	rightsizedContainerFieldExcludedReason    = big.NewInt(1 << 8)
-	rightsizedContainerFieldDisabledBy        = big.NewInt(1 << 9)
-	rightsizedContainerFieldManifest          = big.NewInt(1 << 10)
-	rightsizedContainerFieldLive              = big.NewInt(1 << 11)
-	rightsizedContainerFieldTarget            = big.NewInt(1 << 12)
-	rightsizedContainerFieldNext              = big.NewInt(1 << 13)
-	rightsizedContainerFieldPhase             = big.NewInt(1 << 14)
-	rightsizedContainerFieldHeldReason        = big.NewInt(1 << 15)
-	rightsizedContainerFieldHeldCause         = big.NewInt(1 << 16)
-	rightsizedContainerFieldHeldSetting       = big.NewInt(1 << 17)
-	rightsizedContainerFieldHeldSettingValue  = big.NewInt(1 << 18)
-	rightsizedContainerFieldMinWasteUsdMonth  = big.NewInt(1 << 19)
-	rightsizedContainerFieldHeldUntil         = big.NewInt(1 << 20)
-	rightsizedContainerFieldHeldBySettings    = big.NewInt(1 << 21)
-	rightsizedContainerFieldHeldByComponent   = big.NewInt(1 << 22)
-	rightsizedContainerFieldConfidence        = big.NewInt(1 << 23)
-	rightsizedContainerFieldDataSince         = big.NewInt(1 << 24)
-	rightsizedContainerFieldComputedAt        = big.NewInt(1 << 25)
-	rightsizedContainerFieldTemplateChangedAt = big.NewInt(1 << 26)
-	rightsizedContainerFieldBillEffect        = big.NewInt(1 << 27)
-	rightsizedContainerFieldBillEffects       = big.NewInt(1 << 28)
-	rightsizedContainerFieldPriced            = big.NewInt(1 << 29)
-	rightsizedContainerFieldNodesFreed        = big.NewInt(1 << 30)
-	rightsizedContainerFieldUnpricedReason    = big.NewInt(1 << 31)
-	rightsizedContainerFieldNodeFreed         = big.NewInt(1 << 32)
-	rightsizedContainerFieldNoNodeFreedToday  = big.NewInt(1 << 33)
-	rightsizedContainerFieldWaste             = big.NewInt(1 << 34)
-	rightsizedContainerFieldStartup           = big.NewInt(1 << 35)
+	rightsizedContainerFieldAutomation        = big.NewInt(1 << 6)
+	rightsizedContainerFieldWalked            = big.NewInt(1 << 7)
+	rightsizedContainerFieldSizedBy           = big.NewInt(1 << 8)
+	rightsizedContainerFieldExcludedReason    = big.NewInt(1 << 9)
+	rightsizedContainerFieldDisabledBy        = big.NewInt(1 << 10)
+	rightsizedContainerFieldManifest          = big.NewInt(1 << 11)
+	rightsizedContainerFieldLive              = big.NewInt(1 << 12)
+	rightsizedContainerFieldTarget            = big.NewInt(1 << 13)
+	rightsizedContainerFieldNext              = big.NewInt(1 << 14)
+	rightsizedContainerFieldPhase             = big.NewInt(1 << 15)
+	rightsizedContainerFieldHeldReason        = big.NewInt(1 << 16)
+	rightsizedContainerFieldHeldCause         = big.NewInt(1 << 17)
+	rightsizedContainerFieldHeldSetting       = big.NewInt(1 << 18)
+	rightsizedContainerFieldHeldSettingValue  = big.NewInt(1 << 19)
+	rightsizedContainerFieldMinWasteUsdMonth  = big.NewInt(1 << 20)
+	rightsizedContainerFieldHeldUntil         = big.NewInt(1 << 21)
+	rightsizedContainerFieldHeldBySettings    = big.NewInt(1 << 22)
+	rightsizedContainerFieldHeldByComponent   = big.NewInt(1 << 23)
+	rightsizedContainerFieldConfidence        = big.NewInt(1 << 24)
+	rightsizedContainerFieldDataSince         = big.NewInt(1 << 25)
+	rightsizedContainerFieldComputedAt        = big.NewInt(1 << 26)
+	rightsizedContainerFieldTemplateChangedAt = big.NewInt(1 << 27)
+	rightsizedContainerFieldBillEffect        = big.NewInt(1 << 28)
+	rightsizedContainerFieldBillEffects       = big.NewInt(1 << 29)
+	rightsizedContainerFieldPriced            = big.NewInt(1 << 30)
+	rightsizedContainerFieldNodesFreed        = big.NewInt(1 << 31)
+	rightsizedContainerFieldUnpricedReason    = big.NewInt(1 << 32)
+	rightsizedContainerFieldNodeFreed         = big.NewInt(1 << 33)
+	rightsizedContainerFieldNoNodeFreedToday  = big.NewInt(1 << 34)
+	rightsizedContainerFieldWaste             = big.NewInt(1 << 35)
+	rightsizedContainerFieldStartup           = big.NewInt(1 << 36)
 )
 
 type RightsizedContainer struct {
@@ -118684,8 +122298,10 @@ type RightsizedContainer struct {
 	Container    string `json:"container" url:"container"`
 	// off when a person took the workload out of the namespace's rightsizing
 	Mode RightsizedContainerMode `json:"mode" url:"mode"`
-	// off where the namespace only raises in place, or where nothing turned its rightsizing on
+	// The mode the dashboard saved for the namespace: apply where it is Automated, off otherwise, whatever a configuration object sets. Whether the automation acts on the workload is `automation`
 	NamespaceMode RightsizedContainerNamespaceMode `json:"namespace_mode" url:"namespace_mode"`
+	// Whether LevelFour's automation acts on the workload, as the workloads list and the workload drawer read it: on where its namespace's automation_status is on, a configuration object turning it on included, and nothing keeps the workload itself off (a label, a person, an object, another tool); off for the rest
+	Automation *RightsizedContainerAutomation `json:"automation,omitempty" url:"automation,omitempty"`
 	// True where the API walks the container toward its target, only on paper in a preview namespace: the worker marked the target walked (its workload is opted in to recommendations and in preview or apply), its namespace is in preview or apply or an object decides the workload (Disabled reads as preview), no other tool sizes the workload or keeps its namespace out, and nothing takes it out. A container with no target yet reads true where its namespace or an object would walk it. False where LevelFour only shows the target: the API never walks it, serves it to the webhook or takes a step for it, and phase, next and held_by_settings are null unless excluded_reason says why the loop leaves it. Whether the Savings page opens a candidate for it follows the namespace's opt-in to recommendations, not walked
 	Walked bool `json:"walked" url:"walked"`
 	// Who sizes the container today besides its template: vpa, a VPA that writes its requests; addon_resizer, an addon-resizer container in its pod; admission, another tool that set what its pods run with as they were admitted or in place, which neither a VPA nor LevelFour's own automation explains. Empty when only the template does
@@ -118794,6 +122410,13 @@ func (r *RightsizedContainer) GetNamespaceMode() RightsizedContainerNamespaceMod
 		return ""
 	}
 	return r.NamespaceMode
+}
+
+func (r *RightsizedContainer) GetAutomation() *RightsizedContainerAutomation {
+	if r == nil {
+		return nil
+	}
+	return r.Automation
 }
 
 func (r *RightsizedContainer) GetWalked() bool {
@@ -119060,6 +122683,13 @@ func (r *RightsizedContainer) SetMode(mode RightsizedContainerMode) {
 func (r *RightsizedContainer) SetNamespaceMode(namespaceMode RightsizedContainerNamespaceMode) {
 	r.NamespaceMode = namespaceMode
 	r.require(rightsizedContainerFieldNamespaceMode)
+}
+
+// SetAutomation sets the Automation field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RightsizedContainer) SetAutomation(automation *RightsizedContainerAutomation) {
+	r.Automation = automation
+	r.require(rightsizedContainerFieldAutomation)
 }
 
 // SetWalked sets the Walked field and marks it as non-optional;
@@ -119332,6 +122962,29 @@ func (r *RightsizedContainer) String() string {
 		return value
 	}
 	return fmt.Sprintf("%#v", r)
+}
+
+// Whether LevelFour's automation acts on the workload, as the workloads list and the workload drawer read it: on where its namespace's automation_status is on, a configuration object turning it on included, and nothing keeps the workload itself off (a label, a person, an object, another tool); off for the rest
+type RightsizedContainerAutomation string
+
+const (
+	RightsizedContainerAutomationOn  RightsizedContainerAutomation = "on"
+	RightsizedContainerAutomationOff RightsizedContainerAutomation = "off"
+)
+
+func NewRightsizedContainerAutomationFromString(s string) (RightsizedContainerAutomation, error) {
+	switch s {
+	case "on":
+		return RightsizedContainerAutomationOn, nil
+	case "off":
+		return RightsizedContainerAutomationOff, nil
+	}
+	var t RightsizedContainerAutomation
+	return "", fmt.Errorf("%s is not a valid %T", s, t)
+}
+
+func (r RightsizedContainerAutomation) Ptr() *RightsizedContainerAutomation {
+	return &r
 }
 
 type RightsizedContainerExcludedReason string
@@ -119932,7 +123585,7 @@ func (r RightsizedContainerMode) Ptr() *RightsizedContainerMode {
 	return &r
 }
 
-// off where the namespace only raises in place, or where nothing turned its rightsizing on
+// The mode the dashboard saved for the namespace: apply where it is Automated, off otherwise, whatever a configuration object sets. Whether the automation acts on the workload is `automation`
 type RightsizedContainerNamespaceMode string
 
 const (
@@ -127587,7 +131240,7 @@ type SetNamespaceAutomationRequest struct {
 	AutomergeClasses []SetNamespaceAutomationRequestAutomergeClassesItem `json:"automerge_classes,omitempty" url:"automerge_classes,omitempty"`
 	// Rightsizing; left as it is when omitted
 	Mode *SetNamespaceAutomationRequestMode `json:"mode,omitempty" url:"mode,omitempty"`
-	// The PDB write (off, dry_run or enabled); left as it is when omitted, so turning it off is off, written. Raising it takes what turning automation on takes
+	// The PDB write (off, dry_run or enabled); left as it is when omitted, so turning it off is off, written. Raising it takes what turning automation on takes. Refused with 409 set_by_config_object where a configuration object would still decide it; turning it off always wins over a cluster object
 	PdbWrite *SetNamespaceAutomationRequestPdbWrite `json:"pdb_write,omitempty" url:"pdb_write,omitempty"`
 	Version  int                                    `json:"version" url:"version"`
 
@@ -128334,7 +131987,7 @@ type SetSizingPolicyRequest struct {
 	Policy *SetSizingPolicyRequestPolicy `json:"policy,omitempty" url:"policy,omitempty"`
 	// CPU's own policy, in place of policy. Left out, CPU follows the wider scope
 	CPUPolicy *SetSizingPolicyRequestCPUPolicy `json:"cpu_policy,omitempty" url:"cpu_policy,omitempty"`
-	// Memory's own policy, in place of policy. Left out, memory follows the wider scope
+	// Memory's own policy, in place of policy. Left out, memory follows the wider scope. peak, for memory only, sets the request at the steady peak and keeps balanced's headroom in the limit
 	MemoryPolicy *SetSizingPolicyRequestMemoryPolicy `json:"memory_policy,omitempty" url:"memory_policy,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -128515,6 +132168,7 @@ func (s SetSizingPolicyRequestCPUPolicy) Ptr() *SetSizingPolicyRequestCPUPolicy 
 type SetSizingPolicyRequestMemoryPolicy string
 
 const (
+	SetSizingPolicyRequestMemoryPolicyPeak          SetSizingPolicyRequestMemoryPolicy = "peak"
 	SetSizingPolicyRequestMemoryPolicyMaxSavings    SetSizingPolicyRequestMemoryPolicy = "max_savings"
 	SetSizingPolicyRequestMemoryPolicyBalanced      SetSizingPolicyRequestMemoryPolicy = "balanced"
 	SetSizingPolicyRequestMemoryPolicyExtraHeadroom SetSizingPolicyRequestMemoryPolicy = "extra_headroom"
@@ -128523,6 +132177,8 @@ const (
 
 func NewSetSizingPolicyRequestMemoryPolicyFromString(s string) (SetSizingPolicyRequestMemoryPolicy, error) {
 	switch s {
+	case "peak":
+		return SetSizingPolicyRequestMemoryPolicyPeak, nil
 	case "max_savings":
 		return SetSizingPolicyRequestMemoryPolicyMaxSavings, nil
 	case "balanced":
@@ -129558,6 +133214,7 @@ func (s SizingPolicyCPUPolicy) Ptr() *SizingPolicyCPUPolicy {
 type SizingPolicyMemoryPolicy string
 
 const (
+	SizingPolicyMemoryPolicyPeak          SizingPolicyMemoryPolicy = "peak"
 	SizingPolicyMemoryPolicyMaxSavings    SizingPolicyMemoryPolicy = "max_savings"
 	SizingPolicyMemoryPolicyBalanced      SizingPolicyMemoryPolicy = "balanced"
 	SizingPolicyMemoryPolicyExtraHeadroom SizingPolicyMemoryPolicy = "extra_headroom"
@@ -129566,6 +133223,8 @@ const (
 
 func NewSizingPolicyMemoryPolicyFromString(s string) (SizingPolicyMemoryPolicy, error) {
 	switch s {
+	case "peak":
+		return SizingPolicyMemoryPolicyPeak, nil
 	case "max_savings":
 		return SizingPolicyMemoryPolicyMaxSavings, nil
 	case "balanced":
@@ -130898,30 +134557,35 @@ func (s *Spend) String() string {
 }
 
 var (
-	spendDayFieldDay                 = big.NewInt(1 << 0)
-	spendDayFieldEstimated           = big.NewInt(1 << 1)
-	spendDayFieldByPurchaseType      = big.NewInt(1 << 2)
-	spendDayFieldByPurchaseTypeNet   = big.NewInt(1 << 3)
-	spendDayFieldStorage             = big.NewInt(1 << 4)
-	spendDayFieldNetwork             = big.NewInt(1 << 5)
-	spendDayFieldTotal               = big.NewInt(1 << 6)
-	spendDayFieldCostUnknownReason   = big.NewInt(1 << 7)
-	spendDayFieldCPUCost             = big.NewInt(1 << 8)
-	spendDayFieldMemoryCost          = big.NewInt(1 << 9)
-	spendDayFieldGpuCost             = big.NewInt(1 << 10)
-	spendDayFieldStorageNet          = big.NewInt(1 << 11)
-	spendDayFieldNetworkNet          = big.NewInt(1 << 12)
-	spendDayFieldTotalNet            = big.NewInt(1 << 13)
-	spendDayFieldCPUCostNet          = big.NewInt(1 << 14)
-	spendDayFieldMemoryCostNet       = big.NewInt(1 << 15)
-	spendDayFieldGpuCostNet          = big.NewInt(1 << 16)
-	spendDayFieldCPUCores            = big.NewInt(1 << 17)
-	spendDayFieldMemoryGib           = big.NewInt(1 << 18)
-	spendDayFieldStorageGib          = big.NewInt(1 << 19)
-	spendDayFieldStoragePerGibDay    = big.NewInt(1 << 20)
-	spendDayFieldStoragePerGibDayNet = big.NewInt(1 << 21)
-	spendDayFieldPodsAvg             = big.NewInt(1 << 22)
-	spendDayFieldPodsByPurchaseType  = big.NewInt(1 << 23)
+	spendDayFieldDay                          = big.NewInt(1 << 0)
+	spendDayFieldEstimated                    = big.NewInt(1 << 1)
+	spendDayFieldByPurchaseType               = big.NewInt(1 << 2)
+	spendDayFieldByPurchaseTypeNet            = big.NewInt(1 << 3)
+	spendDayFieldStorage                      = big.NewInt(1 << 4)
+	spendDayFieldNetwork                      = big.NewInt(1 << 5)
+	spendDayFieldTotal                        = big.NewInt(1 << 6)
+	spendDayFieldCostUnknownReason            = big.NewInt(1 << 7)
+	spendDayFieldCPUCost                      = big.NewInt(1 << 8)
+	spendDayFieldMemoryCost                   = big.NewInt(1 << 9)
+	spendDayFieldGpuCost                      = big.NewInt(1 << 10)
+	spendDayFieldStorageNet                   = big.NewInt(1 << 11)
+	spendDayFieldNetworkNet                   = big.NewInt(1 << 12)
+	spendDayFieldTotalNet                     = big.NewInt(1 << 13)
+	spendDayFieldCPUCostNet                   = big.NewInt(1 << 14)
+	spendDayFieldMemoryCostNet                = big.NewInt(1 << 15)
+	spendDayFieldGpuCostNet                   = big.NewInt(1 << 16)
+	spendDayFieldCPUCores                     = big.NewInt(1 << 17)
+	spendDayFieldMemoryGib                    = big.NewInt(1 << 18)
+	spendDayFieldStorageGib                   = big.NewInt(1 << 19)
+	spendDayFieldCPULimitCores                = big.NewInt(1 << 20)
+	spendDayFieldMemoryLimitGib               = big.NewInt(1 << 21)
+	spendDayFieldContainers                   = big.NewInt(1 << 22)
+	spendDayFieldContainersWithoutCPULimit    = big.NewInt(1 << 23)
+	spendDayFieldContainersWithoutMemoryLimit = big.NewInt(1 << 24)
+	spendDayFieldStoragePerGibDay             = big.NewInt(1 << 25)
+	spendDayFieldStoragePerGibDayNet          = big.NewInt(1 << 26)
+	spendDayFieldPodsAvg                      = big.NewInt(1 << 27)
+	spendDayFieldPodsByPurchaseType           = big.NewInt(1 << 28)
 )
 
 type SpendDay struct {
@@ -130957,6 +134621,16 @@ type SpendDay struct {
 	MemoryGib *float64 `json:"memory_gib,omitempty" url:"memory_gib,omitempty"`
 	// The claims' capacity at once on average, over the seconds watched that day
 	StorageGib *float64 `json:"storage_gib,omitempty" url:"storage_gib,omitempty"`
+	// A namespace's or a workload's: the CPU limit its containers that set one had at once on average over the seconds the agent watched it that day, each at the limit of the day's last hour; null for a fleet or a cluster, for a day it did not watch, or when no container set one
+	CPULimitCores *float64 `json:"cpu_limit_cores,omitempty" url:"cpu_limit_cores,omitempty"`
+	// As cpu_limit_cores, for memory
+	MemoryLimitGib *float64 `json:"memory_limit_gib,omitempty" url:"memory_limit_gib,omitempty"`
+	// A namespace's or a workload's: the containers that ran while the agent watched it that day; null for a fleet or a cluster
+	Containers *int `json:"containers,omitempty" url:"containers,omitempty"`
+	// Of those containers, the ones with no CPU limit
+	ContainersWithoutCPULimit *int `json:"containers_without_cpu_limit,omitempty" url:"containers_without_cpu_limit,omitempty"`
+	// Of those containers, the ones with no memory limit
+	ContainersWithoutMemoryLimit *int `json:"containers_without_memory_limit,omitempty" url:"containers_without_memory_limit,omitempty"`
 	// The day's storage unit cost: its claims' bill per provisioned GiB a day, over the claims the bill priced and the agent reported every hour of the day, as kpis.unit_cost.storage_per_gib_day and the Efficiency lens read it
 	StoragePerGibDay *float64 `json:"storage_per_gib_day,omitempty" url:"storage_per_gib_day,omitempty"`
 	// The same after the enterprise discount and the commitments; a day rolled up before the net basis counts at its amortized cost
@@ -131110,6 +134784,41 @@ func (s *SpendDay) GetStorageGib() *float64 {
 		return nil
 	}
 	return s.StorageGib
+}
+
+func (s *SpendDay) GetCPULimitCores() *float64 {
+	if s == nil {
+		return nil
+	}
+	return s.CPULimitCores
+}
+
+func (s *SpendDay) GetMemoryLimitGib() *float64 {
+	if s == nil {
+		return nil
+	}
+	return s.MemoryLimitGib
+}
+
+func (s *SpendDay) GetContainers() *int {
+	if s == nil {
+		return nil
+	}
+	return s.Containers
+}
+
+func (s *SpendDay) GetContainersWithoutCPULimit() *int {
+	if s == nil {
+		return nil
+	}
+	return s.ContainersWithoutCPULimit
+}
+
+func (s *SpendDay) GetContainersWithoutMemoryLimit() *int {
+	if s == nil {
+		return nil
+	}
+	return s.ContainersWithoutMemoryLimit
 }
 
 func (s *SpendDay) GetStoragePerGibDay() *float64 {
@@ -131292,6 +135001,41 @@ func (s *SpendDay) SetMemoryGib(memoryGib *float64) {
 func (s *SpendDay) SetStorageGib(storageGib *float64) {
 	s.StorageGib = storageGib
 	s.require(spendDayFieldStorageGib)
+}
+
+// SetCPULimitCores sets the CPULimitCores field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SpendDay) SetCPULimitCores(cpuLimitCores *float64) {
+	s.CPULimitCores = cpuLimitCores
+	s.require(spendDayFieldCPULimitCores)
+}
+
+// SetMemoryLimitGib sets the MemoryLimitGib field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SpendDay) SetMemoryLimitGib(memoryLimitGib *float64) {
+	s.MemoryLimitGib = memoryLimitGib
+	s.require(spendDayFieldMemoryLimitGib)
+}
+
+// SetContainers sets the Containers field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SpendDay) SetContainers(containers *int) {
+	s.Containers = containers
+	s.require(spendDayFieldContainers)
+}
+
+// SetContainersWithoutCPULimit sets the ContainersWithoutCPULimit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SpendDay) SetContainersWithoutCPULimit(containersWithoutCPULimit *int) {
+	s.ContainersWithoutCPULimit = containersWithoutCPULimit
+	s.require(spendDayFieldContainersWithoutCPULimit)
+}
+
+// SetContainersWithoutMemoryLimit sets the ContainersWithoutMemoryLimit field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (s *SpendDay) SetContainersWithoutMemoryLimit(containersWithoutMemoryLimit *int) {
+	s.ContainersWithoutMemoryLimit = containersWithoutMemoryLimit
+	s.require(spendDayFieldContainersWithoutMemoryLimit)
 }
 
 // SetStoragePerGibDay sets the StoragePerGibDay field and marks it as non-optional;
