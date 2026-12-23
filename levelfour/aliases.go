@@ -1774,6 +1774,8 @@ type (
 	NodeMonthlyPrice                                                                   = rootpkg.NodeMonthlyPrice
 	NodeMonthlyPricePricedBy                                                           = rootpkg.NodeMonthlyPricePricedBy
 	NodeNetworkDay                                                                     = rootpkg.NodeNetworkDay
+	NodePoolApply                                                                      = rootpkg.NodePoolApply
+	NodePoolApplyBy                                                                    = rootpkg.NodePoolApplyBy
 	NodePoolDay                                                                        = rootpkg.NodePoolDay
 	NodePoolDecision                                                                   = rootpkg.NodePoolDecision
 	NodePoolDecisionObjectKind                                                         = rootpkg.NodePoolDecisionObjectKind
@@ -1833,6 +1835,12 @@ type (
 	OffHoursItemWhy                                                                    = rootpkg.OffHoursItemWhy
 	OffHoursNamespaceChoice                                                            = rootpkg.OffHoursNamespaceChoice
 	OffHoursNamespaceReason                                                            = rootpkg.OffHoursNamespaceReason
+	OffHoursPool                                                                       = rootpkg.OffHoursPool
+	OffHoursPoolChoice                                                                 = rootpkg.OffHoursPoolChoice
+	OffHoursPoolChoiceChoice                                                           = rootpkg.OffHoursPoolChoiceChoice
+	OffHoursPoolChoiceKeptBy                                                           = rootpkg.OffHoursPoolChoiceKeptBy
+	OffHoursPoolGroup                                                                  = rootpkg.OffHoursPoolGroup
+	OffHoursPoolKind                                                                   = rootpkg.OffHoursPoolKind
 	OffHoursPreview                                                                    = rootpkg.OffHoursPreview
 	OffHoursPreviewResponse                                                            = rootpkg.OffHoursPreviewResponse
 	OffHoursPreviewScope                                                               = rootpkg.OffHoursPreviewScope
@@ -1915,6 +1923,13 @@ type (
 	ProcessingRecommendationItemStatus                                                 = rootpkg.ProcessingRecommendationItemStatus
 	ProcessingRecommendationsData                                                      = rootpkg.ProcessingRecommendationsData
 	ProcessingRecommendationsResponse                                                  = rootpkg.ProcessingRecommendationsResponse
+	ProofAgain                                                                         = rootpkg.ProofAgain
+	ProofBill                                                                          = rootpkg.ProofBill
+	ProofNodes                                                                         = rootpkg.ProofNodes
+	ProofPool                                                                          = rootpkg.ProofPool
+	ProofReliability                                                                   = rootpkg.ProofReliability
+	ProofRequested                                                                     = rootpkg.ProofRequested
+	ProofSide                                                                          = rootpkg.ProofSide
 	ProposalPurchaseRaise                                                              = rootpkg.ProposalPurchaseRaise
 	ProposalPurchaseRaisePlanType                                                      = rootpkg.ProposalPurchaseRaisePlanType
 	ProposalPurchaseRaiseProfile                                                       = rootpkg.ProposalPurchaseRaiseProfile
@@ -2037,10 +2052,12 @@ type (
 	RealizedChange                                                                     = rootpkg.RealizedChange
 	RealizedChangeKind                                                                 = rootpkg.RealizedChangeKind
 	RealizedChangeMethod                                                               = rootpkg.RealizedChangeMethod
+	RealizedChangeSource                                                               = rootpkg.RealizedChangeSource
 	RealizedChanges                                                                    = rootpkg.RealizedChanges
 	RealizedMonth                                                                      = rootpkg.RealizedMonth
 	RealizedParts                                                                      = rootpkg.RealizedParts
 	RealizedPool                                                                       = rootpkg.RealizedPool
+	RealizedProof                                                                      = rootpkg.RealizedProof
 	RealizedRightsizing                                                                = rootpkg.RealizedRightsizing
 	RealizedRightsizingResponse                                                        = rootpkg.RealizedRightsizingResponse
 	RealizedSavings                                                                    = rootpkg.RealizedSavings
@@ -2069,6 +2086,8 @@ type (
 	RecommendationLifecycle                                                            = rootpkg.RecommendationLifecycle
 	RecommendationLifecycleStatus                                                      = rootpkg.RecommendationLifecycleStatus
 	RecommendationLifecycleVerdict                                                     = rootpkg.RecommendationLifecycleVerdict
+	RecommendationRevert                                                               = rootpkg.RecommendationRevert
+	RecommendationRevertClass                                                          = rootpkg.RecommendationRevertClass
 	RecommendationsBreakdownData                                                       = rootpkg.RecommendationsBreakdownData
 	RecommendationsBreakdownResponse                                                   = rootpkg.RecommendationsBreakdownResponse
 	RecommendationsOverviewData                                                        = rootpkg.RecommendationsOverviewData
@@ -2200,6 +2219,7 @@ type (
 	RevertPreviewContainerWhen                                                         = rootpkg.RevertPreviewContainerWhen
 	RevertPreviewPods                                                                  = rootpkg.RevertPreviewPods
 	RevertPreviewValues                                                                = rootpkg.RevertPreviewValues
+	RevertPullRequest                                                                  = rootpkg.RevertPullRequest
 	ReviewFinding                                                                      = rootpkg.ReviewFinding
 	ReviewFindingSeverity                                                              = rootpkg.ReviewFindingSeverity
 	RevisionContainer                                                                  = rootpkg.RevisionContainer
@@ -2260,6 +2280,8 @@ type (
 	SavingsBasis                                                                       = rootpkg.SavingsBasis
 	SavingsByKind                                                                      = rootpkg.SavingsByKind
 	SavingsChangeRef                                                                   = rootpkg.SavingsChangeRef
+	SavingsChangeRefRisk                                                               = rootpkg.SavingsChangeRefRisk
+	SavingsChangeRefRiskReason                                                         = rootpkg.SavingsChangeRefRiskReason
 	SavingsCollecting                                                                  = rootpkg.SavingsCollecting
 	SavingsDecisionData                                                                = rootpkg.SavingsDecisionData
 	SavingsDecisionRequest                                                             = rootpkg.SavingsDecisionRequest
@@ -2269,6 +2291,7 @@ type (
 	SavingsItem                                                                        = rootpkg.SavingsItem
 	SavingsItemAutomationStep                                                          = rootpkg.SavingsItemAutomationStep
 	SavingsItemRisk                                                                    = rootpkg.SavingsItemRisk
+	SavingsItemRiskReason                                                              = rootpkg.SavingsItemRiskReason
 	SavingsMissing                                                                     = rootpkg.SavingsMissing
 	SavingsNode                                                                        = rootpkg.SavingsNode
 	SavingsNow                                                                         = rootpkg.SavingsNow
@@ -3284,6 +3307,7 @@ var (
 	NewNodeItemManagedByFromString                                                           = rootpkg.NewNodeItemManagedByFromString
 	NewNodeItemPurchaseTypeFromString                                                        = rootpkg.NewNodeItemPurchaseTypeFromString
 	NewNodeMonthlyPricePricedByFromString                                                    = rootpkg.NewNodeMonthlyPricePricedByFromString
+	NewNodePoolApplyByFromString                                                             = rootpkg.NewNodePoolApplyByFromString
 	NewNodePoolDecisionObjectKindFromString                                                  = rootpkg.NewNodePoolDecisionObjectKindFromString
 	NewNodePoolDecisionReasonFromString                                                      = rootpkg.NewNodePoolDecisionReasonFromString
 	NewNodePoolDetailKindFromString                                                          = rootpkg.NewNodePoolDetailKindFromString
@@ -3300,6 +3324,9 @@ var (
 	NewNodePoolWebhookTypeFromString                                                         = rootpkg.NewNodePoolWebhookTypeFromString
 	NewOffHoursItemPathFromString                                                            = rootpkg.NewOffHoursItemPathFromString
 	NewOffHoursItemWhyFromString                                                             = rootpkg.NewOffHoursItemWhyFromString
+	NewOffHoursPoolChoiceChoiceFromString                                                    = rootpkg.NewOffHoursPoolChoiceChoiceFromString
+	NewOffHoursPoolChoiceKeptByFromString                                                    = rootpkg.NewOffHoursPoolChoiceKeptByFromString
+	NewOffHoursPoolKindFromString                                                            = rootpkg.NewOffHoursPoolKindFromString
 	NewOffHoursPreviewScopeFromString                                                        = rootpkg.NewOffHoursPreviewScopeFromString
 	NewOffHoursWriteBlockedByFromString                                                      = rootpkg.NewOffHoursWriteBlockedByFromString
 	NewOtherNodeToolEffectFromString                                                         = rootpkg.NewOtherNodeToolEffectFromString
@@ -3357,6 +3384,7 @@ var (
 	NewReactionGroupContentFromString                                                        = rootpkg.NewReactionGroupContentFromString
 	NewRealizedChangeKindFromString                                                          = rootpkg.NewRealizedChangeKindFromString
 	NewRealizedChangeMethodFromString                                                        = rootpkg.NewRealizedChangeMethodFromString
+	NewRealizedChangeSourceFromString                                                        = rootpkg.NewRealizedChangeSourceFromString
 	NewRealizedSavingsBasisFromString                                                        = rootpkg.NewRealizedSavingsBasisFromString
 	NewRealizedUnitPoolKindFromString                                                        = rootpkg.NewRealizedUnitPoolKindFromString
 	NewReasoningUIPartStateFromString                                                        = rootpkg.NewReasoningUIPartStateFromString
@@ -3366,6 +3394,7 @@ var (
 	NewRecommendationItemPriceBasisFromString                                                = rootpkg.NewRecommendationItemPriceBasisFromString
 	NewRecommendationLifecycleStatusFromString                                               = rootpkg.NewRecommendationLifecycleStatusFromString
 	NewRecommendationLifecycleVerdictFromString                                              = rootpkg.NewRecommendationLifecycleVerdictFromString
+	NewRecommendationRevertClassFromString                                                   = rootpkg.NewRecommendationRevertClassFromString
 	NewReliabilityFacetCountValueFromString                                                  = rootpkg.NewReliabilityFacetCountValueFromString
 	NewReliabilityParamsCostBasisFromString                                                  = rootpkg.NewReliabilityParamsCostBasisFromString
 	NewReliabilityParamsMinRiskFromString                                                    = rootpkg.NewReliabilityParamsMinRiskFromString
@@ -3415,8 +3444,11 @@ var (
 	NewRuleGroupInputOpFromString                                                            = rootpkg.NewRuleGroupInputOpFromString
 	NewRuleGroupOutputOpFromString                                                           = rootpkg.NewRuleGroupOutputOpFromString
 	NewRunStartedStatusFromString                                                            = rootpkg.NewRunStartedStatusFromString
+	NewSavingsChangeRefRiskFromString                                                        = rootpkg.NewSavingsChangeRefRiskFromString
+	NewSavingsChangeRefRiskReasonFromString                                                  = rootpkg.NewSavingsChangeRefRiskReasonFromString
 	NewSavingsItemAutomationStepFromString                                                   = rootpkg.NewSavingsItemAutomationStepFromString
 	NewSavingsItemRiskFromString                                                             = rootpkg.NewSavingsItemRiskFromString
+	NewSavingsItemRiskReasonFromString                                                       = rootpkg.NewSavingsItemRiskReasonFromString
 	NewSavingsNowBillStatusFromString                                                        = rootpkg.NewSavingsNowBillStatusFromString
 	NewSavingsNowCostBaseCoversItemFromString                                                = rootpkg.NewSavingsNowCostBaseCoversItemFromString
 	NewSavingsSectionKindFromString                                                          = rootpkg.NewSavingsSectionKindFromString
