@@ -1188,6 +1188,7 @@ type (
 	GetOfferingsAPIV1CommitmentsOfferingsGetRequestService                             = rootpkg.GetOfferingsAPIV1CommitmentsOfferingsGetRequestService
 	GetOfferingsAPIV1CommitmentsOfferingsGetRequestTenancy                             = rootpkg.GetOfferingsAPIV1CommitmentsOfferingsGetRequestTenancy
 	GetOverviewAPIV1CommitmentsOverviewGetRequest                                      = rootpkg.GetOverviewAPIV1CommitmentsOverviewGetRequest
+	GetOverviewRecommendationsRequest                                                  = rootpkg.GetOverviewRecommendationsRequest
 	GetPortfolioAPIV1CommitmentsPortfolioGetRequest                                    = rootpkg.GetPortfolioAPIV1CommitmentsPortfolioGetRequest
 	GetProviderCostDimensionsAPIV1ProvidersProviderIDCostsDimensionsGetRequest         = rootpkg.GetProviderCostDimensionsAPIV1ProvidersProviderIDCostsDimensionsGetRequest
 	GetProviderFiltersCostsRequest                                                     = rootpkg.GetProviderFiltersCostsRequest
@@ -1234,6 +1235,7 @@ type (
 	GetProviderSummaryCostsRequest                                                     = rootpkg.GetProviderSummaryCostsRequest
 	GetProviderSummaryCostsRequestCredits                                              = rootpkg.GetProviderSummaryCostsRequestCredits
 	GetProviderTimelineCostsRequest                                                    = rootpkg.GetProviderTimelineCostsRequest
+	GetProviderTopSaversAPIV1ProvidersProviderIDRecommendationsTopSaversGetRequest     = rootpkg.GetProviderTopSaversAPIV1ProvidersProviderIDRecommendationsTopSaversGetRequest
 	GetPurchaseSimulationAPIV1CommitmentsPurchaseSimulationGetRequest                  = rootpkg.GetPurchaseSimulationAPIV1CommitmentsPurchaseSimulationGetRequest
 	GetPurchaseSimulationAPIV1CommitmentsPurchaseSimulationGetRequestPlanType          = rootpkg.GetPurchaseSimulationAPIV1CommitmentsPurchaseSimulationGetRequestPlanType
 	GetRecommendationsAPIV1CommitmentsRecommendationsGetRequest                        = rootpkg.GetRecommendationsAPIV1CommitmentsRecommendationsGetRequest
@@ -1530,6 +1532,7 @@ type (
 	KubernetesDataAvailabilityResponse                                                 = rootpkg.KubernetesDataAvailabilityResponse
 	KubernetesPrGenerator                                                              = rootpkg.KubernetesPrGenerator
 	KubernetesPrGeneratorResponse                                                      = rootpkg.KubernetesPrGeneratorResponse
+	KubernetesPrObject                                                                 = rootpkg.KubernetesPrObject
 	KubernetesPrQueueFile                                                              = rootpkg.KubernetesPrQueueFile
 	KubernetesPrQueueItem                                                              = rootpkg.KubernetesPrQueueItem
 	KubernetesPrQueueResponse                                                          = rootpkg.KubernetesPrQueueResponse
@@ -2282,6 +2285,7 @@ type (
 	SavingsChangeRef                                                                   = rootpkg.SavingsChangeRef
 	SavingsChangeRefRisk                                                               = rootpkg.SavingsChangeRefRisk
 	SavingsChangeRefRiskReason                                                         = rootpkg.SavingsChangeRefRiskReason
+	SavingsChangeRefStartFailure                                                       = rootpkg.SavingsChangeRefStartFailure
 	SavingsCollecting                                                                  = rootpkg.SavingsCollecting
 	SavingsDecisionData                                                                = rootpkg.SavingsDecisionData
 	SavingsDecisionRequest                                                             = rootpkg.SavingsDecisionRequest
@@ -2292,12 +2296,14 @@ type (
 	SavingsItemAutomationStep                                                          = rootpkg.SavingsItemAutomationStep
 	SavingsItemRisk                                                                    = rootpkg.SavingsItemRisk
 	SavingsItemRiskReason                                                              = rootpkg.SavingsItemRiskReason
+	SavingsItemStartFailure                                                            = rootpkg.SavingsItemStartFailure
 	SavingsMissing                                                                     = rootpkg.SavingsMissing
 	SavingsNode                                                                        = rootpkg.SavingsNode
 	SavingsNow                                                                         = rootpkg.SavingsNow
 	SavingsNowBillStatus                                                               = rootpkg.SavingsNowBillStatus
 	SavingsNowCostBaseCoversItem                                                       = rootpkg.SavingsNowCostBaseCoversItem
 	SavingsNowResponse                                                                 = rootpkg.SavingsNowResponse
+	SavingsPoolChange                                                                  = rootpkg.SavingsPoolChange
 	SavingsReadinessData                                                               = rootpkg.SavingsReadinessData
 	SavingsReadinessResponse                                                           = rootpkg.SavingsReadinessResponse
 	SavingsRequestMove                                                                 = rootpkg.SavingsRequestMove
@@ -2630,6 +2636,11 @@ type (
 	UsageDataCredits                                                                   = rootpkg.UsageDataCredits
 	UsageDataShowCostAs                                                                = rootpkg.UsageDataShowCostAs
 	UsageDay                                                                           = rootpkg.UsageDay
+	UsageHistory                                                                       = rootpkg.UsageHistory
+	UsageHistoryPoint                                                                  = rootpkg.UsageHistoryPoint
+	UsageHistoryResponse                                                               = rootpkg.UsageHistoryResponse
+	UsageHistoryStep                                                                   = rootpkg.UsageHistoryStep
+	UsageHistoryWeekHour                                                               = rootpkg.UsageHistoryWeekHour
 	UsageResponse                                                                      = rootpkg.UsageResponse
 	UsageSummary                                                                       = rootpkg.UsageSummary
 	UsageTypeItem                                                                      = rootpkg.UsageTypeItem
@@ -3446,9 +3457,11 @@ var (
 	NewRunStartedStatusFromString                                                            = rootpkg.NewRunStartedStatusFromString
 	NewSavingsChangeRefRiskFromString                                                        = rootpkg.NewSavingsChangeRefRiskFromString
 	NewSavingsChangeRefRiskReasonFromString                                                  = rootpkg.NewSavingsChangeRefRiskReasonFromString
+	NewSavingsChangeRefStartFailureFromString                                                = rootpkg.NewSavingsChangeRefStartFailureFromString
 	NewSavingsItemAutomationStepFromString                                                   = rootpkg.NewSavingsItemAutomationStepFromString
 	NewSavingsItemRiskFromString                                                             = rootpkg.NewSavingsItemRiskFromString
 	NewSavingsItemRiskReasonFromString                                                       = rootpkg.NewSavingsItemRiskReasonFromString
+	NewSavingsItemStartFailureFromString                                                     = rootpkg.NewSavingsItemStartFailureFromString
 	NewSavingsNowBillStatusFromString                                                        = rootpkg.NewSavingsNowBillStatusFromString
 	NewSavingsNowCostBaseCoversItemFromString                                                = rootpkg.NewSavingsNowCostBaseCoversItemFromString
 	NewSavingsSectionKindFromString                                                          = rootpkg.NewSavingsSectionKindFromString
@@ -3512,6 +3525,7 @@ var (
 	NewUpdateRoleRequestRoleFromString                                                       = rootpkg.NewUpdateRoleRequestRoleFromString
 	NewUsageDataCreditsFromString                                                            = rootpkg.NewUsageDataCreditsFromString
 	NewUsageDataShowCostAsFromString                                                         = rootpkg.NewUsageDataShowCostAsFromString
+	NewUsageHistoryStepFromString                                                            = rootpkg.NewUsageHistoryStepFromString
 	NewUtilizationBandBandFromString                                                         = rootpkg.NewUtilizationBandBandFromString
 	NewUtilizationDimensionKeyFromString                                                     = rootpkg.NewUtilizationDimensionKeyFromString
 	NewUtilizationTargetAgainstTargetFromString                                              = rootpkg.NewUtilizationTargetAgainstTargetFromString

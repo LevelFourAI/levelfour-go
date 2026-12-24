@@ -217,6 +217,51 @@ func TestSettersMarkExplicitSavingsDecisionRequest(t *testing.T) {
 
 }
 
+func TestSettersGetOverviewRecommendationsRequest(t *testing.T) {
+	t.Run("SetServiceNot", func(t *testing.T) {
+		obj := &GetOverviewRecommendationsRequest{}
+		var fernTestValueServiceNot []string
+		obj.SetServiceNot(fernTestValueServiceNot)
+		assert.Equal(t, fernTestValueServiceNot, obj.ServiceNot)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
+}
+
+func TestSettersMarkExplicitGetOverviewRecommendationsRequest(t *testing.T) {
+	t.Run("SetServiceNot_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &GetOverviewRecommendationsRequest{}
+		var fernTestValueServiceNot []string
+
+		// Act
+		obj.SetServiceNot(fernTestValueServiceNot)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+}
+
 func TestSettersGetProviderOverviewRecommendationsRequest(t *testing.T) {
 	t.Run("SetService", func(t *testing.T) {
 		obj := &GetProviderOverviewRecommendationsRequest{}
@@ -5240,6 +5285,14 @@ func TestSettersProcessingRecommendationItem(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetMonthlySavingsNet", func(t *testing.T) {
+		obj := &ProcessingRecommendationItem{}
+		var fernTestValueMonthlySavingsNet *float64
+		obj.SetMonthlySavingsNet(fernTestValueMonthlySavingsNet)
+		assert.Equal(t, fernTestValueMonthlySavingsNet, obj.MonthlySavingsNet)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetAnnualSavings", func(t *testing.T) {
 		obj := &ProcessingRecommendationItem{}
 		var fernTestValueAnnualSavings float64
@@ -5375,6 +5428,39 @@ func TestGettersProcessingRecommendationItem(t *testing.T) {
 			}
 		}()
 		_ = obj.GetMonthlySavings() // Should return zero value
+	})
+
+	t.Run("GetMonthlySavingsNet", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ProcessingRecommendationItem{}
+		var expected *float64
+		obj.MonthlySavingsNet = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetMonthlySavingsNet(), "getter should return the property value")
+	})
+
+	t.Run("GetMonthlySavingsNet_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ProcessingRecommendationItem{}
+		obj.MonthlySavingsNet = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetMonthlySavingsNet(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetMonthlySavingsNet_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *ProcessingRecommendationItem
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetMonthlySavingsNet() // Should return zero value
 	})
 
 	t.Run("GetAnnualSavings", func(t *testing.T) {
@@ -5593,6 +5679,37 @@ func TestSettersMarkExplicitProcessingRecommendationItem(t *testing.T) {
 
 		// Act
 		obj.SetMonthlySavings(fernTestValueMonthlySavings)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetMonthlySavingsNet_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &ProcessingRecommendationItem{}
+		var fernTestValueMonthlySavingsNet *float64
+
+		// Act
+		obj.SetMonthlySavingsNet(fernTestValueMonthlySavingsNet)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -12168,6 +12285,14 @@ func TestSettersRecommendationDetail(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetChildrenSavings", func(t *testing.T) {
+		obj := &RecommendationDetail{}
+		var fernTestValueChildrenSavings *ChildrenSavings
+		obj.SetChildrenSavings(fernTestValueChildrenSavings)
+		assert.Equal(t, fernTestValueChildrenSavings, obj.ChildrenSavings)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetActions", func(t *testing.T) {
 		obj := &RecommendationDetail{}
 		var fernTestValueActions *RecommendationActions
@@ -12691,6 +12816,39 @@ func TestGettersRecommendationDetail(t *testing.T) {
 			}
 		}()
 		_ = obj.GetSavingsPercentage() // Should return zero value
+	})
+
+	t.Run("GetChildrenSavings", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &RecommendationDetail{}
+		var expected *ChildrenSavings
+		obj.ChildrenSavings = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetChildrenSavings(), "getter should return the property value")
+	})
+
+	t.Run("GetChildrenSavings_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &RecommendationDetail{}
+		obj.ChildrenSavings = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetChildrenSavings(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetChildrenSavings_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *RecommendationDetail
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetChildrenSavings() // Should return zero value
 	})
 
 	t.Run("GetActions", func(t *testing.T) {
@@ -13592,6 +13750,37 @@ func TestSettersMarkExplicitRecommendationDetail(t *testing.T) {
 
 		// Act
 		obj.SetSavingsPercentage(fernTestValueSavingsPercentage)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetChildrenSavings_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &RecommendationDetail{}
+		var fernTestValueChildrenSavings *ChildrenSavings
+
+		// Act
+		obj.SetChildrenSavings(fernTestValueChildrenSavings)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -14870,6 +15059,14 @@ func TestSettersRecommendationItem(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetMonthlySavingsNet", func(t *testing.T) {
+		obj := &RecommendationItem{}
+		var fernTestValueMonthlySavingsNet *float64
+		obj.SetMonthlySavingsNet(fernTestValueMonthlySavingsNet)
+		assert.Equal(t, fernTestValueMonthlySavingsNet, obj.MonthlySavingsNet)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetAnnualSavings", func(t *testing.T) {
 		obj := &RecommendationItem{}
 		var fernTestValueAnnualSavings float64
@@ -15086,6 +15283,39 @@ func TestGettersRecommendationItem(t *testing.T) {
 			}
 		}()
 		_ = obj.GetMonthlySavings() // Should return zero value
+	})
+
+	t.Run("GetMonthlySavingsNet", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &RecommendationItem{}
+		var expected *float64
+		obj.MonthlySavingsNet = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetMonthlySavingsNet(), "getter should return the property value")
+	})
+
+	t.Run("GetMonthlySavingsNet_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &RecommendationItem{}
+		obj.MonthlySavingsNet = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetMonthlySavingsNet(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetMonthlySavingsNet_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *RecommendationItem
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetMonthlySavingsNet() // Should return zero value
 	})
 
 	t.Run("GetAnnualSavings", func(t *testing.T) {
@@ -15513,6 +15743,37 @@ func TestSettersMarkExplicitRecommendationItem(t *testing.T) {
 
 		// Act
 		obj.SetMonthlySavings(fernTestValueMonthlySavings)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetMonthlySavingsNet_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &RecommendationItem{}
+		var fernTestValueMonthlySavingsNet *float64
+
+		// Act
+		obj.SetMonthlySavingsNet(fernTestValueMonthlySavingsNet)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)
@@ -19875,6 +20136,14 @@ func TestSettersTopRecommendation(t *testing.T) {
 		assert.NotNil(t, obj.explicitFields)
 	})
 
+	t.Run("SetMonthlySavingsNet", func(t *testing.T) {
+		obj := &TopRecommendation{}
+		var fernTestValueMonthlySavingsNet *float64
+		obj.SetMonthlySavingsNet(fernTestValueMonthlySavingsNet)
+		assert.Equal(t, fernTestValueMonthlySavingsNet, obj.MonthlySavingsNet)
+		assert.NotNil(t, obj.explicitFields)
+	})
+
 	t.Run("SetAnnualSavings", func(t *testing.T) {
 		obj := &TopRecommendation{}
 		var fernTestValueAnnualSavings float64
@@ -19985,6 +20254,39 @@ func TestGettersTopRecommendation(t *testing.T) {
 			}
 		}()
 		_ = obj.GetMonthlySavings() // Should return zero value
+	})
+
+	t.Run("GetMonthlySavingsNet", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &TopRecommendation{}
+		var expected *float64
+		obj.MonthlySavingsNet = expected
+
+		// Act & Assert
+		assert.Equal(t, expected, obj.GetMonthlySavingsNet(), "getter should return the property value")
+	})
+
+	t.Run("GetMonthlySavingsNet_NilValue", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &TopRecommendation{}
+		obj.MonthlySavingsNet = nil
+
+		// Act & Assert
+		assert.Nil(t, obj.GetMonthlySavingsNet(), "getter should return nil when property is nil")
+	})
+
+	t.Run("GetMonthlySavingsNet_NilReceiver", func(t *testing.T) {
+		t.Parallel()
+		var obj *TopRecommendation
+		// Should not panic - getters should handle nil receiver gracefully
+		defer func() {
+			if r := recover(); r != nil {
+				t.Errorf("Getter panicked on nil receiver: %v", r)
+			}
+		}()
+		_ = obj.GetMonthlySavingsNet() // Should return zero value
 	})
 
 	t.Run("GetAnnualSavings", func(t *testing.T) {
@@ -20185,6 +20487,37 @@ func TestSettersMarkExplicitTopRecommendation(t *testing.T) {
 
 		// Act
 		obj.SetMonthlySavings(fernTestValueMonthlySavings)
+
+		// Assert - object with explicitly set field can be marshaled/unmarshaled
+		bytes, err := json.Marshal(obj)
+		require.NoError(t, err, "marshaling should succeed for test setup")
+
+		// This test ensures JSON marshaling and unmarshaling succeed when the field has a zero/nil value
+		// Detect if marshaled JSON is an object or primitive to use correct unmarshal target
+		if len(bytes) > 0 && bytes[0] == '{' {
+			// JSON object - unmarshal into map
+			var unmarshaled map[string]interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		} else {
+			// JSON primitive (string, number, boolean, null) - unmarshal into interface{}
+			var unmarshaled interface{}
+			err = json.Unmarshal(bytes, &unmarshaled)
+			require.NoError(t, err, "unmarshaling should succeed for test verification")
+		}
+
+		// Note: This does not explicitly assert the presence of a specific JSON field
+		// It verifies that setting a field via setter allows successful JSON round-trip
+	})
+
+	t.Run("SetMonthlySavingsNet_MarksExplicit", func(t *testing.T) {
+		t.Parallel()
+		// Arrange
+		obj := &TopRecommendation{}
+		var fernTestValueMonthlySavingsNet *float64
+
+		// Act
+		obj.SetMonthlySavingsNet(fernTestValueMonthlySavingsNet)
 
 		// Assert - object with explicitly set field can be marshaled/unmarshaled
 		bytes, err := json.Marshal(obj)

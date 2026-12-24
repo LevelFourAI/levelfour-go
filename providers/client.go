@@ -50,11 +50,13 @@ func (c *Client) List(
 func (c *Client) GetProviderTopSavers(
 	ctx context.Context,
 	providerID string,
+	request *levelfour.GetProviderTopSaversAPIV1ProvidersProviderIDRecommendationsTopSaversGetRequest,
 	opts ...option.RequestOption,
 ) (*levelfour.TopSaversResponse, error) {
 	response, err := c.WithRawResponse.GetProviderTopSavers(
 		ctx,
 		providerID,
+		request,
 		opts...,
 	)
 	if err != nil {

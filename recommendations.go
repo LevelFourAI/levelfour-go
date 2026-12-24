@@ -135,6 +135,32 @@ func (s *SavingsDecisionRequest) MarshalJSON() ([]byte, error) {
 }
 
 var (
+	getOverviewRecommendationsRequestFieldServiceNot = big.NewInt(1 << 0)
+)
+
+type GetOverviewRecommendationsRequest struct {
+	// Leave out the savings of these services, as the Home cards leave out Kubernetes, whose savings show in the Kubernetes section alone. total_spend stays every provider's
+	ServiceNot []string `json:"-" url:"service_not,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (g *GetOverviewRecommendationsRequest) require(field *big.Int) {
+	if g.explicitFields == nil {
+		g.explicitFields = big.NewInt(0)
+	}
+	g.explicitFields.Or(g.explicitFields, field)
+}
+
+// SetServiceNot sets the ServiceNot field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetOverviewRecommendationsRequest) SetServiceNot(serviceNot []string) {
+	g.ServiceNot = serviceNot
+	g.require(getOverviewRecommendationsRequestFieldServiceNot)
+}
+
+var (
 	getProviderOverviewRecommendationsRequestFieldService       = big.NewInt(1 << 0)
 	getProviderOverviewRecommendationsRequestFieldServiceNot    = big.NewInt(1 << 1)
 	getProviderOverviewRecommendationsRequestFieldClusterID     = big.NewInt(1 << 2)
@@ -2439,10 +2465,11 @@ var (
 	processingRecommendationItemFieldService              = big.NewInt(1 << 1)
 	processingRecommendationItemFieldEnvironment          = big.NewInt(1 << 2)
 	processingRecommendationItemFieldMonthlySavings       = big.NewInt(1 << 3)
-	processingRecommendationItemFieldAnnualSavings        = big.NewInt(1 << 4)
-	processingRecommendationItemFieldImplementationMethod = big.NewInt(1 << 5)
-	processingRecommendationItemFieldStatus               = big.NewInt(1 << 6)
-	processingRecommendationItemFieldCompletedAt          = big.NewInt(1 << 7)
+	processingRecommendationItemFieldMonthlySavingsNet    = big.NewInt(1 << 4)
+	processingRecommendationItemFieldAnnualSavings        = big.NewInt(1 << 5)
+	processingRecommendationItemFieldImplementationMethod = big.NewInt(1 << 6)
+	processingRecommendationItemFieldStatus               = big.NewInt(1 << 7)
+	processingRecommendationItemFieldCompletedAt          = big.NewInt(1 << 8)
 )
 
 type ProcessingRecommendationItem struct {
@@ -2454,7 +2481,9 @@ type ProcessingRecommendationItem struct {
 	Environment *string `json:"environment,omitempty" url:"environment,omitempty"`
 	// Monthly savings amount
 	MonthlySavings float64 `json:"monthly_savings" url:"monthly_savings"`
-	// Annual savings amount
+	// What the saving saves a month net of discounts: the worker's net for a Kubernetes saving, as GET /k8s/savings reads it, else monthly_savings. The one figure the row, the drawer and the Kubernetes tab show (dashboard#1696)
+	MonthlySavingsNet *float64 `json:"monthly_savings_net,omitempty" url:"monthly_savings_net,omitempty"`
+	// What the saving saves a year. For a Kubernetes saving it is before discounts, twelve times monthly_savings; the year net of discounts is twelve times monthly_savings_net
 	AnnualSavings float64 `json:"annual_savings" url:"annual_savings"`
 	// Implementation method
 	ImplementationMethod *ProcessingRecommendationItemImplementationMethod `json:"implementation_method,omitempty" url:"implementation_method,omitempty"`
@@ -2496,6 +2525,13 @@ func (p *ProcessingRecommendationItem) GetMonthlySavings() float64 {
 		return 0
 	}
 	return p.MonthlySavings
+}
+
+func (p *ProcessingRecommendationItem) GetMonthlySavingsNet() *float64 {
+	if p == nil {
+		return nil
+	}
+	return p.MonthlySavingsNet
 }
 
 func (p *ProcessingRecommendationItem) GetAnnualSavings() float64 {
@@ -2566,6 +2602,13 @@ func (p *ProcessingRecommendationItem) SetEnvironment(environment *string) {
 func (p *ProcessingRecommendationItem) SetMonthlySavings(monthlySavings float64) {
 	p.MonthlySavings = monthlySavings
 	p.require(processingRecommendationItemFieldMonthlySavings)
+}
+
+// SetMonthlySavingsNet sets the MonthlySavingsNet field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (p *ProcessingRecommendationItem) SetMonthlySavingsNet(monthlySavingsNet *float64) {
+	p.MonthlySavingsNet = monthlySavingsNet
+	p.require(processingRecommendationItemFieldMonthlySavingsNet)
 }
 
 // SetAnnualSavings sets the AnnualSavings field and marks it as non-optional;
@@ -3094,7 +3137,7 @@ var (
 )
 
 type ProviderBreakdownData struct {
-	// Sum of monthly_savings for all recommendations (not just current page)
+	// Sum of monthly_savings_net over the pending recommendations the filters match, on every page
 	TotalSavings float64 `json:"total_savings" url:"total_savings"`
 	// Count of individual savings the total_savings sum covers (every row matching the filters, children and group members included). pagination.total_items counts only chain anchors, so total_savings_count is greater whenever dependencies or groups collapse rows in the table.
 	TotalSavingsCount *int                     `json:"total_savings_count,omitempty" url:"total_savings_count,omitempty"`
@@ -5558,21 +5601,22 @@ var (
 	recommendationDetailFieldAnnualSavings       = big.NewInt(1 << 11)
 	recommendationDetailFieldCurrentSpending     = big.NewInt(1 << 12)
 	recommendationDetailFieldSavingsPercentage   = big.NewInt(1 << 13)
-	recommendationDetailFieldActions             = big.NewInt(1 << 14)
-	recommendationDetailFieldStatus              = big.NewInt(1 << 15)
-	recommendationDetailFieldDisplayStatus       = big.NewInt(1 << 16)
-	recommendationDetailFieldCreatedAt           = big.NewInt(1 << 17)
-	recommendationDetailFieldTags                = big.NewInt(1 << 18)
-	recommendationDetailFieldResourceConsoleURL  = big.NewInt(1 << 19)
-	recommendationDetailFieldImplementationTags  = big.NewInt(1 << 20)
-	recommendationDetailFieldComparisonData      = big.NewInt(1 << 21)
-	recommendationDetailFieldMetrics             = big.NewInt(1 << 22)
-	recommendationDetailFieldRiskAssessment      = big.NewInt(1 << 23)
-	recommendationDetailFieldImplementationSteps = big.NewInt(1 << 24)
-	recommendationDetailFieldAPIPricing          = big.NewInt(1 << 25)
-	recommendationDetailFieldIamRoleArn          = big.NewInt(1 << 26)
-	recommendationDetailFieldIamPolicy           = big.NewInt(1 << 27)
-	recommendationDetailFieldManualInstructions  = big.NewInt(1 << 28)
+	recommendationDetailFieldChildrenSavings     = big.NewInt(1 << 14)
+	recommendationDetailFieldActions             = big.NewInt(1 << 15)
+	recommendationDetailFieldStatus              = big.NewInt(1 << 16)
+	recommendationDetailFieldDisplayStatus       = big.NewInt(1 << 17)
+	recommendationDetailFieldCreatedAt           = big.NewInt(1 << 18)
+	recommendationDetailFieldTags                = big.NewInt(1 << 19)
+	recommendationDetailFieldResourceConsoleURL  = big.NewInt(1 << 20)
+	recommendationDetailFieldImplementationTags  = big.NewInt(1 << 21)
+	recommendationDetailFieldComparisonData      = big.NewInt(1 << 22)
+	recommendationDetailFieldMetrics             = big.NewInt(1 << 23)
+	recommendationDetailFieldRiskAssessment      = big.NewInt(1 << 24)
+	recommendationDetailFieldImplementationSteps = big.NewInt(1 << 25)
+	recommendationDetailFieldAPIPricing          = big.NewInt(1 << 26)
+	recommendationDetailFieldIamRoleArn          = big.NewInt(1 << 27)
+	recommendationDetailFieldIamPolicy           = big.NewInt(1 << 28)
+	recommendationDetailFieldManualInstructions  = big.NewInt(1 << 29)
 )
 
 type RecommendationDetail struct {
@@ -5589,11 +5633,15 @@ type RecommendationDetail struct {
 	// What the saving saves a month net of discounts: the worker's net for a Kubernetes saving, as GET /k8s/savings reads it, else monthly_savings. The one figure the row, the drawer and the Kubernetes tab show (dashboard#1696)
 	MonthlySavingsNet *float64 `json:"monthly_savings_net,omitempty" url:"monthly_savings_net,omitempty"`
 	// The Reserved Instances and Savings Plans a Kubernetes NodePool or node group change leaves with idle hours, each with its fee and end date; its saving already counts their covered hours as worth nothing (levelfour-k8s-recommendations#103). Null on any other saving
-	CommitmentEffects []*CommitmentEffect    `json:"commitment_effects,omitempty" url:"commitment_effects,omitempty"`
-	AnnualSavings     float64                `json:"annual_savings" url:"annual_savings"`
-	CurrentSpending   float64                `json:"current_spending" url:"current_spending"`
-	SavingsPercentage float64                `json:"savings_percentage" url:"savings_percentage"`
-	Actions           *RecommendationActions `json:"actions,omitempty" url:"actions,omitempty"`
+	CommitmentEffects []*CommitmentEffect `json:"commitment_effects,omitempty" url:"commitment_effects,omitempty"`
+	// What the saving saves a year. For a Kubernetes saving it is before discounts, twelve times monthly_savings; the year net of discounts is twelve times monthly_savings_net
+	AnnualSavings float64 `json:"annual_savings" url:"annual_savings"`
+	// What the resource costs a month. For a Kubernetes saving it is before discounts, as monthly_savings is, so never set it against monthly_savings_net
+	CurrentSpending   float64 `json:"current_spending" url:"current_spending"`
+	SavingsPercentage float64 `json:"savings_percentage" url:"savings_percentage"`
+	// What this batch parent's children save. Null on any other row
+	ChildrenSavings *ChildrenSavings       `json:"children_savings,omitempty" url:"children_savings,omitempty"`
+	Actions         *RecommendationActions `json:"actions,omitempty" url:"actions,omitempty"`
 	// Recommendation detail status
 	Status *RecommendationDetailStatus `json:"status,omitempty" url:"status,omitempty"`
 	// Status the person reads, served once so the dashboard, the CLI and MCP all print the same word. Derived from status, saving_acceptance and execution_request_status; a request waiting on an approver outranks everything else. Prefer this over status for display
@@ -5714,6 +5762,13 @@ func (r *RecommendationDetail) GetSavingsPercentage() float64 {
 		return 0
 	}
 	return r.SavingsPercentage
+}
+
+func (r *RecommendationDetail) GetChildrenSavings() *ChildrenSavings {
+	if r == nil {
+		return nil
+	}
+	return r.ChildrenSavings
 }
 
 func (r *RecommendationDetail) GetActions() *RecommendationActions {
@@ -5931,6 +5986,13 @@ func (r *RecommendationDetail) SetCurrentSpending(currentSpending float64) {
 func (r *RecommendationDetail) SetSavingsPercentage(savingsPercentage float64) {
 	r.SavingsPercentage = savingsPercentage
 	r.require(recommendationDetailFieldSavingsPercentage)
+}
+
+// SetChildrenSavings sets the ChildrenSavings field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RecommendationDetail) SetChildrenSavings(childrenSavings *ChildrenSavings) {
+	r.ChildrenSavings = childrenSavings
+	r.require(recommendationDetailFieldChildrenSavings)
 }
 
 // SetActions sets the Actions field and marks it as non-optional;
@@ -6547,26 +6609,31 @@ var (
 	recommendationItemFieldEnvironment       = big.NewInt(1 << 2)
 	recommendationItemFieldAnalysisPeriod    = big.NewInt(1 << 3)
 	recommendationItemFieldMonthlySavings    = big.NewInt(1 << 4)
-	recommendationItemFieldAnnualSavings     = big.NewInt(1 << 5)
-	recommendationItemFieldCurrentSpending   = big.NewInt(1 << 6)
-	recommendationItemFieldSavingsPercentage = big.NewInt(1 << 7)
-	recommendationItemFieldStatus            = big.NewInt(1 << 8)
-	recommendationItemFieldRetiredAt         = big.NewInt(1 << 9)
-	recommendationItemFieldDisplayStatus     = big.NewInt(1 << 10)
-	recommendationItemFieldActions           = big.NewInt(1 << 11)
-	recommendationItemFieldRiskAssessment    = big.NewInt(1 << 12)
-	recommendationItemFieldPriceBasis        = big.NewInt(1 << 13)
-	recommendationItemFieldPriceBasisNote    = big.NewInt(1 << 14)
+	recommendationItemFieldMonthlySavingsNet = big.NewInt(1 << 5)
+	recommendationItemFieldAnnualSavings     = big.NewInt(1 << 6)
+	recommendationItemFieldCurrentSpending   = big.NewInt(1 << 7)
+	recommendationItemFieldSavingsPercentage = big.NewInt(1 << 8)
+	recommendationItemFieldStatus            = big.NewInt(1 << 9)
+	recommendationItemFieldRetiredAt         = big.NewInt(1 << 10)
+	recommendationItemFieldDisplayStatus     = big.NewInt(1 << 11)
+	recommendationItemFieldActions           = big.NewInt(1 << 12)
+	recommendationItemFieldRiskAssessment    = big.NewInt(1 << 13)
+	recommendationItemFieldPriceBasis        = big.NewInt(1 << 14)
+	recommendationItemFieldPriceBasisNote    = big.NewInt(1 << 15)
 )
 
 type RecommendationItem struct {
 	// Unique business identifier for the recommendation
-	RecommendationID  string  `json:"recommendation_id" url:"recommendation_id"`
-	Service           string  `json:"service" url:"service"`
-	Environment       *string `json:"environment,omitempty" url:"environment,omitempty"`
-	AnalysisPeriod    *string `json:"analysis_period,omitempty" url:"analysis_period,omitempty"`
-	MonthlySavings    float64 `json:"monthly_savings" url:"monthly_savings"`
-	AnnualSavings     float64 `json:"annual_savings" url:"annual_savings"`
+	RecommendationID string  `json:"recommendation_id" url:"recommendation_id"`
+	Service          string  `json:"service" url:"service"`
+	Environment      *string `json:"environment,omitempty" url:"environment,omitempty"`
+	AnalysisPeriod   *string `json:"analysis_period,omitempty" url:"analysis_period,omitempty"`
+	MonthlySavings   float64 `json:"monthly_savings" url:"monthly_savings"`
+	// What the saving saves a month net of discounts: the worker's net for a Kubernetes saving, as GET /k8s/savings reads it, else monthly_savings. The one figure the row, the drawer and the Kubernetes tab show (dashboard#1696)
+	MonthlySavingsNet *float64 `json:"monthly_savings_net,omitempty" url:"monthly_savings_net,omitempty"`
+	// What the saving saves a year. For a Kubernetes saving it is before discounts, twelve times monthly_savings; the year net of discounts is twelve times monthly_savings_net
+	AnnualSavings float64 `json:"annual_savings" url:"annual_savings"`
+	// What the resource costs a month. For a Kubernetes saving it is before discounts, as monthly_savings is, so never set it against monthly_savings_net
 	CurrentSpending   float64 `json:"current_spending" url:"current_spending"`
 	SavingsPercentage float64 `json:"savings_percentage" url:"savings_percentage"`
 	// Display status. 'unavailable' means the recommendation is outside the tenant's evaluation allowlist, so its implementation detail is withheld
@@ -6623,6 +6690,13 @@ func (r *RecommendationItem) GetMonthlySavings() float64 {
 		return 0
 	}
 	return r.MonthlySavings
+}
+
+func (r *RecommendationItem) GetMonthlySavingsNet() *float64 {
+	if r == nil {
+		return nil
+	}
+	return r.MonthlySavingsNet
 }
 
 func (r *RecommendationItem) GetAnnualSavings() float64 {
@@ -6742,6 +6816,13 @@ func (r *RecommendationItem) SetAnalysisPeriod(analysisPeriod *string) {
 func (r *RecommendationItem) SetMonthlySavings(monthlySavings float64) {
 	r.MonthlySavings = monthlySavings
 	r.require(recommendationItemFieldMonthlySavings)
+}
+
+// SetMonthlySavingsNet sets the MonthlySavingsNet field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RecommendationItem) SetMonthlySavingsNet(monthlySavingsNet *float64) {
+	r.MonthlySavingsNet = monthlySavingsNet
+	r.require(recommendationItemFieldMonthlySavingsNet)
 }
 
 // SetAnnualSavings sets the AnnualSavings field and marks it as non-optional;
@@ -8570,11 +8651,12 @@ var (
 	topRecommendationFieldRecommendationID       = big.NewInt(1 << 0)
 	topRecommendationFieldService                = big.NewInt(1 << 1)
 	topRecommendationFieldMonthlySavings         = big.NewInt(1 << 2)
-	topRecommendationFieldAnnualSavings          = big.NewInt(1 << 3)
-	topRecommendationFieldCurrentMonthlySpending = big.NewInt(1 << 4)
-	topRecommendationFieldSavingsPercentage      = big.NewInt(1 << 5)
-	topRecommendationFieldStatus                 = big.NewInt(1 << 6)
-	topRecommendationFieldDisplayStatus          = big.NewInt(1 << 7)
+	topRecommendationFieldMonthlySavingsNet      = big.NewInt(1 << 3)
+	topRecommendationFieldAnnualSavings          = big.NewInt(1 << 4)
+	topRecommendationFieldCurrentMonthlySpending = big.NewInt(1 << 5)
+	topRecommendationFieldSavingsPercentage      = big.NewInt(1 << 6)
+	topRecommendationFieldStatus                 = big.NewInt(1 << 7)
+	topRecommendationFieldDisplayStatus          = big.NewInt(1 << 8)
 )
 
 type TopRecommendation struct {
@@ -8584,9 +8666,11 @@ type TopRecommendation struct {
 	Service string `json:"service" url:"service"`
 	// Monthly savings amount
 	MonthlySavings float64 `json:"monthly_savings" url:"monthly_savings"`
-	// Annual savings amount
+	// What the saving saves a month net of discounts: the worker's net for a Kubernetes saving, as GET /k8s/savings reads it, else monthly_savings. The one figure the row, the drawer and the Kubernetes tab show (dashboard#1696)
+	MonthlySavingsNet *float64 `json:"monthly_savings_net,omitempty" url:"monthly_savings_net,omitempty"`
+	// What the saving saves a year. For a Kubernetes saving it is before discounts, twelve times monthly_savings; the year net of discounts is twelve times monthly_savings_net
 	AnnualSavings float64 `json:"annual_savings" url:"annual_savings"`
-	// Current monthly spending for this resource
+	// What the resource costs a month. For a Kubernetes saving it is before discounts, as monthly_savings is, so never set it against monthly_savings_net
 	CurrentMonthlySpending float64 `json:"current_monthly_spending" url:"current_monthly_spending"`
 	// Savings as percentage of current spending
 	SavingsPercentage float64 `json:"savings_percentage" url:"savings_percentage"`
@@ -8621,6 +8705,13 @@ func (t *TopRecommendation) GetMonthlySavings() float64 {
 		return 0
 	}
 	return t.MonthlySavings
+}
+
+func (t *TopRecommendation) GetMonthlySavingsNet() *float64 {
+	if t == nil {
+		return nil
+	}
+	return t.MonthlySavingsNet
 }
 
 func (t *TopRecommendation) GetAnnualSavings() float64 {
@@ -8691,6 +8782,13 @@ func (t *TopRecommendation) SetService(service string) {
 func (t *TopRecommendation) SetMonthlySavings(monthlySavings float64) {
 	t.MonthlySavings = monthlySavings
 	t.require(topRecommendationFieldMonthlySavings)
+}
+
+// SetMonthlySavingsNet sets the MonthlySavingsNet field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (t *TopRecommendation) SetMonthlySavingsNet(monthlySavingsNet *float64) {
+	t.MonthlySavingsNet = monthlySavingsNet
+	t.require(topRecommendationFieldMonthlySavingsNet)
 }
 
 // SetAnnualSavings sets the AnnualSavings field and marks it as non-optional;

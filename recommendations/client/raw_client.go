@@ -112,6 +112,7 @@ func (r *RawClient) GetPotentialSavings(
 
 func (r *RawClient) GetOverview(
 	ctx context.Context,
+	request *levelfour.GetOverviewRecommendationsRequest,
 	opts ...option.RequestOption,
 ) (*core.Response[*levelfour.RecommendationsOverviewResponse], error) {
 	options := core.NewRequestOptions(opts...)
@@ -121,6 +122,13 @@ func (r *RawClient) GetOverview(
 		"",
 	)
 	endpointURL := baseURL + "/api/v1/recommendations/overview"
+	queryParams, err := internal.QueryValues(request)
+	if err != nil {
+		return nil, err
+	}
+	if len(queryParams) > 0 {
+		endpointURL += "?" + queryParams.Encode()
+	}
 	headers := internal.MergeHeaders(
 		r.options.ToHeader(),
 		options.ToHeader(),
