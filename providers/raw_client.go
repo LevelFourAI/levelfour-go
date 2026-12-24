@@ -73,6 +73,7 @@ func (r *RawClient) List(
 func (r *RawClient) GetProviderTopSavers(
 	ctx context.Context,
 	providerID string,
+	request *levelfour.GetProviderTopSaversAPIV1ProvidersProviderIDRecommendationsTopSaversGetRequest,
 	opts ...option.RequestOption,
 ) (*core.Response[*levelfour.TopSaversResponse], error) {
 	options := core.NewRequestOptions(opts...)
@@ -85,6 +86,13 @@ func (r *RawClient) GetProviderTopSavers(
 		baseURL+"/api/v1/providers/%v/recommendations/top-savers",
 		providerID,
 	)
+	queryParams, err := internal.QueryValues(request)
+	if err != nil {
+		return nil, err
+	}
+	if len(queryParams) > 0 {
+		endpointURL += "?" + queryParams.Encode()
+	}
 	headers := internal.MergeHeaders(
 		r.options.ToHeader(),
 		options.ToHeader(),

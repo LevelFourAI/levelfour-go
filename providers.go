@@ -73,6 +73,32 @@ func (g *GetProviderInvoicesAPIV1ProvidersProviderIDCostsInvoicesGetRequest) Set
 }
 
 var (
+	getProviderTopSaversAPIV1ProvidersProviderIDRecommendationsTopSaversGetRequestFieldServiceNot = big.NewInt(1 << 0)
+)
+
+type GetProviderTopSaversAPIV1ProvidersProviderIDRecommendationsTopSaversGetRequest struct {
+	// Leave out the savings of these services, as the general Savings page leaves out Kubernetes
+	ServiceNot []string `json:"-" url:"service_not,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (g *GetProviderTopSaversAPIV1ProvidersProviderIDRecommendationsTopSaversGetRequest) require(field *big.Int) {
+	if g.explicitFields == nil {
+		g.explicitFields = big.NewInt(0)
+	}
+	g.explicitFields.Or(g.explicitFields, field)
+}
+
+// SetServiceNot sets the ServiceNot field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (g *GetProviderTopSaversAPIV1ProvidersProviderIDRecommendationsTopSaversGetRequest) SetServiceNot(serviceNot []string) {
+	g.ServiceNot = serviceNot
+	g.require(getProviderTopSaversAPIV1ProvidersProviderIDRecommendationsTopSaversGetRequestFieldServiceNot)
+}
+
+var (
 	costFilterDimensionFieldKey        = big.NewInt(1 << 0)
 	costFilterDimensionFieldLabel      = big.NewInt(1 << 1)
 	costFilterDimensionFieldOptionsKey = big.NewInt(1 << 2)

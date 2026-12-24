@@ -137,10 +137,12 @@ func (c *Client) List(
 // Returns recommendations overview metrics across all providers (for dashboard)
 func (c *Client) GetOverview(
 	ctx context.Context,
+	request *levelfour.GetOverviewRecommendationsRequest,
 	opts ...option.RequestOption,
 ) (*levelfour.RecommendationsOverviewResponse, error) {
 	response, err := c.WithRawResponse.GetOverview(
 		ctx,
+		request,
 		opts...,
 	)
 	if err != nil {
