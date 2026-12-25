@@ -366,6 +366,9 @@ type (
 	CategoryFallbackDimension                                                          = rootpkg.CategoryFallbackDimension
 	CategoryTransfer                                                                   = rootpkg.CategoryTransfer
 	CategoryTransferCategory                                                           = rootpkg.CategoryTransferCategory
+	ChangeFile                                                                         = rootpkg.ChangeFile
+	ChangeFilesData                                                                    = rootpkg.ChangeFilesData
+	ChangeFilesResponse                                                                = rootpkg.ChangeFilesResponse
 	ChangeWatch                                                                        = rootpkg.ChangeWatch
 	ChangeWatchAfter                                                                   = rootpkg.ChangeWatchAfter
 	ChangeWatchAfterVisitor                                                            = rootpkg.ChangeWatchAfterVisitor
@@ -394,6 +397,7 @@ type (
 	CheckedObjectKind                                                                  = rootpkg.CheckedObjectKind
 	CheckedObjectState                                                                 = rootpkg.CheckedObjectState
 	ChildrenSavings                                                                    = rootpkg.ChildrenSavings
+	ChooseFilesRequest                                                                 = rootpkg.ChooseFilesRequest
 	ClaimBillRate                                                                      = rootpkg.ClaimBillRate
 	ClaimDay                                                                           = rootpkg.ClaimDay
 	ClaimOwner                                                                         = rootpkg.ClaimOwner
@@ -1049,8 +1053,10 @@ type (
 	ExtractRequestTotalPreTaxVisitor                                                   = rootpkg.ExtractRequestTotalPreTaxVisitor
 	FacetCount                                                                         = rootpkg.FacetCount
 	FailingShare                                                                       = rootpkg.FailingShare
+	FileDifference                                                                     = rootpkg.FileDifference
 	FileParam                                                                          = rootpkg.FileParam
 	FileParamOption                                                                    = rootpkg.FileParamOption
+	FileProblem                                                                        = rootpkg.FileProblem
 	FileUIPart                                                                         = rootpkg.FileUIPart
 	FilesystemDay                                                                      = rootpkg.FilesystemDay
 	FilesystemUse                                                                      = rootpkg.FilesystemUse
@@ -1538,10 +1544,7 @@ type (
 	KubernetesPrQueueResponse                                                          = rootpkg.KubernetesPrQueueResponse
 	KubernetesPullRequest                                                              = rootpkg.KubernetesPullRequest
 	KubernetesPullRequestBatch                                                         = rootpkg.KubernetesPullRequestBatch
-	KubernetesPullRequestBatchResponse                                                 = rootpkg.KubernetesPullRequestBatchResponse
 	KubernetesPullRequestBatchesResponse                                               = rootpkg.KubernetesPullRequestBatchesResponse
-	KubernetesPullRequestFile                                                          = rootpkg.KubernetesPullRequestFile
-	KubernetesPullRequestPreview                                                       = rootpkg.KubernetesPullRequestPreview
 	KubernetesRealized                                                                 = rootpkg.KubernetesRealized
 	KubernetesRealizedData                                                             = rootpkg.KubernetesRealizedData
 	KubernetesRealizedResponse                                                         = rootpkg.KubernetesRealizedResponse
@@ -1648,6 +1651,7 @@ type (
 	ListCostsResponse                                                                  = rootpkg.ListCostsResponse
 	ListCostsResponseVisitor                                                           = rootpkg.ListCostsResponseVisitor
 	ListEndpointsResponse                                                              = rootpkg.ListEndpointsResponse
+	ListFilesAPIV1RepoBindingRecommendationsRecommendationIDTargetsFilesGetRequest     = rootpkg.ListFilesAPIV1RepoBindingRecommendationsRecommendationIDTargetsFilesGetRequest
 	ListHostsAPIV1ProvidersDatadogHostsGetRequest                                      = rootpkg.ListHostsAPIV1ProvidersDatadogHostsGetRequest
 	ListHostsAPIV1ProvidersDatadogHostsGetRequestOrder                                 = rootpkg.ListHostsAPIV1ProvidersDatadogHostsGetRequestOrder
 	ListHostsAPIV1ProvidersDatadogHostsGetRequestSort                                  = rootpkg.ListHostsAPIV1ProvidersDatadogHostsGetRequestSort

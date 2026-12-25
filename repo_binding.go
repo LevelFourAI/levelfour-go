@@ -68,6 +68,63 @@ func (b *BindReposRequest) MarshalJSON() ([]byte, error) {
 }
 
 var (
+	chooseFilesRequestFieldRepoFullName = big.NewInt(1 << 0)
+	chooseFilesRequestFieldFiles        = big.NewInt(1 << 1)
+)
+
+type ChooseFilesRequest struct {
+	// Full name (owner/name) of the repository
+	RepoFullName string `json:"repo_full_name" url:"-"`
+	// Every file to change in the repository, whatever was chosen before: as many as the person wants, two copies of one manifest included, such as staging and production. An empty list changes none, and null goes back to the file LevelFour suggests
+	Files []string `json:"files,omitempty" url:"-"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (c *ChooseFilesRequest) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetRepoFullName sets the RepoFullName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChooseFilesRequest) SetRepoFullName(repoFullName string) {
+	c.RepoFullName = repoFullName
+	c.require(chooseFilesRequestFieldRepoFullName)
+}
+
+// SetFiles sets the Files field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChooseFilesRequest) SetFiles(files []string) {
+	c.Files = files
+	c.require(chooseFilesRequestFieldFiles)
+}
+
+func (c *ChooseFilesRequest) UnmarshalJSON(data []byte) error {
+	type unmarshaler ChooseFilesRequest
+	var body unmarshaler
+	if err := json.Unmarshal(data, &body); err != nil {
+		return err
+	}
+	*c = ChooseFilesRequest(body)
+	return nil
+}
+
+func (c *ChooseFilesRequest) MarshalJSON() ([]byte, error) {
+	type embed ChooseFilesRequest
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+var (
 	listAvailableReposAPIV1RepoBindingInstallationsInstallationIDReposGetRequestFieldQuery = big.NewInt(1 << 0)
 )
 
@@ -91,6 +148,32 @@ func (l *ListAvailableReposAPIV1RepoBindingInstallationsInstallationIDReposGetRe
 func (l *ListAvailableReposAPIV1RepoBindingInstallationsInstallationIDReposGetRequest) SetQuery(query *string) {
 	l.Query = query
 	l.require(listAvailableReposAPIV1RepoBindingInstallationsInstallationIDReposGetRequestFieldQuery)
+}
+
+var (
+	listFilesAPIV1RepoBindingRecommendationsRecommendationIDTargetsFilesGetRequestFieldRepoFullName = big.NewInt(1 << 0)
+)
+
+type ListFilesAPIV1RepoBindingRecommendationsRecommendationIDTargetsFilesGetRequest struct {
+	// Full name (owner/name) of the repository
+	RepoFullName string `json:"-" url:"repo_full_name"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+}
+
+func (l *ListFilesAPIV1RepoBindingRecommendationsRecommendationIDTargetsFilesGetRequest) require(field *big.Int) {
+	if l.explicitFields == nil {
+		l.explicitFields = big.NewInt(0)
+	}
+	l.explicitFields.Or(l.explicitFields, field)
+}
+
+// SetRepoFullName sets the RepoFullName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (l *ListFilesAPIV1RepoBindingRecommendationsRecommendationIDTargetsFilesGetRequest) SetRepoFullName(repoFullName string) {
+	l.RepoFullName = repoFullName
+	l.require(listFilesAPIV1RepoBindingRecommendationsRecommendationIDTargetsFilesGetRequestFieldRepoFullName)
 }
 
 var (
@@ -318,26 +401,676 @@ func (a *AvailableReposResponse) String() string {
 }
 
 var (
+	changeFileFieldPath        = big.NewInt(1 << 0)
+	changeFileFieldObjects     = big.NewInt(1 << 1)
+	changeFileFieldSelected    = big.NewInt(1 << 2)
+	changeFileFieldSuggested   = big.NewInt(1 << 3)
+	changeFileFieldDifferences = big.NewInt(1 << 4)
+	changeFileFieldProblem     = big.NewInt(1 << 5)
+)
+
+type ChangeFile struct {
+	// The file, or the kustomization of a folder whose build gives the object
+	Path string `json:"path" url:"path"`
+	// The change's objects the file writes, such as `Deployment payments/checkout`. Empty for a file chosen before that no longer writes any
+	Objects []string `json:"objects" url:"objects"`
+	// Whether the change goes to it: the person's choice, or LevelFour's suggestion while there is none
+	Selected bool `json:"selected" url:"selected"`
+	// Whether LevelFour suggests it: the one file of the repository that has what the cluster runs
+	Suggested bool `json:"suggested" url:"suggested"`
+	// What the file has other than the cluster. Choosing it sets the recommended values there too. Empty when it has the same, null when LevelFour did not compare them
+	Differences []*FileDifference `json:"differences,omitempty" url:"differences,omitempty"`
+	// Why LevelFour cannot change the file, which then cannot be chosen; null when it can
+	Problem *FileProblem `json:"problem,omitempty" url:"problem,omitempty"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ChangeFile) GetPath() string {
+	if c == nil {
+		return ""
+	}
+	return c.Path
+}
+
+func (c *ChangeFile) GetObjects() []string {
+	if c == nil {
+		return nil
+	}
+	return c.Objects
+}
+
+func (c *ChangeFile) GetSelected() bool {
+	if c == nil {
+		return false
+	}
+	return c.Selected
+}
+
+func (c *ChangeFile) GetSuggested() bool {
+	if c == nil {
+		return false
+	}
+	return c.Suggested
+}
+
+func (c *ChangeFile) GetDifferences() []*FileDifference {
+	if c == nil {
+		return nil
+	}
+	return c.Differences
+}
+
+func (c *ChangeFile) GetProblem() *FileProblem {
+	if c == nil {
+		return nil
+	}
+	return c.Problem
+}
+
+func (c *ChangeFile) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ChangeFile) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetPath sets the Path field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeFile) SetPath(path string) {
+	c.Path = path
+	c.require(changeFileFieldPath)
+}
+
+// SetObjects sets the Objects field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeFile) SetObjects(objects []string) {
+	c.Objects = objects
+	c.require(changeFileFieldObjects)
+}
+
+// SetSelected sets the Selected field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeFile) SetSelected(selected bool) {
+	c.Selected = selected
+	c.require(changeFileFieldSelected)
+}
+
+// SetSuggested sets the Suggested field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeFile) SetSuggested(suggested bool) {
+	c.Suggested = suggested
+	c.require(changeFileFieldSuggested)
+}
+
+// SetDifferences sets the Differences field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeFile) SetDifferences(differences []*FileDifference) {
+	c.Differences = differences
+	c.require(changeFileFieldDifferences)
+}
+
+// SetProblem sets the Problem field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeFile) SetProblem(problem *FileProblem) {
+	c.Problem = problem
+	c.require(changeFileFieldProblem)
+}
+
+func (c *ChangeFile) UnmarshalJSON(data []byte) error {
+	type unmarshaler ChangeFile
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ChangeFile(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ChangeFile) MarshalJSON() ([]byte, error) {
+	type embed ChangeFile
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ChangeFile) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	changeFilesDataFieldRepoFullName = big.NewInt(1 << 0)
+	changeFilesDataFieldBranch       = big.NewInt(1 << 1)
+	changeFilesDataFieldChosen       = big.NewInt(1 << 2)
+	changeFilesDataFieldItems        = big.NewInt(1 << 3)
+)
+
+type ChangeFilesData struct {
+	RepoFullName string `json:"repo_full_name" url:"repo_full_name"`
+	// The branch the pull request is opened against
+	Branch string `json:"branch" url:"branch"`
+	// Whether a person chose the files. False while LevelFour's suggestion stands
+	Chosen bool `json:"chosen" url:"chosen"`
+	// The suggested ones first, then by path. Empty when no file there writes the change's object
+	Items []*ChangeFile `json:"items" url:"items"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ChangeFilesData) GetRepoFullName() string {
+	if c == nil {
+		return ""
+	}
+	return c.RepoFullName
+}
+
+func (c *ChangeFilesData) GetBranch() string {
+	if c == nil {
+		return ""
+	}
+	return c.Branch
+}
+
+func (c *ChangeFilesData) GetChosen() bool {
+	if c == nil {
+		return false
+	}
+	return c.Chosen
+}
+
+func (c *ChangeFilesData) GetItems() []*ChangeFile {
+	if c == nil {
+		return nil
+	}
+	return c.Items
+}
+
+func (c *ChangeFilesData) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ChangeFilesData) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetRepoFullName sets the RepoFullName field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeFilesData) SetRepoFullName(repoFullName string) {
+	c.RepoFullName = repoFullName
+	c.require(changeFilesDataFieldRepoFullName)
+}
+
+// SetBranch sets the Branch field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeFilesData) SetBranch(branch string) {
+	c.Branch = branch
+	c.require(changeFilesDataFieldBranch)
+}
+
+// SetChosen sets the Chosen field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeFilesData) SetChosen(chosen bool) {
+	c.Chosen = chosen
+	c.require(changeFilesDataFieldChosen)
+}
+
+// SetItems sets the Items field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeFilesData) SetItems(items []*ChangeFile) {
+	c.Items = items
+	c.require(changeFilesDataFieldItems)
+}
+
+func (c *ChangeFilesData) UnmarshalJSON(data []byte) error {
+	type unmarshaler ChangeFilesData
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*c = ChangeFilesData(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ChangeFilesData) MarshalJSON() ([]byte, error) {
+	type embed ChangeFilesData
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*c),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ChangeFilesData) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	changeFilesResponseFieldSuccess   = big.NewInt(1 << 0)
+	changeFilesResponseFieldTimestamp = big.NewInt(1 << 1)
+	changeFilesResponseFieldData      = big.NewInt(1 << 2)
+)
+
+type ChangeFilesResponse struct {
+	Success   *bool            `json:"success,omitempty" url:"success,omitempty"`
+	Timestamp *time.Time       `json:"timestamp,omitempty" url:"timestamp,omitempty"`
+	Data      *ChangeFilesData `json:"data" url:"data"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (c *ChangeFilesResponse) GetSuccess() *bool {
+	if c == nil {
+		return nil
+	}
+	return c.Success
+}
+
+func (c *ChangeFilesResponse) GetTimestamp() *time.Time {
+	if c == nil {
+		return nil
+	}
+	return c.Timestamp
+}
+
+func (c *ChangeFilesResponse) GetData() *ChangeFilesData {
+	if c == nil {
+		return nil
+	}
+	return c.Data
+}
+
+func (c *ChangeFilesResponse) GetExtraProperties() map[string]interface{} {
+	if c == nil {
+		return nil
+	}
+	return c.extraProperties
+}
+
+func (c *ChangeFilesResponse) require(field *big.Int) {
+	if c.explicitFields == nil {
+		c.explicitFields = big.NewInt(0)
+	}
+	c.explicitFields.Or(c.explicitFields, field)
+}
+
+// SetSuccess sets the Success field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeFilesResponse) SetSuccess(success *bool) {
+	c.Success = success
+	c.require(changeFilesResponseFieldSuccess)
+}
+
+// SetTimestamp sets the Timestamp field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeFilesResponse) SetTimestamp(timestamp *time.Time) {
+	c.Timestamp = timestamp
+	c.require(changeFilesResponseFieldTimestamp)
+}
+
+// SetData sets the Data field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (c *ChangeFilesResponse) SetData(data *ChangeFilesData) {
+	c.Data = data
+	c.require(changeFilesResponseFieldData)
+}
+
+func (c *ChangeFilesResponse) UnmarshalJSON(data []byte) error {
+	type embed ChangeFilesResponse
+	var unmarshaler = struct {
+		embed
+		Timestamp *internal.DateTime `json:"timestamp,omitempty"`
+	}{
+		embed: embed(*c),
+	}
+	if err := json.Unmarshal(data, &unmarshaler); err != nil {
+		return err
+	}
+	*c = ChangeFilesResponse(unmarshaler.embed)
+	c.Timestamp = unmarshaler.Timestamp.TimePtr()
+	extraProperties, err := internal.ExtractExtraProperties(data, *c)
+	if err != nil {
+		return err
+	}
+	c.extraProperties = extraProperties
+	c.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (c *ChangeFilesResponse) MarshalJSON() ([]byte, error) {
+	type embed ChangeFilesResponse
+	var marshaler = struct {
+		embed
+		Timestamp *internal.DateTime `json:"timestamp,omitempty"`
+	}{
+		embed:     embed(*c),
+		Timestamp: internal.NewOptionalDateTime(c.Timestamp),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, c.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (c *ChangeFilesResponse) String() string {
+	if c == nil {
+		return "<nil>"
+	}
+	if len(c.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(c.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(c); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", c)
+}
+
+var (
+	fileDifferenceFieldField   = big.NewInt(1 << 0)
+	fileDifferenceFieldFile    = big.NewInt(1 << 1)
+	fileDifferenceFieldCluster = big.NewInt(1 << 2)
+)
+
+type FileDifference struct {
+	Field string `json:"field" url:"field"`
+	// What the file has
+	File string `json:"file" url:"file"`
+	// What the cluster runs
+	Cluster string `json:"cluster" url:"cluster"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (f *FileDifference) GetField() string {
+	if f == nil {
+		return ""
+	}
+	return f.Field
+}
+
+func (f *FileDifference) GetFile() string {
+	if f == nil {
+		return ""
+	}
+	return f.File
+}
+
+func (f *FileDifference) GetCluster() string {
+	if f == nil {
+		return ""
+	}
+	return f.Cluster
+}
+
+func (f *FileDifference) GetExtraProperties() map[string]interface{} {
+	if f == nil {
+		return nil
+	}
+	return f.extraProperties
+}
+
+func (f *FileDifference) require(field *big.Int) {
+	if f.explicitFields == nil {
+		f.explicitFields = big.NewInt(0)
+	}
+	f.explicitFields.Or(f.explicitFields, field)
+}
+
+// SetField sets the Field field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FileDifference) SetField(field string) {
+	f.Field = field
+	f.require(fileDifferenceFieldField)
+}
+
+// SetFile sets the File field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FileDifference) SetFile(file string) {
+	f.File = file
+	f.require(fileDifferenceFieldFile)
+}
+
+// SetCluster sets the Cluster field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FileDifference) SetCluster(cluster string) {
+	f.Cluster = cluster
+	f.require(fileDifferenceFieldCluster)
+}
+
+func (f *FileDifference) UnmarshalJSON(data []byte) error {
+	type unmarshaler FileDifference
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*f = FileDifference(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *f)
+	if err != nil {
+		return err
+	}
+	f.extraProperties = extraProperties
+	f.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (f *FileDifference) MarshalJSON() ([]byte, error) {
+	type embed FileDifference
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*f),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, f.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (f *FileDifference) String() string {
+	if f == nil {
+		return "<nil>"
+	}
+	if len(f.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(f.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(f); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", f)
+}
+
+var (
+	fileProblemFieldCode   = big.NewInt(1 << 0)
+	fileProblemFieldReason = big.NewInt(1 << 1)
+)
+
+type FileProblem struct {
+	Code   string `json:"code" url:"code"`
+	Reason string `json:"reason" url:"reason"`
+
+	// Private bitmask of fields set to an explicit value and therefore not to be omitted
+	explicitFields *big.Int `json:"-" url:"-"`
+
+	extraProperties map[string]interface{}
+	rawJSON         json.RawMessage
+}
+
+func (f *FileProblem) GetCode() string {
+	if f == nil {
+		return ""
+	}
+	return f.Code
+}
+
+func (f *FileProblem) GetReason() string {
+	if f == nil {
+		return ""
+	}
+	return f.Reason
+}
+
+func (f *FileProblem) GetExtraProperties() map[string]interface{} {
+	if f == nil {
+		return nil
+	}
+	return f.extraProperties
+}
+
+func (f *FileProblem) require(field *big.Int) {
+	if f.explicitFields == nil {
+		f.explicitFields = big.NewInt(0)
+	}
+	f.explicitFields.Or(f.explicitFields, field)
+}
+
+// SetCode sets the Code field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FileProblem) SetCode(code string) {
+	f.Code = code
+	f.require(fileProblemFieldCode)
+}
+
+// SetReason sets the Reason field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (f *FileProblem) SetReason(reason string) {
+	f.Reason = reason
+	f.require(fileProblemFieldReason)
+}
+
+func (f *FileProblem) UnmarshalJSON(data []byte) error {
+	type unmarshaler FileProblem
+	var value unmarshaler
+	if err := json.Unmarshal(data, &value); err != nil {
+		return err
+	}
+	*f = FileProblem(value)
+	extraProperties, err := internal.ExtractExtraProperties(data, *f)
+	if err != nil {
+		return err
+	}
+	f.extraProperties = extraProperties
+	f.rawJSON = json.RawMessage(data)
+	return nil
+}
+
+func (f *FileProblem) MarshalJSON() ([]byte, error) {
+	type embed FileProblem
+	var marshaler = struct {
+		embed
+	}{
+		embed: embed(*f),
+	}
+	explicitMarshaler := internal.HandleExplicitFields(marshaler, f.explicitFields)
+	return json.Marshal(explicitMarshaler)
+}
+
+func (f *FileProblem) String() string {
+	if f == nil {
+		return "<nil>"
+	}
+	if len(f.rawJSON) > 0 {
+		if value, err := internal.StringifyJSON(f.rawJSON); err == nil {
+			return value
+		}
+	}
+	if value, err := internal.StringifyJSON(f); err == nil {
+		return value
+	}
+	return fmt.Sprintf("%#v", f)
+}
+
+var (
 	repoTargetFieldRepoFullName   = big.NewInt(1 << 0)
 	repoTargetFieldInstallationID = big.NewInt(1 << 1)
-	repoTargetFieldPrURL          = big.NewInt(1 << 2)
-	repoTargetFieldPrNumber       = big.NewInt(1 << 3)
-	repoTargetFieldPrStatus       = big.NewInt(1 << 4)
-	repoTargetFieldOpenedAt       = big.NewInt(1 << 5)
-	repoTargetFieldMergedAt       = big.NewInt(1 << 6)
-	repoTargetFieldMergeCommitSha = big.NewInt(1 << 7)
-	repoTargetFieldErrorMessage   = big.NewInt(1 << 8)
+	repoTargetFieldFiles          = big.NewInt(1 << 2)
+	repoTargetFieldPrURL          = big.NewInt(1 << 3)
+	repoTargetFieldPrNumber       = big.NewInt(1 << 4)
+	repoTargetFieldPrStatus       = big.NewInt(1 << 5)
+	repoTargetFieldOpenedAt       = big.NewInt(1 << 6)
+	repoTargetFieldMergedAt       = big.NewInt(1 << 7)
+	repoTargetFieldMergeCommitSha = big.NewInt(1 << 8)
+	repoTargetFieldErrorMessage   = big.NewInt(1 << 9)
 )
 
 type RepoTarget struct {
 	// Full name (owner/name) of the bound repository
 	RepoFullName string `json:"repo_full_name" url:"repo_full_name"`
 	// GitHub App installation id for this repository
-	InstallationID int        `json:"installation_id" url:"installation_id"`
-	PrURL          *string    `json:"pr_url,omitempty" url:"pr_url,omitempty"`
-	PrNumber       *int       `json:"pr_number,omitempty" url:"pr_number,omitempty"`
-	PrStatus       *string    `json:"pr_status,omitempty" url:"pr_status,omitempty"`
-	OpenedAt       *time.Time `json:"opened_at,omitempty" url:"opened_at,omitempty"`
+	InstallationID int `json:"installation_id" url:"installation_id"`
+	// For a Kubernetes change, the files a person chose in the repository, as many as they want; empty when they took every file out; null while they chose none, and the change goes to the file LevelFour suggests
+	Files    []string   `json:"files,omitempty" url:"files,omitempty"`
+	PrURL    *string    `json:"pr_url,omitempty" url:"pr_url,omitempty"`
+	PrNumber *int       `json:"pr_number,omitempty" url:"pr_number,omitempty"`
+	PrStatus *string    `json:"pr_status,omitempty" url:"pr_status,omitempty"`
+	OpenedAt *time.Time `json:"opened_at,omitempty" url:"opened_at,omitempty"`
 	// When the pull request merged, once it has
 	MergedAt *time.Time `json:"merged_at,omitempty" url:"merged_at,omitempty"`
 	// The commit the merge made, once it has merged
@@ -363,6 +1096,13 @@ func (r *RepoTarget) GetInstallationID() int {
 		return 0
 	}
 	return r.InstallationID
+}
+
+func (r *RepoTarget) GetFiles() []string {
+	if r == nil {
+		return nil
+	}
+	return r.Files
 }
 
 func (r *RepoTarget) GetPrURL() *string {
@@ -440,6 +1180,13 @@ func (r *RepoTarget) SetRepoFullName(repoFullName string) {
 func (r *RepoTarget) SetInstallationID(installationID int) {
 	r.InstallationID = installationID
 	r.require(repoTargetFieldInstallationID)
+}
+
+// SetFiles sets the Files field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (r *RepoTarget) SetFiles(files []string) {
+	r.Files = files
+	r.require(repoTargetFieldFiles)
 }
 
 // SetPrURL sets the PrURL field and marks it as non-optional;

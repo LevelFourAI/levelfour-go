@@ -115,3 +115,41 @@ func (c *Client) UnbindRepo(
 	}
 	return response.Body, nil
 }
+
+// Reads the repository on GitHub, at the head of the branch the change deploys from, and lists every file that writes one of its objects, with what each has other than the cluster and why LevelFour cannot change it, when it cannot. 403 while the plan keeps the recommendation's details. 404 when the repository is not bound to the recommendation, or the change opens no pull request of LevelFour's. 422 when LevelFour could change none of the files, with why. 502 when GitHub does not answer or the LevelFour App lost its access.
+func (c *Client) ListFiles(
+	ctx context.Context,
+	recommendationID string,
+	request *levelfour.ListFilesAPIV1RepoBindingRecommendationsRecommendationIDTargetsFilesGetRequest,
+	opts ...option.RequestOption,
+) (*levelfour.ChangeFilesResponse, error) {
+	response, err := c.WithRawResponse.ListFiles(
+		ctx,
+		recommendationID,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}
+
+// Keeps the person's choice for one repository and returns what `GET` does. An accepted change is looked for again there within ten minutes. 409 once the repository has its pull request, or while it is being opened. 422 for a file LevelFour cannot change, with why.
+func (c *Client) ChooseFiles(
+	ctx context.Context,
+	recommendationID string,
+	request *levelfour.ChooseFilesRequest,
+	opts ...option.RequestOption,
+) (*levelfour.ChangeFilesResponse, error) {
+	response, err := c.WithRawResponse.ChooseFiles(
+		ctx,
+		recommendationID,
+		request,
+		opts...,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return response.Body, nil
+}

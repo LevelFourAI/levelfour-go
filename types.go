@@ -80333,16 +80333,16 @@ func (k *KubernetesPrQueueFile) String() string {
 
 var (
 	kubernetesPrQueueItemFieldRecommendationID = big.NewInt(1 << 0)
-	kubernetesPrQueueItemFieldWorkloadKind     = big.NewInt(1 << 1)
-	kubernetesPrQueueItemFieldNamespace        = big.NewInt(1 << 2)
-	kubernetesPrQueueItemFieldWorkloadName     = big.NewInt(1 << 3)
-	kubernetesPrQueueItemFieldContainer        = big.NewInt(1 << 4)
-	kubernetesPrQueueItemFieldObjects          = big.NewInt(1 << 5)
-	kubernetesPrQueueItemFieldMonthlySavings   = big.NewInt(1 << 6)
-	kubernetesPrQueueItemFieldAcceptedAt       = big.NewInt(1 << 7)
-	kubernetesPrQueueItemFieldPosition         = big.NewInt(1 << 8)
-	kubernetesPrQueueItemFieldWaits            = big.NewInt(1 << 9)
-	kubernetesPrQueueItemFieldUntil            = big.NewInt(1 << 10)
+	kubernetesPrQueueItemFieldRepository       = big.NewInt(1 << 1)
+	kubernetesPrQueueItemFieldWorkloadKind     = big.NewInt(1 << 2)
+	kubernetesPrQueueItemFieldNamespace        = big.NewInt(1 << 3)
+	kubernetesPrQueueItemFieldWorkloadName     = big.NewInt(1 << 4)
+	kubernetesPrQueueItemFieldContainer        = big.NewInt(1 << 5)
+	kubernetesPrQueueItemFieldObjects          = big.NewInt(1 << 6)
+	kubernetesPrQueueItemFieldMonthlySavings   = big.NewInt(1 << 7)
+	kubernetesPrQueueItemFieldAcceptedAt       = big.NewInt(1 << 8)
+	kubernetesPrQueueItemFieldPosition         = big.NewInt(1 << 9)
+	kubernetesPrQueueItemFieldWaits            = big.NewInt(1 << 10)
 	kubernetesPrQueueItemFieldSource           = big.NewInt(1 << 11)
 	kubernetesPrQueueItemFieldCode             = big.NewInt(1 << 12)
 	kubernetesPrQueueItemFieldReason           = big.NewInt(1 << 13)
@@ -80350,23 +80350,23 @@ var (
 )
 
 type KubernetesPrQueueItem struct {
-	RecommendationID string  `json:"recommendation_id" url:"recommendation_id"`
-	WorkloadKind     *string `json:"workload_kind,omitempty" url:"workload_kind,omitempty"`
-	Namespace        *string `json:"namespace,omitempty" url:"namespace,omitempty"`
-	WorkloadName     *string `json:"workload_name,omitempty" url:"workload_name,omitempty"`
-	Container        *string `json:"container,omitempty" url:"container,omitempty"`
+	RecommendationID string `json:"recommendation_id" url:"recommendation_id"`
+	// owner/name. A change that goes to several repositories has an item for each
+	Repository   string  `json:"repository" url:"repository"`
+	WorkloadKind *string `json:"workload_kind,omitempty" url:"workload_kind,omitempty"`
+	Namespace    *string `json:"namespace,omitempty" url:"namespace,omitempty"`
+	WorkloadName *string `json:"workload_name,omitempty" url:"workload_name,omitempty"`
+	Container    *string `json:"container,omitempty" url:"container,omitempty"`
 	// The objects of a change that names several, which has no workload of its own. Empty for any other change
 	Objects []*KubernetesPrObject `json:"objects,omitempty" url:"objects,omitempty"`
 	// The estimated savings a month of the change, net of discounts
 	MonthlySavings float64 `json:"monthly_savings" url:"monthly_savings"`
 	// When the change was accepted and joined the queue
 	AcceptedAt time.Time `json:"accepted_at" url:"accepted_at"`
-	// Its place in line, 1 for the next one the generator takes; null for a blocked change
+	// Its place in line, by when it was accepted; null for a blocked change
 	Position *int `json:"position,omitempty" url:"position,omitempty"`
-	// Why it waits: finding_file (the manifest is not found yet); quiet (grouped with the changes accepted close to it, until 30 minutes pass with no new accept or 24 hours since the first); repository_busy, cluster_busy or hour_limit (a cap is full); next_run (nothing keeps it waiting); blocked (a refusal stopped it, with code, reason and fix)
+	// Why it waits: finding_file (the manifest is not found there yet); next_run (the next run opens its pull request); blocked (a refusal stopped it there, with code, reason and fix)
 	Waits string `json:"waits" url:"waits"`
-	// When the wait ends, for quiet and hour_limit
-	Until *time.Time `json:"until,omitempty" url:"until,omitempty"`
 	// The file the change lands in, once found
 	Source *KubernetesPrQueueFile `json:"source,omitempty" url:"source,omitempty"`
 	// For a blocked change, why, as a stable code
@@ -80388,6 +80388,13 @@ func (k *KubernetesPrQueueItem) GetRecommendationID() string {
 		return ""
 	}
 	return k.RecommendationID
+}
+
+func (k *KubernetesPrQueueItem) GetRepository() string {
+	if k == nil {
+		return ""
+	}
+	return k.Repository
 }
 
 func (k *KubernetesPrQueueItem) GetWorkloadKind() *string {
@@ -80453,13 +80460,6 @@ func (k *KubernetesPrQueueItem) GetWaits() string {
 	return k.Waits
 }
 
-func (k *KubernetesPrQueueItem) GetUntil() *time.Time {
-	if k == nil {
-		return nil
-	}
-	return k.Until
-}
-
 func (k *KubernetesPrQueueItem) GetSource() *KubernetesPrQueueFile {
 	if k == nil {
 		return nil
@@ -80507,6 +80507,13 @@ func (k *KubernetesPrQueueItem) require(field *big.Int) {
 func (k *KubernetesPrQueueItem) SetRecommendationID(recommendationID string) {
 	k.RecommendationID = recommendationID
 	k.require(kubernetesPrQueueItemFieldRecommendationID)
+}
+
+// SetRepository sets the Repository field and marks it as non-optional;
+// this prevents an empty or null value for this field from being omitted during serialization.
+func (k *KubernetesPrQueueItem) SetRepository(repository string) {
+	k.Repository = repository
+	k.require(kubernetesPrQueueItemFieldRepository)
 }
 
 // SetWorkloadKind sets the WorkloadKind field and marks it as non-optional;
@@ -80572,13 +80579,6 @@ func (k *KubernetesPrQueueItem) SetWaits(waits string) {
 	k.require(kubernetesPrQueueItemFieldWaits)
 }
 
-// SetUntil sets the Until field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (k *KubernetesPrQueueItem) SetUntil(until *time.Time) {
-	k.Until = until
-	k.require(kubernetesPrQueueItemFieldUntil)
-}
-
 // SetSource sets the Source field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (k *KubernetesPrQueueItem) SetSource(source *KubernetesPrQueueFile) {
@@ -80612,7 +80612,6 @@ func (k *KubernetesPrQueueItem) UnmarshalJSON(data []byte) error {
 	var unmarshaler = struct {
 		embed
 		AcceptedAt *internal.DateTime `json:"accepted_at"`
-		Until      *internal.DateTime `json:"until,omitempty"`
 	}{
 		embed: embed(*k),
 	}
@@ -80621,7 +80620,6 @@ func (k *KubernetesPrQueueItem) UnmarshalJSON(data []byte) error {
 	}
 	*k = KubernetesPrQueueItem(unmarshaler.embed)
 	k.AcceptedAt = unmarshaler.AcceptedAt.Time()
-	k.Until = unmarshaler.Until.TimePtr()
 	extraProperties, err := internal.ExtractExtraProperties(data, *k)
 	if err != nil {
 		return err
@@ -80636,11 +80634,9 @@ func (k *KubernetesPrQueueItem) MarshalJSON() ([]byte, error) {
 	var marshaler = struct {
 		embed
 		AcceptedAt *internal.DateTime `json:"accepted_at"`
-		Until      *internal.DateTime `json:"until,omitempty"`
 	}{
 		embed:      embed(*k),
 		AcceptedAt: internal.NewDateTime(k.AcceptedAt),
-		Until:      internal.NewOptionalDateTime(k.Until),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, k.explicitFields)
 	return json.Marshal(explicitMarshaler)
@@ -80787,7 +80783,7 @@ var (
 )
 
 type KubernetesPullRequest struct {
-	// queued: waiting for its pull request; awaiting_release: grouped into the organization's first, which waits for a person to release it; batched: grouped into one; opened; merged: its pull request merged into the branch the cluster applies; closed: its pull request ended without this change reaching that branch, with code and reason; blocked: LevelFour will not open one
+	// queued: waiting for its pull request; batched: about to be written; opened; merged: its pull request merged into the branch the cluster applies; closed: its pull request ended without this change reaching that branch, with code and reason; blocked: there is none to open, with what fixes it. A change that goes to several repositories has one answer here, an open pull request before anything else, and its steps say each repository's
 	State string `json:"state" url:"state"`
 	// Why it is blocked or closed, as a stable code, e.g. estimate_only
 	Code *string `json:"code,omitempty" url:"code,omitempty"`
@@ -80959,22 +80955,20 @@ var (
 	kubernetesPullRequestBatchFieldPrNumber             = big.NewInt(1 << 8)
 	kubernetesPullRequestBatchFieldPrURL                = big.NewInt(1 << 9)
 	kubernetesPullRequestBatchFieldPrState              = big.NewInt(1 << 10)
-	kubernetesPullRequestBatchFieldReleasedBy           = big.NewInt(1 << 11)
-	kubernetesPullRequestBatchFieldReleasedAt           = big.NewInt(1 << 12)
-	kubernetesPullRequestBatchFieldCreatedAt            = big.NewInt(1 << 13)
-	kubernetesPullRequestBatchFieldOpenedAt             = big.NewInt(1 << 14)
-	kubernetesPullRequestBatchFieldMergedAt             = big.NewInt(1 << 15)
-	kubernetesPullRequestBatchFieldMergeCommitSha       = big.NewInt(1 << 16)
-	kubernetesPullRequestBatchFieldClosedAt             = big.NewInt(1 << 17)
-	kubernetesPullRequestBatchFieldBranchPushedByOthers = big.NewInt(1 << 18)
-	kubernetesPullRequestBatchFieldObjectClass          = big.NewInt(1 << 19)
-	kubernetesPullRequestBatchFieldMembers              = big.NewInt(1 << 20)
-	kubernetesPullRequestBatchFieldReplacesNodes        = big.NewInt(1 << 21)
-	kubernetesPullRequestBatchFieldNodesReplaced        = big.NewInt(1 << 22)
-	kubernetesPullRequestBatchFieldRevert               = big.NewInt(1 << 23)
-	kubernetesPullRequestBatchFieldRecommendationIDs    = big.NewInt(1 << 24)
-	kubernetesPullRequestBatchFieldVerdicts             = big.NewInt(1 << 25)
-	kubernetesPullRequestBatchFieldObjects              = big.NewInt(1 << 26)
+	kubernetesPullRequestBatchFieldCreatedAt            = big.NewInt(1 << 11)
+	kubernetesPullRequestBatchFieldOpenedAt             = big.NewInt(1 << 12)
+	kubernetesPullRequestBatchFieldMergedAt             = big.NewInt(1 << 13)
+	kubernetesPullRequestBatchFieldMergeCommitSha       = big.NewInt(1 << 14)
+	kubernetesPullRequestBatchFieldClosedAt             = big.NewInt(1 << 15)
+	kubernetesPullRequestBatchFieldBranchPushedByOthers = big.NewInt(1 << 16)
+	kubernetesPullRequestBatchFieldObjectClass          = big.NewInt(1 << 17)
+	kubernetesPullRequestBatchFieldMembers              = big.NewInt(1 << 18)
+	kubernetesPullRequestBatchFieldReplacesNodes        = big.NewInt(1 << 19)
+	kubernetesPullRequestBatchFieldNodesReplaced        = big.NewInt(1 << 20)
+	kubernetesPullRequestBatchFieldRevert               = big.NewInt(1 << 21)
+	kubernetesPullRequestBatchFieldRecommendationIDs    = big.NewInt(1 << 22)
+	kubernetesPullRequestBatchFieldVerdicts             = big.NewInt(1 << 23)
+	kubernetesPullRequestBatchFieldObjects              = big.NewInt(1 << 24)
 )
 
 type KubernetesPullRequestBatch struct {
@@ -80987,7 +80981,7 @@ type KubernetesPullRequestBatch struct {
 	BaseBranch string `json:"base_branch" url:"base_branch"`
 	// LevelFour's branch for it, under levelfour/k8s/
 	Branch string `json:"branch" url:"branch"`
-	// awaiting_release: the organization's first pull request, waiting for a person to release it; ready: to be written; writing: its commit is made and the pull request is being opened; opened; failed: stopped, with code and reason; merged: merged into the branch the cluster's GitOps applies; closed: closed without a merge, by a person or by LevelFour after 30 days open; merged_elsewhere: merged into a branch the cluster does not apply; unreachable: GitHub no longer shows it to the LevelFour App
+	// ready: to be written; writing: its commit is made and the pull request is being opened; opened; failed: stopped, with code and reason; merged: merged into the branch the cluster's GitOps applies; closed: closed without a merge, by a person or by LevelFour after 30 days open; merged_elsewhere: merged into a branch the cluster does not apply; unreachable: GitHub no longer shows it to the LevelFour App
 	State string `json:"state" url:"state"`
 	// Why it stopped, as a stable code, e.g. branch_moved
 	Code *string `json:"code,omitempty" url:"code,omitempty"`
@@ -80996,12 +80990,9 @@ type KubernetesPullRequestBatch struct {
 	PrNumber *int    `json:"pr_number,omitempty" url:"pr_number,omitempty"`
 	PrURL    *string `json:"pr_url,omitempty" url:"pr_url,omitempty"`
 	// open, closed or merged, as GitHub said when it was recorded
-	PrState *string `json:"pr_state,omitempty" url:"pr_state,omitempty"`
-	// The email of the person who released the organization's first
-	ReleasedBy *string    `json:"released_by,omitempty" url:"released_by,omitempty"`
-	ReleasedAt *time.Time `json:"released_at,omitempty" url:"released_at,omitempty"`
-	CreatedAt  time.Time  `json:"created_at" url:"created_at"`
-	OpenedAt   *time.Time `json:"opened_at,omitempty" url:"opened_at,omitempty"`
+	PrState   *string    `json:"pr_state,omitempty" url:"pr_state,omitempty"`
+	CreatedAt time.Time  `json:"created_at" url:"created_at"`
+	OpenedAt  *time.Time `json:"opened_at,omitempty" url:"opened_at,omitempty"`
 	// When it merged, as GitHub said
 	MergedAt *time.Time `json:"merged_at,omitempty" url:"merged_at,omitempty"`
 	// The commit the merge made
@@ -81010,21 +81001,21 @@ type KubernetesPullRequestBatch struct {
 	ClosedAt *time.Time `json:"closed_at,omitempty" url:"closed_at,omitempty"`
 	// Whether it ended on a head other than LevelFour's commit: somebody else pushed to its branch
 	BranchPushedByOthers *bool `json:"branch_pushed_by_others,omitempty" url:"branch_pushed_by_others,omitempty"`
-	// What its changes edit: container, node (a NodePool or node group), pdb or scale (a workload's replicas, set to 0). Every cap and the first pull request's wait count one class alone
+	// What its changes edit: container, node (a NodePool or node group), pdb or scale (a workload's replicas, set to 0)
 	ObjectClass *string `json:"object_class,omitempty" url:"object_class,omitempty"`
 	// How many changes it carries
 	Members *int `json:"members,omitempty" url:"members,omitempty"`
-	// For a node pull request, a revert included, whether merging it replaces nodes by drift: true when a change it carries drifts NodeClaims, which Karpenter drains within their termination grace period whatever their pods' PodDisruptionBudgets say, false when it only consolidates; null for any other pull request, or one closed before this was worked out. A forward node pull request awaits release either way, and a node revert only when this is true
+	// For a node pull request, a revert included, whether merging it replaces nodes by drift: true when a change it carries drifts NodeClaims, which Karpenter drains within their termination grace period whatever their pods' PodDisruptionBudgets say, false when it only consolidates; null for any other pull request, or one closed before this was worked out
 	ReplacesNodes *bool `json:"replaces_nodes,omitempty" url:"replaces_nodes,omitempty"`
 	// How many nodes merging it replaces by drift, all its changes together: 0 when it only consolidates; null when replaces_nodes is null, or when it is true and the cluster's NodeClaims were not read, so the count is unknown
 	NodesReplaced *int `json:"nodes_replaced,omitempty" url:"nodes_replaced,omitempty"`
-	// Whether it is a revert: it sets a change that ran worse after its pull request merged back to the values the container ran with before, on a branch under levelfour/k8s/revert/
+	// Whether it is a revert: it sets a change that ran worse after its pull request merged back to what each file had before, on a branch of its own under levelfour/k8s/
 	Revert *bool `json:"revert,omitempty" url:"revert,omitempty"`
 	// The accepted changes it carries
 	RecommendationIDs []string `json:"recommendation_ids" url:"recommendation_ids"`
 	// For a merged pull request, each change's verdict on the merged commit, by recommendation id: merged (it writes the recommended values), partial (for a container, each value stopped between its old value and the recommended one; for a change that names several objects, some of them merged), changed (other values), removed (the values from before the change) or missing (it no longer writes the container, the NodePool or the workload). Only merged and partial count
 	Verdicts map[string]string `json:"verdicts,omitempty" url:"verdicts,omitempty"`
-	// The objects of a change that names several, such as a NodePool with the PodDisruptionBudget it depends on, each with its file and its own verdict. They open in one pull request or in none. Empty for a pull request that carries changes of one object each
+	// Each object in each file, with its own verdict, for a change that names several objects, such as a NodePool with the PodDisruptionBudget it depends on, and for one in several files or in a file with values of its own. A change whose objects are in several repositories has a pull request in each, with the objects that repository writes. Empty for a pull request that carries changes of one object in one file each
 	Objects []*KubernetesPrObject `json:"objects,omitempty" url:"objects,omitempty"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -81109,20 +81100,6 @@ func (k *KubernetesPullRequestBatch) GetPrState() *string {
 		return nil
 	}
 	return k.PrState
-}
-
-func (k *KubernetesPullRequestBatch) GetReleasedBy() *string {
-	if k == nil {
-		return nil
-	}
-	return k.ReleasedBy
-}
-
-func (k *KubernetesPullRequestBatch) GetReleasedAt() *time.Time {
-	if k == nil {
-		return nil
-	}
-	return k.ReleasedAt
 }
 
 func (k *KubernetesPullRequestBatch) GetCreatedAt() time.Time {
@@ -81314,20 +81291,6 @@ func (k *KubernetesPullRequestBatch) SetPrState(prState *string) {
 	k.require(kubernetesPullRequestBatchFieldPrState)
 }
 
-// SetReleasedBy sets the ReleasedBy field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (k *KubernetesPullRequestBatch) SetReleasedBy(releasedBy *string) {
-	k.ReleasedBy = releasedBy
-	k.require(kubernetesPullRequestBatchFieldReleasedBy)
-}
-
-// SetReleasedAt sets the ReleasedAt field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (k *KubernetesPullRequestBatch) SetReleasedAt(releasedAt *time.Time) {
-	k.ReleasedAt = releasedAt
-	k.require(kubernetesPullRequestBatchFieldReleasedAt)
-}
-
 // SetCreatedAt sets the CreatedAt field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (k *KubernetesPullRequestBatch) SetCreatedAt(createdAt time.Time) {
@@ -81430,11 +81393,10 @@ func (k *KubernetesPullRequestBatch) UnmarshalJSON(data []byte) error {
 	type embed KubernetesPullRequestBatch
 	var unmarshaler = struct {
 		embed
-		ReleasedAt *internal.DateTime `json:"released_at,omitempty"`
-		CreatedAt  *internal.DateTime `json:"created_at"`
-		OpenedAt   *internal.DateTime `json:"opened_at,omitempty"`
-		MergedAt   *internal.DateTime `json:"merged_at,omitempty"`
-		ClosedAt   *internal.DateTime `json:"closed_at,omitempty"`
+		CreatedAt *internal.DateTime `json:"created_at"`
+		OpenedAt  *internal.DateTime `json:"opened_at,omitempty"`
+		MergedAt  *internal.DateTime `json:"merged_at,omitempty"`
+		ClosedAt  *internal.DateTime `json:"closed_at,omitempty"`
 	}{
 		embed: embed(*k),
 	}
@@ -81442,7 +81404,6 @@ func (k *KubernetesPullRequestBatch) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	*k = KubernetesPullRequestBatch(unmarshaler.embed)
-	k.ReleasedAt = unmarshaler.ReleasedAt.TimePtr()
 	k.CreatedAt = unmarshaler.CreatedAt.Time()
 	k.OpenedAt = unmarshaler.OpenedAt.TimePtr()
 	k.MergedAt = unmarshaler.MergedAt.TimePtr()
@@ -81460,140 +81421,22 @@ func (k *KubernetesPullRequestBatch) MarshalJSON() ([]byte, error) {
 	type embed KubernetesPullRequestBatch
 	var marshaler = struct {
 		embed
-		ReleasedAt *internal.DateTime `json:"released_at,omitempty"`
-		CreatedAt  *internal.DateTime `json:"created_at"`
-		OpenedAt   *internal.DateTime `json:"opened_at,omitempty"`
-		MergedAt   *internal.DateTime `json:"merged_at,omitempty"`
-		ClosedAt   *internal.DateTime `json:"closed_at,omitempty"`
+		CreatedAt *internal.DateTime `json:"created_at"`
+		OpenedAt  *internal.DateTime `json:"opened_at,omitempty"`
+		MergedAt  *internal.DateTime `json:"merged_at,omitempty"`
+		ClosedAt  *internal.DateTime `json:"closed_at,omitempty"`
 	}{
-		embed:      embed(*k),
-		ReleasedAt: internal.NewOptionalDateTime(k.ReleasedAt),
-		CreatedAt:  internal.NewDateTime(k.CreatedAt),
-		OpenedAt:   internal.NewOptionalDateTime(k.OpenedAt),
-		MergedAt:   internal.NewOptionalDateTime(k.MergedAt),
-		ClosedAt:   internal.NewOptionalDateTime(k.ClosedAt),
+		embed:     embed(*k),
+		CreatedAt: internal.NewDateTime(k.CreatedAt),
+		OpenedAt:  internal.NewOptionalDateTime(k.OpenedAt),
+		MergedAt:  internal.NewOptionalDateTime(k.MergedAt),
+		ClosedAt:  internal.NewOptionalDateTime(k.ClosedAt),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, k.explicitFields)
 	return json.Marshal(explicitMarshaler)
 }
 
 func (k *KubernetesPullRequestBatch) String() string {
-	if k == nil {
-		return "<nil>"
-	}
-	if len(k.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(k.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(k); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", k)
-}
-
-var (
-	kubernetesPullRequestBatchResponseFieldSuccess   = big.NewInt(1 << 0)
-	kubernetesPullRequestBatchResponseFieldData      = big.NewInt(1 << 1)
-	kubernetesPullRequestBatchResponseFieldTimestamp = big.NewInt(1 << 2)
-)
-
-type KubernetesPullRequestBatchResponse struct {
-	Success   *bool                       `json:"success,omitempty" url:"success,omitempty"`
-	Data      *KubernetesPullRequestBatch `json:"data" url:"data"`
-	Timestamp string                      `json:"timestamp" url:"timestamp"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (k *KubernetesPullRequestBatchResponse) GetSuccess() *bool {
-	if k == nil {
-		return nil
-	}
-	return k.Success
-}
-
-func (k *KubernetesPullRequestBatchResponse) GetData() *KubernetesPullRequestBatch {
-	if k == nil {
-		return nil
-	}
-	return k.Data
-}
-
-func (k *KubernetesPullRequestBatchResponse) GetTimestamp() string {
-	if k == nil {
-		return ""
-	}
-	return k.Timestamp
-}
-
-func (k *KubernetesPullRequestBatchResponse) GetExtraProperties() map[string]interface{} {
-	if k == nil {
-		return nil
-	}
-	return k.extraProperties
-}
-
-func (k *KubernetesPullRequestBatchResponse) require(field *big.Int) {
-	if k.explicitFields == nil {
-		k.explicitFields = big.NewInt(0)
-	}
-	k.explicitFields.Or(k.explicitFields, field)
-}
-
-// SetSuccess sets the Success field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (k *KubernetesPullRequestBatchResponse) SetSuccess(success *bool) {
-	k.Success = success
-	k.require(kubernetesPullRequestBatchResponseFieldSuccess)
-}
-
-// SetData sets the Data field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (k *KubernetesPullRequestBatchResponse) SetData(data *KubernetesPullRequestBatch) {
-	k.Data = data
-	k.require(kubernetesPullRequestBatchResponseFieldData)
-}
-
-// SetTimestamp sets the Timestamp field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (k *KubernetesPullRequestBatchResponse) SetTimestamp(timestamp string) {
-	k.Timestamp = timestamp
-	k.require(kubernetesPullRequestBatchResponseFieldTimestamp)
-}
-
-func (k *KubernetesPullRequestBatchResponse) UnmarshalJSON(data []byte) error {
-	type unmarshaler KubernetesPullRequestBatchResponse
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*k = KubernetesPullRequestBatchResponse(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *k)
-	if err != nil {
-		return err
-	}
-	k.extraProperties = extraProperties
-	k.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (k *KubernetesPullRequestBatchResponse) MarshalJSON() ([]byte, error) {
-	type embed KubernetesPullRequestBatchResponse
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*k),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, k.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (k *KubernetesPullRequestBatchResponse) String() string {
 	if k == nil {
 		return "<nil>"
 	}
@@ -81710,312 +81553,6 @@ func (k *KubernetesPullRequestBatchesResponse) MarshalJSON() ([]byte, error) {
 }
 
 func (k *KubernetesPullRequestBatchesResponse) String() string {
-	if k == nil {
-		return "<nil>"
-	}
-	if len(k.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(k.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(k); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", k)
-}
-
-var (
-	kubernetesPullRequestFileFieldRepository = big.NewInt(1 << 0)
-	kubernetesPullRequestFileFieldBranch     = big.NewInt(1 << 1)
-	kubernetesPullRequestFileFieldPath       = big.NewInt(1 << 2)
-	kubernetesPullRequestFileFieldSha        = big.NewInt(1 << 3)
-	kubernetesPullRequestFileFieldDocument   = big.NewInt(1 << 4)
-)
-
-type KubernetesPullRequestFile struct {
-	// owner/name
-	Repository string `json:"repository" url:"repository"`
-	// The base branch the pull request targets
-	Branch string `json:"branch" url:"branch"`
-	// The manifest the change edits
-	Path string `json:"path" url:"path"`
-	// The commit it was found at
-	Sha *string `json:"sha,omitempty" url:"sha,omitempty"`
-	// The document of the file, counting from 0
-	Document *int `json:"document,omitempty" url:"document,omitempty"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (k *KubernetesPullRequestFile) GetRepository() string {
-	if k == nil {
-		return ""
-	}
-	return k.Repository
-}
-
-func (k *KubernetesPullRequestFile) GetBranch() string {
-	if k == nil {
-		return ""
-	}
-	return k.Branch
-}
-
-func (k *KubernetesPullRequestFile) GetPath() string {
-	if k == nil {
-		return ""
-	}
-	return k.Path
-}
-
-func (k *KubernetesPullRequestFile) GetSha() *string {
-	if k == nil {
-		return nil
-	}
-	return k.Sha
-}
-
-func (k *KubernetesPullRequestFile) GetDocument() *int {
-	if k == nil {
-		return nil
-	}
-	return k.Document
-}
-
-func (k *KubernetesPullRequestFile) GetExtraProperties() map[string]interface{} {
-	if k == nil {
-		return nil
-	}
-	return k.extraProperties
-}
-
-func (k *KubernetesPullRequestFile) require(field *big.Int) {
-	if k.explicitFields == nil {
-		k.explicitFields = big.NewInt(0)
-	}
-	k.explicitFields.Or(k.explicitFields, field)
-}
-
-// SetRepository sets the Repository field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (k *KubernetesPullRequestFile) SetRepository(repository string) {
-	k.Repository = repository
-	k.require(kubernetesPullRequestFileFieldRepository)
-}
-
-// SetBranch sets the Branch field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (k *KubernetesPullRequestFile) SetBranch(branch string) {
-	k.Branch = branch
-	k.require(kubernetesPullRequestFileFieldBranch)
-}
-
-// SetPath sets the Path field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (k *KubernetesPullRequestFile) SetPath(path string) {
-	k.Path = path
-	k.require(kubernetesPullRequestFileFieldPath)
-}
-
-// SetSha sets the Sha field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (k *KubernetesPullRequestFile) SetSha(sha *string) {
-	k.Sha = sha
-	k.require(kubernetesPullRequestFileFieldSha)
-}
-
-// SetDocument sets the Document field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (k *KubernetesPullRequestFile) SetDocument(document *int) {
-	k.Document = document
-	k.require(kubernetesPullRequestFileFieldDocument)
-}
-
-func (k *KubernetesPullRequestFile) UnmarshalJSON(data []byte) error {
-	type unmarshaler KubernetesPullRequestFile
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*k = KubernetesPullRequestFile(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *k)
-	if err != nil {
-		return err
-	}
-	k.extraProperties = extraProperties
-	k.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (k *KubernetesPullRequestFile) MarshalJSON() ([]byte, error) {
-	type embed KubernetesPullRequestFile
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*k),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, k.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (k *KubernetesPullRequestFile) String() string {
-	if k == nil {
-		return "<nil>"
-	}
-	if len(k.rawJSON) > 0 {
-		if value, err := internal.StringifyJSON(k.rawJSON); err == nil {
-			return value
-		}
-	}
-	if value, err := internal.StringifyJSON(k); err == nil {
-		return value
-	}
-	return fmt.Sprintf("%#v", k)
-}
-
-var (
-	kubernetesPullRequestPreviewFieldSource = big.NewInt(1 << 0)
-	kubernetesPullRequestPreviewFieldCode   = big.NewInt(1 << 1)
-	kubernetesPullRequestPreviewFieldReason = big.NewInt(1 << 2)
-	kubernetesPullRequestPreviewFieldFix    = big.NewInt(1 << 3)
-	kubernetesPullRequestPreviewFieldAt     = big.NewInt(1 << 4)
-)
-
-type KubernetesPullRequestPreview struct {
-	// The file the pull request would change, when LevelFour found one
-	Source *KubernetesPullRequestFile `json:"source,omitempty" url:"source,omitempty"`
-	// Why there is no file, as a stable code, e.g. several_sources
-	Code *string `json:"code,omitempty" url:"code,omitempty"`
-	// Why there is no file, in a sentence
-	Reason *string `json:"reason,omitempty" url:"reason,omitempty"`
-	// What lets the change go to a pull request
-	Fix *string `json:"fix,omitempty" url:"fix,omitempty"`
-	// When LevelFour last looked, in UTC
-	At *string `json:"at,omitempty" url:"at,omitempty"`
-
-	// Private bitmask of fields set to an explicit value and therefore not to be omitted
-	explicitFields *big.Int `json:"-" url:"-"`
-
-	extraProperties map[string]interface{}
-	rawJSON         json.RawMessage
-}
-
-func (k *KubernetesPullRequestPreview) GetSource() *KubernetesPullRequestFile {
-	if k == nil {
-		return nil
-	}
-	return k.Source
-}
-
-func (k *KubernetesPullRequestPreview) GetCode() *string {
-	if k == nil {
-		return nil
-	}
-	return k.Code
-}
-
-func (k *KubernetesPullRequestPreview) GetReason() *string {
-	if k == nil {
-		return nil
-	}
-	return k.Reason
-}
-
-func (k *KubernetesPullRequestPreview) GetFix() *string {
-	if k == nil {
-		return nil
-	}
-	return k.Fix
-}
-
-func (k *KubernetesPullRequestPreview) GetAt() *string {
-	if k == nil {
-		return nil
-	}
-	return k.At
-}
-
-func (k *KubernetesPullRequestPreview) GetExtraProperties() map[string]interface{} {
-	if k == nil {
-		return nil
-	}
-	return k.extraProperties
-}
-
-func (k *KubernetesPullRequestPreview) require(field *big.Int) {
-	if k.explicitFields == nil {
-		k.explicitFields = big.NewInt(0)
-	}
-	k.explicitFields.Or(k.explicitFields, field)
-}
-
-// SetSource sets the Source field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (k *KubernetesPullRequestPreview) SetSource(source *KubernetesPullRequestFile) {
-	k.Source = source
-	k.require(kubernetesPullRequestPreviewFieldSource)
-}
-
-// SetCode sets the Code field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (k *KubernetesPullRequestPreview) SetCode(code *string) {
-	k.Code = code
-	k.require(kubernetesPullRequestPreviewFieldCode)
-}
-
-// SetReason sets the Reason field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (k *KubernetesPullRequestPreview) SetReason(reason *string) {
-	k.Reason = reason
-	k.require(kubernetesPullRequestPreviewFieldReason)
-}
-
-// SetFix sets the Fix field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (k *KubernetesPullRequestPreview) SetFix(fix *string) {
-	k.Fix = fix
-	k.require(kubernetesPullRequestPreviewFieldFix)
-}
-
-// SetAt sets the At field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (k *KubernetesPullRequestPreview) SetAt(at *string) {
-	k.At = at
-	k.require(kubernetesPullRequestPreviewFieldAt)
-}
-
-func (k *KubernetesPullRequestPreview) UnmarshalJSON(data []byte) error {
-	type unmarshaler KubernetesPullRequestPreview
-	var value unmarshaler
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	*k = KubernetesPullRequestPreview(value)
-	extraProperties, err := internal.ExtractExtraProperties(data, *k)
-	if err != nil {
-		return err
-	}
-	k.extraProperties = extraProperties
-	k.rawJSON = json.RawMessage(data)
-	return nil
-}
-
-func (k *KubernetesPullRequestPreview) MarshalJSON() ([]byte, error) {
-	type embed KubernetesPullRequestPreview
-	var marshaler = struct {
-		embed
-	}{
-		embed: embed(*k),
-	}
-	explicitMarshaler := internal.HandleExplicitFields(marshaler, k.explicitFields)
-	return json.Marshal(explicitMarshaler)
-}
-
-func (k *KubernetesPullRequestPreview) String() string {
 	if k == nil {
 		return "<nil>"
 	}
@@ -112082,13 +111619,13 @@ var (
 type PullRequestSettings struct {
 	// How LevelFour handles the savings the automation does not apply: estimate_only shows the estimate and opens nothing; pull_requests opens one pull request per repository; automation_then_pull_requests lets the automation act first
 	SavingsMode PullRequestSettingsSavingsMode `json:"savings_mode" url:"savings_mode"`
-	// LevelFour pull requests open at once in one repository
+	// Deprecated, and nothing reads it: LevelFour opens a pull request in every repository chosen for a change, with no limit on how many
 	OpenPerRepository int `json:"open_per_repository" url:"open_per_repository"`
-	// LevelFour pull requests open at once for the cluster
+	// Deprecated, and nothing reads it: LevelFour opens a pull request in every repository chosen for a change, with no limit on how many
 	OpenPerCluster int `json:"open_per_cluster" url:"open_per_cluster"`
-	// LevelFour pull requests opened in one hour
+	// Deprecated, and nothing reads it: LevelFour opens a pull request in every repository chosen for a change, with no limit on how many
 	NewPerHour int `json:"new_per_hour" url:"new_per_hour"`
-	// Objects one pull request changes at most
+	// Deprecated, and nothing reads it: LevelFour opens a pull request in every repository chosen for a change, with no limit on how many
 	Objects int `json:"objects" url:"objects"`
 
 	// Private bitmask of fields set to an explicit value and therefore not to be omitted
@@ -116742,26 +116279,19 @@ var (
 	recommendationRevertFieldClass       = big.NewInt(1 << 1)
 	recommendationRevertFieldNodes       = big.NewInt(1 << 2)
 	recommendationRevertFieldRaisedAt    = big.NewInt(1 << 3)
-	recommendationRevertFieldReleaseBy   = big.NewInt(1 << 4)
-	recommendationRevertFieldReleasedBy  = big.NewInt(1 << 5)
-	recommendationRevertFieldReleasedAt  = big.NewInt(1 << 6)
-	recommendationRevertFieldPullRequest = big.NewInt(1 << 7)
-	recommendationRevertFieldApply       = big.NewInt(1 << 8)
-	recommendationRevertFieldReasons     = big.NewInt(1 << 9)
+	recommendationRevertFieldPullRequest = big.NewInt(1 << 4)
+	recommendationRevertFieldApply       = big.NewInt(1 << 5)
+	recommendationRevertFieldReasons     = big.NewInt(1 << 6)
 )
 
 type RecommendationRevert struct {
-	// awaiting_release while it waits for a person to release it; ready once it may be written; opened once its pull request is open; merged or closed once that ends; failed when LevelFour could not write it
+	// ready until its pull request is written; opened once it is open; merged or closed once that ends; failed when LevelFour could not write it
 	State string `json:"state" url:"state"`
-	// For a NodePool revert: forced when merging it replaces nodes by drift, so it waits for release; gentle when it only consolidates. Null for a container's revert
+	// For a NodePool revert: forced when merging it replaces nodes by drift; gentle when it only consolidates. Null for a container's revert
 	Class *RecommendationRevertClass `json:"class,omitempty" url:"class,omitempty"`
 	// For a NodePool revert, how many nodes it replaces by drift
 	Nodes    *int       `json:"nodes,omitempty" url:"nodes,omitempty"`
 	RaisedAt *time.Time `json:"raised_at,omitempty" url:"raised_at,omitempty"`
-	// For a forced revert, when it should be released by: four hours after it was raised. It never opens on its own, at the deadline or after it
-	ReleaseBy  *time.Time `json:"release_by,omitempty" url:"release_by,omitempty"`
-	ReleasedBy *string    `json:"released_by,omitempty" url:"released_by,omitempty"`
-	ReleasedAt *time.Time `json:"released_at,omitempty" url:"released_at,omitempty"`
 	// Set once its pull request opens
 	PullRequest *RevertPullRequest `json:"pull_request,omitempty" url:"pull_request,omitempty"`
 	// For a NodePool revert written to its branch, how its merge reaches the cluster
@@ -116802,27 +116332,6 @@ func (r *RecommendationRevert) GetRaisedAt() *time.Time {
 		return nil
 	}
 	return r.RaisedAt
-}
-
-func (r *RecommendationRevert) GetReleaseBy() *time.Time {
-	if r == nil {
-		return nil
-	}
-	return r.ReleaseBy
-}
-
-func (r *RecommendationRevert) GetReleasedBy() *string {
-	if r == nil {
-		return nil
-	}
-	return r.ReleasedBy
-}
-
-func (r *RecommendationRevert) GetReleasedAt() *time.Time {
-	if r == nil {
-		return nil
-	}
-	return r.ReleasedAt
 }
 
 func (r *RecommendationRevert) GetPullRequest() *RevertPullRequest {
@@ -116888,27 +116397,6 @@ func (r *RecommendationRevert) SetRaisedAt(raisedAt *time.Time) {
 	r.require(recommendationRevertFieldRaisedAt)
 }
 
-// SetReleaseBy sets the ReleaseBy field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (r *RecommendationRevert) SetReleaseBy(releaseBy *time.Time) {
-	r.ReleaseBy = releaseBy
-	r.require(recommendationRevertFieldReleaseBy)
-}
-
-// SetReleasedBy sets the ReleasedBy field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (r *RecommendationRevert) SetReleasedBy(releasedBy *string) {
-	r.ReleasedBy = releasedBy
-	r.require(recommendationRevertFieldReleasedBy)
-}
-
-// SetReleasedAt sets the ReleasedAt field and marks it as non-optional;
-// this prevents an empty or null value for this field from being omitted during serialization.
-func (r *RecommendationRevert) SetReleasedAt(releasedAt *time.Time) {
-	r.ReleasedAt = releasedAt
-	r.require(recommendationRevertFieldReleasedAt)
-}
-
 // SetPullRequest sets the PullRequest field and marks it as non-optional;
 // this prevents an empty or null value for this field from being omitted during serialization.
 func (r *RecommendationRevert) SetPullRequest(pullRequest *RevertPullRequest) {
@@ -116934,9 +116422,7 @@ func (r *RecommendationRevert) UnmarshalJSON(data []byte) error {
 	type embed RecommendationRevert
 	var unmarshaler = struct {
 		embed
-		RaisedAt   *internal.DateTime `json:"raised_at,omitempty"`
-		ReleaseBy  *internal.DateTime `json:"release_by,omitempty"`
-		ReleasedAt *internal.DateTime `json:"released_at,omitempty"`
+		RaisedAt *internal.DateTime `json:"raised_at,omitempty"`
 	}{
 		embed: embed(*r),
 	}
@@ -116945,8 +116431,6 @@ func (r *RecommendationRevert) UnmarshalJSON(data []byte) error {
 	}
 	*r = RecommendationRevert(unmarshaler.embed)
 	r.RaisedAt = unmarshaler.RaisedAt.TimePtr()
-	r.ReleaseBy = unmarshaler.ReleaseBy.TimePtr()
-	r.ReleasedAt = unmarshaler.ReleasedAt.TimePtr()
 	extraProperties, err := internal.ExtractExtraProperties(data, *r)
 	if err != nil {
 		return err
@@ -116960,14 +116444,10 @@ func (r *RecommendationRevert) MarshalJSON() ([]byte, error) {
 	type embed RecommendationRevert
 	var marshaler = struct {
 		embed
-		RaisedAt   *internal.DateTime `json:"raised_at,omitempty"`
-		ReleaseBy  *internal.DateTime `json:"release_by,omitempty"`
-		ReleasedAt *internal.DateTime `json:"released_at,omitempty"`
+		RaisedAt *internal.DateTime `json:"raised_at,omitempty"`
 	}{
-		embed:      embed(*r),
-		RaisedAt:   internal.NewOptionalDateTime(r.RaisedAt),
-		ReleaseBy:  internal.NewOptionalDateTime(r.ReleaseBy),
-		ReleasedAt: internal.NewOptionalDateTime(r.ReleasedAt),
+		embed:    embed(*r),
+		RaisedAt: internal.NewOptionalDateTime(r.RaisedAt),
 	}
 	explicitMarshaler := internal.HandleExplicitFields(marshaler, r.explicitFields)
 	return json.Marshal(explicitMarshaler)
